@@ -481,6 +481,8 @@ final class TagDotsView: NSView {
     private let ring: CGFloat = 1
 
     override var isFlipped: Bool { true }
+    // 圆点只负责显示，鼠标仍交给下面的照片处理选中、拖动和缩放。
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
     override var intrinsicContentSize: NSSize {
         guard !colors.isEmpty else { return .zero }
         return NSSize(width: diameter + step * CGFloat(colors.count - 1) + ring * 2, height: diameter + ring * 2)

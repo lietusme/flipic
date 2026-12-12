@@ -323,7 +323,8 @@ enum Rating {
                     if !text.contains("xmlns:xmp=") { attrs = " xmlns:xmp=\"http://ns.adobe.com/xap/1.0/\"" + attrs }
                     text.insert(contentsOf: attrs, at: r.upperBound)
                 } else {
-                    text = minimalXMP("xmp:Label=\"\(val)\"")
+                    // 已有但不能识别的旁车可能含调色参数、星级等，不能用空模板覆盖。
+                    return false
                 }
             } else {
                 var cleaned = replace(in: text, #"\s*xmp:Label\s*=\s*"[^"]*""#, "") ?? text
@@ -332,8 +333,13 @@ enum Rating {
                 text = cleaned
             }
         } else {
+            guard !FileManager.default.fileExists(atPath: side.path) else { return false }
             guard let color else { return true }
-            text = minimalXMP("xmp:Label=\"\(color.xmpLabel)\"")
+            let data = Data(minimalXMP("xmp:Label=\"\(color.xmpLabel)\"").utf8)
+            do {
+                try data.write(to: side, options: .withoutOverwriting)
+                return true
+            } catch { return false }
         }
         do {
             try text.write(to: side, atomically: true, encoding: .utf8)

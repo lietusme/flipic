@@ -102,6 +102,13 @@ extension ViewerViewController {
         let s2 = (try? String(contentsOf: side, encoding: .utf8)) ?? ""
         check(Rating.readBoth(raw) == (3, nil) && s2.contains("crs:Exposure2012=\"+0.50\"") && !s2.contains("xmp:Label"),
               "RAW sidecar cleared label while keeping Rating & crs")
+        let unknown = dir.appendingPathComponent("unknown.nef")
+        let unknownSide = Rating.sidecarURL(for: unknown)
+        for data in [Data("<metadata>Keep me</metadata>".utf8), Data([0xff, 0xfe, 0x02, 0x03])] {
+            try? data.write(to: unknownSide)
+            check(!Rating.writeLabel(.yellow, to: unknown) && (try? Data(contentsOf: unknownSide)) == data,
+                  "unrecognized sidecar kept byte for byte (\(data.count) bytes)")
+        }
 
         // 4. 导出隐私脱敏：stripSerial 去掉机身/镜头序列号和机主名，保留拍摄时间和（未勾 stripGPS 时的）GPS
         let privSrc = makeImage("priv.jpg", serials: true)

@@ -546,6 +546,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             return
         }
+        if let i = CommandLine.arguments.firstIndex(of: "--wbcolortest"), i + 1 < CommandLine.arguments.count {
+            let out = CommandLine.arguments[i + 1]
+            WorkbenchStore.fileOverride = (out as NSString).appendingPathComponent("workbench.json")
+            WorkbenchRatingCache.directory = URL(fileURLWithPath: out, isDirectory: true).appendingPathComponent("cache", isDirectory: true)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { WorkbenchColorTest.run(outDir: out) }
+            return
+        }
         if let i = CommandLine.arguments.firstIndex(of: "--workbenchtest"), i + 2 < CommandLine.arguments.count {
             // --workbenchtest <输出目录> <文件夹…>：工作台第 1 期的主要操作走一遍，每步截图
             let outDir = CommandLine.arguments[i + 1]

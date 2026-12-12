@@ -2680,6 +2680,11 @@ def render_changelog(lang):
     desc = ("Flipic Lens 各版本更新记录：摄影质检、EXIF 参数相框、外接盘 SSD 缓存、跟随访达排序、胶片滤镜与水印导出。" if is_zh
             else "Flipic Lens release history: photographer inspection tools, EXIF photo frame, external drive SSD cache, Same as Finder sort, film looks and watermarks.")
     entries_zh = [
+        ("1.0.86", "2026-12-13", [
+            "修复了工作台按数字键 6、7、8、9 没有反应的问题。选中照片后，按 6 标红、7 标黄、8 标绿、9 标蓝。再按同一个键可以取消该颜色。",
+            "工作台支持一次给多张照片标色，也可以右键选择颜色。缩略图和大图上都会显示颜色圆点。按 ⌘Z 撤销，按 ⇧⌘Z 重做。",
+            "工作台和看图窗口都支持用数字小键盘的 6–9 标色。如果你为这些键设置了其他操作，会优先使用你的设置。",
+        ]),
         ("1.0.85", "2026-12-13", [
             "看图窗口和工作台的「导出到文件夹」现在可以按格式勾选文件。多机位拍摄后，选「只要 RAW」就能分别勾选佳能 CR3、索尼 ARW 等格式。列表只显示这批照片里有的格式和各自的张数。",
             "导出 RAW 时，默认带上记录星级和标签的同名 .xmp 文件，可以取消勾选。选「只要 JPG」时，也能单独勾选 HEIC、PNG 等其他静态图片格式。",
@@ -2817,6 +2822,11 @@ def render_changelog(lang):
         ]),
     ]
     entries_en = [
+        ("1.0.86", "2026-12-13", [
+            "Fixed an issue that prevented color shortcuts from working in the Workbench. Select a photo and press 6 for red, 7 for yellow, 8 for green or 9 for blue. Press the same key again to remove that color.",
+            "Apply colors to several photos at once in the Workbench or choose a color from the right-click menu. Color dots appear on thumbnails and large previews. Press ⌘Z to undo or ⇧⌘Z to redo.",
+            "The numeric keypad now supports 6–9 for color tags in both the Workbench and the viewer. Your custom key bindings take priority.",
+        ]),
         ("1.0.85", "2026-12-13", [
             "Export to Folder now lets you choose file formats in both the viewer and the Workbench. After a multi-camera shoot, choose “RAW only” to select Canon CR3, Sony ARW or both. The list shows only the formats in your selection, with a count for each.",
             "RAW exports include matching .xmp files with your ratings and labels by default. You can uncheck this option. Under “JPG only” you can also select other still image formats such as HEIC and PNG individually.",

@@ -429,6 +429,19 @@ enum Shortcuts {
         guard let c = KeyCombo(event: event) else { return nil }
         // 全局显示 / 隐藏由 HotKey 在系统层面处理，看图界面里不再响应一次
         if let a = owner(of: c) { return a == .toggleApp ? nil : a }
+        // 独立小键盘的 6～9 也能标色。用户给小键盘另绑的操作优先，
+        // 改掉或清空主键盘默认绑定后，不偷偷恢复原来的颜色。
+        if c.modifiers.isEmpty {
+            let tag: ShortcutAction?
+            switch c.keyCode {
+            case 88: tag = .tagRed
+            case 89: tag = .tagYellow
+            case 91: tag = .tagGreen
+            case 92: tag = .tagBlue
+            default: tag = nil
+            }
+            if let tag, !isCustomized(tag) { return tag }
+        }
         if c.modifiers == .shift, let a = owner(of: KeyCombo(keyCode: c.keyCode, chars: c.chars)), a != .toggleApp {
             return a
         }
