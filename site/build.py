@@ -16,7 +16,7 @@ SHOW_WATERMARK = True
 # Windows 版候补名单：首页的留邮箱区块、首屏的「用 Windows？」链接、隐私政策里的说明。False 时三处都不生成（Worker 的 /api/waitlist 不受影响）
 SHOW_WINDOWS_WAITLIST = True
 VERSION = json.loads((DOCS / "version.json").read_text())["version"]
-SIZE = "9.3 MB"
+SIZE = f"{(DOCS / 'download' / 'Flipic.dmg').stat().st_size / 1_000_000:.1f} MB"
 # 样式和脚本按内容取版本号：它们缓存一年，内容一变地址就变
 import hashlib
 # 截图也一样：放进按内容命名的子文件夹，换了图地址就变
@@ -2680,6 +2680,11 @@ def render_changelog(lang):
     desc = ("Flipic Lens 各版本更新记录：摄影质检、EXIF 参数相框、外接盘 SSD 缓存、跟随访达排序、胶片滤镜与水印导出。" if is_zh
             else "Flipic Lens release history: photographer inspection tools, EXIF photo frame, external drive SSD cache, Same as Finder sort, film looks and watermarks.")
     entries_zh = [
+        ("1.0.85", "2026-12-13", [
+            "看图窗口和工作台的「导出到文件夹」现在可以按格式勾选文件。多机位拍摄后，选「只要 RAW」就能分别勾选佳能 CR3、索尼 ARW 等格式。列表只显示这批照片里有的格式和各自的张数。",
+            "导出 RAW 时，默认带上记录星级和标签的同名 .xmp 文件，可以取消勾选。选「只要 JPG」时，也能单独勾选 HEIC、PNG 等其他静态图片格式。",
+            "工作台新增文件类型筛选，可以和星级、标记一起用。比如只看打了五星的 CR3 照片。",
+        ]),
         ("1.0.84", "2026-12-13", [
             "修复：工作台打开外接硬盘（exFAT、NTFS 等格式）上照片很多的文件夹时，长时间停在「正在读取」。5 万张从两分多钟缩短到不到 1 秒出照片。",
             "改进：工作台会记住读过的星级，再次打开同一个文件夹时，一星、二星等数量马上就能显示，不用再等几分钟。在 Lightroom、Bridge 里改过星级的照片会重新读取，不会显示旧星级。",
@@ -2812,6 +2817,11 @@ def render_changelog(lang):
         ]),
     ]
     entries_en = [
+        ("1.0.85", "2026-12-13", [
+            "Export to Folder now lets you choose file formats in both the viewer and the Workbench. After a multi-camera shoot, choose “RAW only” to select Canon CR3, Sony ARW or both. The list shows only the formats in your selection, with a count for each.",
+            "RAW exports include matching .xmp files with your ratings and labels by default. You can uncheck this option. Under “JPG only” you can also select other still image formats such as HEIC and PNG individually.",
+            "The new file type filter in the Workbench works alongside ratings and marks. For example, you can show just your five-star CR3 photos.",
+        ]),
         ("1.0.84", "2026-12-13", [
             "Fixed: the Workbench could sit on \"Loading\" for a long time when opening a large folder on an external drive formatted as exFAT, NTFS and similar. A 50,000-photo folder now shows its photos in under a second instead of over two minutes.",
             "Improved: the Workbench remembers star ratings it has read, so reopening a folder shows the 1-star, 2-star and other counts right away instead of after several minutes. Photos re-rated in Lightroom or Bridge are read again, so old ratings never show.",

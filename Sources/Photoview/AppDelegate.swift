@@ -579,6 +579,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         if let i = CommandLine.arguments.firstIndex(of: "--wbtrashracetest"), i + 2 < CommandLine.arguments.count {
             let outDir = CommandLine.arguments[i + 1], folder = CommandLine.arguments[i + 2]
+            WorkbenchStore.fileOverride = (outDir as NSString).appendingPathComponent("workbench.json")
+            try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
+            try? FileManager.default.removeItem(atPath: WorkbenchStore.fileOverride!)
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
                 self?.windowController?.open(URL(fileURLWithPath: folder))
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.windowController?.runWorkbenchTrashRaceTest(outDir: outDir) }
@@ -595,6 +598,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         if let i = CommandLine.arguments.firstIndex(of: "--wbviewertest"), i + 2 < CommandLine.arguments.count {
             let outDir = CommandLine.arguments[i + 1], folder = CommandLine.arguments[i + 2]
+            WorkbenchStore.fileOverride = (outDir as NSString).appendingPathComponent("workbench.json")
+            try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
+            try? FileManager.default.removeItem(atPath: WorkbenchStore.fileOverride!)
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
                 self?.windowController?.open(URL(fileURLWithPath: folder))
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.windowController?.runWorkbenchViewerTest(outDir: outDir) }
@@ -678,6 +684,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if let i = CommandLine.arguments.firstIndex(of: "--wbrestoretest"), i + 2 < CommandLine.arguments.count {
             // --wbrestoretest <输出目录> <照片文件夹副本> [--wbrestore-mode 0|1|2] [--wbrestore-delay 秒]：慢盘上删了再放回，量照片多久重新出现，最后一行 WBRESTORE summary
             let outDir = CommandLine.arguments[i + 1], folder = CommandLine.arguments[i + 2]
+            WorkbenchStore.fileOverride = (outDir as NSString).appendingPathComponent("workbench.json")
+            try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
+            try? FileManager.default.removeItem(atPath: WorkbenchStore.fileOverride!)
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { WorkbenchRestoreTest.run(outDir: outDir, folder: folder) }
             return
         }
@@ -798,6 +807,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return
         }
         #endif
+        if let i = CommandLine.arguments.firstIndex(of: "--exportfilestest"), i + 1 < CommandLine.arguments.count {
+            // --exportfilestest <输出目录>：导出时选文件类型（全部 / 只要 RAW / 只要 JPG）的自测，最后一行 EXPFILES summary
+            let outDir = CommandLine.arguments[i + 1]
+            #if FLIPIC_PRO
+            WorkbenchStore.fileOverride = (outDir as NSString).appendingPathComponent("workbench.json")
+            #endif
+            let src = URL(fileURLWithPath: outDir).appendingPathComponent("src")
+            // 先造好文件夹再用看图窗口打开它，端到端走一遍导出
+            try? FileManager.default.createDirectory(at: src, withIntermediateDirectories: true)
+            for f in ["A1.CR3", "A2.CR3", "A3.CR3", "B1.ARW", "B2.ARW", "C1.NEF", "A1.JPG", "B1.JPG", "C1.JPG", "D1.JPG", "D2.jpg", "E1.HEIC"] {
+                try? Data("x".utf8).write(to: src.appendingPathComponent(f))
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+                self?.windowController?.open(src)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                    ExportFilesSelfTest.run(outDir: outDir, viewer: self?.windowController?.contentViewController as? ViewerViewController)
+                }
+            }
+            return
+        }
         if let i = CommandLine.arguments.firstIndex(of: "--extcachetest"), i + 1 < CommandLine.arguments.count {
             // --extcachetest <工作文件夹>：外接硬盘本机 SSD 持久化缓存与慢盘单通道调度自测，最后一行 EXTCACHE summary
             let outDir = CommandLine.arguments[i + 1]

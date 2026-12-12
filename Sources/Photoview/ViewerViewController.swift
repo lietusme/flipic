@@ -4580,7 +4580,7 @@ final class ViewerViewController: NSViewController {
         let shown = picked.isEmpty ? folder.items.map(\.url) : picked
         let urls = folder.withHiddenPartners(shown)
         if let target = debugExportTarget {
-            runFolderExport(urls, to: target, from: source, move: Self.exportFolderMoves)
+            runFolderExport(urls, to: target, from: source, move: Self.exportFolderMoves, choice: .saved)
             return
         }
         let panel = NSOpenPanel()
@@ -4591,27 +4591,18 @@ final class ViewerViewController: NSViewController {
         panel.prompt = L10n.t("exp.f.prompt", "导出到这里")
         panel.message = picked.isEmpty ? exportSummary(count: folder.items.count)
             : L10n.f("exp.f.summaryPicked", "导出选中的 %d 张照片", picked.count)
-        let copy = NSButton(radioButtonWithTitle: L10n.t("exp.f.copy", "复制（原文件留在这里）"), target: nil, action: nil)
-        let move = NSButton(radioButtonWithTitle: L10n.t("exp.f.move", "移动（从这里移走）"), target: nil, action: nil)
-        copy.state = Self.exportFolderMoves ? .off : .on
-        move.state = Self.exportFolderMoves ? .on : .off
-        // 两个单选按钮共用同一个 action 才会互斥
-        copy.action = #selector(exportModeChanged(_:)); copy.target = self
-        move.action = #selector(exportModeChanged(_:)); move.target = self
-        let row = NSStackView(views: [copy, move])
-        row.spacing = 18
-        row.edgeInsets = NSEdgeInsets(top: 10, left: 16, bottom: 10, right: 16)
-        panel.accessoryView = row
+        let acc = ExportFilesAccessory(files: urls, moves: Self.exportFolderMoves)
+        panel.accessoryView = acc.view
+        panel.delegate = acc
         panel.isAccessoryViewDisclosed = true
         guard let window = view.window else { return }
         panel.beginSheetModal(for: window) { [weak self] resp in
             guard let self, resp == .OK, let target = panel.url else { return }
-            Self.exportFolderMoves = move.state == .on
-            self.runFolderExport(urls, to: target, from: source, move: move.state == .on)
+            acc.commit()
+            Self.exportFolderMoves = acc.isMove
+            self.runFolderExport(urls, to: target, from: source, move: acc.isMove, choice: acc.choice)
         }
     }
-
-    @objc private func exportModeChanged(_ sender: NSButton) {}
 
     private func exportSummary(count: Int) -> String {
         switch folder.filter {
@@ -4684,7 +4675,8 @@ final class ViewerViewController: NSViewController {
 
     static func transferBatch(_ urls: [URL], to target: URL, move: Bool,
                               isCancelled: (() -> Bool)? = nil,
-                              progress: ((Int, String) -> Void)? = nil) -> TransferResult {
+                              progress: ((Int, String) -> Void)? = nil,
+                              include: ((URL) -> Bool)? = nil) -> TransferResult {
         let fm = FileManager.default
         let urlSet = Set(urls)
         var groups: [(base: String, main: URL, files: [URL])] = []
@@ -4693,8 +4685,9 @@ final class ViewerViewController: NSViewController {
             let base = u.deletingPathExtension().lastPathComponent
             var files = [u]
             let side = Rating.sidecarURL(for: u)
-            if fm.fileExists(atPath: side.path) { files.append(side) }
-            for f in companions(of: u) where !files.contains(f) { files.append(f) }
+            if fm.fileExists(atPath: side.path), include?(side) ?? true { files.append(side) }
+            // include：只导出部分文件类型时，同名的 .xmp 和附属文件要不要跟着走
+            for f in companions(of: u) where !files.contains(f) && (include?(f) ?? true) { files.append(f) }
             if let gi = groupIndex[base] {
                 for f in files where !groups[gi].files.contains(f) { groups[gi].files.append(f) }
                 // 同名的照片和视频在一组时按视频的规则给附属文件起名
@@ -4752,7 +4745,7 @@ final class ViewerViewController: NSViewController {
     func removeTransferred(_ done: Set<URL>) {
         guard !done.isEmpty else { return }
         for u in done { loader.evict(url: u) }
-        folder.remove(urls: done)
+        folder.removeTransferred(done)
         prefetchedURLs.removeAll()
         filmstrip.collectionView.reloadData()
         if folder.count > 0 {
@@ -4770,7 +4763,13 @@ final class ViewerViewController: NSViewController {
         updateMarkedOnlyPill()
     }
 
-    private func runFolderExport(_ urls: [URL], to target: URL, from source: URL, move: Bool) {
+    private func runFolderExport(_ allURLs: [URL], to target: URL, from source: URL, move: Bool, choice: ExportFileChoice) {
+        let plan = ExportFiles.plan(allURLs, choice)
+        let urls = plan.files
+        guard !urls.isEmpty else {
+            flash(L10n.t("exp.files.none", "没有可导出的文件，请至少勾选一种格式"), seconds: 3)
+            return
+        }
         guard target.cleanFileURL.path != source.cleanFileURL.path else {
             flash(L10n.t("msg.exportSameFolder", "目标就是当前文件夹，换一个文件夹"), seconds: 3)
             return
@@ -4784,7 +4783,7 @@ final class ViewerViewController: NSViewController {
             skipDoneAlert: isDebug,
             setProcessing: { [weak self] in self?.isProcessing = $0 },
             work: { isCancelled, report in
-                Self.transferBatch(urls, to: target, move: move, isCancelled: isCancelled, progress: report)
+                Self.transferBatch(urls, to: target, move: move, isCancelled: isCancelled, progress: report, include: plan.include)
             },
             finish: { [weak self] r, sheetShown in
                 let folderName = target.lastPathComponent
@@ -4793,6 +4792,7 @@ final class ViewerViewController: NSViewController {
                                : L10n.f("msg.exportedCopy", "已复制 %1$d 张到「%2$@」", photoCount, folderName)
                 msg = Trash.appendingTypes(msg, files: r.files, photoCount: photoCount)
                 if r.failed > 0 { msg += " · " + L10n.f("msg.batchFailed", "%d 个文件没能处理", r.failed) }
+                if plan.skipped > 0 { msg += " · " + L10n.f("exp.files.skippedSummary", "跳过 %d 张（没有选中的文件类型）", plan.skipped) }
                 if let self {
                     if move { self.removeTransferred(r.done) }
                     if !sheetShown || isDebug || BatchExportUI.debugSkipDoneAlert {

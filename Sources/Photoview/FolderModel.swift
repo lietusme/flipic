@@ -299,6 +299,16 @@ final class FolderModel {
         return map
     }
 
+    /// 合并显示时如果只移走可见的那张，留下的同名搭档需要重新显示。
+    func removeTransferred(_ urls: Set<URL>) {
+        guard !hidden.isEmpty else { remove(urls: urls); return }
+        let stems = Set(urls.subtracting(hidden).map { $0.deletingPathExtension().path.lowercased() })
+        remove(urls: urls)
+        guard !stems.isEmpty, !hidden.isEmpty else { return }
+        let remaining = hidden.filter { !stems.contains($0.deletingPathExtension().path.lowercased()) }
+        if remaining.count != hidden.count { setHidden(remaining) }
+    }
+
     /// 移动走的文件从列表里拿掉；当前这张被拿掉时停在原位置的下一张
     func remove(urls: Set<URL>) {
         let cur = current?.url
