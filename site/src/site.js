@@ -88,7 +88,7 @@
 
 // 记住语言选择：点页头的语言切换链接时写一年 cookie，首页就不再按浏览器语言自动跳
 (() => {
-  const VALID = new Set(['zh', 'en', 'ja', 'zh-hant', 'ko', 'de']);
+  const VALID = new Set(['zh', 'en', 'ja', 'zh-hant', 'ko', 'de', 'fr', 'es']);
   document.addEventListener('click', e => {
     const link = e.target.closest('a.lang');
     if (link) {

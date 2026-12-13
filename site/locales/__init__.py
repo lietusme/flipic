@@ -1,4 +1,4 @@
-"""Localized site content packs for ja, zh-hant, ko, de."""
+"""Localized site content packs for ja, zh-hant, ko, de, fr, es."""
 from importlib import import_module
 
 EXTRA_LOCALE_MODULES = [
@@ -6,6 +6,8 @@ EXTRA_LOCALE_MODULES = [
     ("zh-hant", "locales.zh_hant"),
     ("ko", "locales.ko"),
     ("de", "locales.de"),
+    ("fr", "locales.fr"),
+    ("es", "locales.es"),
 ]
 
 

@@ -50,8 +50,8 @@ GITHUB_ICON = ('<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
                '3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>')
 
 # 多语种元信息与对等页面组（严格互指 hreflang）
-LOCALE_ORDER = ("zh", "zh-hant", "en", "ja", "ko", "de")
-EXTRA_LOCALES = ("ja", "zh-hant", "ko", "de")
+LOCALE_ORDER = ("zh", "zh-hant", "en", "ja", "ko", "de", "fr", "es")
+EXTRA_LOCALES = ("ja", "zh-hant", "ko", "de", "fr", "es")
 LOCALE_META = {
     "zh":      {"bcp47": "zh-CN",   "og": "zh_CN", "label": "简体中文", "home": "/"},
     "zh-hant": {"bcp47": "zh-Hant", "og": "zh_TW", "label": "繁體中文", "home": "/zh-hant/"},
@@ -59,6 +59,8 @@ LOCALE_META = {
     "ja":      {"bcp47": "ja",      "og": "ja_JP", "label": "日本語",   "home": "/ja/"},
     "ko":      {"bcp47": "ko",      "og": "ko_KR", "label": "한국어",   "home": "/ko/"},
     "de":      {"bcp47": "de",      "og": "de_DE", "label": "Deutsch",  "home": "/de/"},
+    "fr":      {"bcp47": "fr",      "og": "fr_FR", "label": "Français", "home": "/fr/"},
+    "es":      {"bcp47": "es",      "og": "es_ES", "label": "Español",  "home": "/es/"},
 }
 MULTI_LOCALE_EN_PATHS = {
     "/en/",
@@ -110,10 +112,11 @@ PAIRS = {
 APP_STORE_URL = "https://apps.apple.com/app/id6829623097"
 APP_STORE_REVIEW_URL = APP_STORE_URL + "?action=write-review"
 PRO_BUY_URL = "https://buy.stripe.com/9B66oI6Rg3uocmU2BAcbC02"
-PRO_PRICE = {"zh": "¥68", "en": "$12.99", "ja": "$12.99", "zh-hant": "$12.99", "ko": "$12.99", "de": "$12.99"}
+PRO_PRICE = {"zh": "¥68", "en": "$12.99", "ja": "$12.99", "zh-hant": "$12.99", "ko": "$12.99", "de": "$12.99", "fr": "$12.99", "es": "$12.99"}
 PRO_VALUE = {
     "zh": (68, "CNY"), "en": (12.99, "USD"), "ja": (12.99, "USD"),
     "zh-hant": (12.99, "USD"), "ko": (12.99, "USD"), "de": (12.99, "USD"),
+    "fr": (12.99, "USD"), "es": (12.99, "USD"),
 }   # GA4 begin_checkout 的金额
 # GA4（媒体资源 flipic.app）。欧洲经济区、英国、瑞士默认不写统计 cookie（Consent Mode 无 cookie 请求），其他地区照常统计；
 # 广告相关一律关闭。埋点在 src/site.js，付款成功页的 purchase 在 pay.flipic.app 的 worker 里
@@ -3322,7 +3325,7 @@ def main():
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
 
     WM_LLMS = ("- Export watermark (free): text or picture, tiled or single position, adjustable size, opacity, color and angle, plus {index} sequence number; used in Export, Batch Convert and export presets; originals are never changed; videos and animated images are skipped.\n" if SHOW_WATERMARK else "")
-    guide_lines = "\n".join(f"- [{g['title']}]({BASE}{g['path']}): {g['desc']}" for lang in ("en", "zh", "ja", "zh-hant", "ko", "de") for g in GUIDES[lang])
+    guide_lines = "\n".join(f"- [{g['title']}]({BASE}{g['path']}): {g['desc']}" for lang in ("en", "zh", "ja", "zh-hant", "ko", "de", "fr", "es") for g in GUIDES[lang])
     intl_home_lines = "\n".join(
         f"- [Flipic Lens ({LOCALE_META[c]['label']})]({BASE}{LOCALE_META[c]['home']}) · [Pro]({BASE}/{c}/pro/) · [Compare]({BASE}/{c}/compare/)"
         for c in EXTRA_LOCALES

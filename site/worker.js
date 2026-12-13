@@ -21,6 +21,8 @@ const LOCALE_HOMES = {
   "zh-hant": "/zh-hant/",
   ko: "/ko/",
   de: "/de/",
+  fr: "/fr/",
+  es: "/es/",
 };
 const VALID_WAITLIST_LANGS = new Set(Object.keys(LOCALE_HOMES));
 
@@ -43,6 +45,8 @@ function matchAcceptLocale(tags) {
     if (base === "ja") return "ja";
     if (base === "ko") return "ko";
     if (base === "de") return "de";
+    if (base === "fr") return "fr";
+    if (base === "es") return "es";
     if (base === "en") return "en";
   }
   return tags.length ? "en" : "zh";
