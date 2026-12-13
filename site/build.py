@@ -10,7 +10,7 @@ REPO = ROOT.parent
 DOCS = REPO / "docs"
 OUT = ROOT / "public"
 BASE = "https://flipic.app"
-UPDATED = "2026-11-29"
+UPDATED = "2026-12-13"
 # 水印功能 1.0.43 发布后改成 True；False 时站点里不出现任何水印文字和图片
 SHOW_WATERMARK = True
 # Windows 版候补名单：首页的留邮箱区块、首屏的「用 Windows？」链接、隐私政策里的说明。False 时三处都不生成（Worker 的 /api/waitlist 不受影响）
@@ -74,6 +74,8 @@ PAIRS = {
     "/guides/exif-batch-rename-photos-mac/": "/en/guides/exif-batch-rename-photos-mac/",
     "/guides/cube-lut-preview-photos-mac/": "/en/guides/cube-lut-preview-photos-mac/",
     "/guides/fix-wrong-image-extension-mac/": "/en/guides/fix-wrong-image-extension-mac/",
+    "/guides/mac-large-photo-folder-exfat-compare/": "/en/guides/cull-large-photo-folders-exfat-mac/",
+    "/guides/mac-raw-jpg-culling-export-compare/": "/en/guides/multi-camera-raw-jpg-culling-export-mac/",
     "/changelog/": "/en/changelog/",
 }
 
@@ -982,8 +984,8 @@ guide("en", "/en/guides/photo-mechanic-alternative-mac/", "Photo Mechanic altern
 <p>For culling, the useful keys are all there. Press <kbd>0</kbd> to zoom to 100% at the pointer and check focus. Press <kbd>1</kbd> to <kbd>5</kbd> to rate, <kbd>P</kbd> to mark keepers. Press <kbd>C</kbd> for two photos side by side or <kbd>⇧C</kbd> for four, with zoom and pan synced. Cleanup Mode groups similar bursts, exact duplicates, closed eyes and blurry shots on your Mac before you decide what to delete. Viewing, ratings, marks, side-by-side comparison and Cleanup Mode are free.</p>
 <figure>{shot('filmstrip.webp', 'Flipic Lens thumbnail strip and arrow-key paging')}<figcaption>Flipic Lens: open one photo, then page through the folder.</figcaption></figure>
 <h2>Where the two differ</h2>
-<p>Photo Mechanic is stronger when the job includes ingest automation, detailed metadata, keywording and delivery. Flipic Lens is stronger when you want to open a folder quickly and judge one photo at a time without a catalog. It shows the IPTC headline and caption stored in a file and can translate the caption, but it does not edit metadata. Flipic Lens is also Mac-only, MIT-licensed and an 8 MB download; it needs macOS 13 or later.</p>
-<p>Photo Mechanic is not the only heavier option, and Flipic Lens is not trying to replace it. If you already use Photo Mechanic for the parts of the workflow that matter to you, keep it. Use Flipic Lens when you just want to look at the pictures and pick.</p>
+<p>Photo Mechanic is stronger when the job includes ingest automation, detailed metadata, keywording and delivery. Flipic Lens is stronger when you want to open a folder quickly—even 50,000–170,000 photos on an exFAT external drive—and judge one frame at a time without a catalog. Starting in 1.0.83–1.0.86, Flipic Lens also adds per-format selective RAW/JPG export (pick CR3, ARW or JPG individually with optional <code>.xmp</code> sidecars), a live batch export progress bar with Cancel, Workbench file-type and date-range (<kbd>⇧D</kbd>) filters, 6–9 color tags including the numeric keypad, chronological <kbd>⌘Z</kbd> Undo / <kbd>⇧⌘Z</kbd> Redo, and an optional setting to stop repeated star keys from clearing a rating. It shows the IPTC headline and caption stored in a file and can translate the caption, but it does not edit metadata. Flipic Lens is Mac-only, MIT-licensed and about {SIZE}; it needs macOS 13 or later.</p>
+<p>Photo Mechanic is not the only heavier option, and Flipic Lens is not trying to replace it. If you already use Photo Mechanic for card ingest, IPTC stationery and FTP delivery, keep it. Use Flipic Lens when you want a fast, free, catalog-free cull on Mac—see our deeper comparisons for <a href="/en/guides/cull-large-photo-folders-exfat-mac/">100,000+ photos on exFAT drives</a> and <a href="/en/guides/multi-camera-raw-jpg-culling-export-mac/">multi-camera RAW+JPG selective export</a>.</p>
 <h2>Can you use both?</h2>
 <p>Yes. You can keep a full workflow app for ingest and metadata, then open the folder in a lighter viewer for a quick pass. Flipic Lens does not import, copy or catalog your files, and opening a folder does not move anything. Unless you rotate or crop a photo, the only photo data it writes is the rating you set, as standard XMP; marks are stored as Finder tags. Other apps can read the ratings. If you later decide you need the wider workflow, you can go back without a migration.</p>
 <p>For the broader field, see <a href="/en/guides/open-source-image-viewers-mac/">open-source image viewers for Mac</a>. For a culling routine that starts with rejects, see <a href="/en/guides/cull-photos-on-mac/">how to cull hundreds of event photos on a Mac</a>. The full comparison is at <a href="/en/compare/">Mac photo viewers and culling tools compared</a>.</p>""",
@@ -994,7 +996,7 @@ guide("en", "/en/guides/photo-mechanic-alternative-mac/", "Photo Mechanic altern
            'Yes, free and open source (MIT). An optional paid Pro adds batch tools; viewing, ratings, marks, side-by-side comparison and Cleanup Mode are free.'),
           ('Does Flipic Lens import or catalog photos?',
            'No. It reads the folder you open and does not build a library or copy the files.'),
-      ], title_suffix=False, updated="2026-11-14", published="2026-11-07")
+      ], title_suffix=False, updated="2026-12-13", published="2026-11-07")
 
 guide("en", "/en/guides/view-raw-files-mac/", "How to quickly view RAW files on a Mac",
       "View RAW files on Mac",
@@ -1066,9 +1068,9 @@ guide("en", "/en/guides/adobe-bridge-alternative-mac/", "Adobe Bridge vs Flipic 
 <ul><li><strong>Metadata and asset management.</strong> Bridge edits metadata, adds keywords, labels and ratings, and finds files with filters, collections and metadata search.</li><li><strong>Adobe Camera Raw.</strong> Bridge opens RAW files in Camera Raw and sits next to Photoshop and the rest of Creative Cloud.</li><li><strong>Batch work.</strong> Batch rename and batch export, plus PDF contact sheets and publishing to Adobe Stock or Portfolio.</li></ul>
 <h2>Where Flipic Lens fits</h2>
 <ul><li><strong>No import step.</strong> Open the folder, double-click a photo and press the arrow keys. There is no catalog to create or maintain.</li><li><strong>Focus and comparison.</strong> Press 0 to zoom to 100% at the pointer; press C for two photos or Shift-C for four, with zoom and pan synced.</li><li><strong>Ratings and marks in the file.</strong> 1 to 5 stars are written as standard XMP, with a same-name .xmp sidecar for proprietary RAW. P marks are Finder tags.</li></ul>
-<p><strong>Cleanup Mode.</strong> Free on-device grouping of similar bursts, duplicates, closed eyes and blurry shots. Nothing is deleted until you choose Move to Trash.<br><strong>Small and local.</strong> An 8 MB MIT-licensed Mac app that keeps photos on your Mac. Pro is a one-time purchase with a 7-day trial; the Workbench adds a project grid.</p>
+<p><strong>Cleanup Mode.</strong> Free on-device grouping of similar bursts, duplicates, closed eyes and blurry shots. Nothing is deleted until you choose Move to Trash.<br><strong>Small, local &amp; large-drive ready.</strong> About {SIZE}, MIT-licensed on Mac; opens 50,000-photo exFAT folders in under a second and 170,000-photo Workbench folders in ~2 s, with per-format RAW/JPG selective export, live export progress + Cancel, and chronological <kbd>⌘Z</kbd> Undo / <kbd>⇧⌘Z</kbd> Redo. Pro is a one-time purchase with a 7-day trial adding the Workbench project grid and file-type filters.</p>
 <h2>Using them together</h2>
-<p>Use Bridge when the job is metadata, keywords, Adobe Camera Raw or batch delivery. Use Flipic Lens when you want to open the same folder and cull without importing. Flipic Lens writes standard XMP ratings, so the ratings can travel with the files; Bridge remains the place for the heavier metadata work.</p>
+<p>Use Bridge when the job is metadata, keywords, Adobe Camera Raw or batch delivery. Use Flipic Lens when you want to open the same folder—especially on a large external drive—and cull without importing. Flipic Lens writes standard XMP ratings and color labels, and re-reads stars edited in Bridge automatically. See also <a href="/en/guides/cull-large-photo-folders-exfat-mac/">100,000+ photos on exFAT drives compared</a> and <a href="/en/guides/multi-camera-raw-jpg-culling-export-mac/">multi-camera RAW+JPG selective export</a>.</p>
 <p>See the full comparison at <a href="/en/compare/">Mac photo viewers and culling tools compared</a>.</p>""",
       faq=[
           ('Is Adobe Bridge free?',
@@ -1076,10 +1078,10 @@ guide("en", "/en/guides/adobe-bridge-alternative-mac/", "Adobe Bridge vs Flipic 
           ('Do I need Photoshop to use Bridge?',
            'No. Bridge is a standalone file browser and asset manager; it integrates with Adobe apps when you use them.'),
           ('Can both Bridge and Flipic Lens rate photos?',
-           'Yes. Both can apply star ratings; Flipic Lens writes them as standard XMP so other apps can read them.'),
+           'Yes. Both can apply star ratings and color labels; Flipic Lens writes standard XMP and automatically picks up star changes made in Bridge.'),
           ('Which should I use for culling?',
-           'Use Bridge if metadata, keywords and Adobe batch work are part of the same pass. Use Flipic Lens if you want a simple folder view, arrow-key paging and a first cull without a catalog.'),
-      ], title_suffix=False, updated="2026-11-08", published="2026-11-08")
+           'Use Bridge if metadata, keywords and Adobe batch work are part of the same pass. Use Flipic Lens if you want a fast folder view, arrow-key paging, exFAT external-drive speed and a first cull without a catalog.'),
+      ], title_suffix=False, updated="2026-12-13", published="2026-11-08")
 
 guide("en", "/en/guides/fastrawviewer-alternative-mac/", "FastRawViewer vs Flipic Lens: which RAW tool fits?",
       "FastRawViewer vs Flipic Lens",
@@ -1091,9 +1093,9 @@ guide("en", "/en/guides/fastrawviewer-alternative-mac/", "FastRawViewer vs Flipi
 <ul><li><strong>Sensor-level RAW data, not an embedded preview.</strong> It renders the RAW directly and computes a true RAW-data histogram and statistics before tone mapping.</li><li><strong>Exposure recovery tools.</strong> Shadow Boost, per-channel view and exposure compensation help you judge how many stops a RAW converter can still pull back.</li><li><strong>Cross-platform RAW+JPEG workflow.</strong> Runs on both macOS and Windows without a catalog.</li></ul>
 <h2>Where Flipic Lens fits</h2>
 <ul><li><strong>Simple paging &amp; everyday inspection.</strong> Double-click one photo and use the arrow keys; press <kbd>H</kbd> for RGB histogram, <kbd>J</kbd> for clipping, <kbd>K</kbd> for focus peaking, <kbd>A</kbd> for camera AF point, and <kbd>0</kbd> to zoom to 100% at the pointer.</li><li><strong>Synced comparison &amp; external drive cache.</strong> C and Shift-C compare two or four frames with synced zoom and pan; external hard drive previews cache to your Mac’s internal SSD.</li><li><strong>Ratings &amp; color labels in standard XMP.</strong> 1 to 5 stars and color labels write standard XMP (sidecar for proprietary RAW); P marks are Finder tags.</li></ul>
-<p><strong>Cleanup Mode.</strong> Free on-device grouping of bursts, duplicates, closed eyes and blur, with you deciding what to delete.<br><strong>Small and local.</strong> About 8.4 MB, MIT-licensed on Mac; Pro is a one-time purchase with a 7-day trial adding the Workbench grid, custom .cube 3D LUTs and client filename list matching.</p>
+<p><strong>Cleanup Mode.</strong> Free on-device grouping of bursts, duplicates, closed eyes and blur, with you deciding what to delete.<br><strong>Small, local &amp; multi-camera ready.</strong> About {SIZE}, MIT-licensed on Mac; includes selective per-format RAW/JPG export (CR3, ARW, JPG + optional <code>.xmp</code>), live export progress bar with Cancel, 6–9 numpad color labels, chronological <kbd>⌘Z</kbd> Undo / <kbd>⇧⌘Z</kbd> Redo, and 50,000-photo exFAT speed (&lt;1 s). Pro is a one-time purchase with a 7-day trial adding the Workbench grid, file-type filters, custom .cube 3D LUTs and client filename list matching.</p>
 <h2>Using them together</h2>
-<p>Open a shoot in FastRawViewer when you need a true pre-demosaic RAW histogram to check whether clipped highlights can still be recovered. Use Flipic Lens for the broader culling pass: page, check focus, rate, color-label and let Cleanup Mode group the obvious rejects. Both write standard XMP, so pick one app for the rating pass to keep sidecars predictable.</p>
+<p>Open a shoot in FastRawViewer when you need a true pre-demosaic RAW histogram to check whether clipped highlights can still be recovered. Use Flipic Lens for the broader culling pass: page, check focus, rate, color-label, filter by camera RAW format and export keepers with a progress bar. See <a href="/en/guides/multi-camera-raw-jpg-culling-export-mac/">multi-camera RAW+JPG culling &amp; selective export compared</a>.</p>
 <p>See the full comparison at <a href="/en/compare/">Mac photo viewers and culling tools compared</a>.</p>""",
       faq=[
           ('Is FastRawViewer free?',
@@ -1101,10 +1103,10 @@ guide("en", "/en/guides/fastrawviewer-alternative-mac/", "FastRawViewer vs Flipi
           ('How is Flipic Lens’s histogram different from FastRawViewer’s?',
            'FastRawViewer computes a sensor-level RAW-data histogram before tone mapping so you can judge true highlight recovery headroom. Flipic Lens computes a fast display-referred RGB & luma histogram (H) plus clipping zebras (J), focus peaking (K) and camera AF point (A) on the rendered image.'),
           ('Can I use FastRawViewer and Flipic Lens together?',
-           'Yes. Use FastRawViewer for RAW-data exposure checks and Flipic Lens for paging, ratings, marks and Cleanup Mode.'),
+           'Yes. Use FastRawViewer for RAW-data exposure checks and Flipic Lens for paging, ratings, marks, selective RAW/JPG export and Cleanup Mode.'),
           ('Do both write XMP ratings and labels?',
            'Yes. Both write standard XMP ratings and color labels, using same-name .xmp sidecars for proprietary RAW.'),
-      ], title_suffix=False, updated="2026-11-22", published="2026-11-08")
+      ], title_suffix=False, updated="2026-12-13", published="2026-11-08")
 
 guide("en", "/en/guides/xnview-mp-alternative-mac/", "XnView MP vs Flipic Lens: which viewer fits?",
       "XnView MP vs Flipic Lens",
@@ -1117,7 +1119,7 @@ guide("en", "/en/guides/xnview-mp-alternative-mac/", "XnView MP vs Flipic Lens: 
 <p><strong>Image Compare.</strong> Compare up to four images in one view.</p>
 <h2>Where Flipic Lens fits</h2>
 <ul><li><strong>No catalog to manage.</strong> Open the folder and start paging; no import and no library.</li><li><strong>Focus and comparison.</strong> 0 zooms to 100% at the pointer; C and Shift-C compare two or four photos with synced zoom and pan.</li><li><strong>Ratings in standard XMP.</strong> 1 to 5 stars, with a same-name .xmp sidecar for proprietary RAW; P marks are Finder tags.</li></ul>
-<p><strong>Cleanup Mode.</strong> Free on-device grouping of similar bursts, duplicates, closed eyes and blur, with you deciding what goes.<br><strong>Small, free and local.</strong> An 8 MB MIT-licensed Mac app. Pro is a one-time purchase with a 7-day trial and adds the Workbench grid.</p>
+<p><strong>Cleanup Mode.</strong> Free on-device grouping of similar bursts, duplicates, closed eyes and blur, with you deciding what goes.<br><strong>Small, free and local.</strong> About {SIZE}, MIT-licensed on Mac. Pro is a one-time purchase with a 7-day trial and adds the Workbench grid.</p>
 <h2>Using them together</h2>
 <p>Use XnView MP for format conversion, batch rename, catalog searches and cross-platform work. Use Flipic Lens when you want to sit in one folder and cull. Both can write XMP ratings, so choose one app for the rating pass if you want to keep the sidecars simple.</p>
 <p>See the full comparison at <a href="/en/compare/">Mac photo viewers and culling tools compared</a>.</p>""",
@@ -1142,7 +1144,7 @@ guide("en", "/en/guides/apolloone-alternative/", "ApolloOne vs Flipic Lens: two 
 <ul><li><strong>Metadata and keywords.</strong> Full EXIF and IPTC editing, hierarchical keywords and code replacements written as XMP.</li><li><strong>More viewing tools.</strong> Tabs and windows, split-view comparison, HDR display and export, video playback and non-destructive Quick Edit.</li><li><strong>Burst organization.</strong> Stacks and Auto-Stack collapse a burst into one thumbnail, while Focus Score helps compare sharpness.</li></ul>
 <p><strong>Batch work.</strong> Batch rename and conversion are built in.</p>
 <h2>Where Flipic Lens fits</h2>
-<ul><li><strong>Simple and open source.</strong> An 8 MB MIT-licensed Mac app with no import and no catalog.</li><li><strong>Culling without setup.</strong> Double-click a photo, arrow through the folder, press 0 to check focus, C or Shift-C to compare, 1 to 5 to rate and P to mark.</li><li><strong>Ratings and marks in standard places.</strong> Stars are standard XMP with a same-name .xmp sidecar for proprietary RAW; P marks are Finder tags.</li></ul>
+<ul><li><strong>Simple and open source.</strong> About {SIZE}, MIT-licensed on Mac with no import and no catalog.</li><li><strong>Culling without setup.</strong> Double-click a photo, arrow through the folder, press 0 to check focus, C or Shift-C to compare, 1 to 5 to rate and P to mark.</li><li><strong>Ratings and marks in standard places.</strong> Stars are standard XMP with a same-name .xmp sidecar for proprietary RAW; P marks are Finder tags.</li></ul>
 <p><strong>Cleanup Mode.</strong> Free on-device grouping of bursts, duplicates, closed eyes and blur, with you deciding what to delete.<br><strong>Pro when needed.</strong> The Workbench adds a project grid, zoom to the eyes, content and text search, and more, as a one-time purchase with a 7-day trial.</p>
 <h2>Using them together</h2>
 <p>Use ApolloOne when you need IPTC editing, keywords, HDR or a quick non-destructive edit. Use Flipic Lens when the job is to open a folder and make a first selection. Flipic Lens shows the IPTC caption stored in a file and can crop and straighten, but it does not edit metadata or adjust color. Both write ratings as XMP, so decide which app owns the rating pass if keeping sidecars tidy matters to you.</p>
@@ -1169,20 +1171,20 @@ guide("en", "/en/guides/cull-before-lightroom/", "Cull before Lightroom: why add
 <p><strong>Compare and survey.</strong> Compare view for two photos and Survey view for a larger set.</p>
 <h2>Where Flipic Lens fits before Lightroom</h2>
 <ul><li><strong>No import for the rejects.</strong> Open the folder and page with the arrow keys; there is no catalog entry to remove later.</li><li><strong>Focus and compare.</strong> 0 zooms to 100% at the pointer; C and Shift-C compare two or four frames with synced zoom and pan.</li><li><strong>Ratings that Lightroom can read.</strong> 1 to 5 stars are standard XMP, with a same-name .xmp sidecar for proprietary RAW. Lightroom Classic reads XMP metadata and sidecars.</li></ul>
-<p><strong>Cleanup Mode.</strong> Free on-device grouping of bursts, duplicates, closed eyes and blur; nothing is deleted until you choose Move to Trash.<br><strong>Pro if you need a project grid.</strong> The Workbench adds a grid per shoot and other pro tools, as a one-time purchase with a 7-day trial.</p>
+<p><strong>Cleanup Mode &amp; large-drive speed.</strong> Free on-device grouping of bursts, duplicates, closed eyes and blur (very large folders ask before scanning so you can inspect just the filtered subset); opens 50,000-photo exFAT folders in under a second and 170,000-photo Workbench folders in ~2 s.<br><strong>Pro if you need a project grid.</strong> The Workbench adds a per-shoot grid, file-type + rating filters, remembered star counts (auto-refreshing changes made in Lightroom), per-format RAW/JPG selective export, and 6–9 color labels, as a one-time purchase with a 7-day trial.</p>
 <h2>A simple cull-first flow</h2>
-<p>Copy the card to a folder. Open it in Flipic Lens, page through, check focus, rate and mark. Use Cleanup Mode for the obvious rejects if the shoot is large. Then import only the marked or rated photos into Lightroom Classic. The XMP ratings and sidecars travel with the files, so Lightroom sees the stars when it imports.</p>
+<p>Copy the card to a folder (internal or external exFAT drive). Open it in Flipic Lens, filter by date range (<kbd>⇧D</kbd>) or camera format if needed, check focus, rate (with chronological <kbd>⌘Z</kbd> Undo and optional repeat-key protection), and color-label. Export just the keepers—RAW only, JPG only or both with <code>.xmp</code>—with a live progress bar, then import only those keepers into Lightroom Classic. See also <a href="/en/guides/cull-large-photo-folders-exfat-mac/">100,000+ photos on exFAT drives compared</a> and <a href="/en/guides/multi-camera-raw-jpg-culling-export-mac/">multi-camera RAW+JPG selective export</a>.</p>
 <p>See the full comparison at <a href="/en/compare/">Mac photo viewers and culling tools compared</a>.</p>""",
       faq=[
           ('Do I have to import every photo into Lightroom before culling?',
-           'No. You can cull in Flipic Lens first and import only the keepers into Lightroom Classic.'),
+           'No. You can cull in Flipic Lens first—even on a 100,000-photo exFAT drive—and export or import only the keepers into Lightroom Classic.'),
           ('Will Lightroom Classic read Flipic Lens ratings?',
-           'Yes. Flipic Lens writes star ratings as standard XMP, and Lightroom Classic reads XMP metadata and same-name sidecar files.'),
+           'Yes. Flipic Lens writes star ratings and color labels as standard XMP, and Lightroom Classic reads XMP metadata and same-name sidecar files. Re-rating in Lightroom is also picked up automatically by Flipic Lens.'),
           ('Does this work for JPEG and HEIC too?',
            'Yes. Flipic Lens writes ratings into JPEG, HEIC and TIFF metadata, and uses a sidecar for proprietary RAW.'),
           ('Can I still edit the keepers in Lightroom?',
            'Yes. Import the keepers, or set Lightroom as the editor in Flipic Lens and press Cmd-E on the current photo.'),
-      ], title_suffix=False, updated="2026-11-08", published="2026-11-08")
+      ], title_suffix=False, updated="2026-12-13", published="2026-11-08")
 
 guide("zh", "/guides/adobe-bridge-mac/", "Bridge 和 Flipic Lens 怎么选",
       "Bridge 和 Flipic Lens 怎么选",
@@ -1194,9 +1196,9 @@ guide("zh", "/guides/adobe-bridge-mac/", "Bridge 和 Flipic Lens 怎么选",
 <ul><li><strong>元数据和素材管理。</strong> 改元数据、加关键词、标签和星级，用筛选、收藏夹和元数据搜索找文件。</li><li><strong>Adobe Camera Raw。</strong> 从 Bridge 把 RAW 交给 Camera Raw，和 Photoshop、Creative Cloud 连在一起。</li><li><strong>批处理。</strong> 批量重命名、批量导出、PDF 联系表，也能发 Adobe Stock 或 Portfolio。</li></ul>
 <h2>Flipic Lens 更适合的地方</h2>
 <ul><li><strong>不用导入。</strong> 打开文件夹，双击一张，方向键就翻；没有图库要建，也没有导入步骤。</li><li><strong>看焦点和并排比较。</strong> 按 0 在鼠标处放大到 100%；按 C 两张、⇧C 四张，缩放和拖动同步。</li><li><strong>星级和标记落在文件里。</strong> 1 到 5 星写标准 XMP，专有 RAW 写同名 .xmp；P 标记是访达标签。</li></ul>
-<p><strong>清理模式。</strong> 免费，在本机分相似连拍、重复、闭眼和模糊；你按「移到废纸篓」之前不会删。<br><strong>小、免费、不用账号。</strong> 约 8 MB，MIT 开源。Pro 一次买断，下载后可以先试用 7 天，工作台多一个项目宫格。</p>
+<p><strong>清理模式与大盘提速。</strong> 免费，在本机分相似连拍、重复、闭眼和模糊（大文件夹先问再查）；exFAT 外接盘 5 万张不到 1 秒出图，17 万张工作台约 2 秒打开，并支持按格式勾选 RAW/JPG 导出、实时进度条取消与时间线 <kbd>⌘Z</kbd> 撤销。<br><strong>小、免费、不用账号。</strong> 约 {SIZE}，MIT 开源。Pro 一次买断，下载后可以先试用 7 天，工作台多项目宫格、文件类型筛选与记住星级计数。</p>
 <h2>一起用</h2>
-<p>要写关键词、改元数据、跑 Camera Raw 或做批量交付，用 Bridge。要在同一个文件夹里先挑一遍，用 Flipic Lens。Flipic Lens 写的是标准 XMP 星级，文件带得走；更重的元数据工作还是回 Bridge 做。</p>
+<p>要写关键词、改元数据、跑 Camera Raw 或做批量交付，用 Bridge。要在同一个文件夹（尤其是外接硬盘大文件夹）里先挑一遍，用 Flipic Lens。Flipic Lens 写的是标准 XMP 星级和颜色标签，在 Bridge 里改过的星级也会自动重新读取。延伸对比见 <a href="/guides/mac-large-photo-folder-exfat-compare/">Mac 外接硬盘十几万张照片挑片软件对比</a> 与 <a href="/guides/mac-raw-jpg-culling-export-compare/">多机位 RAW+JPG 挑片与分格式导出对比</a>。</p>
 <p>完整对比见 <a href="/compare/">Mac 看图与挑片软件对比</a>。</p>""",
       faq=[
           ('Adobe Bridge 免费吗？',
@@ -1204,10 +1206,10 @@ guide("zh", "/guides/adobe-bridge-mac/", "Bridge 和 Flipic Lens 怎么选",
           ('用 Bridge 一定要装 Photoshop 吗？',
            '不用。Bridge 本身是独立的文件浏览器和素材管理工具，装了 Adobe 应用时会和它们配合。'),
           ('Bridge 和 Flipic Lens 都能打星吗？',
-           '都能。Flipic Lens 把星级写成标准 XMP，其他软件可以读。'),
+           '都能。Flipic Lens 把星级和颜色标签写成标准 XMP，且在 Bridge 里改过的星级重开后会自动同步。'),
           ('挑片用哪个？',
-           '要同时改元数据、关键词、跑 Adobe 批处理，用 Bridge；只想打开文件夹翻一遍、看焦点、打星，用 Flipic Lens。'),
-      ], title_suffix=False, updated="2026-11-08", published="2026-11-08")
+           '要同时改元数据、关键词、跑 Adobe 批处理，用 Bridge；想在外接盘或大文件夹里快速翻一遍、看焦点、打星并按格式导出，用 Flipic Lens。'),
+      ], title_suffix=False, updated="2026-12-13", published="2026-11-08")
 
 guide("zh", "/guides/photo-mechanic-mac/", "Photo Mechanic 的 Mac 替代",
       "Photo Mechanic 的 Mac 替代",
@@ -1220,20 +1222,20 @@ guide("zh", "/guides/photo-mechanic-mac/", "Photo Mechanic 的 Mac 替代",
 <p><strong>Plus 版的图库。</strong> 需要跨硬盘管理大量照片时，Plus 版多了图像数据库。</p>
 <h2>Flipic Lens 更适合的地方</h2>
 <ul><li><strong>打开就能挑。</strong> 不导入，不建图库，双击一张就按方向键翻。</li><li><strong>看焦点和比较。</strong> 按 0 在鼠标处放大到 100%；C 两张、⇧C 四张，缩放同步。</li><li><strong>星级和标记。</strong> 1 到 5 星写标准 XMP，专有 RAW 写同名 .xmp；P 标记存成访达标签。</li></ul>
-<p><strong>清理模式。</strong> 免费，在本机分连拍、重复、闭眼和模糊，删哪些还是你决定。<br><strong>小、免费、不用账号。</strong> 约 8 MB，MIT 开源。Pro 一次买断，带 7 天试用，工作台有项目宫格。</p>
+<p><strong>清理模式与最新挑片能力（1.0.83–1.0.86）。</strong> 免费在本机分连拍、重复、闭眼和模糊；支持 exFAT 外接盘 5 万张不到 1 秒出图、工作台 17 万张约 2 秒打开、多机位按 CR3/ARW/JPG 格式勾选导出（可选带 <code>.xmp</code>）与实时进度条取消、<kbd>⇧D</kbd> 按日期范围筛选、6–9（含数字小键盘）标色、统一时间线 <kbd>⌘Z</kbd> / <kbd>⇧⌘Z</kbd> 撤销重做以及可关闭的「同星级键防误清零」。<br><strong>小、免费、不用账号。</strong> 约 {SIZE}，MIT 开源。Pro 一次买断，带 7 天试用，工作台有项目宫格与文件类型筛选。</p>
 <h2>一起用</h2>
-<p>要拷卡、写 IPTC、批量改关键词、直接交付，用 Photo Mechanic。照片已经在硬盘上、只想先挑一遍，就用 Flipic Lens。Flipic Lens 能显示文件里写的 IPTC 标题和说明，说明还能翻译，但它不编辑元数据。两边的星级都走 XMP，但建议固定一个软件负责打星，免得 sidecar 被两边反复改。</p>
+<p>要拷卡、写 IPTC、批量改关键词、直接交付，用 Photo Mechanic。照片已经在硬盘上、只想先挑一遍并按格式导出给后期，就用 Flipic Lens。Flipic Lens 能显示文件里写的 IPTC 标题和说明，说明还能翻译，但它不编辑元数据。专题横评见 <a href="/guides/mac-large-photo-folder-exfat-compare/">外接硬盘十几万张照片对比</a> 与 <a href="/guides/mac-raw-jpg-culling-export-compare/">多机位 RAW+JPG 挑片导出对比</a>。</p>
 <p>完整对比见 <a href="/compare/">Mac 看图与挑片软件对比</a>。</p>""",
       faq=[
           ('Photo Mechanic 有免费版吗？',
            '没有免费版，提供试用；授权可以订阅，也可以买永久授权，具体看 Camera Bits 官网。'),
           ('Photo Mechanic 能做的，Flipic Lens 都能做吗？',
-           '不能。拷卡、写 IPTC、关键词、Code Replacements 和交付是 Photo Mechanic 的强项；Flipic Lens 只做打开文件夹、翻页、看焦点、打星、标记和清理这一小段。'),
+           '不能。拷卡、写 IPTC、关键词、Code Replacements 和交付是 Photo Mechanic 的强项；Flipic Lens 专注打开文件夹、大盘极速翻页、看焦点、打星标色、按格式导出和清理这一段。'),
           ('两个都用会不会重复打星？',
            '可以只用一边打星。两边的评分都写 XMP，但固定一个软件负责评分，sidecar 更可控。'),
           ('只挑 RAW 用哪个？',
-           '要拷卡和写 IPTC 用 Photo Mechanic；只想打开文件夹先看一遍，用 Flipic Lens。'),
-      ], title_suffix=False, updated="2026-11-14", published="2026-11-08")
+           '要拷卡和写 IPTC 用 Photo Mechanic；只想打开文件夹快速挑片并按 CR3/ARW/JPG 分格式导出，用 Flipic Lens。'),
+      ], title_suffix=False, updated="2026-12-13", published="2026-11-08")
 
 guide("zh", "/guides/xnview-mp-mac/", "XnView MP 和 Flipic Lens 怎么选",
       "XnView MP 和 Flipic Lens 怎么选",
@@ -1246,7 +1248,7 @@ guide("zh", "/guides/xnview-mp-mac/", "XnView MP 和 Flipic Lens 怎么选",
 <p><strong>四张比较。</strong> Image Compare 最多同时看四张。</p>
 <h2>Flipic Lens 更适合的地方</h2>
 <ul><li><strong>不用图库。</strong> 打开文件夹就翻，不导入，不建库。</li><li><strong>看焦点和比较。</strong> 0 在鼠标处放大到 100%；C 两张、⇧C 四张，缩放和拖动同步。</li><li><strong>星级写标准 XMP。</strong> 1 到 5 星，专有 RAW 写同名 .xmp；P 标记是访达标签。</li></ul>
-<p><strong>清理模式。</strong> 免费，在本机分连拍、重复、闭眼、模糊，删哪些由你决定。<br><strong>小、免费、不用账号。</strong> 约 8 MB，MIT 开源。Pro 一次买断，带 7 天试用和工作台宫格。</p>
+<p><strong>清理模式。</strong> 免费，在本机分连拍、重复、闭眼、模糊，删哪些由你决定。<br><strong>小、免费、不用账号。</strong> 约 {SIZE}，MIT 开源。Pro 一次买断，带 7 天试用和工作台宫格。</p>
 <h2>一起用</h2>
 <p>要转格式、批量改名、跨平台看图或在图库里搜，用 XnView MP。要在一个文件夹里先挑一遍，用 Flipic Lens。两边都能写 XMP 星级，固定一个软件打星会更省心。</p>
 <p>完整对比见 <a href="/compare/">Mac 看图与挑片软件对比</a>。</p>""",
@@ -1271,9 +1273,9 @@ guide("zh", "/guides/fastrawviewer-mac/", "FastRawViewer 和 Flipic Lens",
 <ul><li><strong>看的是去马赛克前的 RAW 原始数据。</strong> 给出真 RAW 直方图、RAW 统计和原始高光溢出，判断高光还能不能拉回来比显示直方图更直接。</li><li><strong>曝光宽容度工具。</strong> Shadow Boost、分通道查看、曝光补偿预览，帮你判断后期宽容度。</li><li><strong>跨平台。</strong> macOS 和 Windows 都能用，不建图库。</li></ul>
 <h2>Flipic Lens 更适合的地方</h2>
 <ul><li><strong>打开就翻 + 常用质检免费。</strong> 双击一张方向键翻完文件夹，按 <kbd>H</kbd> 看 RGB 直方图、<kbd>J</kbd> 看过曝死黑、<kbd>K</kbd> 看焦点峰值、<kbd>A</kbd> 看相机对焦框、<kbd>0</kbd> 鼠标处放大 100%。</li><li><strong>同步对比与外接盘加速。</strong> C 两张、⇧C 四张缩放同步；外接硬盘预览自动缓存到本机 SSD。</li><li><strong>星级和颜色标签写标准 XMP。</strong> 1–5 星与颜色标签和 Lightroom / Capture One 互通；P 标记是访达标签。</li></ul>
-<p><strong>清理模式。</strong> 免费，在本机分连拍、重复、闭眼和模糊，删哪些由你决定。<br><strong>小、免费、不用账号。</strong> 约 8.4 MB，MIT 开源。Pro 一次买断，带 7 天试用，增加工作台、自定义 .cube 3D LUT 和按客户文件名清单挑图。</p>
+<p><strong>清理模式与多机位导出。</strong> 免费在本机分连拍、重复、闭眼和模糊；支持按 CR3/ARW/JPG 勾选导出（可选带 <code>.xmp</code>）与实时进度条取消、6–9（含小键盘）标色、统一时间线 <kbd>⌘Z</kbd> / <kbd>⇧⌘Z</kbd> 撤销重做以及 exFAT 外接盘 5 万张不到 1 秒出图。<br><strong>小、免费、不用账号。</strong> 约 {SIZE}，MIT 开源。Pro 一次买断，带 7 天试用，增加工作台、文件类型筛选、自定义 .cube 3D LUT 和按客户文件名清单挑图。</p>
 <h2>一起用</h2>
-<p>需要判断 RAW 传感器高光还能拉回几档时用 FastRawViewer；日常快速翻片、看焦点与对焦框、打星标色、清理连拍废片用 Flipic Lens。两边都能写标准 XMP，建议固定一个软件负责评分，sidecar 更可控。</p>
+<p>需要判断 RAW 传感器高光还能拉回几档时用 FastRawViewer；日常快速翻片、看焦点与对焦框、打星标色、多机位按格式导出和清理连拍废片用 Flipic Lens。详见 <a href="/guides/mac-raw-jpg-culling-export-compare/">多机位 RAW+JPG 挑片与分格式导出对比</a>。</p>
 <p>完整对比见 <a href="/compare/">Mac 看图与挑片软件对比</a>。</p>""",
       faq=[
           ('FastRawViewer 免费吗？',
@@ -1281,10 +1283,10 @@ guide("zh", "/guides/fastrawviewer-mac/", "FastRawViewer 和 Flipic Lens",
           ('Flipic Lens 的直方图和 FastRawViewer 的有什么区别？',
            'FastRawViewer 算的是去马赛克前的传感器级 RAW 直方图，专门判断高光还能拉回多少档；Flipic Lens 提供的是显示级 RGB/亮度直方图（H）、过曝/死黑警示（J）、焦点峰值（K）和相机对焦框（A），主打挑片顺手、全部免费。'),
           ('FastRawViewer 和 Flipic Lens 能一起用吗？',
-           '能。FastRawViewer 看 RAW 原始曝光余量，Flipic Lens 翻页、打星、标记和清理。'),
+           '能。FastRawViewer 看 RAW 原始曝光余量，Flipic Lens 翻页、打星、按格式导出和清理。'),
           ('两边都写 XMP 星级和颜色标签吗？',
            '都写。两边都支持标准 XMP 评分与颜色标签（专有 RAW 写同名 .xmp）。'),
-      ], title_suffix=False, updated="2026-11-22", published="2026-11-08")
+      ], title_suffix=False, updated="2026-12-13", published="2026-11-08")
 
 guide("en", "/en/compare/", "Compare Mac photo viewers and culling tools",
       "Compare Mac photo tools",
@@ -1295,8 +1297,9 @@ guide("en", "/en/compare/", "Compare Mac photo viewers and culling tools",
 <h2>A quick way to choose</h2>
 <ul><li><strong>Just open a folder and cull:</strong> Flipic Lens, with no import and XMP ratings. Preview can open a file but does not browse a folder on its own.</li><li><strong>Metadata, keywords or Adobe batch work:</strong> Adobe Bridge.</li><li><strong>High-volume ingest, IPTC and delivery:</strong> Photo Mechanic.</li></ul>
 <p><strong>RAW histogram, exposure and focus peaking:</strong> FastRawViewer.<br><strong>Many formats, batch conversion or Linux:</strong> XnView MP.<br><strong>Mac-native metadata, HDR, stacks and quick edits:</strong> ApolloOne.<br><strong>Waterfall or grid browsing with video:</strong> FlowVision.<br><strong>Editing and a long-term catalog:</strong> Lightroom Classic.</p>
-<h2>What Flipic Lens covers</h2>
-<p>Flipic Lens reads the folder you open, double-click any photo and page with the arrow keys. Press 0 to zoom to 100% at the pointer, C or Shift-C to compare two or four frames with synced zoom, H/J/K/A for histogram, clipping, focus peaking and camera AF point, 1 to 5 to rate, 6 to 9 to color-label and P to mark. Ratings and color labels write standard XMP (same-name .xmp sidecar for proprietary RAW); marks are Finder tags. Cleanup Mode groups bursts, duplicates, closed eyes and blur on your Mac, and external drive previews cache to your Mac’s internal SSD. The app is about 8.4 MB, MIT-licensed and keeps photos on your Mac. Pro is a one-time purchase with a 7-day trial adding the Workbench grid, zoom to the eyes, content/text search, client filename list matching and custom .cube 3D LUTs. See <a href="/en/guides/mac-photo-viewer-benchmark/">reproducible speed &amp; memory benchmarks</a>.</p>
+<h2>What Flipic Lens covers (updated for 1.0.86)</h2>
+<p>Flipic Lens reads the folder you open without importing: double-click any photo and page with the arrow keys. Hold 0 to zoom to 100% at the pointer, press C or Shift-C to compare two or four frames with synced zoom, H/J/K/A for histogram, clipping, focus peaking and camera AF point, 1 to 5 to rate (with an optional setting to prevent repeat presses from clearing stars), 6 to 9 (including the numeric keypad) for color labels, P to mark, Shift-D for instant date-range filtering, and chronological ⌘Z Undo / ⇧⌘Z Redo across ratings, labels, marks, rotations and Trash. Export to Folder lets you pick individual RAW/JPG formats (such as CR3, ARW or JPG + optional .xmp) with a live progress bar and Cancel. On exFAT/NTFS external drives, 50,000-photo folders list in under a second and 170,000-photo Workbench folders open in ~2 seconds, backed by a 500 MB local SSD preview cache. Cleanup Mode groups bursts, duplicates, closed eyes and blur on your Mac. The app is about {SIZE}, MIT-licensed and keeps photos on your Mac. Pro is a one-time purchase with a 7-day trial adding the Workbench grid, file-type + rating filters, remembered star counts, zoom to the eyes, content/text search, client filename list matching and custom .cube 3D LUTs.</p>
+<p>Deep-dive scenario comparisons: <a href="/en/guides/cull-large-photo-folders-exfat-mac/">100,000+ photos &amp; exFAT external drives compared</a> · <a href="/en/guides/multi-camera-raw-jpg-culling-export-mac/">Multi-camera RAW+JPG culling &amp; selective export compared</a> · <a href="/en/guides/mac-photo-viewer-benchmark/">Reproducible speed &amp; memory benchmarks</a>.</p>
 <h2>What this table does not cover</h2>
 <p>Price amounts, camera compatibility and plugin ecosystems change. The table only compares the pricing model and the main job each app is built for; check the vendor page before you buy. For the detailed rows, open the individual comparison pages linked above.</p>
 <p>For the full open-source list, see <a href="/en/guides/open-source-image-viewers-mac/">open-source image viewers for Mac</a>.</p>""",
@@ -1309,7 +1312,7 @@ guide("en", "/en/compare/", "Compare Mac photo viewers and culling tools",
            "Flipic Lens's Pro Workbench has a project grid; Bridge, XnView MP, ApolloOne and FlowVision also offer grid or thumbnail views. The free Flipic Lens still has a thumbnail strip."),
           ('Are prices shown here?',
            'No. The table shows only the pricing model. Check each vendor for current amounts and licensing.'),
-      ], title_suffix=False, updated="2026-11-08", published="2026-11-08")
+      ], title_suffix=False, updated="2026-12-13", published="2026-11-08")
 
 guide("zh", "/compare/", "Mac 看图与挑片软件对比",
       "Mac 看图与挑片软件对比",
@@ -1320,8 +1323,9 @@ guide("zh", "/compare/", "Mac 看图与挑片软件对比",
 <h2>怎么快速选</h2>
 <ul><li><strong>只想打开文件夹挑一遍：</strong> Flipic Lens，不导入，星级写 XMP。预览能打开文件，但不适合翻整个文件夹。</li><li><strong>元数据、关键词或 Adobe 批处理：</strong> Adobe Bridge。</li><li><strong>大量拷卡、IPTC 和交付：</strong> Photo Mechanic。</li></ul>
 <p><strong>RAW 直方图、曝光和峰值对焦：</strong> FastRawViewer。<br><strong>格式多、批量转换或 Linux：</strong> XnView MP。<br><strong>Mac 原生元数据、HDR、堆栈和快速编辑：</strong> ApolloOne。<br><strong>瀑布流或网格浏览，还要看视频：</strong> FlowVision。<br><strong>修图和长期目录管理：</strong> Lightroom Classic。</p>
-<h2>Flipic Lens 覆盖什么</h2>
-<p>Flipic Lens 直接读你打开的文件夹，双击一张就用方向键翻。按 0 在鼠标处放大到 100%，C 两张、⇧C 四张缩放同步；H/J/K/A 看直方图、过曝死黑、焦点峰值与相机对焦框；1–5 打星、6–9 颜色标签写标准 XMP（专有 RAW 写同名 .xmp），P 标记是访达标签；外接硬盘预览缓存到本机 SSD。清理模式在本机分连拍、重复、闭眼和模糊。安装包约 8.4 MB，MIT 开源，不用账号。Pro 一次买断，带 7 天试用，增加工作台宫格、放大到眼睛、按内容和文字搜索、按客户文件名清单挑图和自定义 .cube 3D LUT。性能数据见 <a href="/guides/mac-photo-viewer-benchmark/">实测性能与内存占用</a>。</p>
+<h2>Flipic Lens 覆盖什么（已更新至 1.0.86）</h2>
+<p>Flipic Lens 直接读你打开的文件夹，双击一张就用方向键翻。按住 0 在鼠标处放大到 100%，C 两张、⇧C 四张缩放同步；H/J/K/A 看直方图、过曝死黑、焦点峰值与相机对焦框；1–5 打星（支持设置关闭重复按键清零）、6–9（含数字小键盘）标色写标准 XMP（专有 RAW 写同名 .xmp），P 标记是访达标签；⇧D 按日期范围秒筛，统一时间线 ⌘Z / ⇧⌘Z 撤销重做。导出到文件夹支持按 CR3/ARW/JPG 分格式勾选（可选附带 .xmp）并带实时进度条与中途取消。exFAT/NTFS 外接盘 5 万张不到 1 秒出图，工作台 17 万张约 2 秒打开，配合 500 MB 本机 SSD 缓存。清理模式在本机分连拍、重复、闭眼和模糊。安装包约 {SIZE}，MIT 开源，不用账号。Pro 一次买断，带 7 天试用，增加工作台宫格、文件类型组合筛选、记住星级计数、放大到眼睛、按内容和文字搜索、按客户文件名清单挑图和自定义 .cube 3D LUT。</p>
+<p>专题场景对比：<a href="/guides/mac-large-photo-folder-exfat-compare/">外接硬盘十几万张照片挑片软件对比</a> · <a href="/guides/mac-raw-jpg-culling-export-compare/">多机位 RAW+JPG 挑片与分格式导出对比</a> · <a href="/guides/mac-photo-viewer-benchmark/">实测性能与内存占用</a>。</p>
 <h2>这张表不覆盖什么</h2>
 <p>具体价格、相机兼容性和插件生态会变。表里只写价格模式和主要用途，买之前看各家官网。每一行的详细对比，点上面对应链接。</p>
 <p>开源看图清单见 <a href="/guides/mac-image-viewer-recommend/">Mac 看图软件推荐</a>。</p>""",
@@ -1334,7 +1338,7 @@ guide("zh", "/compare/", "Mac 看图与挑片软件对比",
            'Flipic Lens 的 Pro 工作台有项目宫格；Bridge、XnView MP、ApolloOne 和 FlowVision 也有网格或缩略图视图。免费版 Flipic Lens 也有底部缩略图栏。'),
           ('表里有价格吗？',
            '没有。这里只写价格模式，具体金额和授权方式看各家官网。'),
-      ], title_suffix=False, updated="2026-11-08", published="2026-11-08")
+      ], title_suffix=False, updated="2026-12-13", published="2026-11-08")
 
 IPTC_SPEC = "https://iptc.org/std/photometadata/specification/IPTC-PhotoMetadata-2025.1.html"
 IPTC_STD = "https://iptc.org/standards/photo-metadata/iptc-standard/"
@@ -1421,13 +1425,13 @@ guide("zh", "/guides/external-drive-slow-photos-mac/", "Mac 外接硬盘打开�
 <li><strong>刚插盘时 Spotlight（<code>mds_stores</code>）抢带宽：</strong>硬盘刚挂载后 macOS 会在后台扫描建索引，把本来有限的 USB 带宽占满。</li>
 <li><strong>全量 RAW 解码：</strong>许多看图软件没有取内嵌预览，直接通过 USB 读完整张 50–100 MB RAW 再解马赛克，单张耗时很容易拉到 5–10 秒。</li>
 </ul>
-<h2>Flipic Lens 针对外接硬盘做了哪些优化？</h2>
-<p><a href="/">Flipic Lens</a> 1.0.59–1.0.60 内置了一套专门面向外接机械硬盘、ExFAT 存储卡与网络盘的冷读取加速链路（免费 + 工作台共用）：</p>
+<h2>Flipic Lens 针对外接硬盘与大文件夹做了哪些优化（截至 1.0.84）？</h2>
+<p><a href="/">Flipic Lens</a> 在 1.0.59–1.0.84 连续迭代了一套面向外接机械硬盘、exFAT/NTFS 移动盘与网络盘的冷读取和大文件夹加速链路（免费版看图窗口与 Pro 工作台共用）：</p>
 <ol>
-<li><strong>本机 SSD 持久化预览缓存（500 MB LRU）：</strong>外接盘的屏幕级预览图（最高 2560px）与缩略图（含工作台宫格/胶片条缩略图）会自动缓存在 Mac 内置 SSD（<code>~/Library/Caches</code>），上限 500 MB，超限时按最久未访问自动清理。再次打开文件夹、甚至拔盘重插同一块硬盘后，翻图直接读 Mac 本机 SSD，接近本地速度；原图改动过会自动失效重解，放大到 100% 仍读原图。可在「设置 › 看图 › 外接盘加速」随时开关或清空。</li>
-<li><strong>POSIX 顺序大块读盘 + 单次打开解码 + RAW 前 4 MB 预览快扫：</strong>首次冷读外接盘文件时采用大块顺序读取并合并单次打开解码；读相机 RAW 时先只扫文件头前 4 MB 快速定位相机内嵌大图预览，不再把整张 60–100 MB RAW 映射过 USB，首次翻 RAW 也能快速上屏。</li>
-<li><strong>按卷优先级单通道顺序调度与首图优先：</strong>检测到外接慢存储时自动按卷收窄为单通道顺序读，高优先级永远让给当前正在看的那张图，减少机械盘磁头抖动，等首图上屏后再做后台缩略图预热。</li>
-<li><strong>跳过非 APFS 卷的 <code>._*</code> 寻道与目录级 <code>.xmp</code> 索引：</strong>列目录时直接复用 <code>getattrlistbulk</code> 预取结果并一次建好目录级 <code>.xmp</code> 索引，在 exFAT / FAT / NTFS / SMB 卷上统一跳过访达扩展属性和无效的 <code>._*</code> / <code>.xmp</code> 逐文件探测。</li>
+<li><strong>跳过 exFAT / NTFS 上的平方级文件系统寻道（1.0.77–1.0.84）：</strong>在 exFAT、FAT、NTFS 与网络卷上避开系统逐文件按路径查找（<code>.skipsHiddenFiles</code>、逐文件 <code>statfs</code> 与 <code>faccessat</code>），5 万张照片的目录枚举在看图窗口与工作台均从两分多钟降到不到 1 秒；双击十几万张文件夹里的单张图时，首图 0.2–0.3 秒上屏，其余列表后台接上。</li>
+<li><strong>本机 SSD 持久化预览缓存（500 MB LRU）与星级记忆：</strong>外接盘的屏幕级预览图（最高 2560px）与缩略图（含工作台宫格/胶片条）缓存在 Mac 内置 SSD（<code>~/Library/Caches</code>），上限 500 MB、自动淘汰最久未访问；1.0.84 起工作台还会记住已读星级，重开同一文件夹秒显 1–5 星数量（被 Lightroom / Bridge 改过的照片自动重读）。放大到 100% 仍回源读原图。</li>
+<li><strong>POSIX 顺序大块读盘 + RAW 前 4 MB 预览快扫 + 零数据兜底：</strong>读相机 RAW 先扫前 4 MB 提取相机内嵌预览；按卷收窄为单通道顺序读，当前照片永远插队优先；1.0.80 起针对较新 macOS 上偶发缓存读回全 0 的外接盘自动切换 <code>F_NOCACHE</code> 重读，避免无故黑屏。</li>
+<li><strong>大文件夹先问再查（1.0.82）：</strong>外接盘超过 3,000 张（内置盘超过 10,000 张）时，进工作台不会一上来抢占磁盘跑闭眼/模糊/连拍和文字索引，而是先问一句——可以只查你用星级或日期（<kbd>⇧D</kbd>）筛出来的那一批。</li>
 </ol>
 <h2>系统侧还能顺手做的 3 件事</h2>
 <ul>
@@ -1435,10 +1439,10 @@ guide("zh", "/guides/external-drive-slow-photos-mac/", "Mac 外接硬盘打开�
 <li><strong>跨系统优先 exFAT，少用老旧 NTFS 驱动：</strong>必须兼顾 Windows 和 Mac 时，exFAT 是系统原生支持，比第三方 NTFS 驱动稳定且少一层转发开销。</li>
 <li><strong>把归档机械盘排除出 Spotlight：</strong>在「系统设置 › 聚焦 › 搜索隐私」里加入不常搜的归档硬盘，避免每次插盘都被 <code>mds_stores</code> 占满 IO。</li>
 </ul>
-<p>想了解 Flipic Lens 在本机上的实测速度与内存数据，见 <a href="/guides/mac-photo-viewer-benchmark/">Flipic Lens 实测性能与内存占用</a>；RAW 看图流程见 <a href="/guides/mac-view-raw/">Mac 上怎么快速看 RAW 照片</a>。</p>""",
-      howto=["将 Flipic Lens 更新到 1.0.59 或更新版本，确认「设置 › 看图 › 外接盘加速」已开启（默认开启）",
-             "首次打开外接硬盘里的照片文件夹：Flipic Lens 会用单通道顺序读和 RAW 前 4 MB 快扫优先显示当前照片，并后台将预览缓存到 Mac 内置 SSD",
-             "再次打开该文件夹或拔盘重插同一块硬盘时，翻页直接命中本机 SSD 缓存，放大到 100% 时才回源读原图",
+<p>多软件横向对比见 <a href="/guides/mac-large-photo-folder-exfat-compare/">Mac 外接硬盘十几万张照片挑片软件对比</a>；本机与大文件夹实测数据见 <a href="/guides/mac-photo-viewer-benchmark/">Flipic Lens 实测性能与内存占用</a>；RAW 看图流程见 <a href="/guides/mac-view-raw/">Mac 上怎么快速看 RAW 照片</a>。</p>""",
+      howto=["将 Flipic Lens 更新到 1.0.84 或更新版本，确认「设置 › 看图 › 外接盘加速」已开启（默认开启）",
+             "打开外接硬盘上的照片文件夹（即便是 5 万–17 万张）：首图与目录列表会跳过低效逐文件查询快速出图，预览自动缓存到 Mac 内置 SSD",
+             "再次打开该文件夹或拔盘重插同一块硬盘时，翻页直接命中本机 SSD 缓存、工作台秒显已读星级，按住 0 放大到 100% 才读原图",
              "如外接盘是归档机械盘，可在 macOS「系统设置 › 聚焦 › 搜索隐私」中排除该盘以减少后台抢占"],
       faq=[
           ("外接硬盘缓存会占满 Mac 硬盘吗？",
@@ -1446,10 +1450,10 @@ guide("zh", "/guides/external-drive-slow-photos-mac/", "Mac 外接硬盘打开�
           ("拔掉硬盘重插以后缓存还有效吗？",
            "有效。缓存按「卷唯一标识 + 相对路径 + 文件大小 + 修改时间」做键，重插甚至挂载路径变化都能命中；如果原图被后期软件改过，缓存会自动失效并重新生成。"),
           ("命中本机 SSD 缓存后，放大看焦点会糊吗？",
-           "不会。本机缓存用于窗口适应浏览（最高 2560px）；当你按 0 或捏合放大到 100% 时，Flipic Lens 仍会按需读取外接盘上的全分辨率原图。"),
+           "不会。本机缓存用于窗口适应浏览（最高 2560px）；当你按住 0 或捏合放大到 100% 时，Flipic Lens 仍会按需读取外接盘上的全分辨率原图。"),
           ("这个外接盘加速功能收费吗？",
            "免费，直接包含在开源核心版里，官网版与 Mac App Store 版都可用。"),
-      ], title_suffix=False, updated="2026-11-23", published="2026-11-22")
+      ], title_suffix=False, updated="2026-12-13", published="2026-11-22")
 
 guide("en", "/en/guides/fast-photo-viewer-external-hard-drive-mac/", "Why photos open slowly from an external hard drive on Mac",
       "Fast viewing on external drives",
@@ -1463,13 +1467,13 @@ guide("en", "/en/guides/fast-photo-viewer-external-hard-drive-mac/", "Why photos
 <li><strong>Spotlight (<code>mds_stores</code>) indexing on mount:</strong> Right after plugging a drive in, macOS often scans it in the background, saturating USB bandwidth.</li>
 <li><strong>Full RAW demosaic over USB:</strong> Reading an entire 50–100 MB RAW file across USB just to fit a photo on screen can easily take 5–10 seconds per frame.</li>
 </ul>
-<h2>How Flipic Lens speeds up external hard drives</h2>
-<p>In 1.0.59–1.0.60, <a href="/en/">Flipic Lens</a> ships a free external-drive cold-read pipeline designed for USB HDDs, ExFAT SD cards, external SSDs and network shares (shared by both the Viewer and Pro Workbench):</p>
+<h2>How Flipic Lens speeds up external drives &amp; large folders (through 1.0.84)</h2>
+<p>Across 1.0.59–1.0.84, <a href="/en/">Flipic Lens</a> built a free external-drive and large-folder pipeline for USB HDDs, exFAT/NTFS drives, SD cards and network shares (shared by both the Viewer and Pro Workbench):</p>
 <ol>
-<li><strong>Persistent local SSD preview &amp; thumbnail cache (500 MB LRU):</strong> Screen-sized previews (up to 2560px) and thumbnails for external drives cache on your Mac’s internal SSD under <code>~/Library/Caches</code>, capped at 500 MB with automatic oldest-first eviction. Reopening a folder—or ejecting and reconnecting the same drive—browses at near-local speed. Modified files refresh automatically, and 100% zoom always reads the original. Toggle or clear anytime in Settings › Viewing › External drives.</li>
-<li><strong>POSIX large-chunk sequential reads + single-open decode + 4 MB RAW prefix scan:</strong> Cold reads pull large sequential chunks and decode from a single open handle; for camera RAW files, Flipic Lens scans only the first 4 MB to extract the embedded preview instead of mapping a 60–100 MB file over USB.</li>
-<li><strong>Per-volume priority serial I/O &amp; first-photo priority:</strong> On slow external volumes, decoding and thumbnail jobs serialize per volume with the active photo always jumping the queue, stopping HDD head thrashing and deferring background thumbnails until your first frame is sharp.</li>
-<li><strong>Zero double-stat, directory-level <code>.xmp</code> index &amp; skip <code>._*</code> probes:</strong> Reuses prefetched metadata from <code>getattrlistbulk</code>, indexes existing <code>.xmp</code> sidecars once per folder, and skips Finder extended-attribute seeks on exFAT, FAT, NTFS and SMB volumes.</li>
+<li><strong>Eliminates quadratic per-file lookups on exFAT / NTFS (1.0.77–1.0.84):</strong> Avoids macOS per-path checks (<code>.skipsHiddenFiles</code>, per-file <code>statfs</code> and <code>faccessat</code>) that degrade linearly per entry on exFAT/NTFS. Listing a 50,000-photo folder on exFAT dropped from over two minutes to under a second in both the Viewer and Workbench; double-clicking one photo inside a 150,000-photo folder shows it in 0.2–0.3 s while the rest of the folder loads in the background.</li>
+<li><strong>Persistent local SSD preview cache (500 MB LRU) &amp; remembered star ratings:</strong> Screen-sized previews (up to 2560px) and thumbnails cache on your Mac’s internal SSD under <code>~/Library/Caches</code> (500 MB cap, oldest-first eviction). Since 1.0.84, the Workbench also remembers read star ratings so 1–5★ counts appear right away on reopen—while automatically re-reading any file edited in Lightroom or Bridge. 100% zoom always reads the original.</li>
+<li><strong>POSIX sequential reads + 4 MB RAW prefix scan + zero-read fallback:</strong> Extracts embedded camera previews from the first 4 MB of RAW files, serializes I/O per slow volume so the active frame always goes first, and automatically retries with <code>F_NOCACHE</code> if a newer macOS release returns zero-filled cached data from an exFAT drive (1.0.80).</li>
+<li><strong>Ask before scanning huge folders (1.0.82):</strong> Above 3,000 photos on external drives (10,000 internal), the Workbench and <kbd>⌘F</kbd> ask before running closed-eye/blur/burst or OCR scans—letting you scan only the photos narrowed down by star rating or date range (<kbd>⇧D</kbd>).</li>
 </ol>
 <h2>Three system-side checks worth doing</h2>
 <ul>
@@ -1477,10 +1481,10 @@ guide("en", "/en/guides/fast-photo-viewer-external-hard-drive-mac/", "Why photos
 <li><strong>Prefer exFAT over third-party NTFS drivers for Mac+Windows drives:</strong> exFAT is native to both systems and avoids FUSE bridge overhead.</li>
 <li><strong>Exclude archive HDDs from Spotlight:</strong> Add rarely searched archive drives under System Settings › Spotlight › Search Privacy so <code>mds_stores</code> does not fight your viewer right after mount.</li>
 </ul>
-<p>For reproducible speed and memory numbers on Mac, see the <a href="/en/guides/mac-photo-viewer-benchmark/">Flipic Lens speed &amp; memory benchmark</a>. For RAW culling workflows, see <a href="/en/guides/view-raw-files-mac/">how to quickly view RAW files on a Mac</a>.</p>""",
-      howto=["Update to Flipic Lens 1.0.59 or later and confirm Settings › Viewing › External drives cache is on (enabled by default)",
-             "Open a folder on your external drive: Flipic Lens prioritizes the first photo using 4 MB RAW preview scan and single-lane sequential I/O, writing previews asynchronously to your Mac’s SSD",
-             "Reopen the folder or reconnect the same drive later to page directly from the local SSD cache; hold 0 to zoom to 100% and read the original",
+<p>See how tools compare on massive drives in <a href="/en/guides/cull-large-photo-folders-exfat-mac/">Best Mac Photo Viewer for 100,000+ Photos &amp; exFAT Drives</a>, or check <a href="/en/guides/mac-photo-viewer-benchmark/">reproducible speed &amp; memory benchmarks</a> and <a href="/en/guides/view-raw-files-mac/">viewing RAW files on Mac</a>.</p>""",
+      howto=["Update to Flipic Lens 1.0.84 or later and confirm Settings › Viewing › External drives cache is on (enabled by default)",
+             "Open a folder on your external drive (even 50,000–170,000 photos): Flipic Lens lists without per-file seeks, shows the first photo using 4 MB RAW prefix scan, and caches previews to your Mac’s SSD",
+             "Reopen the folder or reconnect the drive later to browse from local SSD cache with instant remembered Workbench star counts; hold 0 to inspect 100% from the original",
              "Optionally exclude large archive spinning drives in macOS System Settings › Spotlight › Search Privacy"],
       faq=[
           ("Will the external-drive cache fill up my Mac’s SSD?",
@@ -1488,10 +1492,10 @@ guide("en", "/en/guides/fast-photo-viewer-external-hard-drive-mac/", "Why photos
           ("Does the cache still work after ejecting and reconnecting the drive?",
            "Yes. Keys use the volume UUID (or name + capacity on FAT/exFAT), relative path, file size and modification timestamp, so reconnecting still hits—and any photo edited externally refreshes automatically."),
           ("Does caching affect 100% zoom sharpness?",
-           "No. Cached previews (up to 2560px) are used for fit-to-window browsing; zooming to 100% still decodes the full-resolution original from the drive."),
+           "No. Cached previews (up to 2560px) are used for fit-to-window browsing; holding 0 or zooming to 100% still decodes the full-resolution original from the drive."),
           ("Is external-drive caching a Pro feature?",
            "No, it is free and included in both the website version and the Mac App Store version."),
-      ], title_suffix=False, updated="2026-11-23", published="2026-11-22")
+      ], title_suffix=False, updated="2026-12-13", published="2026-11-22")
 
 guide("zh", "/guides/mac-photo-viewer-benchmark/", "Flipic Lens 实测性能与内存占用（可自行复现）",
       "实测性能与内存数据",
@@ -1502,12 +1506,20 @@ guide("zh", "/guides/mac-photo-viewer-benchmark/", "Flipic Lens 实测性能与�
 <p><strong>测试环境：</strong>Apple M5 Pro · 64 GB 内存 · macOS 26.3.1 · Flipic Lens 1.0.59（arm64 + x86_64 通用版）<br>
 <strong>测试素材：</strong>内置 SSD 上 50 张 6000×4000（2400 万像素）JPEG 照片</p>
 <table><thead><tr><th>指标</th><th>实测值</th><th>说明</th></tr></thead><tbody>
-<tr><td>安装包体积（DMG）</td><td>8.4 MB</td><td>通用二进制（Apple 芯片 + Intel）+ 14 种语言</td></tr>
+<tr><td>安装包体积（DMG）</td><td>约 {SIZE}</td><td>通用二进制（Apple 芯片 + Intel）+ 14 种语言</td></tr>
 <tr><td>首图打开（<code>firstOpen</code>）</td><td>50 ms</td><td>打开文件夹到第一张清晰图上屏</td></tr>
 <tr><td>连按方向键翻页（40 步）</td><td>p50 = 1 ms · max = 2 ms</td><td>40/40 步均出图，空白帧 <code>blankSamples = 0</code></td></tr>
 <tr><td>常规慢翻（<code>slowNav</code>）</td><td>p50 = 2 ms · max = 4 ms</td><td>后台单队列顺序预取命中</td></tr>
 <tr><td>1:1 全分辨率放大卡顿</td><td>17 ms（主线程停顿）</td><td>后台解码画入 IOSurface 直接交给显卡，原图 6000px</td></tr>
 <tr><td>内存占用（物理足迹）</td><td>打开 167 MB → 翻页 245–302 MB → 1:1 放大峰值 579 MB</td><td>缓存上限按本机物理内存比例封顶（8 GB / 16 GB 机器会自动更低）</td></tr>
+</tbody></table>
+<h2>超大文件夹与 exFAT 外接盘实测（1.0.76–1.0.84，2026-12）</h2>
+<table><thead><tr><th>场景</th><th>优化前</th><th>优化后（1.0.84+）</th><th>原因与做法</th></tr></thead><tbody>
+<tr><td>exFAT 磁盘映像 4.8–5 万张照片列目录（看图 + 工作台）</td><td>约 155 秒（2 分多钟）</td><td><strong>&lt; 1 秒（约 0.34 秒）</strong></td><td>避开 exFAT 上逐文件按路径查找的平方级开销</td></tr>
+<tr><td>15 万张照片文件夹双击打开单张</td><td>约 11 秒（内置盘）</td><td><strong>0.2–0.3 秒首图上屏</strong></td><td>主线程先出当前照片，完整目录在后台接上</td></tr>
+<tr><td>Pro 工作台打开 17 万张照片文件夹</td><td>约 10 秒</td><td><strong>约 2 秒出图</strong></td><td>异步构建列表 + 超过阈值先问再查闭眼/模糊/文字</td></tr>
+<tr><td>4 TB USB 机械硬盘（exFAT）冷读 &amp; 重开</td><td>首开 20 秒 / RAW 重读 17 文件</td><td><strong>首开 14 秒 / 重读 1 文件</strong></td><td>PNG/PSD/RAW 预览全部落盘到 500 MB 本机 SSD 缓存</td></tr>
+<tr><td>重开工作台显示星级统计</td><td>需重新逐张扫描</td><td><strong>立刻显示</strong></td><td>记住已读星级，仅在文件改动后重读（兼容 Lightroom / Bridge 改星）</td></tr>
 </tbody></table>
 <h2>如实说明边界</h2>
 <ul>
@@ -1519,13 +1531,13 @@ guide("zh", "/guides/mac-photo-viewer-benchmark/", "Flipic Lens 实测性能与�
 <p>装好 Flipic Lens 后，在终端运行这一行（把末尾路径换成你自己的照片文件夹）：</p>
 <pre><code>"/Applications/Flipic Lens.app/Contents/MacOS/Flipic" --bench ~/Pictures/你的照片文件夹</code></pre>
 <p>程序会自动走完打开、40 步快速连翻、慢翻和 1:1 放大，并在终端打印 <code>BENCH</code> 汇总行后退出，不会修改任何照片。</p>
-<p>完整版本变化见 <a href="/changelog/">更新记录</a>；软件选型对比见 <a href="/compare/">Mac 看图与挑片软件对比</a>。</p>""",
+<p>完整版本变化见 <a href="/changelog/">更新记录</a>；超大文件夹对比见 <a href="/guides/mac-large-photo-folder-exfat-compare/">外接硬盘十几万张照片挑片软件对比</a>；软件选型对比见 <a href="/compare/">Mac 看图与挑片软件对比</a>。</p>""",
       faq=[
           ("为什么不放和竞争对手的跑分对比图？",
            "不同软件的缓存预热、缩略图数据库、RAW 解码精度（内嵌预览 vs 全量解马赛克）差异很大，实验室里单方面对比别家很容易失真。Flipic Lens 只公开自己可一键复现的 --bench 数据与测试条件，欢迎用你自己的真实拍摄文件夹直接对比体感。"),
           ("8 GB 内存的 MacBook Air 跑得动吗？",
            "跑得动。Flipic Lens 的预览与全图内存缓存按本机物理内存比例自动封顶（8 GB Mac 上预览上限约 170 MB），且全图只在放大到 100% 时才按需解码，只保留当前与上一张。"),
-      ], title_suffix=False, updated="2026-11-22", published="2026-11-22")
+      ], title_suffix=False, updated="2026-12-13", published="2026-11-22")
 
 guide("en", "/en/guides/mac-photo-viewer-benchmark/", "Flipic Lens speed & memory benchmark (reproducible on your Mac)",
       "Speed & memory benchmark",
@@ -1536,12 +1548,20 @@ guide("en", "/en/guides/mac-photo-viewer-benchmark/", "Flipic Lens speed & memor
 <p><strong>Hardware:</strong> Apple M5 Pro · 64 GB RAM · macOS 26.3.1 · Flipic Lens 1.0.59 (universal arm64 + x86_64)<br>
 <strong>Dataset:</strong> 50 distinct 6000×4000 (24 MP) JPEGs on internal SSD</p>
 <table><thead><tr><th>Metric</th><th>Measured</th><th>Notes</th></tr></thead><tbody>
-<tr><td>Installer size (DMG)</td><td>8.4 MB</td><td>Universal binary (Apple silicon + Intel) + 14 languages</td></tr>
+<tr><td>Installer size (DMG)</td><td>About {SIZE}</td><td>Universal binary (Apple silicon + Intel) + 14 languages</td></tr>
 <tr><td>First photo open (<code>firstOpen</code>)</td><td>50 ms</td><td>Folder open to sharp first frame on screen</td></tr>
 <tr><td>Rapid arrow-key hold (40 steps)</td><td>p50 = 1 ms · max = 2 ms</td><td>40/40 sharp steps, <code>blankSamples = 0</code></td></tr>
 <tr><td>Deliberate paging (<code>slowNav</code>)</td><td>p50 = 2 ms · max = 4 ms</td><td>Single-lane background prefetch hit</td></tr>
 <tr><td>1:1 full-res zoom stall</td><td>17 ms main-thread max</td><td>Decoded off-thread into IOSurface (6000px backing)</td></tr>
 <tr><td>Physical memory footprint</td><td>167 MB open → 245–302 MB paging → 579 MB peak at 1:1</td><td>Cache caps scale with machine RAM (lower on 8 GB / 16 GB Macs)</td></tr>
+</tbody></table>
+<h2>Large-folder &amp; exFAT external-drive measurements (1.0.76–1.0.84, Dec 2026)</h2>
+<table><thead><tr><th>Scenario</th><th>Before</th><th>1.0.84+</th><th>What changed</th></tr></thead><tbody>
+<tr><td>48,000–50,000 photos on exFAT volume (Viewer + Workbench)</td><td>~155 s (&gt;2 min)</td><td><strong>&lt;1 s (~0.34 s)</strong></td><td>Eliminated quadratic per-file path lookups on exFAT / NTFS</td></tr>
+<tr><td>Double-click one photo in a 150,000-photo folder</td><td>~11 s (internal SSD)</td><td><strong>0.2–0.3 s first frame</strong></td><td>First photo opens immediately; full folder joins in background</td></tr>
+<tr><td>Pro Workbench opening 170,000 photos</td><td>~10 s</td><td><strong>~2 s to first photos</strong></td><td>Async folder listing + ask before blink/blur/OCR scan</td></tr>
+<tr><td>4 TB USB spinning HDD (exFAT) cold read &amp; reopen</td><td>20 s cold / 17 RAW reads</td><td><strong>14 s cold / 1 read</strong></td><td>PNG, PSD &amp; RAW previews cached in 500 MB local SSD LRU</td></tr>
+<tr><td>Reopening Workbench star counts</td><td>Full folder re-read</td><td><strong>Instant</strong></td><td>Remembers read star ratings; re-reads files modified in Lightroom/Bridge</td></tr>
 </tbody></table>
 <h2>Honest boundaries</h2>
 <ul>
@@ -1553,13 +1573,13 @@ guide("en", "/en/guides/mac-photo-viewer-benchmark/", "Flipic Lens speed & memor
 <p>After installing Flipic Lens, run this command in Terminal (point the path at any folder of your own photos):</p>
 <pre><code>"/Applications/Flipic Lens.app/Contents/MacOS/Flipic" --bench ~/Pictures/your-folder</code></pre>
 <p>It opens the folder, runs 40 rapid steps, slow paging and a 1:1 zoom, prints the <code>BENCH</code> summary and exits without modifying any file.</p>
-<p>See what changed recently in the <a href="/en/changelog/">Changelog</a>, or compare tools at <a href="/en/compare/">Mac photo viewers and culling tools compared</a>.</p>""",
+<p>See what changed recently in the <a href="/en/changelog/">Changelog</a>, compare tools on massive drives at <a href="/en/guides/cull-large-photo-folders-exfat-mac/">100,000+ photos &amp; exFAT drives compared</a>, or view all tools at <a href="/en/compare/">Mac photo viewers and culling tools compared</a>.</p>""",
       faq=[
           ("Why not publish side-by-side benchmark bars against competitors?",
            "Viewers differ widely in thumbnail databases, warm caches and whether they show an embedded preview or full RAW demosaic, making vendor-run competitor charts easy to skew. We publish only reproducible --bench numbers with exact conditions so you can test on your own folder."),
           ("Does it run well on an 8 GB MacBook Air?",
            "Yes. Preview and full-image caches scale down automatically with system memory (about 170 MB preview cap on an 8 GB Mac), and full-resolution originals are decoded only when zoomed in and kept to two frames."),
-      ], title_suffix=False, updated="2026-11-22", published="2026-11-22")
+      ], title_suffix=False, updated="2026-12-13", published="2026-11-22")
 
 guide("zh", "/guides/exif-photo-frame-mac/", "Mac 给照片加 EXIF 参数边框（白边、机身镜头与快门光圈水印）",
       "Mac 加 EXIF 参数边框",
@@ -2017,6 +2037,180 @@ guide("en", "/en/guides/fix-wrong-image-extension-mac/", "JPG Files Not Showing 
           ("Is Fix Mismatched Extensions free?",
            "Yes, it is completely free in the open-source core of Flipic Lens."),
       ], title_suffix=False, updated="2026-11-24", published="2026-11-24")
+
+guide("en", "/en/guides/cull-large-photo-folders-exfat-mac/", "Best Mac Photo Viewer for 100,000+ Photos & exFAT Drives (2026 Comparison)",
+      "100,000+ photos & exFAT drives compared",
+      "Comparing Flipic Lens, Photo Mechanic, Adobe Bridge, FastRawViewer and Lightroom Classic when opening 50,000–170,000 photos on an exFAT or NTFS external drive on Mac.",
+      "How Mac culling tools handle 50,000–170,000 photos on exFAT & external hard drives",
+      f"""<p>Most Mac photo viewers feel fast on a folder of 200 JPEGs on an internal SSD. Put 50,000 to 170,000 photos into one folder on an exFAT or NTFS external drive and the picture changes completely: directory scans stall for minutes, thumbnails go black, or background indexing saturates USB bandwidth before you see the first frame.</p>
+<p>This guide compares how <strong><a href="/en/">Flipic Lens</a> (1.0.84–1.0.86)</strong>, <strong>Photo Mechanic / Plus</strong>, <strong>Adobe Bridge</strong>, <strong>FastRawViewer</strong>, <strong>Lightroom Classic</strong> and <strong>macOS Finder</strong> approach massive folders and external hard drives—so you can pick the right tool for your archive or multi-day shoot.</p>
+<h2>Side-by-side comparison for large folders &amp; external drives</h2>
+<table><thead><tr><th>Capability</th><th>Flipic Lens (1.0.86)</th><th>Photo Mechanic / Plus</th><th>Adobe Bridge</th><th>FastRawViewer</th><th>Lightroom Classic</th></tr></thead><tbody>
+<tr><td>Catalog / import required</td><td>No (direct folder)</td><td>No (Plus adds optional catalog for 1M+ photos)</td><td>No (direct folder)</td><td>No (direct folder)</td><td>Yes (catalog import required)</td></tr>
+<tr><td>exFAT / NTFS large-folder listing</td><td>50,000 photos in &lt;1 s (avoids per-file path lookups); 150k first frame in 0.2–0.3 s; 170k Workbench in ~2 s</td><td>Fast embedded-preview reader; Camera Bits recommends SSDs for raw 100k folders or Plus catalogs</td><td>Folder browser; Adobe recommends local SSDs for active work over slow external drives</td><td>Direct folder &amp; embedded/RAW reader; paid license</td><td>Fast after import, but initial catalog import &amp; preview build take time</td></tr>
+<tr><td>External drive preview cache</td><td>Built-in 500 MB local Mac SSD LRU cache + 4 MB RAW prefix scan + single-lane sequential I/O</td><td>Configurable Disk Cache, Sort Cache &amp; RAM Cache (avoid oversizing disk cache on startup)</td><td>Central Cache on system drive + optional Export Cache to Folder for portable drives</td><td>Configurable RAM &amp; RAW decode threads</td><td>Catalog Previews stored beside the catalog (local SSD recommended)</td></tr>
+<tr><td>Reopening star counts on large folders</td><td>Workbench remembers read star counts immediately; re-reads files edited in Lightroom/Bridge</td><td>Reads XMP/IPTC metadata; Plus indexes metadata in database</td><td>Reads from Central/Folder cache and XMP</td><td>Reads XMP sidecars per folder</td><td>Instant inside catalog once imported</td></tr>
+<tr><td>Date-range filter on 100k+ folders</td><td>Built-in (<kbd>⇧D</kbd>) by modified/created/added + presets (Today, 7d, 30d, This Year), instant</td><td>Sort/filter/search in contact sheet and Plus catalog</td><td>Filter panel (date created/modified, file type, rating)</td><td>Folder browsing &amp; sort; date-range filter not listed on official site</td><td>Library Filter bar by Capture Date</td></tr>
+<tr><td>Background AI / text scan behavior</td><td>Asks first above 10,000 internal / 3,000 external photos; can scan filtered subset only</td><td>No built-in blink/blur AI scan listed on official site</td><td>No built-in blink/blur AI scan listed on official site</td><td>No built-in blink/blur AI scan listed on official site</td><td>Assisted Culling in Library / Import window</td></tr>
+<tr><td>Pricing model</td><td>Free MIT core; optional one-time Pro ({SIZE})</td><td>Paid (subscription or perpetual)</td><td>Free</td><td>Paid license</td><td>Subscription</td></tr>
+</tbody></table>
+<h2>Why exFAT &amp; NTFS external drives break normal Mac viewers</h2>
+<p>In late 2026 we debugged real photographer archives up to 170,000 photos on 4 TB USB exFAT drives on macOS 26 and 27. Four system-level traps turned out to be the real culprits behind multi-minute freezes and black thumbnails:</p>
+<ol>
+<li><strong>Quadratic directory lookups on exFAT / NTFS:</strong> Calling macOS directory enumeration with hidden-file skipping or running per-file path lookups (<code>statfs</code>, <code>faccessat</code> via <code>standardizedFileURL</code>) forces non-APFS drivers into linear filename scans on every entry—turning 50,000 files into over two minutes (or hours on 170,000 files). Flipic Lens 1.0.77–1.0.84 eliminated those per-file calls in both the Viewer and Workbench, cutting 50,000-photo exFAT listing from ~155 s to under 1 second.</li>
+<li><strong>Blocking the first photo behind full-folder scanning:</strong> Opening one picture in a 150,000-photo folder used to freeze for ~11 seconds waiting for the folder list. Flipic Lens now displays the clicked photo in 0.2–0.3 s while the full folder joins in the background; the Pro Workbench opens 170,000 photos in ~2 seconds.</li>
+<li><strong>Unwanted background scans on giant drives:</strong> Auto-running closed-eye, blur, burst or OCR indexing across 100,000 external-drive files will saturate any USB disk. Since 1.0.82, Flipic Lens automatically pauses above 3,000 external (10,000 internal) photos and asks whether to scan only your current filtered slice—such as photos from the last 7 days (<kbd>⇧D</kbd>) or 3+ stars—or skip scanning altogether.</li>
+<li><strong>macOS cached zero-reads on some exFAT volumes:</strong> On newer macOS releases, certain external exFAT drives occasionally return all-zero bytes from the OS file cache even though the file is healthy. Flipic Lens 1.0.80 detects zero-filled reads and automatically retries with <code>F_NOCACHE</code> instead of displaying a black frame.</li>
+</ol>
+<h2>Where each tool wins</h2>
+<ul>
+<li><strong>Choose Flipic Lens</strong> if you plug in a huge exFAT/NTFS archive drive or multi-day shoot folder on a Mac, want photos on screen in under 2 seconds with zero catalog setup, want 500 MB automatic local SSD preview caching, remembered Workbench star counts and instant <kbd>⇧D</kbd> date-range filtering, and prefer free MIT software (with an optional one-time Pro upgrade).</li>
+<li><strong>Choose Photo Mechanic / Photo Mechanic Plus</strong> if you ingest cards on deadline, write IPTC captions/keywords at scale, deliver straight to FTP/galleries, or need a cross-drive database indexing 1,000,000+ assets across many folders.</li>
+<li><strong>Choose Adobe Bridge</strong> if you want a free browser tightly tied to Camera Raw, deep metadata/keyword templates and Creative Cloud batch automation—ideally keeping active projects on a fast SSD or exporting folder caches.</li>
+<li><strong>Choose FastRawViewer</strong> if your main bottleneck is judging true pre-demosaic RAW sensor histograms and highlight recovery headroom before opening a converter.</li>
+<li><strong>Choose Lightroom Classic</strong> once you are ready to develop, mask and maintain a long-term catalog; culling first in Flipic Lens keeps rejected RAWs out of the catalog while bringing standard XMP ratings along.</li>
+</ul>
+<p>See the exact numbers and CLI reproduction command in <a href="/en/guides/mac-photo-viewer-benchmark/">Flipic Lens speed &amp; memory benchmark</a>, read our <a href="/en/guides/fast-photo-viewer-external-hard-drive-mac/">external drive troubleshooting guide</a>, or compare multi-camera export workflows in <a href="/en/guides/multi-camera-raw-jpg-culling-export-mac/">Multi-Camera RAW+JPG Culling &amp; Selective Export on Mac</a>. Full lineup: <a href="/en/compare/">Mac photo viewers and culling tools compared</a>.</p>""",
+      faq=[
+          ("Why does a 50,000-photo folder on an exFAT drive open so slowly on Mac?",
+           "On exFAT, FAT and NTFS volumes, per-file path lookups such as statfs, faccessat or hidden-file attribute checks scale linearly per directory entry, turning tens of thousands of photos into minutes of I/O. Avoiding per-file path probes and caching previews to the Mac’s internal SSD reduces listing to under a second."),
+          ("Can Flipic Lens open 170,000 photos without importing them into a catalog?",
+           "Yes. Flipic Lens never imports or builds a catalog. Double-clicking one photo in a 150,000-photo folder shows it in 0.2–0.3 s while the rest loads in the background, and the Pro Workbench opens 170,000 photos in about 2 seconds."),
+          ("Will Flipic Lens automatically start AI blink or OCR scanning on my 100,000-photo archive?",
+           "No. Above 10,000 photos on an internal drive or 3,000 on an external drive, Flipic Lens asks before running closed-eye, blur, burst or text scans, and lets you scan only a filtered subset (for example after filtering by date range with Shift-D)."),
+          ("If I edit star ratings in Lightroom or Bridge later, will Flipic Lens show stale ratings?",
+           "No. Although the Workbench remembers previously read star ratings so counts appear immediately on reopen, it checks file and .xmp modification timestamps and re-reads any photo whose rating changed externally."),
+      ], title_suffix=False, updated="2026-12-13", published="2026-12-13")
+
+guide("zh", "/guides/mac-large-photo-folder-exfat-compare/", "Mac 外接硬盘十几万张照片挑片软件对比：exFAT 实测对比（2026）",
+      "十几万张照片与外接盘软件对比",
+      "外接 exFAT/NTFS 移动硬盘里放了 5 万到 17 万张照片，Mac 上哪款看图挑片软件不卡？实测对比 Flipic Lens 1.0.86、Photo Mechanic、Adobe Bridge、FastRawViewer 与 Lightroom Classic。",
+      "5 万–17 万张照片与 exFAT 外接硬盘：主流 Mac 挑片软件横向对比",
+      f"""<p>内置 SSD 上放两百张 JPG，几乎所有 Mac 看图软件都很顺滑。可一旦把 5 万到 17 万张照片塞进一块 exFAT 或 NTFS 外接硬盘，很多工具就会原形毕露：列目录卡两三分钟、窗口黑屏不出缩略图，或者一打开就在后台疯狂扫盘把 USB 带宽占满。</p>
+<p>这篇针对 <strong>5 万–17 万张超大文件夹与外接硬盘</strong> 这一真实痛点，横向对比 <strong><a href="/">Flipic Lens</a>（1.0.84–1.0.86）</strong>、<strong>Photo Mechanic / Plus</strong>、<strong>Adobe Bridge</strong>、<strong>FastRawViewer</strong> 与 <strong>Lightroom Classic</strong> 的底层处理方式和适用边界。</p>
+<h2>大文件夹与外接硬盘核心能力对比</h2>
+<table><thead><tr><th>对比项</th><th>Flipic Lens（1.0.86）</th><th>Photo Mechanic / Plus</th><th>Adobe Bridge</th><th>FastRawViewer</th><th>Lightroom Classic</th></tr></thead><tbody>
+<tr><td>是否需要导入建库</td><td>否（直接读文件夹）</td><td>否（Plus 版可选跨盘数据库，支持百万级）</td><td>否（直接浏览文件夹）</td><td>否（直接浏览文件夹）</td><td>是（需先导入目录）</td></tr>
+<tr><td>exFAT / NTFS 超大文件夹打开</td><td>5 万张不到 1 秒出图；15 万张双击单张 0.2–0.3 秒上屏；工作台 17 万张约 2 秒</td><td>读内嵌预览很快；官方建议 10 万级原文件夹放 SSD，或建 Plus 图库</td><td>文件夹浏览；Adobe 官方建议活跃项目放在本地高速 SSD 而非慢速外接盘</td><td>直接读文件夹与内嵌/RAW 预览；付费授权</td><td>导入后流畅，但十几万张初次导入与建预览耗时较长</td></tr>
+<tr><td>外接硬盘预览缓存</td><td>内置 500 MB 本机 SSD LRU 缓存 + RAW 前 4 MB 快扫 + 单通道顺序读</td><td>可配磁盘缓存、排序缓存与内存缓存（官方提示磁盘缓存不宜过大免拖慢启动）</td><td>系统盘集中缓存，可选把缓存导出到移动盘文件夹里</td><td>可配置内存缓存与 RAW 解码线程</td><td>目录预览文件随图库存本地 SSD</td></tr>
+<tr><td>重开文件夹显示星级计数</td><td>工作台记住已读星级、重开秒显；在 Lightroom / Bridge 改过星的自动重读</td><td>读 XMP/IPTC；Plus 版走数据库索引</td><td>走集中/文件夹缓存与 XMP</td><td>按文件夹读 XMP sidecar</td><td>入库后即时显示</td></tr>
+<tr><td>十几万张按日期筛选</td><td>内置 <kbd>⇧D</kbd> 按修改/创建/添加日期（含今天/7天/30天/今年）瞬时出结果</td><td>联系表与 Plus 图库支持按日期排序与检索</td><td>筛选面板支持按创建/修改日期、文件类型、星级组合</td><td>支持按日期排序；官网未列出独立日期范围弹窗</td><td>图库筛选栏按拍摄日期筛选</td></tr>
+<tr><td>大盘后台质检 / 文字索引策略</td><td>内置盘 &gt;1 万张、外接盘 &gt;3000 张先询问，可只查当前筛选出的子集</td><td>官网未列出内置闭眼/模糊 AI 质检</td><td>官网未列出内置闭眼/模糊 AI 质检</td><td>官网未列出内置闭眼/模糊 AI 质检</td><td>图库与导入窗口带辅助筛选（Assisted Culling）</td></tr>
+<tr><td>授权模式</td><td>MIT 免费开源核心；可选一次买断 Pro（约 {SIZE}）</td><td>付费（订阅或永久授权）</td><td>免费</td><td>付费授权</td><td>订阅制</td></tr>
+</tbody></table>
+<h2>为什么 exFAT / NTFS 外接盘会把普通看图软件拖死？</h2>
+<p>在 1.0.74–1.0.84 期间，我们根据摄影师的真实 4 TB exFAT 机械盘（17 万张照片）与系统采样定位出 4 个常见系统陷阱，并逐一解决：</p>
+<ol>
+<li><strong>exFAT / NTFS 上的平方级路径查盘（1.0.77–1.0.84）：</strong>在非 APFS 卷上，如果带 <code>.skipsHiddenFiles</code> 列目录，或对每个文件调 <code>statfs</code> / <code>standardizedFileURL</code>（较新 macOS 会触发逐文件 <code>faccessat</code>），文件系统每次都要线性扫描目录项——5 万张就要两分多钟，17 万张甚至堵死读图线程。Flipic Lens 去掉了所有逐文件查盘，看图窗口和工作台 5 万张 exFAT 列目录均压到 <strong>1 秒以内</strong>。</li>
+<li><strong>双击一张图却要等整目录列完（1.0.76 / 1.0.82）：</strong>现在双击 15 万张大目录里的单张照片，主线程 <strong>0.2–0.3 秒</strong> 先把你点的这张画出来，完整列表后台接上；Pro 工作台打开 17 万张照片从约 10 秒缩短到 <strong>约 2 秒</strong>。</li>
+<li><strong>一进大盘就被后台扫描抢光带宽（1.0.82）：</strong>外接盘超过 3,000 张（内置盘超过 10,000 张）时，Flipic Lens 不会擅自启动闭眼/模糊/连拍和 <kbd>⌘F</kbd> 文字索引，而是先弹窗询问——你可以先用 <kbd>⇧D</kbd> 日期范围或星级缩到几百张，再只查这一批。</li>
+<li><strong>较新 macOS 读 exFAT 偶发返回全 0 缓存（1.0.80）：</strong>针对系统缓存读回空白数据导致照片黑屏的极端情况，自动切换 <code>F_NOCACHE</code> 直读重试，同时保留 500 MB 本机 SSD 缓存与星级记忆。</li>
+</ol>
+<h2>按你的真实场景怎么选</h2>
+<ul>
+<li><strong>选 Flipic Lens：</strong>插上装满几万到十几万张照片的 exFAT/NTFS 移动硬盘就要立刻开翻、不建库，想要本机 SSD 自动缓存、重开秒显星级、按日期秒筛和免费开源核心（需要工作台宫格再买断 Pro）。</li>
+<li><strong>选 Photo Mechanic / Plus：</strong>新闻体育或大型商业交付，需要边拷卡边写 IPTC 关键词、套用模板直传图库/FTP，或跨多块硬盘建百万级 Plus 数据库。</li>
+<li><strong>选 Adobe Bridge：</strong>需要免费的 Adobe 生态素材管理、深层元数据编辑与 Camera Raw 批处理（建议活跃素材放本机 SSD 或开启文件夹缓存导出）。</li>
+<li><strong>选 FastRawViewer：</strong>需要看去马赛克前的真 RAW 传感器直方图与高光宽容度余量。</li>
+<li><strong>选 Lightroom Classic：</strong>进入精修、蒙版与长期目录管理阶段；前期先在 Flipic Lens 挑完再把留下的连同 XMP 星级导进 Lightroom，可以大幅减轻目录负担。</li>
+</ul>
+<p>查看可自行复现的耗时数据：<a href="/guides/mac-photo-viewer-benchmark/">Flipic Lens 实测性能与内存占用</a>；排查外接盘卡顿见 <a href="/guides/external-drive-slow-photos-mac/">Mac 外接硬盘打开照片慢的原因与提速办法</a>；多机位导出横评见 <a href="/guides/mac-raw-jpg-culling-export-compare/">多机位 RAW+JPG 挑片与分格式导出对比</a>；完整十款软件总表见 <a href="/compare/">Mac 看图与挑片软件对比</a>。</p>""",
+      faq=[
+          ("为什么外接 exFAT 硬盘上 5 万张照片在 Mac 上打开特别慢？",
+           "exFAT、FAT、NTFS 卷在 macOS 上按文件路径查找是线性的，只要软件对每个文件调用一次扩展属性、statfs 或路径标准化检查，5 万张就会变成平方级耗时。Flipic Lens 1.0.77–1.0.84 避开了这些逐文件查盘并配合 500 MB 本机 SSD 缓存，5 万张目录降到 1 秒内出图。"),
+          ("Flipic Lens 打开十几万张照片需要导入建库吗？",
+           "不需要。始终直接读取原文件夹：15 万张目录双击单张 0.2–0.3 秒先出图，Pro 工作台 17 万张约 2 秒出图。"),
+          ("外接硬盘超过几万张时，工作台会不会一打开就疯狂扫盘做 AI 检查？",
+           "不会。内置盘超过 1 万张、外接盘超过 3,000 张时，进入工作台和按 ⌘F 都会先询问，支持只检查你按日期（⇧D）或星级筛出来的那一小批，也可以完全不查。"),
+          ("在 Lightroom 或 Bridge 里改过星级后，Flipic Lens 记住的星级会过期吗？",
+           "不会。工作台会核对文件与 .xmp 的修改时间戳，外部改过星级的照片会自动重新读取，不会显示旧星级。"),
+      ], title_suffix=False, updated="2026-12-13", published="2026-12-13")
+
+guide("en", "/en/guides/multi-camera-raw-jpg-culling-export-mac/", "Multi-Camera RAW+JPG Culling & Selective Export on Mac: Tool Comparison (2026)",
+      "Multi-camera RAW+JPG culling & export",
+      "Comparing Flipic Lens 1.0.86, Photo Mechanic, FastRawViewer, Adobe Bridge and Lightroom Classic on multi-camera CR3/ARW filtering, selective RAW/JPG export with .xmp, color tags, progress bars and chronological Undo.",
+      "Multi-camera RAW+JPG filtering, selective export, color shortcuts and safe Undo compared",
+      f"""<p>A wedding, concert or commercial shoot rarely comes off a single camera body anymore. One folder often holds Canon <code>.CR3</code>, Sony <code>.ARW</code>, Fuji <code>.RAF</code> and paired <code>.JPG</code> or <code>.HEIC</code> files—and after culling you want to hand over <em>only</em> the 5-star Canon CR3 files (with their <code>.xmp</code> sidecars) to one retoucher, or export only the paired JPGs for quick client proofs, without re-encoding a single byte.</p>
+<p>This review compares <strong><a href="/en/">Flipic Lens</a> (1.0.83–1.0.86)</strong> against <strong>Photo Mechanic</strong>, <strong>FastRawViewer</strong>, <strong>Adobe Bridge</strong> and <strong>Lightroom Classic</strong> across the exact culling and handoff details photographers hit every week.</p>
+<h2>Feature-by-feature culling &amp; export comparison</h2>
+<table><thead><tr><th>Workflow detail</th><th>Flipic Lens (1.0.86)</th><th>Photo Mechanic</th><th>FastRawViewer</th><th>Adobe Bridge</th><th>Lightroom Classic</th></tr></thead><tbody>
+<tr><td>Filter by specific camera RAW format + rating</td><td>Workbench combines File Type (e.g. CR3, ARW, JPG) with stars &amp; marks</td><td>Filter/sort by extension, ratings, color classes &amp; tags</td><td>Folder view with RAW+JPEG pairing; filter by rating/label</td><td>Filter panel combines File Type, Rating &amp; Color Label (AND logic)</td><td>Library Filter (File Type / Camera + Rating / Label) after import</td></tr>
+<tr><td>Selective RAW-only / JPG-only folder export (no re-encode)</td><td>Export to Folder shows only present formats with counts; pick CR3/ARW individually + toggle <code>.xmp</code>; or JPG/HEIC/PNG only</td><td>Copy/Move Photos dialog has RAW+JPEG Handling (Pair / RAW only / JPEG only) with automatic <code>.xmp</code></td><td>Copy/Move to <code>_Selected</code> / custom folder keeps RAW+JPEG pair together</td><td>Filter by type in panel, then Copy/Move selected files</td><td>Export module (Original + Settings copies RAW + <code>.xmp</code>)</td></tr>
+<tr><td>Live batch export progress &amp; Cancel</td><td>Progress sheet with count, %, live filename &amp; Cancel / <kbd>Esc</kbd> across Folder Export, Split by Stars &amp; Batch Convert</td><td>Task/progress window with cancel on Copy/Move &amp; Ingest</td><td>Progress &amp; stop on batch copy/move operations</td><td>Background copy/export progress</td><td>Top-left progress bar with X cancel</td></tr>
+<tr><td>Color labels &amp; numeric keypad</td><td>6–9 (Red/Yellow/Green/Blue) on main row &amp; numeric keypad, batch coloring in Viewer + Workbench, writes XMP + Finder tags</td><td>Color classes via configurable shortcuts (and numpad) written to XMP/IPTC</td><td>Color labels via customizable shortcuts written to XMP</td><td>6–9 color labels (XMP)</td><td>6–9 color labels (Catalog / XMP)</td></tr>
+<tr><td>Chronological <kbd>⌘Z</kbd> Undo &amp; <kbd>⇧⌘Z</kbd> Redo</td><td>Unified timeline in Viewer &amp; Workbench across ratings, color labels, marks, rotation &amp; Trash</td><td>Undo supported across tagging, ratings and contact-sheet actions</td><td>Undo for metadata &amp; reject moves</td><td>Undo for ratings, labels and file actions</td><td>Catalog Undo/Redo history</td></tr>
+<tr><td>Prevent repeat star key from clearing to 0</td><td>Optional toggle in Settings › Viewing › Rating (turn off so pressing <kbd>2</kbd> twice keeps 2★; <kbd>0</kbd> or <kbd>⌘Z</kbd> clears)</td><td>Pressing the same rating sets that rating (0 clears)</td><td>Configurable rating keys; 0 clears</td><td>Pressing 1–5 sets that star (0 clears)</td><td>Pressing 1–5 sets that star (0 clears)</td></tr>
+<tr><td>Pricing model</td><td>Free MIT core; optional one-time Pro ({SIZE})</td><td>Paid (subscription or perpetual)</td><td>Paid license</td><td>Free</td><td>Subscription</td></tr>
+</tbody></table>
+<h2>Four practical details added in Flipic Lens 1.0.83–1.0.86</h2>
+<ol>
+<li><strong>Per-camera selective export without touching originals (1.0.85):</strong> In both the free Viewer and Pro Workbench, <strong>Export to Folder</strong> inspects the current selection and lists only the formats actually present along with their exact counts—for example <em>CR3 (142)</em> and <em>ARW (88)</em> under “RAW only”, or <em>JPG / HEIC / PNG</em> under “JPG only”. Matching <code>.xmp</code> sidecars with your stars and labels are included by default and can be toggled off in one click. Combine this with the new Workbench File Type filter to isolate “5★ + CR3” before exporting.</li>
+<li><strong>Real-time batch progress sheet with Cancel (1.0.83):</strong> Copying hundreds of 60 MB RAWs to a client SSD no longer leaves you guessing. Export to Folder, Split by Star Rating and Batch Convert all display a live progress sheet showing completed count, percentage and current filename, with a Cancel button (or <kbd>Esc</kbd>) that finishes the in-flight file cleanly and stops. Quick 1–3 photo copies finish without flashing a dialog.</li>
+<li><strong>6–9 color shortcuts + numeric keypad + unified <kbd>⌘Z</kbd> / <kbd>⇧⌘Z</kbd> (1.0.83 &amp; 1.0.86):</strong> Both the Viewer and Workbench now support 6 (red), 7 (yellow), 8 (green) and 9 (blue) on the top row and numeric keypad—including multi-select batch coloring with color dots on thumbnails and large previews. Every rating, color tag, mark, rotation and delete lands on one chronological Undo/Redo stack, so pressing <kbd>⌘Z</kbd> after clearing a star always restores the star instead of unexpectedly pulling an older deleted photo out of the Trash.</li>
+<li><strong>Optional repeat-key star protection (1.0.83):</strong> Some photographers love tapping <kbd>2</kbd> twice to clear a rating one-handed; others accidentally zero out 2-star keepers when unifying a mixed 1★/2★ batch. Under <strong>Settings › Viewing › Rating</strong>, Flipic Lens now lets you turn off “Pressing the same star key again clears the rating”—keeping both workflows supported without forcing one habit on everyone.</li>
+</ol>
+<h2>How to pick the right tool</h2>
+<ul>
+<li><strong>Choose Flipic Lens</strong> if you shoot multi-camera RAW+JPG on Mac and want free catalog-free culling, per-format CR3/ARW/JPG export with <code>.xmp</code> and Cancelable progress, numpad 6–9 color tags, safe chronological Undo, and optional Pro Workbench grid + file-type filtering for a one-time purchase.</li>
+<li><strong>Choose Photo Mechanic</strong> if you also need simultaneous multi-card Ingest, IPTC Code Replacements, structured keywords and direct FTP/gallery upload.</li>
+<li><strong>Choose Adobe Bridge</strong> if you want a free Adobe-ecosystem browser with rich metadata templates, collections and direct handoff to Camera Raw.</li>
+<li><strong>Choose FastRawViewer</strong> if judging pre-demosaic sensor RAW histograms and Shadow Boost recovery comes before multi-camera delivery sorting.</li>
+<li><strong>Choose Lightroom Classic</strong> for full RAW development and long-term cataloging—handing off only your exported/rated keepers from Flipic Lens keeps your catalog clean.</li>
+</ul>
+<p>Dealing with 50,000–170,000 photos on an external drive too? Read <a href="/en/guides/cull-large-photo-folders-exfat-mac/">Best Mac Photo Viewer for 100,000+ Photos &amp; exFAT Drives</a>, or view all ten tools at <a href="/en/compare/">Mac photo viewers and culling tools compared</a>.</p>""",
+      faq=[
+          ("Can Flipic Lens export only Canon CR3 or only Sony ARW from a mixed folder?",
+           "Yes. Starting in 1.0.85, Export to Folder detects the formats present in your selection and lets you check individual RAW formats (such as CR3 or ARW) with counts, while optionally carrying matching .xmp sidecar files."),
+          ("Does Export to Folder re-encode my RAW or JPG files?",
+           "No. Export to Folder copies or moves the original files bit-for-bit alongside optional .xmp sidecars, with a live progress sheet and Cancel support. Use Batch Convert or Export As when you intentionally want to resize or re-encode."),
+          ("Do 6–9 color labels work with the numeric keypad and Lightroom?",
+           "Yes. Since 1.0.86, both the Viewer and Workbench support keys 6–9 on the main keyboard and numeric keypad (single or batch), writing standard XMP color labels and Finder tags."),
+          ("How do I stop pressing the same star key twice from resetting my rating to 0?",
+           "Open Settings › Viewing › Rating and uncheck “Pressing the same star key again clears the rating.” Once off, repeating 2 keeps the photo at 2 stars; use the 0-star shortcut (customizable in Shortcuts) or ⌘Z to clear."),
+      ], title_suffix=False, updated="2026-12-13", published="2026-12-13")
+
+guide("zh", "/guides/mac-raw-jpg-culling-export-compare/", "多机位 RAW+JPG 挑片与分格式导出对比：Mac 挑片软件实测（2026）",
+      "多机位 RAW+JPG 挑片导出对比",
+      "婚礼、活动多机位拍摄混着 CR3、ARW、RAF 和 JPG，Mac 上哪款软件筛选、标色、撤销和按格式导出最顺手？对比 Flipic Lens 1.0.86、Photo Mechanic、FastRawViewer、Adobe Bridge 与 Lightroom Classic。",
+      "多机位 CR3/ARW 筛选、分格式导出（带 .xmp）、6–9 标色与时间线撤销横评",
+      f"""<p>一场婚礼、活动或旅拍，往往是佳能 <code>.CR3</code>、索尼 <code>.ARW</code>、富士 <code>.RAF</code> 再配一堆 <code>.JPG</code> 混在同一个文件夹里。挑完之后，常见需求就两个：<strong>只要挑中的某台机位 RAW（带 <code>.xmp</code>）交给后期</strong>，或者<strong>只导 JPG 给客户看初选</strong>，而且原图不能被重新压缩。</p>
+<p>这篇围绕多机位挑片、分格式导出、进度可控性与防误操作细节，把 <strong><a href="/">Flipic Lens</a>（1.0.83–1.0.86）</strong> 与 <strong>Photo Mechanic</strong>、<strong>FastRawViewer</strong>、<strong>Adobe Bridge</strong>、<strong>Lightroom Classic</strong> 放在一起做一次实打实的对比。</p>
+<h2>多机位挑片与导出细节横评</h2>
+<table><thead><tr><th>挑片与导出环节</th><th>Flipic Lens（1.0.86）</th><th>Photo Mechanic</th><th>FastRawViewer</th><th>Adobe Bridge</th><th>Lightroom Classic</th></tr></thead><tbody>
+<tr><td>按相机 RAW 格式 + 星级组合筛选</td><td>工作台支持文件类型（如 CR3 / ARW / JPG）与星级、标记组合筛选</td><td>支持按扩展名、星级、颜色分类与标签筛选排序</td><td>按文件夹浏览 + RAW+JPG 配对 + 星级/标签筛选</td><td>筛选面板支持文件类型 × 星级 × 颜色标签组合（AND）</td><td>入库后在图库筛选栏按文件类型/相机 + 星级筛选</td></tr>
+<tr><td>无损按格式导出（只要 RAW / 只要 JPG）</td><td>导出到文件夹自动列出当前批里存在的格式与张数：可分别勾选 CR3/ARW + 开关 <code>.xmp</code>，或只选 JPG/HEIC/PNG</td><td>Copy/Move 对话框内置 RAW+JPEG Handling（成对 / 仅 RAW / 仅 JPG），自动带 <code>.xmp</code></td><td>复制/移动到 <code>_Selected</code> 或指定文件夹默认成对处理 RAW+JPG</td><td>在面板筛出格式后再手动复制/移动</td><td>导出模块选「原图 + 设置」可连同 <code>.xmp</code> 导出</td></tr>
+<tr><td>批量导出实时进度条与中途取消</td><td>导出到文件夹、按星级分文件夹、批量转换统一带实时进度条（张数/百分比/当前文件名）与取消 / <kbd>Esc</kbd></td><td>Copy/Move 与拷卡均有任务进度与取消</td><td>批量复制/移动带进度与停止</td><td>后台复制与导出进度条</td><td>左上角任务进度条支持点 × 取消</td></tr>
+<tr><td>6–9 颜色标签与数字小键盘</td><td>主键盘 + 数字小键盘 6–9（红黄绿蓝），看图与工作台均支持批量标色与缩略图圆点，写 XMP + 访达标签</td><td>支持颜色分类快捷键（含小键盘），写 XMP / IPTC</td><td>可自定义颜色标签快捷键，写 XMP</td><td>支持 6–9 颜色标签（XMP）</td><td>支持 6–9 颜色标签（目录 / XMP）</td></tr>
+<tr><td>统一时间线 <kbd>⌘Z</kbd> 撤销 / <kbd>⇧⌘Z</kbd> 重做</td><td>看图窗口与工作台按真实操作顺序逐步撤销/重做（评分、标色、标记、旋转、删除）</td><td>支持标签、评分与联系表操作撤销</td><td>支持元数据与移出操作撤销</td><td>支持评分、标签与文件操作撤销</td><td>目录历史记录支持撤销/重做</td></tr>
+<tr><td>防止误多按同星级键把星清零</td><td>「设置 › 看图 › 评分」可自由开关「再按一次相同星级键时取消评分」，两种习惯兼得</td><td>按 1–5 设为对应星级，0 清零</td><td>可配置评分键，0 清零</td><td>按 1–5 设为对应星级，0 清零</td><td>按 1–5 设为对应星级，0 清零</td></tr>
+<tr><td>价格模式</td><td>MIT 免费开源核心；可选一次买断 Pro（约 {SIZE}）</td><td>付费（订阅或永久授权）</td><td>付费授权</td><td>免费</td><td>订阅制</td></tr>
+</tbody></table>
+<h2>Flipic Lens 1.0.83–1.0.86 补齐的 4 个高频痛点</h2>
+<ol>
+<li><strong>多机位按格式精准勾选导出（1.0.85）：</strong>看图窗口与工作台的「导出到文件夹」现在只展示你这一批照片里实际存在的格式和准确张数——比如选「只要 RAW」后单独勾选 <em>CR3（142）</em> 或 <em>ARW（88）</em>，默认自动带上记录星级和颜色标签的同名 <code>.xmp</code>（也可取消勾选）；选「只要 JPG」还能单独勾选 HEIC、PNG。工作台里也能先用文件类型筛出「5 星 + CR3」再一键导出。</li>
+<li><strong>全链路实时进度条 + 随时取消（1.0.83）：</strong>动辄导出几百张 60 MB RAW 时，不再干等盲猜。「导出到文件夹」「按星级分到子文件夹」「批量转换格式」全部统一弹出原生进度条，实时显示 <code>已完成 / 总数（%）</code> 与当前文件名，点「取消」或按 <kbd>Esc</kbd> 即可等当前文件收尾后安全停止；1–3 张极短导出则不闪窗。</li>
+<li><strong>工作台 6–9 标色、小键盘与时间线 <kbd>⌘Z</kbd>（1.0.83 &amp; 1.0.86）：</strong>工作台和看图窗口现已全面打通主键盘和数字小键盘的 6 红、7 黄、8 绿、9 蓝（支持多选批量标色，缩略图和大图同步显示颜色圆点），并且所有评分、标色、标记、旋转和删图都走同一条时间线撤销栈——刚改错星级按 <kbd>⌘Z</kbd> 一定会回到上一步星级，再也不会误把之前删掉的照片从废纸篓放回。</li>
+<li><strong>两种标星习惯共存（1.0.83）：</strong>习惯单手连按两下 <code>2</code> 取消评分的用户继续保持默认；担心混选 1 星/2 星批量改 2 星时手滑多按一下全清零的用户，在「设置 › 看图 › 评分」关掉「再按一次相同星级键时取消评分」即可，清零交给 <code>0</code> 键或 <kbd>⌘Z</kbd>。</li>
+</ol>
+<h2>各款软件的取舍建议</h2>
+<ul>
+<li><strong>选 Flipic Lens：</strong>在 Mac 上处理多机位 RAW+JPG 挑片，想要不建库、免费开源核心、按 CR3/ARW/JPG 精细勾选导出（带 <code>.xmp</code> 与进度取消）、小键盘标色与防误操作撤销，需要宫格和组合筛选再一次买断 Pro。</li>
+<li><strong>选 Photo Mechanic：</strong>需要边拷多张存储卡边写 IPTC 关键词、套用文本替换模板并直传交付平台。</li>
+<li><strong>选 Adobe Bridge：</strong>需要免费的 Adobe 生态浏览器，重度依赖 Camera Raw、收藏夹和元数据模板。</li>
+<li><strong>选 FastRawViewer：</strong>优先看去马赛克前的传感器级 RAW 直方图与高光拉回余量。</li>
+<li><strong>选 Lightroom Classic：</strong>专注调色修图与长期图库管理——前期在 Flipic Lens 挑完并按格式导出留下的片子，再连同 <code>.xmp</code> 导入 Lightroom 效率最高。</li>
+</ul>
+<p>如果照片还存在外接机械硬盘或十几万张的大文件夹里，接着看 <a href="/guides/mac-large-photo-folder-exfat-compare/">Mac 外接硬盘十几万张照片挑片软件对比</a>；全部十款软件总表见 <a href="/compare/">Mac 看图与挑片软件对比</a>。</p>""",
+      faq=[
+          ("Flipic Lens 能从混杂的文件夹里只导出佳能 CR3 或只导出索尼 ARW 吗？",
+           "可以。1.0.85 起「导出到文件夹」会自动统计当前选中照片里的格式和张数，选「只要 RAW」后可以单独勾选 CR3、ARW 等格式，默认连同同名 .xmp 星级/标签文件一起复制或移动。"),
+          ("「导出到文件夹」会重新压缩 RAW 或 JPG 画质吗？",
+           "不会。「导出到文件夹」是原文件无损复制或移动（可选附带 .xmp），并带实时进度条和中途取消；需要改尺寸、转格式或加水印时再使用「批量转换格式」或「导出为」。"),
+          ("工作台和看图窗口都支持数字小键盘 6–9 标色吗？",
+           "支持。1.0.86 起主键盘与数字小键盘的 6 红、7 黄、8 绿、9 蓝在看图窗口和工作台都可用，支持多选批量标色和 ⌘Z / ⇧⌘Z 撤销重做；如自定义过这些键会优先遵循你的自定义。"),
+          ("怎么关闭「再按一次相同星级键把星级清零」？",
+           "打开「设置 › 看图 › 评分」，取消勾选「再按一次相同星级键时取消评分」。关闭后再按相同星级键会保持原星级不变，需要取消时按「0 星」快捷键（可在「快捷键」里自定义）或按 ⌘Z 撤销。"),
+      ], title_suffix=False, updated="2026-12-13", published="2026-12-13")
 
 
 
@@ -3053,8 +3247,9 @@ Key facts:
 - Copy text from any photo (free, one of the most praised features by users): text is recognized the moment a photo opens (no dwell), so you can drag-select, copy or look it up right away, and the photos before and after are recognized in advance; right-click › Copy All Text in Image takes the whole page. An optional ~13 MB on-device model (PP-OCRv6 Small, Apache-2.0) makes screenshots, documents and tables far more accurate (about 0.3% character error on screenshots vs ~4.6% with the system recognizer in our tests) and pastes tables into Numbers/Excel as cells. No uploads.
 - Paging & sorting: ← → through every image in the folder (default Same as Finder sort, or Date Added, Date Taken, Date Modified, Name, Size); Space wraps the window to the photo; hold 0 to zoom to 100% at the pointer.
 - Single-viewer inspection tools (free): H live RGB/luma histogram with highlight/shadow clipping %, J red/blue highlight and shadow clipping zebras, K focus peaking, A camera AF point overlay (EXIF SubjectArea, XMP mwg-rs:Regions, Sony 0x2027, Fujifilm 0x1023).
-- External drive acceleration (free): persistent local Mac SSD preview & thumbnail cache (500 MB LRU, toggle/clear in Settings › Viewing › External drives) for external hard drives, SD cards and network shares; 4 MB prefix RAW embedded-preview scan; single-lane sequential I/O on slow storage; 100% zoom always reads the original.
-- Star ratings 1–5 and color labels 6–9 written as standard XMP (xmp:Rating and xmp:Label embedded for JPEG/HEIC/TIFF/DNG, .xmp sidecar for proprietary RAW), readable by Lightroom, Bridge and Capture One; color tags also sync with Finder tags.
+- External drive & large-folder acceleration (free, updated through 1.0.84): eliminates quadratic per-file path lookups on exFAT/NTFS (50,000-photo folder lists in <1 s instead of >2 min in both Viewer and Workbench; 150,000-photo viewer opens first photo in 0.2–0.3 s; 170,000-photo Workbench opens in ~2 s); persistent local Mac SSD preview & thumbnail cache (500 MB LRU); 4 MB RAW prefix scan; single-lane sequential I/O; zero-read F_NOCACHE fallback; asks before running AI/OCR scans above 10,000 internal / 3,000 external photos; remembers Workbench star counts across reopens.
+- Star ratings 1–5, color labels 6–9 & chronological Undo/Redo (1.0.83–1.0.86): standard XMP (xmp:Rating and xmp:Label embedded for JPEG/HEIC/TIFF/DNG, .xmp sidecar for proprietary RAW), readable by Lightroom, Bridge and Capture One; 6–9 color tags work in both Viewer and Workbench including numeric keypad and batch coloring; optional setting to keep current rating when repeating the same star key; unified chronological ⌘Z Undo / ⇧⌘Z Redo across ratings, color tags, marks, rotations and Trash.
+- Selective multi-camera export & progress (1.0.83–1.0.85): Export to Folder lets you check individual RAW formats (CR3, ARW, NEF, RAF, etc. with counts) + toggle .xmp sidecars, or pick JPG/HEIC/PNG only; Workbench adds File Type filtering combinable with stars & marks; instant Date Range filter (⇧D) even on 100k+ folders; live progress sheet (count, %, current filename, Cancel/Esc) on Export to Folder, Split by Star Rating and Batch Convert.
 - Cleanup Mode (free): finds similar bursts, exact duplicates, closed eyes and blurry photos on-device using Apple Vision.
 - EXIF photo frame (free, ⇧B): adds camera, lens, focal length, aperture, shutter and ISO caption along the bottom border with auto light/dark ink contrast; works in Export, Batch Convert and presets.
 - EXIF template batch rename (free): {{date}}, {{time}}, {{camera}}, {{focal}}, {{name}}, {{seq}} tokens, 5 presets, live preview, companion .xmp/.MOV rename.
@@ -3079,6 +3274,8 @@ Key facts:
 - [Lightroom Classic]({BASE}/en/guides/cull-before-lightroom/): choose Lightroom Classic for editing and a catalog; choose Flipic Lens to cull before import.
 - [Preview]({BASE}/en/guides/mac-preview-next-image/): choose Preview for a quick look at a file; choose Flipic Lens to page and rate a whole folder.
 - [Photos](https://support.apple.com/guide/photos/welcome/mac): choose Photos for a personal Apple photo library; choose Flipic Lens for a folder-based first cull.
+- [100,000+ photos & exFAT external drives compared]({BASE}/en/guides/cull-large-photo-folders-exfat-mac/): compares Flipic Lens 1.0.86, Photo Mechanic / Plus, Adobe Bridge, FastRawViewer and Lightroom Classic on 50,000–170,000 photos and exFAT/NTFS drives.
+- [Multi-camera RAW+JPG culling & selective export compared]({BASE}/en/guides/multi-camera-raw-jpg-culling-export-mac/): compares per-format CR3/ARW/JPG export with .xmp, file-type + rating filters, 6–9 numpad color labels, live export progress + Cancel, and chronological Undo/Redo.
 - [All comparisons]({BASE}/en/compare/): one table of Mac viewers, cullers and catalog tools.
 
 ## Pages
