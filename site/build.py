@@ -49,6 +49,32 @@ GITHUB_ICON = ('<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
                '0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 '
                '3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>')
 
+# 多语种元信息与对等页面组（严格互指 hreflang）
+LOCALE_ORDER = ("zh", "zh-hant", "en", "ja", "ko", "de")
+EXTRA_LOCALES = ("ja", "zh-hant", "ko", "de")
+LOCALE_META = {
+    "zh":      {"bcp47": "zh-CN",   "og": "zh_CN", "label": "简体中文", "home": "/"},
+    "zh-hant": {"bcp47": "zh-Hant", "og": "zh_TW", "label": "繁體中文", "home": "/zh-hant/"},
+    "en":      {"bcp47": "en",      "og": "en_US", "label": "English",  "home": "/en/"},
+    "ja":      {"bcp47": "ja",      "og": "ja_JP", "label": "日本語",   "home": "/ja/"},
+    "ko":      {"bcp47": "ko",      "og": "ko_KR", "label": "한국어",   "home": "/ko/"},
+    "de":      {"bcp47": "de",      "og": "de_DE", "label": "Deutsch",  "home": "/de/"},
+}
+MULTI_LOCALE_EN_PATHS = {
+    "/en/",
+    "/en/pro/",
+    "/en/compare/",
+    "/en/guides/cull-large-photo-folders-exfat-mac/",
+    "/en/guides/multi-camera-raw-jpg-culling-export-mac/",
+    "/en/guides/photo-mechanic-alternative-mac/",
+    "/en/guides/fastrawviewer-alternative-mac/",
+    "/en/guides/adobe-bridge-alternative-mac/",
+}
+GLOBE_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+              'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+              '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/>'
+              '<path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>')
+
 # 中英页面一一对应，用来写 hreflang 和语言切换
 PAIRS = {
     "/": "/en/",
@@ -84,8 +110,11 @@ PAIRS = {
 APP_STORE_URL = "https://apps.apple.com/app/id6829623097"
 APP_STORE_REVIEW_URL = APP_STORE_URL + "?action=write-review"
 PRO_BUY_URL = "https://buy.stripe.com/9B66oI6Rg3uocmU2BAcbC02"
-PRO_PRICE = {"zh": "¥68", "en": "$12.99"}
-PRO_VALUE = {"zh": (68, "CNY"), "en": (12.99, "USD")}   # GA4 begin_checkout 的金额
+PRO_PRICE = {"zh": "¥68", "en": "$12.99", "ja": "$12.99", "zh-hant": "$12.99", "ko": "$12.99", "de": "$12.99"}
+PRO_VALUE = {
+    "zh": (68, "CNY"), "en": (12.99, "USD"), "ja": (12.99, "USD"),
+    "zh-hant": (12.99, "USD"), "ko": (12.99, "USD"), "de": (12.99, "USD"),
+}   # GA4 begin_checkout 的金额
 # GA4（媒体资源 flipic.app）。欧洲经济区、英国、瑞士默认不写统计 cookie（Consent Mode 无 cookie 请求），其他地区照常统计；
 # 广告相关一律关闭。埋点在 src/site.js，付款成功页的 purchase 在 pay.flipic.app 的 worker 里
 GA_ID = "G-YBHEXX64G3"
@@ -104,6 +133,17 @@ LEGAL_READY = bool(LEGAL["operator"]["zh"] and LEGAL["operator"]["en"] and LEGAL
 if LEGAL_READY:
     PAIRS.update({"/privacy/": "/en/privacy/", "/terms/": "/en/terms/"})
 PAIRS_REV = {v: k for k, v in PAIRS.items()}
+
+# 统一构造每个页面严格互指的多语种映射 ALT_MAP[path] = {lang_code: path}
+ALT_MAP = {}
+for _zh_p, _en_p in PAIRS.items():
+    _grp = {"zh": _zh_p, "en": _en_p}
+    if _en_p in MULTI_LOCALE_EN_PATHS:
+        _suffix = _en_p[len("/en"):]
+        for _loc in EXTRA_LOCALES:
+            _grp[_loc] = f"/{_loc}{_suffix}"
+    for _p in _grp.values():
+        ALT_MAP[_p] = _grp
 
 DOWNLOAD_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
                  'stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>')
@@ -146,14 +186,19 @@ def esc(s):
 
 def head(lang, path, title, desc, schema, og_type="website"):
     t = T[lang]
-    zh = path if lang == "zh" else PAIRS_REV.get(path)
-    en = PAIRS.get(path) if lang == "zh" else path
+    grp = ALT_MAP.get(path)
     alts = ""
-    if zh and en:
-        alts = (f'<link rel="alternate" hreflang="zh-CN" href="{BASE}{zh}">\n'
-                f'<link rel="alternate" hreflang="en" href="{BASE}{en}">\n'
-                f'<link rel="alternate" hreflang="x-default" href="{BASE}{en}">\n')
+    if grp:
+        alt_lines = []
+        for code in LOCALE_ORDER:
+            if code in grp:
+                alt_lines.append(f'<link rel="alternate" hreflang="{LOCALE_META[code]["bcp47"]}" href="{BASE}{grp[code]}">')
+        if "en" in grp:
+            alt_lines.append(f'<link rel="alternate" hreflang="x-default" href="{BASE}{grp["en"]}">')
+        alts = "\n".join(alt_lines) + "\n"
     ld = "\n".join(f'<script type="application/ld+json">{json.dumps(s, ensure_ascii=False)}</script>' for s in schema)
+    og_loc = t.get("og_locale", LOCALE_META[lang]["og"])
+    skip_txt = t.get("skip", "跳到正文" if lang == "zh" else "Skip to content")
     return f"""<!doctype html>
 <html lang="{t['lang']}">
 <head>
@@ -173,7 +218,7 @@ def head(lang, path, title, desc, schema, og_type="website"):
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="{BASE}{path}">
-<meta property="og:locale" content="{'zh_CN' if lang == 'zh' else 'en_US'}">
+<meta property="og:locale" content="{og_loc}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/site.css?v={ASSET_V}">
 <script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
@@ -184,23 +229,37 @@ gtag('js',new Date());gtag('config','{GA_ID}',{{site_lang:'{lang}'}});</script>
 {ld}
 </head>
 <body>
-<a class="skip" href="#main">{'跳到正文' if lang == 'zh' else 'Skip to content'}</a>
+<a class="skip" href="#main">{esc(skip_txt)}</a>
 """
 
 
 def header(lang, path):
     t = T[lang]
-    other = PAIRS.get(path) if lang == "zh" else PAIRS_REV.get(path)
-    other = other or ("/en/" if lang == "zh" else "/")
+    grp = ALT_MAP.get(path) or {}
     home = t["home"]
+    pro_path = t.get("pro_path", "/pro/" if lang == "zh" else "/en/pro/")
+    lang_items = []
+    for code in LOCALE_ORDER:
+        meta = LOCALE_META[code]
+        target = grp.get(code, meta["home"])
+        cur = ' aria-current="page"' if code == lang else ""
+        lang_items.append(
+            f'<a class="lang" href="{target}" hreflang="{meta["bcp47"]}" data-lang-code="{code}"{cur}>{meta["label"]}</a>'
+        )
+    lang_menu = (
+        f'<details class="lang-menu">'
+        f'<summary aria-label="Language">{GLOBE_ICON}<span>{LOCALE_META[lang]["label"]}</span></summary>'
+        f'<div class="lang-list">{"".join(lang_items)}</div>'
+        f'</details>'
+    )
     return f"""<header class="wrap top">
   <a class="brand" href="{home}"><img src="/icon-256.png" alt="" width="30" height="30">Flipic Lens</a>
   <nav>
     <a href="{home}#features">{t['features']}</a>
     <a href="{home}#guides">{t['guides']}</a>
     <a href="{home}#faq">{t['faq']}</a>
-    <a href="{'/pro/' if lang == 'zh' else '/en/pro/'}">Pro</a>
-    <a class="lang" href="{other}" hreflang="{'en' if lang == 'zh' else 'zh-CN'}">{t['other']}</a>
+    <a href="{pro_path}">Pro</a>
+    {lang_menu}
     {gh_button(lang)}
   </nav>
 </header>
@@ -208,15 +267,16 @@ def header(lang, path):
 
 
 def gh_button(lang):
-    label = "在 GitHub 上给 Flipic Lens 点星" if lang == "zh" else "Star Flipic Lens on GitHub"
+    label = T[lang].get("gh_label", "在 GitHub 上给 Flipic Lens 点星" if lang == "zh" else "Star Flipic Lens on GitHub")
     count = f'<span class="gh-count">{STARS}</span>' if STARS is not None else ""
-    return (f'<a class="gh" href="{GITHUB}" aria-label="{label}" rel="noopener">'
+    return (f'<a class="gh" href="{GITHUB}" aria-label="{esc(label)}" rel="noopener">'
             f'<span class="gh-main">{GITHUB_ICON}<span class="gh-text">Star</span></span>{count}</a>')
 
 
 def download_block(lang, big=True, brew=False, win=False):
     t = T[lang]
-    brew_line = (f'\n<p class="brew">{"或者用 Homebrew 装：" if lang == "zh" else "Or with Homebrew: "}'
+    brew_prefix = t.get("brew", "或者用 Homebrew 装：" if lang == "zh" else "Or with Homebrew: ")
+    brew_line = (f'\n<p class="brew">{brew_prefix}'
                  '<code>brew install xmasdong/flipic/flipic-lens</code></p>') if brew else ""
     facts = "".join(f"<li>{f}</li>" for f in t["facts"])
     win_link = f'\n  <a class="alt win-link" href="#windows">{WAITLIST[lang]["link"]}</a>' if win else ""
@@ -232,7 +292,7 @@ def legal_links(lang):
     if not LEGAL_READY:
         return ""
     t = T[lang]
-    pre = "" if lang == "zh" else "/en"
+    pre = t.get("legal_prefix", "" if lang == "zh" else "/en")
     return f' · <a href="{pre}/privacy/">{t["privacy"]}</a> · <a href="{pre}/terms/">{t["terms"]}</a>'
 
 
@@ -240,7 +300,8 @@ def footer(lang):
     t = T[lang]
     links = [(g["path"], g["short"]) for g in GUIDES[lang]]
     nav = "".join(f'<a href="{p}">{esc(n)}</a>' for p, n in links)
-    changelog_path = "/changelog/" if lang == "zh" else "/en/changelog/"
+    pre = t.get("legal_prefix", "" if lang == "zh" else "/en")
+    changelog_path = f"{pre}/changelog/"
     return f"""<footer class="wrap">
   <nav>{nav}</nav>
   <p>{t['footer_line'].format(v=VERSION)} · <a href="{GITHUB}">{t['src']}</a> · <a href="{GITHUB}/issues">{t['feedback']}</a> · <a href="{changelog_path}">{t['releases']}</a>{legal_links(lang)}</p>
@@ -253,7 +314,8 @@ def footer(lang):
 
 
 def app_schema(lang, desc):
-    features = (
+    t = T[lang]
+    features = t.get("app_features") or (
         [
             "不导入建库，方向键翻看整个文件夹照片与相机 RAW",
             "按住 0 鼠标处 100% 放大看对焦；C / ⇧C 两张或四张同步对比",
@@ -274,6 +336,7 @@ def app_schema(lang, desc):
             "Optional Pro: Workbench project grid, zoom to eyes, match from client filename list, custom .cube 3D LUTs",
         ]
     )
+    pre = t.get("legal_prefix", "" if lang == "zh" else "/en")
     return {
         "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Flipic Lens",
         # 「Flipic Lens」这个词常被当成拼错的 flip icon / flipaclip，写全称帮搜索引擎认出是哪个软件
@@ -281,11 +344,11 @@ def app_schema(lang, desc):
         "sameAs": [GITHUB, f"{GITHUB}/releases"],
         "operatingSystem": "macOS 13+", "applicationCategory": "MultimediaApplication",
         "softwareVersion": VERSION, "fileSize": SIZE.replace(" ", ""),
-        "releaseNotes": f"{BASE}{'/changelog/' if lang == 'zh' else '/en/changelog/'}",
+        "releaseNotes": f"{BASE}{pre}/changelog/",
         "featureList": features,
         "downloadUrl": f"{BASE}/download/Flipic.dmg", "installUrl": f"{BASE}/download/Flipic.dmg",
         "image": f"{BASE}/og.jpg", "screenshot": f"{BASE}{SHOTS}browse-01.webp",
-        "url": f"{BASE}{T[lang]['home']}", "inLanguage": T[lang]["lang"],
+        "url": f"{BASE}{t['home']}", "inLanguage": t["lang"],
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": True,
         "codeRepository": GITHUB, "description": desc,
@@ -2313,10 +2376,11 @@ def render_home(lang):
     h = HOME[lang]
     t = T[lang]
     path = t["home"]
-    mp4_url = f"{MEDIA}flipic-lens-promo-{lang}.mp4"
-    poster_url = f"{MEDIA}flipic-lens-promo-{lang}-poster.webp"
-    video_name = "Flipic Lens 38 秒产品宣传片（macOS 看图与摄影挑片）" if lang == "zh" else "Flipic Lens 38s Product Film (Mac Photo Viewer & RAW Culling)"
-    video_desc = (
+    media_lang = t.get("media_lang", "zh" if lang == "zh" else "en")
+    mp4_url = f"{MEDIA}flipic-lens-promo-{media_lang}.mp4"
+    poster_url = f"{MEDIA}flipic-lens-promo-{media_lang}-poster.webp"
+    video_name = t.get("video_name") or ("Flipic Lens 38 秒产品宣传片（macOS 看图与摄影挑片）" if lang == "zh" else "Flipic Lens 38s Product Film (Mac Photo Viewer & RAW Culling)")
+    video_desc = t.get("video_desc") or (
         "38 秒真机演示：双击秒开 20+ 种相机 RAW、按住 0 查 100% 焦点、1–5 星写入 Lightroom 标准 XMP、免费 H/J/K/A 单图质检、本机离线连拍闭眼清理、Pro 工作台多图对比、胶片/LUT 与一键 EXIF 相框。"
         if lang == "zh" else
         "38-second real-UI overview: double-click to arrow through 20+ camera RAW formats, hold 0 for 100% focus, 1–5★ XMP ratings for Lightroom, free H/J/K/A inspection overlays, on-device blink cleanup, Pro Workbench multi-compare, film/LUTs and EXIF photo frames."
@@ -2328,13 +2392,14 @@ def render_home(lang):
                "uploadDate": f"{UPDATED}T00:00:00+08:00", "duration": "PT38S", "inLanguage": t["lang"]}]
     out = head(lang, path, h["title"], h["desc"], schema) + header(lang, path)
     first = f'<img class="on" src="{SHOTS}browse-01.webp" alt="{esc(h["deck_alt"].format(n=1))}" width="1440" height="900" loading="lazy">'
-    tab_reel = "▶ 38 秒功能宣传片" if lang == "zh" else "▶ 38s Product Film"
-    tab_deck = "← → 键盘试翻（8 张）" if lang == "zh" else "← → Try Arrow Keys (8 photos)"
-    reel_meta = (
+    tab_reel = t.get("tab_reel") or ("▶ 38 秒功能宣传片" if lang == "zh" else "▶ 38s Product Film")
+    tab_deck = t.get("tab_deck") or ("← → 键盘试翻（8 张）" if lang == "zh" else "← → Try Arrow Keys (8 photos)")
+    reel_meta = t.get("reel_meta") or (
         "38 秒实机功能演示：RAW 秒开翻页、按住 0 看 100% 焦点、免费 H/J/K/A 质检、离线闭眼清理、Pro 工作台、胶片 / LUT 与 EXIF 相框（可在播放器右下角开启轻触按键音效）。"
         if lang == "zh" else
         "38s real-UI overview: instant RAW paging, hold 0 for 100% focus, free H/J/K/A overlays, on-device blink cleanup, Pro Workbench, film/LUTs & EXIF frames (unmute for subtle key clicks)."
     )
+    stage_label = t.get("stage_label") or ("产品演示" if lang == "zh" else "Product demo")
     out += f"""<main id="main">
 <section class="wrap hero">
   <p class="eyebrow rise">{h['eyebrow']}</p>
@@ -2342,7 +2407,7 @@ def render_home(lang):
   <p class="lede rise">{h['lede']}</p>
   <div class="rise">{download_block(lang, brew=True, win=SHOW_WINDOWS_WAITLIST)}</div>
 </section>
-<section class="wrap stage" aria-label="{'产品演示' if lang == 'zh' else 'Product demo'}">
+<section class="wrap stage" aria-label="{esc(stage_label)}">
   <div class="stage-tabs" role="tablist">
     <button type="button" class="stage-tab on" role="tab" aria-selected="true" data-stage="reel">{tab_reel}</button>
     <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage="deck">{tab_deck}</button>
@@ -2425,7 +2490,7 @@ def render_guide(lang, g):
     if g["faq"]:
         faq_items = "".join(f"<details><summary>{esc(q)}</summary><p>{a}</p></details>" for q, a in g["faq"])
         faq_html = f'<section class="faq"><h2>{t["faq"]}</h2>{faq_items}</section>\n'
-    updated_line = ("更新于 " if lang == "zh" else "Updated ") + g["updated"]
+    updated_line = t.get("updated_prefix", "更新于 " if lang == "zh" else "Updated ") + g["updated"]
     out += f"""<main id="main" class="narrow article">
 <p class="crumbs"><a href="{t['home']}">{t['crumbs_home']}</a> › <a href="{t['home']}#guides">{t['crumbs_guides']}</a></p>
 <h1>{esc(g['title'])}</h1>
@@ -2681,7 +2746,7 @@ def render_pro(lang):
     hero_img = "pro-workbench.webp" if lang == "zh" else "pro-workbench-en.webp"
     skip = "".join(f"<li>{esc(x)}</li>" for x in p["skip"])
     pair = "".join(f"<figure>{pro_shot(img, alt)}<figcaption>{esc(cap)}</figcaption></figure>" for img, alt, cap in ey["shots"])
-    wm_tail = {"zh": "和一个水印", "en": " and a watermark"}[lang] if SHOW_WATERMARK else ""
+    wm_tail = t.get("wm_tail", "和一个水印" if lang == "zh" else " and a watermark") if SHOW_WATERMARK else ""
     small = "".join(f"<li><h3>{esc(h)}</h3><p>{esc(b.replace('{wm}', wm_tail))}</p></li>" for h, b in p["small"])
     hd = p["free_head"]
     rows = "".join(f'<tr><td>{esc(a)}</td><td>{esc(b)}</td><td class="yes">{esc(c)}</td></tr>' for a, b, c in p["free_rows"])
@@ -3196,6 +3261,19 @@ def main():
     shutil.copy(ROOT / "src/site.css", OUT / "site.css")
     shutil.copy(ROOT / "src/site.js", OUT / "site.js")
 
+    # 加载小语种内容包（ja / zh-hant / ko / de）
+    from locales import load_extra_locales
+    extra_packs = load_extra_locales(SIZE, UPDATED, SHOTS, STORE_NAME)
+    for pack in extra_packs:
+        code = pack["code"]
+        T[code] = pack["T"]
+        HOME[code] = pack["HOME"]
+        HOME_PRO[code] = pack["HOME_PRO"]
+        WAITLIST[code] = pack["WAITLIST"]
+        VOICES[code] = pack["VOICES"]
+        PRO[code] = pack["PRO"]
+        GUIDES[code] = pack["GUIDES"]
+
     urls = []
     for lang in ("zh", "en"):
         write(T[lang]["home"], render_home(lang))
@@ -3212,25 +3290,31 @@ def main():
             for page in legal_pages(lang):
                 write(page[0], render_legal(lang, page))
                 urls.append(page[0])
+    for lang in EXTRA_LOCALES:
+        write(T[lang]["home"], render_home(lang))
+        urls.append(T[lang]["home"])
+        for g in GUIDES[lang]:
+            write(g["path"], render_guide(lang, g))
+            urls.append(g["path"])
+        write(PRO[lang]["path"], render_pro(lang))
+        urls.append(PRO[lang]["path"])
     if not LEGAL_READY:
         print("注意：LEGAL 没填完（运营主体、邮箱、退款天数），隐私政策和用户协议这次没有生成")
 
-    # sitemap：每个地址带上中英对应版本
-    page_dates = {g["path"]: g["updated"] for lang in ("zh", "en") for g in GUIDES[lang]}
+    # sitemap：每个地址带上所有存在且严格互指的多语种版本
+    page_dates = {g["path"]: g["updated"] for lang in LOCALE_ORDER for g in GUIDES.get(lang, [])}
+    home_urls = {m["home"] for m in LOCALE_META.values()}
     items = []
     for u in urls:
-        if u in PAIRS:
-            zh, en = u, PAIRS[u]
-        elif u in PAIRS_REV:
-            zh, en = PAIRS_REV[u], u
-        else:
-            zh = en = None
+        grp = ALT_MAP.get(u)
         alts = ""
-        if zh and en:
-            alts = (f'<xhtml:link rel="alternate" hreflang="zh-CN" href="{BASE}{zh}"/>'
-                    f'<xhtml:link rel="alternate" hreflang="en" href="{BASE}{en}"/>'
-                    f'<xhtml:link rel="alternate" hreflang="x-default" href="{BASE}{en}"/>')
-        pri = "1.0" if u in ("/", "/en/") else "0.7"
+        if grp:
+            alt_parts = [f'<xhtml:link rel="alternate" hreflang="{LOCALE_META[c]["bcp47"]}" href="{BASE}{grp[c]}"/>'
+                         for c in LOCALE_ORDER if c in grp]
+            if "en" in grp:
+                alt_parts.append(f'<xhtml:link rel="alternate" hreflang="x-default" href="{BASE}{grp["en"]}"/>')
+            alts = "".join(alt_parts)
+        pri = "1.0" if u in home_urls else "0.7"
         items.append(f"<url><loc>{BASE}{u}</loc><lastmod>{page_dates.get(u, UPDATED)}</lastmod><priority>{pri}</priority>{alts}</url>")
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
                                      'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(items) + "\n</urlset>\n")
@@ -3238,7 +3322,11 @@ def main():
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
 
     WM_LLMS = ("- Export watermark (free): text or picture, tiled or single position, adjustable size, opacity, color and angle, plus {index} sequence number; used in Export, Batch Convert and export presets; originals are never changed; videos and animated images are skipped.\n" if SHOW_WATERMARK else "")
-    guide_lines = "\n".join(f"- [{g['title']}]({BASE}{g['path']}): {g['desc']}" for lang in ("en", "zh") for g in GUIDES[lang])
+    guide_lines = "\n".join(f"- [{g['title']}]({BASE}{g['path']}): {g['desc']}" for lang in ("en", "zh", "ja", "zh-hant", "ko", "de") for g in GUIDES[lang])
+    intl_home_lines = "\n".join(
+        f"- [Flipic Lens ({LOCALE_META[c]['label']})]({BASE}{LOCALE_META[c]['home']}) · [Pro]({BASE}/{c}/pro/) · [Compare]({BASE}/{c}/compare/)"
+        for c in EXTRA_LOCALES
+    )
     (OUT / "llms.txt").write_text(f"""# Flipic Lens
 
 > Flipic Lens is a free, open-source (MIT) Mac photo viewer and culling tool for macOS 13+. Double-click any photo and page through the whole folder with the arrow keys. {SIZE} universal download (Apple silicon + Intel), notarized by Apple, no account, photos stay on your Mac.
@@ -3285,6 +3373,7 @@ Key facts:
 - [Flipic Lens Pro（中文）]({BASE}/pro/)
 - [Changelog (English)]({BASE}/en/changelog/)
 - [更新记录（中文）]({BASE}/changelog/)
+{intl_home_lines}
 {guide_lines}
 """)
 
@@ -3316,6 +3405,14 @@ Key facts:
 /macphoto/download/* /download/:splat 301
 /zh / 301
 /zh/ / 301
+/jp /ja/ 301
+/jp/ /ja/ 301
+/zh-tw /zh-hant/ 301
+/zh-tw/ /zh-hant/ 301
+/zh-hk /zh-hant/ 301
+/zh-hk/ /zh-hant/ 301
+/kr /ko/ 301
+/kr/ /ko/ 301
 """)
     (OUT / "404.html").write_text(head("zh", "/404", "页面不存在 | Flipic Lens", "这个页面不存在。", []).replace(
         '<link rel="canonical" href="https://flipic.app/404">\n', '<meta name="robots" content="noindex">\n')

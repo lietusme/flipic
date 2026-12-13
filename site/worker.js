@@ -14,15 +14,38 @@ function addVary(headers, values) {
   headers.set("Vary", current.join(", "));
 }
 
-function redirectEnglish(url) {
+const LOCALE_HOMES = {
+  zh: "/",
+  en: "/en/",
+  ja: "/ja/",
+  "zh-hant": "/zh-hant/",
+  ko: "/ko/",
+  de: "/de/",
+};
+const VALID_WAITLIST_LANGS = new Set(Object.keys(LOCALE_HOMES));
+
+function redirectLocale(url, targetPath) {
   return new Response(null, {
     status: 302,
     headers: {
-      Location: `/en/${url.search}`,
+      Location: `${targetPath}${url.search}`,
       Vary: HOME_VARY,
       "Cache-Control": "private, no-store",
     },
   });
+}
+
+function matchAcceptLocale(tags) {
+  for (const { tag } of tags) {
+    if (tag === "zh-tw" || tag === "zh-hk" || tag === "zh-mo" || tag.startsWith("zh-hant")) return "zh-hant";
+    if (tag === "zh" || tag === "zh-cn" || tag === "zh-sg" || tag.startsWith("zh-hans")) return "zh";
+    const base = tag.split("-")[0];
+    if (base === "ja") return "ja";
+    if (base === "ko") return "ko";
+    if (base === "de") return "de";
+    if (base === "en") return "en";
+  }
+  return tags.length ? "en" : "zh";
 }
 
 // 容忍空格、大小写、缺 q、q=0 和无效项；按 q 从高到低排
@@ -189,7 +212,7 @@ async function handleWaitlist(request, env) {
   // 蜜罐：真人看不到这个字段；填了的当成功处理，不存，不让脚本知道被拦了
   if (data.website !== undefined && data.website !== "") return jsonReply(200, { ok: true });
   const email = normalizeEmail(data.email);
-  if (!email || (data.lang !== "zh" && data.lang !== "en")) return jsonReply(400, { ok: false, error: "invalid" });
+  if (!email || !VALID_WAITLIST_LANGS.has(data.lang)) return jsonReply(400, { ok: false, error: "invalid" });
   const country = /^[A-Za-z]{2}$/.test(request.cf?.country || "") ? request.cf.country.toUpperCase() : null;
   const now = new Date();
   try {
@@ -238,19 +261,19 @@ export default {
 
     const serveHome = async () => withHomeVary(await env.ASSETS.fetch(request));
     const preference = cookieValue(request.headers.get("cookie"), "flipic_lang").toLowerCase();
-    if (preference === "en") return redirectEnglish(url);
     if (preference === "zh") return serveHome();
+    if (preference && LOCALE_HOMES[preference]) return redirectLocale(url, LOCALE_HOMES[preference]);
 
     const acceptLanguage = request.headers.get("accept-language");
     if (!acceptLanguage || !acceptLanguage.trim()) return serveHome();
 
-    // 爬虫不跳，免得 Google 只看到 /en/
+    // 爬虫不跳，免得 Google 只看到其他语种
     const userAgent = request.headers.get("user-agent") || "";
     if (BOT_RE.test(userAgent)) return serveHome();
 
     const languages = parseAcceptLanguage(acceptLanguage);
-    const primary = languages[0]?.tag.split("-")[0];
-    if (primary && primary !== "zh") return redirectEnglish(url);
+    const matched = matchAcceptLocale(languages);
+    if (matched !== "zh" && LOCALE_HOMES[matched]) return redirectLocale(url, LOCALE_HOMES[matched]);
 
     return serveHome();
   },

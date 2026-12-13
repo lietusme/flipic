@@ -88,12 +88,23 @@
 
 // 记住语言选择：点页头的语言切换链接时写一年 cookie，首页就不再按浏览器语言自动跳
 (() => {
+  const VALID = new Set(['zh', 'en', 'ja', 'zh-hant', 'ko', 'de']);
   document.addEventListener('click', e => {
     const link = e.target.closest('a.lang');
-    if (!link) return;
-    const lang = link.getAttribute('hreflang');
-    if (lang !== 'en' && lang !== 'zh-CN') return;
-    document.cookie = `flipic_lang=${lang === 'en' ? 'en' : 'zh'}; path=/; max-age=31536000; SameSite=Lax; Secure`;
+    if (link) {
+      const code = (link.dataset.langCode || '').toLowerCase();
+      if (VALID.has(code)) {
+        document.cookie = `flipic_lang=${code}; path=/; max-age=31536000; SameSite=Lax; Secure`;
+      }
+      return;
+    }
+    // 点菜单外部自动收起语言下拉
+    document.querySelectorAll('details.lang-menu[open]').forEach(d => {
+      if (!d.contains(e.target)) d.open = false;
+    });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('details.lang-menu[open]').forEach(d => { d.open = false; });
   });
 })();
 
