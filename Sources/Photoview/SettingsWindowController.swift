@@ -908,7 +908,17 @@ private final class ViewingSettingsPane: NSViewController, SettingsPane {
         }
         return p
     }()
-    private let fileNameCheck = WrapCheckbox(title: L10n.t("set.fileNameCheck2", "在左上角显示文件名"))
+    private let topBarAlwaysCheck = WrapCheckbox(title: L10n.t("set.topBarAlways", "顶部快捷按钮常驻显示"))
+    private let fileNamePopup: NSPopUpButton = {
+        let p = NSPopUpButton()
+        for (mode, title) in [(ViewerViewController.FileNameMode.always, L10n.t("set.fileName.always", "常驻显示")),
+                              (.hover, L10n.t("set.fileName.hover", "鼠标移到顶部时显示")),
+                              (.never, L10n.t("set.fileName.never", "不显示"))] {
+            p.addItem(withTitle: title)
+            p.lastItem?.representedObject = mode.rawValue
+        }
+        return p
+    }()
     private let backdropPopup = NSPopUpButton()
     private let recentsCheck = NSButton(checkboxWithTitle: L10n.t("set.recentsCheck", "记录并显示最近打开的文件夹"), target: nil, action: nil)
     private let transparencyCheck = NSButton(checkboxWithTitle: L10n.t("set.transparencyGrid", "透明的地方显示棋盘格"), target: nil, action: nil)
@@ -954,8 +964,9 @@ private final class ViewingSettingsPane: NSViewController, SettingsPane {
         ratingBadge.target = self; ratingBadge.action = #selector(ratingBadgeChanged)
         ratingToggleClears.target = self; ratingToggleClears.action = #selector(ratingToggleClearsChanged)
         toolbarPopup.target = self; toolbarPopup.action = #selector(toolbarChanged)
+        topBarAlwaysCheck.target = self; topBarAlwaysCheck.action = #selector(topBarAlwaysChanged)
         videosCheck.target = self; videosCheck.action = #selector(videosChanged)
-        fileNameCheck.target = self; fileNameCheck.action = #selector(fileNameChanged)
+        fileNamePopup.target = self; fileNamePopup.action = #selector(fileNameChanged)
         hdr.target = self; hdr.action = #selector(hdrChanged)
         extCacheCheck.target = self; extCacheCheck.action = #selector(extCacheChanged)
         extCacheSize.font = .systemFont(ofSize: 11.5)
@@ -968,10 +979,10 @@ private final class ViewingSettingsPane: NSViewController, SettingsPane {
         extCacheBox.alignment = .leading
         extCacheBox.spacing = 6
         liveText.target = self; liveText.action = #selector(liveTextChanged)
-        // 文件名的勾选单独一行；包一层 NSStackView，不当成说明行往上贴
-        let fileNameRow = NSStackView(views: [fileNameCheck])
-        fileNameRow.orientation = .vertical
-        fileNameRow.alignment = .leading
+        let toolbarRow = NSStackView(views: [toolbarPopup, topBarAlwaysCheck])
+        toolbarRow.orientation = .vertical
+        toolbarRow.alignment = .leading
+        toolbarRow.spacing = 6
         for (t, title) in [(2, L10n.t("set.bg.photo", "照片色磨砂")), (1, L10n.t("set.bg.glass", "磨砂玻璃")), (0, L10n.t("set.bg.black", "纯黑"))] {
             backdropPopup.addItem(withTitle: title)
             backdropPopup.lastItem?.tag = t
@@ -1013,9 +1024,10 @@ private final class ViewingSettingsPane: NSViewController, SettingsPane {
             spacerRow(note(L10n.t("set.fitFillNote3", "铺满按照片的长边放大：横图左右铺满，比屏幕高的话上下裁掉一点；竖图上下铺满，两边留边，不裁。适合全屏翻看、放幻灯片；挑片时要看整张，就选不铺满。裁剪和拉直时照样显示整张。"))),
             [label(L10n.t("set.videos", "视频：")), videosCheck],
             spacerRow(note(L10n.t("set.videosNote", "MP4、MOV、M4V 和照片一起列出，回车播放。只播系统自带能播的格式，不额外下载解码器。"))),
-            [label(L10n.t("set.toolbar", "工具条：")), toolbarPopup],
-            spacerRow(note(L10n.t("set.toolbarNote", "看照片时工具条不出来，鼠标移到窗口底部才出现；上边的按钮和两侧箭头也一样。"))),
-            spacerRow(fileNameRow),
+            [label(L10n.t("set.toolbar", "工具条：")), toolbarRow],
+            spacerRow(note(L10n.t("set.toolbarNote2", "只控制底部悬浮工具条；顶部快捷按钮不受影响，新开窗口时会先轻亮片刻再淡出。"))),
+            [label(L10n.t("set.fileNameLabel", "文件名与格式：")), fileNamePopup],
+            spacerRow(note(L10n.t("set.fileNameNote", "在窗口顶部居中显示文件名与 RAW 标识；合并显示 JPG 和 RAW 时，点击标识即可切换。"))),
             [label(L10n.t("set.backdrop", "背景：")), backdropRow],
             [label(L10n.t("set.thumbs", "缩略图：")), thumbPopup],
             spacerRow(note(L10n.t("set.thumbsNote", "关掉后看图窗口底部不显示缩略图栏，按 T 可以临时打开。"))),
@@ -1082,8 +1094,11 @@ private final class ViewingSettingsPane: NSViewController, SettingsPane {
         if let item = toolbarPopup.itemArray.first(where: { ($0.representedObject as? String) == ViewerViewController.toolbarMode.rawValue }) {
             toolbarPopup.select(item)
         }
+        topBarAlwaysCheck.state = ViewerViewController.keepTopBarVisible ? .on : .off
         videosCheck.state = Video.enabled ? .on : .off
-        fileNameCheck.state = ViewerViewController.showFileName ? .on : .off
+        if let item = fileNamePopup.itemArray.first(where: { ($0.representedObject as? String) == ViewerViewController.fileNameMode.rawValue }) {
+            fileNamePopup.select(item)
+        }
         backdropPopup.selectItem(withTag: ZoomableImageView.backdropStyle.rawValue)
         transparencyCheck.state = ZoomableImageView.showsTransparencyGrid ? .on : .off
         recentsCheck.state = Recents.enabled ? .on : .off
@@ -1220,8 +1235,13 @@ private final class ViewingSettingsPane: NSViewController, SettingsPane {
     }
 
     @objc private func fileNameChanged() {
-        ViewerViewController.showFileName = fileNameCheck.state == .on
+        ViewerViewController.fileNameMode = ViewerViewController.FileNameMode(rawValue: fileNamePopup.selectedItem?.representedObject as? String ?? "") ?? .always
         SettingsWindowController.notify("fileName")
+    }
+
+    @objc private func topBarAlwaysChanged() {
+        ViewerViewController.keepTopBarVisible = topBarAlwaysCheck.state == .on
+        SettingsWindowController.notify("topBar")
     }
 
     @objc private func videosChanged() {
@@ -1252,6 +1272,10 @@ private final class MouseSettingsPane: NSViewController, SettingsPane {
     private let hWheelNav = NSButton(radioButtonWithTitle: L10n.t("hwheel.navigate", "切换上一张 / 下一张"), target: nil, action: nil)
     private let hWheelPan = NSButton(radioButtonWithTitle: L10n.t("hwheel.pan", "放大后左右平移"), target: nil, action: nil)
     private let wheelNote = note("")
+    #if FLIPIC_PRO
+    private let wbDoubleZoom = NSButton(radioButtonWithTitle: L10n.t("set.wbDoubleClick.zoom", "放大到 100% / 适应窗口"), target: nil, action: nil)
+    private let wbDoubleGrid = NSButton(radioButtonWithTitle: L10n.t("set.wbDoubleClick.grid", "返回宫格视图"), target: nil, action: nil)
+    #endif
 
     override func loadView() {
         for b in [wheelZoom, wheelNav] { b.target = self; b.action = #selector(wheelChanged(_:)) }
@@ -1266,7 +1290,7 @@ private final class MouseSettingsPane: NSViewController, SettingsPane {
         hRadios.orientation = .vertical
         hRadios.alignment = .leading
         hRadios.spacing = 6
-        let g = grid([
+        var rows: [[NSView]] = [
             [label(L10n.t("set.wheel", "滚轮 / 双指上下：")), radios],
             spacerRow(wheelNote),
             [label(L10n.t("set.hwheel", "鼠标横向滚轮：")), hRadios],
@@ -1275,16 +1299,37 @@ private final class MouseSettingsPane: NSViewController, SettingsPane {
             spacerRow(note(L10n.t("set.invertNavNote", "默认向下滚是下一张；勾选后方向相反，更接近手机滑动。"))),
             [label(L10n.t("set.zoomDirection", "缩放方向：")), invert],
             spacerRow(note(L10n.t("set.invertNote", "用 Mos 等工具改过滚轮方向导致缩放相反时勾选（不影响双指捏合）。"))),
-            [label(L10n.t("set.trackpad", "触控板与侧键：")), note(L10n.t("set.trackpadNote", "触控板双指左右滑翻页、捏合缩放、双指轻点切换 100%；鼠标前进 / 后退侧键固定用于翻页。"))],
-        ])
-        g.row(at: 0).rowAlignment = .none
-        g.cell(atColumnIndex: 0, rowIndex: 0).yPlacement = .top
-        g.cell(atColumnIndex: 0, rowIndex: 2).yPlacement = .top
-        g.row(at: 2).rowAlignment = .none
-        g.row(at: 1).topPadding = -4
-        g.row(at: 3).topPadding = -4
-        g.row(at: 5).topPadding = -4
-        g.row(at: 7).topPadding = -4
+        ]
+        #if FLIPIC_PRO
+        var wbDoubleRowIndex: Int?
+        if WorkbenchFeature.isEnabled {
+            for b in [wbDoubleZoom, wbDoubleGrid] { b.target = self; b.action = #selector(wbDoubleChanged(_:)) }
+            let wbRadios = NSStackView(views: [wbDoubleZoom, wbDoubleGrid])
+            wbRadios.orientation = .vertical
+            wbRadios.alignment = .leading
+            wbRadios.spacing = 6
+            wbDoubleRowIndex = rows.count
+            rows += [
+                [label(L10n.t("set.wbDoubleClick", "工作台大图双击：")), wbRadios],
+                spacerRow(note(L10n.t("set.wbDoubleClickNote", "在工作台双击缩略图进入单张大图后，再次双击大图时的动作；随时也可以按空格或 Esc 返回。"))),
+            ]
+        }
+        #endif
+        rows.append([label(L10n.t("set.trackpad", "触控板与侧键：")), note(L10n.t("set.trackpadNote", "触控板双指左右滑翻页、捏合缩放、双指轻点切换 100%；鼠标前进 / 后退侧键固定用于翻页。"))])
+        let g = grid(rows)
+        for idx in [0, 2] {
+            g.row(at: idx).rowAlignment = .none
+            g.cell(atColumnIndex: 0, rowIndex: idx).yPlacement = .top
+        }
+        #if FLIPIC_PRO
+        if let idx = wbDoubleRowIndex {
+            g.row(at: idx).rowAlignment = .none
+            g.cell(atColumnIndex: 0, rowIndex: idx).yPlacement = .top
+        }
+        #endif
+        for (i, r) in rows.enumerated() where r.first === NSGridCell.emptyContentView && i > 0 {
+            g.row(at: i).topPadding = -4
+        }
         view = host(g)
         reload()
     }
@@ -1302,7 +1347,19 @@ private final class MouseSettingsPane: NSViewController, SettingsPane {
         hWheelPan.state = hnav ? .off : .on
         wheelNote.stringValue = nav ? L10n.t("wheel.navigate.on", "滚轮：切换图片（⌘+滚轮缩放）")
                                     : L10n.t("wheel.zoom.on", "滚轮：缩放图片（⌘+滚轮平移）")
+        #if FLIPIC_PRO
+        let returnsGrid = WorkbenchCenterController.singleDoubleClickReturnsToGrid
+        wbDoubleZoom.state = returnsGrid ? .off : .on
+        wbDoubleGrid.state = returnsGrid ? .on : .off
+        #endif
     }
+
+    #if FLIPIC_PRO
+    @objc private func wbDoubleChanged(_ sender: NSButton) {
+        WorkbenchCenterController.singleDoubleClickReturnsToGrid = sender === wbDoubleGrid
+        SettingsWindowController.notify("wbDoubleClick")
+    }
+    #endif
 
     @objc private func wheelChanged(_ sender: NSButton) {
         ZoomableImageView.wheelNavigates = sender === wheelNav

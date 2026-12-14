@@ -804,6 +804,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             return
         }
+        if let i = CommandLine.arguments.firstIndex(of: "--uxpolishtest"), i + 1 < CommandLine.arguments.count {
+            let outDir = CommandLine.arguments[i + 1]
+            Timer.scheduledTimer(withTimeInterval: 0.6, repeats: false) { _ in
+                UXPolishSelfTest.run(outDir: outDir)
+            }
+            return
+        }
         if let i = CommandLine.arguments.firstIndex(of: "--filmstriprottest"), i + 1 < CommandLine.arguments.count {
             let outDir = CommandLine.arguments[i + 1]
             let cr3 = (i + 2 < CommandLine.arguments.count && !CommandLine.arguments[i + 2].hasPrefix("--"))
@@ -2246,6 +2253,18 @@ extension AppDelegate: NSMenuItemValidation {
             menuItem.title = L10n.t("menu.close", "关闭窗口")
             return NSApp.keyWindow != nil
         }
+        #if FLIPIC_PRO
+        if menuItem.action == #selector(showWorkbench(_:)) {
+            let w = NSApp.keyWindow ?? NSApp.mainWindow ?? NSApp.orderedWindows.first {
+                $0.isVisible && ($0.windowController is WorkbenchWindowController || $0.windowController is ViewerWindowController)
+            }
+            let inWorkbench = WorkbenchWindowController.shared != nil && w === WorkbenchWindowController.shared?.window
+            menuItem.title = inWorkbench
+                ? L10n.t("menu.backToViewer", "切换到看图窗口")
+                : L10n.t("menu.workbench", "工作台")
+            return WorkbenchFeature.isEnabled
+        }
+        #endif
         return true
     }
 }

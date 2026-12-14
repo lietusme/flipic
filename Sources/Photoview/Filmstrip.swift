@@ -370,6 +370,25 @@ final class FilmstripItem: NSCollectionViewItem {
         if let seconds { durationLabel.stringValue = " " + Video.timeText(seconds) + " " }
     }
 
+    /// RAW / RAW+JPG 左下角微角标；普通照片不创建，零额外内存开销
+    private lazy var rawBadge: RawCornerBadge = {
+        let b = RawCornerBadge(fontSize: 8.5)
+        b.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(b)
+        NSLayoutConstraint.activate([
+            b.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -3),
+            b.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 3),
+        ])
+        return b
+    }()
+    private var hasRawBadge = false
+
+    func setRawKind(_ kind: RawFormatKind) {
+        guard kind.isVisible || hasRawBadge else { return }
+        hasRawBadge = true
+        rawBadge.kind = kind
+    }
+
     func setMarked(_ on: Bool) {
         guard on || hasMarkIcon else { return }
         hasMarkIcon = true
@@ -384,6 +403,7 @@ final class FilmstripItem: NSCollectionViewItem {
         if hasMarkIcon { markIcon.isHidden = true }
         if hasTagDots { tagDots.isHidden = true }
         if hasDuration { durationLabel.isHidden = true }
+        if hasRawBadge { rawBadge.kind = .none }
     }
 
     override var isSelected: Bool {

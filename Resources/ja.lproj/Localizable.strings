@@ -1586,3 +1586,24 @@ Return  表示中の画像を名称変更
 "brand.sigma" = "シグマ";
 "brand.leica" = "ライカ";
 "brand.samsung" = "サムスン";
+
+"tip.switchPair" = "クリックで JPG / RAW を切り替え";
+"tip.rawFormat" = "RAW ファイル（.%@）";
+"wb.viewerButton" = "ビューア";
+"wb.backToViewer" = "ビューアウィンドウへ切り替え";
+"wb.backToGrid" = "グリッド";
+"wb.backToGridTip" = "グリッドへ戻る";
+"wb.backToGridTipDouble" = "グリッドへ戻る（ダブルクリック / Space / Esc）";
+"wb.backToGridTipKeys" = "グリッドへ戻る（Space / Esc）";
+"menu.backToViewer" = "ビューアウィンドウへ切り替え";
+"set.topBarAlways" = "上部のショートカットボタンを常に表示";
+"set.toolbarNote2" = "下部のフローティングツールバーのみを制御します。上部のボタンは常に利用でき、ウィンドウを開いた直後に少しだけ表示されます。";
+"set.fileNameLabel" = "ファイル名と形式：";
+"set.fileName.always" = "常に表示";
+"set.fileName.hover" = "ポインタを上部に合わせたとき";
+"set.fileName.never" = "表示しない";
+"set.fileNameNote" = "ウィンドウ上部中央にファイル名と RAW バッジを表示します。JPG+RAW をまとめて表示しているときは、バッジをクリックして切り替えられます。";
+"set.wbDoubleClick" = "ワークベンチ単体表示のダブルクリック：";
+"set.wbDoubleClick.zoom" = "100% 拡大 / ウィンドウに合わせる";
+"set.wbDoubleClick.grid" = "グリッド表示へ戻る";
+"set.wbDoubleClickNote" = "ワークベンチでサムネイルをダブルクリックして単体表示にした後、写真をもう一度ダブルクリックしたときの動作です。Space や Esc でも戻れます。";

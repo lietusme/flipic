@@ -132,7 +132,11 @@ final class FolderModel {
     private var unfiltered: [ImageItem]?
     private(set) var filter: PhotoFilter?
     /// 不单独显示的文件（JPG 和 RAW 合并显示时藏起来的那一张），仍在整个文件夹的列表里
-    private(set) var hidden: Set<URL> = []
+    private(set) var hidden: Set<URL> = [] {
+        didSet { hiddenIndex = nil }
+    }
+    /// 按不含扩展名小写路径索引的隐藏搭档，供 O(1) 查询文件名拼接与 RAW+JPG 角标
+    private var hiddenIndex: [String: [URL]]?
     /// 打开的文件夹；照片全被删光了也还记着，别处再放进来能接着显示
     private(set) var folderURL: URL?
     /// 当前目录里已存在的 .xmp 旁车文件无扩展名小写集合（列目录时顺带收集，0 额外磁盘探测）
@@ -356,6 +360,23 @@ final class FolderModel {
         hidden.remove(other)
         hidden.insert(shown)
         items[i] = item
+    }
+
+    /// O(1) 查询这张照片合并隐藏的同名搭档（如 JPG 对应的 CR3 / NEF）
+    func hiddenPartners(of url: URL) -> [URL] {
+        guard !hidden.isEmpty else { return [] }
+        if hiddenIndex == nil {
+            var idx: [String: [URL]] = [:]
+            idx.reserveCapacity(hidden.count)
+            for u in hidden {
+                idx[u.deletingPathExtension().path.lowercased(), default: []].append(u)
+            }
+            for k in idx.keys where (idx[k]?.count ?? 0) > 1 {
+                idx[k]?.sort { $0.path < $1.path }
+            }
+            hiddenIndex = idx
+        }
+        return hiddenIndex?[url.deletingPathExtension().path.lowercased()] ?? []
     }
 
     /// 列表里这些文件，加上它们藏起来的同名搭档（导出、移动时一起带走）

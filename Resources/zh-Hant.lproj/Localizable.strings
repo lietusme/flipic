@@ -1654,3 +1654,24 @@ Return  重新命名目前圖片
 "brand.sigma" = "適馬";
 "brand.leica" = "徠卡";
 "brand.samsung" = "三星";
+
+"tip.switchPair" = "點擊切換檢視 JPG / RAW";
+"tip.rawFormat" = "RAW 原檔（.%@）";
+"wb.viewerButton" = "看圖";
+"wb.backToViewer" = "切換回看圖視窗";
+"wb.backToGrid" = "格狀";
+"wb.backToGridTip" = "返回格狀檢視";
+"wb.backToGridTipDouble" = "返回格狀檢視（連按兩下大圖 / 空白鍵 / Esc）";
+"wb.backToGridTipKeys" = "返回格狀檢視（空白鍵 / Esc）";
+"menu.backToViewer" = "切換回看圖視窗";
+"set.topBarAlways" = "頂部快捷按鈕常駐顯示";
+"set.toolbarNote2" = "僅控制底部懸浮工具列；頂部快捷按鈕不受影響，新開視窗時會先短暫顯示再淡出。";
+"set.fileNameLabel" = "檔名與格式：";
+"set.fileName.always" = "常駐顯示";
+"set.fileName.hover" = "游標移到頂部時顯示";
+"set.fileName.never" = "不顯示";
+"set.fileNameNote" = "在視窗頂部置中顯示檔名與 RAW 標記；合併顯示 JPG 與 RAW 時，點擊標記即可切換。";
+"set.wbDoubleClick" = "工作台大圖連按兩下：";
+"set.wbDoubleClick.zoom" = "縮放至 100% / 符合視窗";
+"set.wbDoubleClick.grid" = "返回格狀檢視";
+"set.wbDoubleClickNote" = "在工作台連按兩下縮圖進入單張大圖後，再次連按兩下大圖時的動作；隨時也可按空白鍵或 Esc 返回。";

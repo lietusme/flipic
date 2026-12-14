@@ -1586,3 +1586,24 @@ Return  إعادة تسمية الصورة الحالية
 "brand.sigma" = "سيغما";
 "brand.leica" = "لايكا";
 "brand.samsung" = "سامسونغ";
+
+"tip.switchPair" = "انقر للتبديل بين JPG وRAW";
+"tip.rawFormat" = "ملف RAW (.%@)";
+"wb.viewerButton" = "العارض";
+"wb.backToViewer" = "التبديل إلى نافذة العرض";
+"wb.backToGrid" = "الشبكة";
+"wb.backToGridTip" = "العودة إلى الشبكة";
+"wb.backToGridTipDouble" = "العودة إلى الشبكة (نقر مزدوج / مسافة / Esc)";
+"wb.backToGridTipKeys" = "العودة إلى الشبكة (مسافة / Esc)";
+"menu.backToViewer" = "التبديل إلى نافذة العرض";
+"set.topBarAlways" = "إظهار أزرار الاختصار العلوية دائمًا";
+"set.toolbarNote2" = "يتحكم في شريط الأدوات السفلي فقط. تبقى الأزرار العلوية متاحة وتظهر لفترة وجيزة عند فتح النافذة.";
+"set.fileNameLabel" = "اسم الملف والصيغة:";
+"set.fileName.always" = "إظهار دائمًا";
+"set.fileName.hover" = "إظهار عند تمرير المؤشر للأعلى";
+"set.fileName.never" = "إخفاء";
+"set.fileNameNote" = "يعرض اسم الملف وشارة RAW في أعلى الوسط. عند دمج JPG وRAW، انقر الشارة للتبديل.";
+"set.wbDoubleClick" = "النقر المزدوج في العرض الفردي:";
+"set.wbDoubleClick.zoom" = "تكبير 100% / ملاءمة النافذة";
+"set.wbDoubleClick.grid" = "العودة إلى عرض الشبكة";
+"set.wbDoubleClickNote" = "الإجراء عند النقر المزدوج على الصورة في العرض الفردي بمساحة العمل. يعيد مفتاح المسافة أو Esc دائمًا إلى الشبكة.";

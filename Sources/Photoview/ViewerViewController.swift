@@ -54,10 +54,13 @@ final class ViewerViewController: NSViewController {
     private var sortButton: NSButton?
     private var infoButton: NSButton?
     private var infoPanelObservation: NSKeyValueObservation?
-    /// 左上角文件名，紧挨窗口的红黄绿按钮，和工具条一起出现和淡出；
+    /// 顶部文件名与 RAW 格式胶囊：居中贴顶（不与左上「工作台」和右上操作条打架），默认常驻，可在设置里切为悬停或关闭；
     /// 衬一块和右上角同样的半透明底，亮色照片上也看得清
     private let fileNameLabel = NSTextField(labelWithString: "")
+    private let rawBadge = RawPillButton()
     private let fileNameBar = NSVisualEffectView()
+    /// 每个窗口首次打开照片时，顶栏轻亮 2.5 秒提示「工作台 / 胶片滤镜」位置，随后自动淡出
+    private var hasPeekedTopOnOpen = false
     /// 实况照片：文件名下面的「实况」标签，鼠标移上去在照片上播放同名的 .MOV
     private let liveBadge = LiveBadge()
     private var liveMovie: URL?
@@ -74,12 +77,11 @@ final class ViewerViewController: NSViewController {
     let filmUI = FilmUIRefs()
     /// 贴合预览（空格）中，包括刚进入还没返回的那一刻
     var isPeekingNow: Bool { peekSaved != nil }
-    /// 左上角独立「工作台」跳转胶囊：放在红绿灯与文件名之间，与右上角当前图操作区隔开
+    /// 左上角独立「工作台」跳转胶囊：放在红绿灯右侧，位置固定不随文件名长短跳动
     private let workbenchBar = NSVisualEffectView()
     private var workbenchLeading: NSLayoutConstraint?
-    private var fileNameAfterWorkbench: NSLayoutConstraint?
     #endif
-    private var fileNameLeading: NSLayoutConstraint!
+    private var fileNameMinLeading: NSLayoutConstraint!
     private var liveBadgeLeading: NSLayoutConstraint!
     private var topLeftCenterY: [NSLayoutConstraint] = []
     private var slideshowButton: NSButton?
@@ -510,13 +512,14 @@ final class ViewerViewController: NSViewController {
 
     // MARK: - 控件自动隐藏
 
-    /// 看照片时控件什么时候出来。按键（翻页、评分、标记……）从来不叫出控件，只看鼠标
+    /// 底部悬浮工具条什么时候出来。按键（翻页、评分、标记……）从来不叫出控件，只看鼠标。
+    /// 顶部快捷按钮（工作台、胶片滤镜、排序、信息等）与底部工具条解耦：即使底部设为「不显示」，顶部按钮依然可用。
     enum ToolbarMode: String {
         /// 鼠标移到照片区的边上，那一边的控件才出来（默认）
         case edges
         /// 鼠标一动，全部控件都出来（老样子）
         case mouseMove
-        /// 底部工具条和右上角按钮不出来；文件名、两侧箭头照旧按边上的区域出来
+        /// 底部工具条不出来；顶部快捷按钮、文件名、两侧箭头不受影响
         case never
     }
 
@@ -532,6 +535,35 @@ final class ViewerViewController: NSViewController {
             UserDefaults.standard.set(newValue == .never, forKey: "toolbarHidden")
         }
     }
+
+    /// 顶部快捷按钮（工作台 / 排序 / 胶片滤镜 / 信息 / 置顶 / 分享）是否常驻显示；默认否（移到顶部边缘时浮现，开窗时轻亮 2.5 秒）
+    static var keepTopBarVisible: Bool {
+        get { UserDefaults.standard.bool(forKey: "keepTopBarVisible") }
+        set { UserDefaults.standard.set(newValue, forKey: "keepTopBarVisible") }
+    }
+
+    /// 顶部文件名与 RAW 格式胶囊显示方式：常驻（默认）/ 鼠标移到顶部时显示 / 不显示
+    enum FileNameMode: String { case always, hover, never }
+
+    static var fileNameMode: FileNameMode {
+        get {
+            if let s = UserDefaults.standard.string(forKey: "fileNameMode"), let m = FileNameMode(rawValue: s) { return m }
+            // 兼容老版本勾选框：之前明确取消过「显示文件名」的保持不显示，其余默认升级为常驻
+            if let legacy = UserDefaults.standard.object(forKey: "showFileName") as? Bool, !legacy { return .never }
+            return .always
+        }
+        set {
+            UserDefaults.standard.set(newValue.rawValue, forKey: "fileNameMode")
+            UserDefaults.standard.set(newValue != .never, forKey: "showFileName")
+        }
+    }
+
+    /// 普通看图态（非空页、非空格贴合预览、非并排对比、非清理模式）
+    private var normalPhotoChrome: Bool {
+        folder.current != nil && peekSaved == nil && compareView == nil && cleanup == nil
+    }
+    private var fileNameAlwaysShown: Bool { normalPhotoChrome && Self.fileNameMode == .always }
+    private var topButtonsAlwaysShown: Bool { normalPhotoChrome && Self.keepTopBarVisible }
 
     /// 控件分四组，各管照片区的一条边
     enum ControlZone: CaseIterable { case bottom, top, left, right }
@@ -549,7 +581,7 @@ final class ViewerViewController: NSViewController {
         return z
     }
 
-    /// 这一组现在由哪些控件组成
+    /// 这一组现在由哪些随鼠标淡入淡出的控件组成（常驻项不进淡出列表，避免离开顶边时误藏）
     private func zoneTargets(_ z: ControlZone) -> [NSView] {
         switch z {
         case .bottom:
@@ -561,11 +593,13 @@ final class ViewerViewController: NSViewController {
             return t
         case .top:
             var t: [NSView] = []
-            if Self.showToolbar { t.append(cornerBar) }
-            #if FLIPIC_PRO
-            if Self.showToolbar && WorkbenchFeature.isEnabled { t.append(workbenchBar) }
-            #endif
-            if Self.showFileName { t.append(fileNameBar) }
+            if !Self.keepTopBarVisible {
+                t.append(cornerBar)
+                #if FLIPIC_PRO
+                if WorkbenchFeature.isEnabled { t.append(workbenchBar) }
+                #endif
+            }
+            if Self.fileNameMode == .hover { t.append(fileNameBar) }
             if liveMovie != nil { t.append(liveBadge) }
             return t
         case .left: return [prevArrowContainer]
@@ -581,7 +615,15 @@ final class ViewerViewController: NSViewController {
     }
 
     private func pointerOverControls(_ z: ControlZone, _ p: CGPoint) -> Bool {
-        zoneTargets(z).contains { $0.frame.insetBy(dx: -6, dy: -6).contains(p) }
+        var views = zoneTargets(z)
+        if z == .top {
+            if !cornerBar.isHidden { views.append(cornerBar) }
+            if !fileNameBar.isHidden { views.append(fileNameBar) }
+            #if FLIPIC_PRO
+            if WorkbenchFeature.isEnabled && !workbenchBar.isHidden { views.append(workbenchBar) }
+            #endif
+        }
+        return views.contains { $0.frame.insetBy(dx: -6, dy: -6).contains(p) }
     }
 
     /// 测试用：每组固定的那几个控件（底部工具条 / 右上角按钮和文件名 / 左箭头 / 右箭头）
@@ -706,16 +748,33 @@ final class ViewerViewController: NSViewController {
         })
     }
 
-    /// 控件按现在该不该出来直接摆好（不叫出任何一组）：开了 / 关了照片、换了设置、开始放映时用
+    /// 控件按现在该不该出来直接摆好（不叫出任何一组）：开了 / 关了照片、换了设置、进出预览/对比/清理、开始放映时用
     private func syncControls() {
-        let present = folder.current != nil
+        let present = normalPhotoChrome
         for t in [toolbarView, cornerBar, fileNameBar, prevArrowContainer!, nextArrowContainer!] as [NSView] {
             t.isHidden = true; t.alphaValue = 0
         }
         #if FLIPIC_PRO
         workbenchBar.isHidden = true; workbenchBar.alphaValue = 0
         #endif
-        if liveMovie == nil { liveBadge.isHidden = true }
+        if liveMovie == nil || !present { liveBadge.isHidden = true; liveBadge.alphaValue = 0 }
+        if present { placeFileName() }
+        // 1. 常驻显示项（不受鼠标移出影响）
+        if fileNameAlwaysShown {
+            fileNameBar.isHidden = false
+            fileNameBar.alphaValue = 1
+        }
+        if topButtonsAlwaysShown {
+            cornerBar.isHidden = false
+            cornerBar.alphaValue = 1
+            #if FLIPIC_PRO
+            if WorkbenchFeature.isEnabled {
+                workbenchBar.isHidden = false
+                workbenchBar.alphaValue = 1
+            }
+            #endif
+        }
+        // 2. 随鼠标边缘悬停出现的区域
         for z in ControlZone.allCases {
             let on = present && shownZones.contains(z)
             for t in zoneTargets(z) {
@@ -726,10 +785,21 @@ final class ViewerViewController: NSViewController {
         ratingBadgeBottom?.constant = ratingBadgeOffset(controls: bottomShown)
     }
 
+    /// 新窗口首次打开照片时，把顶栏（工作台 + 胶片滤镜等快捷入口）轻亮 2.5 秒再淡出，
+    /// 让用户（含 7 天 Pro 试用期）一眼知道按钮在哪，又不会长期挡照片
+    private func peekTopBarBrieflyIfNeeded() {
+        guard normalPhotoChrome, !Self.keepTopBarVisible, !hasPeekedTopOnOpen, !peekFromOpen else { return }
+        hasPeekedTopOnOpen = true
+        placeFileName()
+        setZones(shownZones.union([.top]))
+        scheduleZoneHide(.top, after: 2.5)
+    }
+
     func updateControlsPresence() {
         if folder.current == nil {
             cancelControlsHide()
             shownZones = []
+            hasPeekedTopOnOpen = false
         }
         syncControls()
     }
@@ -743,6 +813,7 @@ final class ViewerViewController: NSViewController {
         peekSaved = (window.frame, window.minSize, filmstrip.isHidden, exifPanel.isHidden)
         refreshDefaultPrompt()
         setControlsVisible(false)
+        syncControls()
         hudView.isHidden = true
         exifPanel.isHidden = true
         filmstrip.isHidden = true
@@ -775,6 +846,7 @@ final class ViewerViewController: NSViewController {
         if !saved.infoHidden { updateExifPanel() }
         updateHUD()
         updateRatingLabel()
+        syncControls()
         imageView.fit()
         refreshDefaultPrompt()
     }
@@ -805,11 +877,11 @@ final class ViewerViewController: NSViewController {
         window.setFrame(frame, display: true, animate: true)
     }
 
-    // MARK: - 顶部：左上文件名、右上置顶和分享
+    // MARK: - 顶部：左上工作台、居中文件名与 RAW 徽标、右上快捷操作
 
     static var showFileName: Bool {
-        get { UserDefaults.standard.object(forKey: "showFileName") as? Bool ?? true }
-        set { UserDefaults.standard.set(newValue, forKey: "showFileName") }
+        get { fileNameMode != .never }
+        set { fileNameMode = newValue ? .always : .never }
     }
 
     private func buildTopCorners() {
@@ -873,17 +945,28 @@ final class ViewerViewController: NSViewController {
         fileNameLabel.cell?.truncatesLastVisibleLine = true
         fileNameLabel.translatesAutoresizingMaskIntoConstraints = false
         fileNameLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        rawBadge.target = self
+        rawBadge.action = #selector(rawBadgeClicked(_:))
+        rawBadge.translatesAutoresizingMaskIntoConstraints = false
+        let fileNameStack = NSStackView(views: [fileNameLabel, rawBadge])
+        fileNameStack.orientation = .horizontal
+        fileNameStack.alignment = .centerY
+        fileNameStack.spacing = 6
+        fileNameStack.detachesHiddenViews = true
+        fileNameStack.translatesAutoresizingMaskIntoConstraints = false
         fileNameBar.material = .hudWindow
         fileNameBar.blendingMode = .withinWindow
         fileNameBar.state = .active
         fileNameBar.wantsLayer = true
         fileNameBar.layer?.cornerRadius = 7
+        fileNameBar.layer?.cornerCurve = .continuous
         fileNameBar.layer?.masksToBounds = true
+        fileNameBar.layer?.borderWidth = 0.5
+        fileNameBar.layer?.borderColor = NSColor.white.withAlphaComponent(0.10).cgColor
         fileNameBar.translatesAutoresizingMaskIntoConstraints = false
         fileNameBar.isHidden = true
-        fileNameBar.addSubview(fileNameLabel)
+        fileNameBar.addSubview(fileNameStack)
         view.addSubview(fileNameBar)
-        fileNameLeading = fileNameBar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 78)
         liveBadge.isHidden = true
         liveBadge.onHover = { [weak self] inside in inside ? self?.playLivePhoto(nil) : self?.stopLivePhoto() }
         liveBadge.onClick = { [weak self] in self?.playLivePhoto(nil) }
@@ -892,6 +975,8 @@ final class ViewerViewController: NSViewController {
 
         let fileNameCenterY = fileNameBar.centerYAnchor.constraint(equalTo: view.topAnchor, constant: 14)
         topLeftCenterY = [fileNameCenterY]
+        let fileNameCenterX = fileNameBar.centerXAnchor.constraint(equalTo: imageView.centerXAnchor)
+        fileNameCenterX.priority = .defaultHigh
 
         var constraints: [NSLayoutConstraint] = [
             stack.topAnchor.constraint(equalTo: cornerBar.topAnchor),
@@ -901,13 +986,14 @@ final class ViewerViewController: NSViewController {
             cornerBar.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
             cornerBar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -10),
             fileNameCenterY,
+            fileNameCenterX,
             fileNameBar.heightAnchor.constraint(equalToConstant: 22),
-            fileNameBar.trailingAnchor.constraint(lessThanOrEqualTo: cornerBar.leadingAnchor, constant: -12),
-            fileNameLabel.leadingAnchor.constraint(equalTo: fileNameBar.leadingAnchor, constant: 8),
-            fileNameLabel.trailingAnchor.constraint(equalTo: fileNameBar.trailingAnchor, constant: -8),
-            fileNameLabel.centerYAnchor.constraint(equalTo: fileNameBar.centerYAnchor),
+            fileNameBar.trailingAnchor.constraint(lessThanOrEqualTo: cornerBar.leadingAnchor, constant: -10),
+            fileNameStack.leadingAnchor.constraint(equalTo: fileNameBar.leadingAnchor, constant: 8),
+            fileNameStack.trailingAnchor.constraint(equalTo: fileNameBar.trailingAnchor, constant: -8),
+            fileNameStack.centerYAnchor.constraint(equalTo: fileNameBar.centerYAnchor),
             liveBadgeLeading,
-            liveBadge.topAnchor.constraint(equalTo: fileNameBar.bottomAnchor, constant: 6),
+            liveBadge.topAnchor.constraint(equalTo: view.topAnchor, constant: 34),
         ]
         #if FLIPIC_PRO
         if WorkbenchFeature.isEnabled {
@@ -934,9 +1020,8 @@ final class ViewerViewController: NSViewController {
 
             let wbLeading = workbenchBar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 78)
             let wbCenterY = workbenchBar.centerYAnchor.constraint(equalTo: view.topAnchor, constant: 14)
-            let fnAfter = fileNameBar.leadingAnchor.constraint(equalTo: workbenchBar.trailingAnchor, constant: 8)
             workbenchLeading = wbLeading
-            fileNameAfterWorkbench = fnAfter
+            fileNameMinLeading = fileNameBar.leadingAnchor.constraint(greaterThanOrEqualTo: workbenchBar.trailingAnchor, constant: 10)
             topLeftCenterY.append(wbCenterY)
             constraints += [
                 wbBtn.topAnchor.constraint(equalTo: workbenchBar.topAnchor),
@@ -947,22 +1032,20 @@ final class ViewerViewController: NSViewController {
                 wbCenterY,
                 workbenchBar.heightAnchor.constraint(equalToConstant: 22),
                 workbenchBar.trailingAnchor.constraint(lessThanOrEqualTo: cornerBar.leadingAnchor, constant: -12),
+                fileNameMinLeading,
             ]
-            if Self.showToolbar {
-                constraints.append(fnAfter)
-            } else {
-                constraints.append(fileNameLeading)
-            }
         } else {
-            constraints.append(fileNameLeading)
+            fileNameMinLeading = fileNameBar.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 78)
+            constraints.append(fileNameMinLeading)
         }
         #else
-        constraints.append(fileNameLeading)
+        fileNameMinLeading = fileNameBar.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 78)
+        constraints.append(fileNameMinLeading)
         #endif
         NSLayoutConstraint.activate(constraints)
     }
 
-    /// 工作台胶囊与文件名紧跟在红绿灯右侧并精确垂直居中对齐；全屏时贴左边
+    /// 工作台胶囊与文件名精确与红绿灯垂直居中对齐；全屏时靠左，文件名始终居中不跳动
     private func placeFileName() {
         guard let window = view.window else { return }
         let lead: CGFloat
@@ -976,16 +1059,37 @@ final class ViewerViewController: NSViewController {
             lead = 16
             cy = 14
         }
-        fileNameLeading.constant = lead
         liveBadgeLeading.constant = lead
         for c in topLeftCenterY { c.constant = cy }
         #if FLIPIC_PRO
-        workbenchLeading?.constant = lead
-        let showWB = Self.showToolbar && WorkbenchFeature.isEnabled
-        fileNameLeading.isActive = !showWB
-        fileNameAfterWorkbench?.isActive = showWB
+        if WorkbenchFeature.isEnabled {
+            workbenchLeading?.constant = lead
+        } else {
+            fileNameMinLeading.constant = lead
+        }
+        #else
+        fileNameMinLeading.constant = lead
         #endif
     }
+
+    /// 刷新顶部文件名与 RAW / RAW+JPG 徽标（合并显示时同步拼出 + CR3 / + NEF，与工作台保持一致）
+    func updateFileNameDisplay(for url: URL) {
+        let partners = folder.hiddenPartners(of: url)
+        view.window?.title = url.lastPathComponent
+        fileNameLabel.stringValue = RawFormatKind.displayName(url: url, hiddenPartners: partners)
+        let kind = RawFormatKind.classify(url: url, hiddenPartners: partners)
+        rawBadge.configure(kind: kind, ext: url.pathExtension)
+    }
+
+    @objc private func rawBadgeClicked(_ sender: Any?) {
+        #if FLIPIC_PRO
+        if rawBadge.kind.isPair { switchPairMember(nil) }
+        #endif
+    }
+
+    /// 测试用：当前顶部文件名与 RAW 徽标文本
+    var debugFileNameText: String { fileNameBar.isHidden ? "" : fileNameLabel.stringValue }
+    var debugRawBadgeText: String { (fileNameBar.isHidden || rawBadge.isHidden) ? "" : rawBadge.badgeText }
 
     // MARK: - 实况照片
 
@@ -1756,6 +1860,7 @@ final class ViewerViewController: NSViewController {
         if ok {
             view.window?.makeFirstResponder(imageView)
             showImage(resetToFit: true)
+            peekTopBarBrieflyIfNeeded()
             // 列表还只有这一张：预热、读拍摄时间、清理提示、内容分析等整个文件夹的事，等完整列表装上再做
             let partial = folder.isPartial
             if partial {
@@ -1801,9 +1906,8 @@ final class ViewerViewController: NSViewController {
         // 换图（或写回后重新载入）：裁剪、拉直和没保存的旋转都跟着新图清零，底部那条收起
         if imageView.isCropping { imageView.endCrop(apply: false) }
         rotationBar.showPending(false)
-        // 「窗口」菜单里按文件名区分多个窗口（标题栏本身是隐藏的）；左上角也显示
-        view.window?.title = url.lastPathComponent
-        fileNameLabel.stringValue = url.lastPathComponent
+        // 「窗口」菜单里按文件名区分多个窗口（标题栏本身是隐藏的）；顶部胶囊同步展示文件名与 RAW 徽标
+        updateFileNameDisplay(for: url)
         updateLivePhoto(for: url)
         video.show(mainViewerActive && cleanup == nil ? url : nil)
         if currentIsVideo { refreshInspectOverlays() }
@@ -3185,27 +3289,14 @@ final class ViewerViewController: NSViewController {
             updateInfoDock()
         case "fitFills":
             if imageView.isFit { imageView.fit() }
-        case "toolbar":
-            let hideTools = !Self.showToolbar || folder.current == nil
-            toolbarView.isHidden = hideTools || video.isActive || !bottomShown
-            toolbarView.alphaValue = toolbarView.isHidden ? 0 : 1
-            cornerBar.isHidden = hideTools || !shownZones.contains(.top)
-            cornerBar.alphaValue = cornerBar.isHidden ? 0 : 1
-            #if FLIPIC_PRO
-            workbenchBar.isHidden = hideTools || !WorkbenchFeature.isEnabled || !shownZones.contains(.top)
-            workbenchBar.alphaValue = workbenchBar.isHidden ? 0 : 1
-            placeFileName()
-            #endif
+        case "toolbar", "fileName", "topBar":
+            syncControls()
             ratingBadgeBottom.constant = ratingBadgeOffset(controls: bottomShown)
         case "videos":
             // 重新列一遍文件夹；正在看的视频被关掉了就回到文件夹开头
             guard let dir = folder.folderURL else { break }
             let cur = folder.current?.url
             open(url: cur.map { Video.isVideo($0) && !Video.enabled ? dir : $0 } ?? dir)
-        case "fileName":
-            fileNameBar.isHidden = !Self.showFileName || folder.current == nil || !shownZones.contains(.top)
-            fileNameBar.alphaValue = fileNameBar.isHidden ? 0 : 1
-            ratingBadgeBottom.constant = ratingBadgeOffset(controls: bottomShown)
         case "thumbs":
             // 缩略图大小变了：格子、栏高一起改，按新尺寸重新取缩略图
             applyFilmstripOffSetting()
@@ -3246,6 +3337,7 @@ final class ViewerViewController: NSViewController {
 
     @objc private func refreshShortcutTips() {
         for t in shortcutTips { t.button.toolTip = Shortcuts.tooltip(t.base, t.action) }
+        if let url = folder.current?.url { updateFileNameDisplay(for: url) }
     }
 
     private static func shortcutAction(for selector: Selector) -> ShortcutAction? {
@@ -3301,6 +3393,7 @@ final class ViewerViewController: NSViewController {
             c.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
         cleanup = c
+        syncControls()
         refreshInspectOverlays()
         refreshDefaultPrompt()
         view.window?.makeFirstResponder(c.grid)
@@ -3317,6 +3410,7 @@ final class ViewerViewController: NSViewController {
             let keep = cur.flatMap { FileManager.default.fileExists(atPath: $0.path) ? $0 : nil }
             open(url: keep ?? folderURL)
         } else {
+            syncControls()
             refreshInspectOverlays()
         }
         view.window?.makeFirstResponder(imageView)
@@ -4869,6 +4963,7 @@ final class ViewerViewController: NSViewController {
             compareState = nil
             imageView.isHidden = true
             setControlsVisible(false)
+            syncControls()
         }
         // 已有的格子保持原样，新加的格子接着往后放还没出现过的照片
         var used = cv.panes.map(\.photoIndex)
@@ -4915,6 +5010,7 @@ final class ViewerViewController: NSViewController {
         compareSynced = true
         imageView.isHidden = false
         showImage(resetToFit: true)
+        syncControls()
         view.window?.makeFirstResponder(imageView)
         updateRatingLabel()
         refreshInspectOverlays()
@@ -5015,8 +5111,7 @@ final class ViewerViewController: NSViewController {
         syncFilmstripSelection()
         filmstrip.scrollTo(index: folder.index)
         if let url = folder.current?.url {
-            view.window?.title = url.lastPathComponent
-            fileNameLabel.stringValue = url.lastPathComponent
+            updateFileNameDisplay(for: url)
             loadRating(for: url)
         }
         updateExifPanel()
@@ -9008,8 +9103,7 @@ final class ViewerViewController: NSViewController {
             let newName = dest.lastPathComponent
             if folder.current?.url == info.url {
                 folder.renameCurrent(to: newName)
-                fileNameLabel.stringValue = newName
-                view.window?.title = newName
+                updateFileNameDisplay(for: dest)
             } else {
                 folder.open(url: dest)
             }
@@ -9092,6 +9186,7 @@ extension ViewerViewController: NSCollectionViewDataSource, NSCollectionViewDele
         item.setTagColors(folder.items[idx].tagColors)
         let isVideo = Video.isVideo(url)
         item.setDuration(isVideo ? Video.cachedMeta(url)?.duration : nil)
+        item.setRawKind(isVideo ? .none : RawFormatKind.classify(url: url, hiddenPartners: folder.hiddenPartners(of: url)))
         if let cached = loader.cachedThumb(for: url) {
             item.setThumbnail(cached)
         } else {

@@ -1586,3 +1586,24 @@ Return  Переименовать текущее изображение
 "brand.sigma" = "Sigma";
 "brand.leica" = "Leica";
 "brand.samsung" = "Samsung";
+
+"tip.switchPair" = "Нажмите, чтобы переключить JPG / RAW";
+"tip.rawFormat" = "Файл RAW (.%@)";
+"wb.viewerButton" = "Просмотр";
+"wb.backToViewer" = "Перейти в окно просмотра";
+"wb.backToGrid" = "Сетка";
+"wb.backToGridTip" = "Вернуться к сетке";
+"wb.backToGridTipDouble" = "Вернуться к сетке (Двойной клик / Пробел / Esc)";
+"wb.backToGridTipKeys" = "Вернуться к сетке (Пробел / Esc)";
+"menu.backToViewer" = "Перейти в окно просмотра";
+"set.topBarAlways" = "Всегда показывать верхние кнопки";
+"set.toolbarNote2" = "Управляет только нижней плавающей панелью. Верхние кнопки остаются доступны и ненадолго появляются при открытии окна.";
+"set.fileNameLabel" = "Имя файла и формат:";
+"set.fileName.always" = "Всегда показывать";
+"set.fileName.hover" = "При наведении к верхнему краю";
+"set.fileName.never" = "Скрыть";
+"set.fileNameNote" = "Показывает имя файла и значок RAW сверху по центру. При объединении JPG и RAW клик по значку переключает их.";
+"set.wbDoubleClick" = "Двойной клик в одиночном режиме:";
+"set.wbDoubleClick.zoom" = "Масштаб 100% / По размеру окна";
+"set.wbDoubleClick.grid" = "Вернуться к сетке";
+"set.wbDoubleClickNote" = "Действие при двойном клике по фото в одиночном просмотре Рабочего стола. Пробел и Esc всегда возвращают к сетке.";

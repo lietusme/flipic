@@ -1669,3 +1669,24 @@ When off, nothing is sent and ratings stay on this Mac. You can turn it off or r
 "brand.sigma" = "Sigma";
 "brand.leica" = "Leica";
 "brand.samsung" = "Samsung";
+
+"tip.switchPair" = "Click to switch between JPG and RAW";
+"tip.rawFormat" = "RAW file (.%@)";
+"wb.viewerButton" = "Viewer";
+"wb.backToViewer" = "Switch to Viewer";
+"wb.backToGrid" = "Grid";
+"wb.backToGridTip" = "Back to Grid";
+"wb.backToGridTipDouble" = "Back to Grid (Double-click / Space / Esc)";
+"wb.backToGridTipKeys" = "Back to Grid (Space / Esc)";
+"menu.backToViewer" = "Switch to Viewer";
+"set.topBarAlways" = "Always show top shortcut buttons";
+"set.toolbarNote2" = "Controls the floating bottom toolbar only. Top shortcut buttons remain available and briefly appear when a window opens.";
+"set.fileNameLabel" = "File name & format:";
+"set.fileName.always" = "Always show";
+"set.fileName.hover" = "Show when pointer reaches top";
+"set.fileName.never" = "Hide";
+"set.fileNameNote" = "Shows the file name and RAW badge at the top center. With Merge JPG & RAW on, click the badge to switch.";
+"set.wbDoubleClick" = "Workbench single-view double-click:";
+"set.wbDoubleClick.zoom" = "Zoom 100% / Fit to Window";
+"set.wbDoubleClick.grid" = "Return to Grid View";
+"set.wbDoubleClickNote" = "Action when double-clicking a photo in Workbench single view. Space or Esc always returns to Grid.";

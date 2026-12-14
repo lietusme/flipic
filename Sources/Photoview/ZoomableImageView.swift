@@ -1386,10 +1386,13 @@ final class ZoomableImageView: NSView {
 
     /// 双击处是不是留给别的用途（实况文本里双击文字是选中词），是就不缩放
     var ignoresDoubleClick: ((CGPoint) -> Bool)?
+    /// 自定义双击动作（例如工作台单张视图双击返回宫格）；返回 true 表示已接管，不再缩放
+    var onDoubleClick: ((CGPoint) -> Bool)?
 
     @objc private func doubleClicked(_ recognizer: NSClickGestureRecognizer) {
         let p = recognizer.location(in: self)
         if isCropping || ignoresDoubleClick?(p) == true { return }
+        if onDoubleClick?(p) == true { return }
         toggleFitActual(at: p)
     }
 

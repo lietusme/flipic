@@ -1666,3 +1666,24 @@ Esc  先关掉右上角的照片信息
 "brand.sigma" = "适马";
 "brand.leica" = "徕卡";
 "brand.samsung" = "三星";
+
+"tip.switchPair" = "点击切换看 JPG / RAW";
+"tip.rawFormat" = "RAW 原片（.%@）";
+"wb.viewerButton" = "看图";
+"wb.backToViewer" = "切换到看图窗口";
+"wb.backToGrid" = "宫格";
+"wb.backToGridTip" = "返回宫格";
+"wb.backToGridTipDouble" = "返回宫格（双击大图 / 空格 / Esc）";
+"wb.backToGridTipKeys" = "返回宫格（空格 / Esc）";
+"menu.backToViewer" = "切换到看图窗口";
+"set.topBarAlways" = "顶部快捷按钮常驻显示";
+"set.toolbarNote2" = "只控制底部悬浮工具条；顶部快捷按钮不受影响，新开窗口时会先轻亮片刻再淡出。";
+"set.fileNameLabel" = "文件名与格式：";
+"set.fileName.always" = "常驻显示";
+"set.fileName.hover" = "鼠标移到顶部时显示";
+"set.fileName.never" = "不显示";
+"set.fileNameNote" = "在窗口顶部居中显示文件名与 RAW 标识；合并显示 JPG 和 RAW 时，点击标识即可切换。";
+"set.wbDoubleClick" = "工作台大图双击：";
+"set.wbDoubleClick.zoom" = "放大到 100% / 适应窗口";
+"set.wbDoubleClick.grid" = "返回宫格视图";
+"set.wbDoubleClickNote" = "在工作台双击缩略图进入单张大图后，再次双击大图时的动作；随时也可以按空格或 Esc 返回。";

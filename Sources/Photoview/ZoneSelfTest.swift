@@ -8,9 +8,13 @@ extension ViewerViewController {
         let d = UserDefaults.standard
         let savedMode = d.object(forKey: "toolbarMode"), savedHidden = d.object(forKey: "toolbarHidden")
         let savedFileName = d.object(forKey: "showFileName")
+        let savedFileNameMode = d.object(forKey: "fileNameMode")
+        let savedTopBar = d.object(forKey: "keepTopBarVisible")
         d.removeObject(forKey: "toolbarMode")
         d.removeObject(forKey: "toolbarHidden")
         d.removeObject(forKey: "showFileName")
+        d.removeObject(forKey: "fileNameMode")
+        d.removeObject(forKey: "keepTopBarVisible")
         let fm = FileManager.default
         let dir = URL(fileURLWithPath: outDir).appendingPathComponent("photos")
         try? fm.removeItem(at: dir)
@@ -89,7 +93,15 @@ extension ViewerViewController {
                 w.setFrame(NSRect(x: s.visibleFrame.minX + 40, y: s.visibleFrame.minY + 40, width: 1100, height: 760), display: true)
             }
             check(ViewerViewController.toolbarMode == .edges, "default mode is edges")
+            check(ViewerViewController.fileNameMode == .always, "default fileNameMode is always")
+            check(!ViewerViewController.keepTopBarVisible, "default keepTopBarVisible is false")
             check(self.folder.count == 3, "opened 3 photos (count=\(self.folder.count))")
+            // 验证默认文件名常驻，随后切到 hover 测试纯悬停区域规则
+            self.setControlsVisible(false)
+            let topDefault = self.zoneViewsForTest(.top)
+            check(visible(topDefault[1]) && !visible(topDefault[0]), "default: fileName stays visible while cornerBar hidden")
+            ViewerViewController.fileNameMode = .hover
+            SettingsWindowController.notify("fileName")
             self.setControlsVisible(false)
         }
         // 1 鼠标在中间，按键翻页、评分：什么都不出来
@@ -146,14 +158,27 @@ extension ViewerViewController {
         at(0.1) { self.setControlsVisible(false) }
         at(0.6) { keyboardBurst() }
         at(0.7) { expect([], "mouseMove mode: keyboard shows none") }
-        // 10 「不显示」：底部没有工具条；顶部只有文件名；箭头照旧
+        // 10 「不显示」：底部没有工具条；顶部按钮（工作台/滤镜/信息等）不受影响照旧可用；箭头照旧
         at(0.3) { mode(.never); self.setControlsVisible(false) }
         at(0.3) { move("bottom") }
         at(0.6) { expect([], "never mode: bottom zone shows no toolbar") }
         at(0.1) { move("top") }
         at(0.6) {
             let top = self.zoneViewsForTest(.top)
-            check(!visible(top[0]) && visible(top[1]), "never mode: top zone shows file name only (corner=\(visible(top[0]) ? 1 : 0) name=\(visible(top[1]) ? 1 : 0))")
+            check(top.allSatisfy(visible), "never mode: top buttons and file name stay accessible (corner=\(visible(top[0]) ? 1 : 0) name=\(visible(top[1]) ? 1 : 0))")
+        }
+        // 11 「顶部快捷按钮常驻显示」：鼠标在中间时顶部按钮依然常驻
+        at(0.1) {
+            ViewerViewController.keepTopBarVisible = true
+            SettingsWindowController.notify("topBar")
+            self.setControlsVisible(false)
+            move("middle")
+        }
+        at(0.6) {
+            let top = self.zoneViewsForTest(.top)
+            check(visible(top[0]) && !visible(top[1]), "keepTopBarVisible: cornerBar/workbenchBar pinned while hover fileName hidden")
+            ViewerViewController.keepTopBarVisible = false
+            SettingsWindowController.notify("topBar")
         }
         at(0.1) { move("left") }
         at(1.6) { check(groupVisible(.left), "never mode: left arrow still appears") }
@@ -161,6 +186,8 @@ extension ViewerViewController {
             if let v = savedMode { d.set(v, forKey: "toolbarMode") } else { d.removeObject(forKey: "toolbarMode") }
             if let v = savedHidden { d.set(v, forKey: "toolbarHidden") } else { d.removeObject(forKey: "toolbarHidden") }
             if let v = savedFileName { d.set(v, forKey: "showFileName") } else { d.removeObject(forKey: "showFileName") }
+            if let v = savedFileNameMode { d.set(v, forKey: "fileNameMode") } else { d.removeObject(forKey: "fileNameMode") }
+            if let v = savedTopBar { d.set(v, forKey: "keepTopBarVisible") } else { d.removeObject(forKey: "keepTopBarVisible") }
             print("ZONE summary checks=\(checks) failures=\(failures)")
             fflush(stdout)
             exit(failures == 0 ? 0 : 1)

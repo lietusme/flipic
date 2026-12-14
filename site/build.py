@@ -2942,6 +2942,11 @@ def render_changelog(lang):
     desc = ("Flipic Lens 各版本更新记录：摄影质检、EXIF 参数相框、外接盘 SSD 缓存、跟随访达排序、胶片滤镜与水印导出。" if is_zh
             else "Flipic Lens release history: photographer inspection tools, EXIF photo frame, external drive SSD cache, Same as Finder sort, film looks and watermarks.")
     entries_zh = [
+        ("1.0.87", "2026-12-14", [
+            "看图窗口顶部文件名胶囊现在居中常驻并显示 RAW / RAW+JPG 标识（合并显示 JPG 和 RAW 时自动拼出 + CR3 / + ARW 等搭档格式，点标识即可原地切换，也可在「设置 › 看图 › 文件名与格式」改回悬停或隐藏）；底部缩略图条左下角同步显示 RAW / R+J 角标。",
+            "把底部悬浮工具条与顶部快捷按钮（工作台、胶片滤镜、排序、照片信息等）解耦：将工具条设为「不显示」时不再隐藏顶部按钮；新开窗口会先轻亮 2.5 秒提示按钮位置，也可在「设置 › 看图」开启「顶部快捷按钮常驻显示」。",
+            "工作台顶栏新增对称的「看图 ↗」一键切换按钮（窗口菜单在工作台下同步显示为「切换到看图窗口」），宫格缩略图、胶片条与大图栏全面补齐 RAW / R+J 标识；进入单张大图模式时自动收起筛选栏并显示「< 宫格」返回按钮，在「设置 › 鼠标与触控板」还可开启单张大图再次双击返回宫格视图。",
+        ]),
         ("1.0.86", "2026-12-13", [
             "修复了工作台按数字键 6、7、8、9 没有反应的问题。选中照片后，按 6 标红、7 标黄、8 标绿、9 标蓝。再按同一个键可以取消该颜色。",
             "工作台支持一次给多张照片标色，也可以右键选择颜色。缩略图和大图上都会显示颜色圆点。按 ⌘Z 撤销，按 ⇧⌘Z 重做。",
@@ -3084,6 +3089,11 @@ def render_changelog(lang):
         ]),
     ]
     entries_en = [
+        ("1.0.87", "2026-12-14", [
+            "The viewer filename pill now stays centered at the top by default with a crisp RAW / RAW+JPG badge (showing paired extensions such as + CR3 or + ARW when Merge JPG & RAW is on—click the badge to switch in place, or change visibility in Settings › Viewing › File name & format). Filmstrip thumbnails also show compact RAW / R+J corner badges.",
+            "Decoupled top shortcut buttons (Workbench, Film Looks, Sort, Photo Info, Pin, Share) from the floating bottom toolbar: hiding the bottom toolbar no longer hides the top buttons. Newly opened windows briefly reveal the top bar for 2.5 seconds, and Settings › Viewing adds an Always show top shortcut buttons option.",
+            "Added a symmetric Viewer ↗ button in the Workbench header (and dynamic Switch to Viewer menu title), RAW / R+J badges across the Workbench grid, filmstrip and large preview, a cleaner single-photo header with a Back to Grid button and auto-collapsed filter bar, plus an optional Settings › Mouse & Trackpad preference to double-click a single photo to return to Grid view.",
+        ]),
         ("1.0.86", "2026-12-13", [
             "Fixed an issue that prevented color shortcuts from working in the Workbench. Select a photo and press 6 for red, 7 for yellow, 8 for green or 9 for blue. Press the same key again to remove that color.",
             "Apply colors to several photos at once in the Workbench or choose a color from the right-click menu. Color dots appear on thumbnails and large previews. Press ⌘Z to undo or ⇧⌘Z to redo.",
