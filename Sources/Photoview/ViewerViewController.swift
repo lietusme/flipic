@@ -819,6 +819,7 @@ final class ViewerViewController: NSViewController {
         filmstrip.isHidden = true
         ratingBadge.isHidden = true
         markBadge.isHidden = true
+        formatCornerBadge.isHidden = true
         #if FLIPIC_PRO
         updateFilmVisibility()
         #endif
@@ -1079,6 +1080,8 @@ final class ViewerViewController: NSViewController {
         fileNameLabel.stringValue = RawFormatKind.displayName(url: url, hiddenPartners: partners)
         let kind = RawFormatKind.classify(url: url, hiddenPartners: partners)
         rawBadge.configure(kind: kind, ext: url.pathExtension)
+        formatCornerBadge.configure(url: url, hiddenPartners: partners)
+        updateFormatCornerBadge()
     }
 
     @objc private func rawBadgeClicked(_ sender: Any?) {
@@ -3292,6 +3295,13 @@ final class ViewerViewController: NSViewController {
         case "toolbar", "fileName", "topBar":
             syncControls()
             ratingBadgeBottom.constant = ratingBadgeOffset(controls: bottomShown)
+        case "formatBadge":
+            if let url = folder.current?.url {
+                formatCornerBadge.configure(url: url, hiddenPartners: folder.hiddenPartners(of: url))
+            }
+            updateFormatCornerBadge()
+            filmstrip.collectionView.reloadData()
+            syncFilmstripSelection()
         case "videos":
             // 重新列一遍文件夹；正在看的视频被关掉了就回到文件夹开头
             guard let dir = folder.folderURL else { break }
@@ -4277,6 +4287,7 @@ final class ViewerViewController: NSViewController {
         buildMarkBadge()
         buildTagBadge()
         buildMarkedOnlyPill()
+        buildFormatCornerBadge()
     }
 
     static let starColor = NSColor(calibratedRed: 1.0, green: 0.8, blue: 0.25, alpha: 1)
@@ -4296,6 +4307,7 @@ final class ViewerViewController: NSViewController {
         #if FLIPIC_PRO
         updateFilmVisibility()
         #endif
+        updateFormatCornerBadge()
         ratingLabel.stringValue = Rating.stars(r)
         ratingLabel.isHidden = r == 0 || badge
         // 进出对比、清理模式都会走到这里
@@ -4354,6 +4366,68 @@ final class ViewerViewController: NSViewController {
             markBadgeBottom,
         ])
     }
+
+    /// 预览图角落的格式彩色胶囊角标（默认关闭，在「设置 › 看图」开启；自动避让已标记、颜色标签和胶片滤镜徽标）
+    private let formatCornerBadge = FormatCornerBadgeView()
+    private var formatBadgeLeading: NSLayoutConstraint!
+    private var formatBadgeTrailing: NSLayoutConstraint!
+    private var formatBadgeTop: NSLayoutConstraint!
+    private var formatBadgeBottom: NSLayoutConstraint!
+
+    private func buildFormatCornerBadge() {
+        view.addSubview(formatCornerBadge)
+        formatBadgeLeading = formatCornerBadge.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 14)
+        formatBadgeTrailing = formatCornerBadge.trailingAnchor.constraint(equalTo: imageView.trailingAnchor, constant: -14)
+        formatBadgeTop = formatCornerBadge.topAnchor.constraint(equalTo: view.topAnchor, constant: 38)
+        formatBadgeBottom = formatCornerBadge.bottomAnchor.constraint(equalTo: filmstrip.topAnchor, constant: -14)
+        applyFormatBadgeCornerConstraints()
+    }
+
+    private func applyFormatBadgeCornerConstraints() {
+        guard formatBadgeLeading != nil else { return }
+        let corner = FormatBadgeStyle.corner
+        formatBadgeLeading.isActive = corner == .bottomLeft
+        formatBadgeTrailing.isActive = corner == .topRight || corner == .bottomRight
+        formatBadgeTop.isActive = corner == .topRight
+        formatBadgeBottom.isActive = corner == .bottomLeft || corner == .bottomRight
+    }
+
+    func updateFormatCornerBadge() {
+        guard formatBadgeLeading != nil else { return }
+        applyFormatBadgeCornerConstraints()
+        let covered = peekSaved != nil || cleanup != nil || compareView != nil || slideshowActive
+        #if FLIPIC_PRO
+        let coveredPro = beforeAfter != nil
+        #else
+        let coveredPro = false
+        #endif
+        guard FormatBadgeStyle.enabled, !covered, !coveredPro, let cur = folder.current else {
+            formatCornerBadge.isHidden = true
+            return
+        }
+        formatCornerBadge.configure(url: cur.url, hiddenPartners: folder.hiddenPartners(of: cur.url))
+        formatCornerBadge.isHidden = formatCornerBadge.currentSpec == nil
+        guard !formatCornerBadge.isHidden else { return }
+
+        let baseBottom = ratingBadgeOffset(controls: false)
+        switch FormatBadgeStyle.corner {
+        case .bottomLeft:
+            let hasLeftLower = !markBadge.isHidden || !tagBadge.isHidden
+            formatBadgeBottom.constant = hasLeftLower ? (baseBottom - 34) : baseBottom
+        case .bottomRight:
+            #if FLIPIC_PRO
+            let hasFilmBadge = filmUI.badge.map { !$0.isHidden } ?? false
+            #else
+            let hasFilmBadge = false
+            #endif
+            formatBadgeBottom.constant = hasFilmBadge ? (baseBottom - 34) : baseBottom
+        case .topRight:
+            formatBadgeTop.constant = 38
+        }
+    }
+
+    var debugFormatBadgeText: String { formatCornerBadge.text }
+    var debugFormatBadgeFrame: CGRect { formatCornerBadge.isHidden ? .zero : formatCornerBadge.frame }
 
     /// 左下角、标记旁边的颜色标签圆点：当前这张有访达颜色标签时显示；没有标记时贴着左边，有标记时排在它右边
     private let tagBadge = NSVisualEffectView()
@@ -9186,7 +9260,7 @@ extension ViewerViewController: NSCollectionViewDataSource, NSCollectionViewDele
         item.setTagColors(folder.items[idx].tagColors)
         let isVideo = Video.isVideo(url)
         item.setDuration(isVideo ? Video.cachedMeta(url)?.duration : nil)
-        item.setRawKind(isVideo ? .none : RawFormatKind.classify(url: url, hiddenPartners: folder.hiddenPartners(of: url)))
+        item.setFormat(url: url, hiddenPartners: folder.hiddenPartners(of: url))
         if let cached = loader.cachedThumb(for: url) {
             item.setThumbnail(cached)
         } else {

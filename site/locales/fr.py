@@ -434,7 +434,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                     "mots-clés. Le texte se copie, les liens sont cliquables et ⇧I alterne entre Essentiel et Tout. Si la "
                     "légende est dans une autre langue que l’interface, un bouton Traduire affiche la traduction en local via "
                     "macOS (dès macOS 15), sans rien envoyer sur un serveur. Flipic Lens lit uniquement l’IPTC sans le modifier. "
-                    'Détails dans <a href="/en/guides/read-iptc-caption-mac/" hreflang="en">comment lire une légende IPTC sur Mac (en anglais)</a>.'
+                    'Détails dans <a href="/fr/guides/read-iptc-caption-mac/">comment lire une légende IPTC sur Mac</a>.'
                 ),
             ],
             [
@@ -478,7 +478,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                     "réglable ou vidable dans Réglages › Affichage › Disques externes), ne lit que les 4 premiers Mo des RAW "
                     "pour extraire leur aperçu intégré, et passe en lecture séquentielle sur les supports lents. Rouvrir ou "
                     "rebrancher le même disque offre une fluidité quasi locale, tandis que le zoom 100 % lit toujours l’original. "
-                    'Voir <a href="/en/guides/fast-photo-viewer-external-hard-drive-mac/" hreflang="en">pourquoi les photos s’ouvrent lentement depuis un disque externe sur Mac (en anglais)</a>.'
+                    'Voir <a href="/fr/guides/fast-photo-viewer-external-hard-drive-mac/">pourquoi les photos s’ouvrent lentement depuis un disque externe sur Mac</a>.'
                 ),
             ],
             [
@@ -828,15 +828,15 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "catalogue, une gestion poussée des métadonnées, une analyse RAW capteur ou un flux de livraison.</p>\n"
                 "<table><thead><tr><th>Outil</th><th>Modèle tarifaire</th><th>Import / catalogue</th><th>Meilleur usage</th></tr></thead><tbody>"
                 '<tr><td><a href="/fr/">Flipic Lens</a></td><td>Gratuit ; Pro en option (achat unique)</td><td>Sans importation ; lit le dossier</td><td>Tri photo rapide sans catalogue aux flèches, étoiles XMP, marques et Mode tri.</td></tr>'
-                '<tr><td><a href="/en/guides/mac-preview-next-image/" hreflang="en">Aperçu (Preview)</a></td><td>Inclus dans macOS</td><td>Sans bibliothèque ; ouvre les fichiers</td><td>Consulter ou annoter quelques images ou PDF, pas parcourir un dossier.</td></tr>'
+                '<tr><td><a href="/fr/guides/mac-preview-next-image/">Aperçu (Preview)</a></td><td>Inclus dans macOS</td><td>Sans bibliothèque ; ouvre les fichiers</td><td>Consulter ou annoter quelques images ou PDF, pas parcourir un dossier.</td></tr>'
                 '<tr><td><a href="https://support.apple.com/guide/photos/welcome/mac">Photos</a></td><td>Inclus dans macOS</td><td>Importe dans une photothèque</td><td>Photothèque personnelle synchronisée entre appareils Apple, pas un outil de dérushage.</td></tr>'
                 '<tr><td><a href="/fr/guides/adobe-bridge-alternative-mac/">Adobe Bridge</a></td><td>Gratuit</td><td>Explorateur de dossiers ; Photo Downloader en option</td><td>Métadonnées, mots-clés, Camera Raw et traitements par lot Adobe.</td></tr>'
                 '<tr><td><a href="/fr/guides/photo-mechanic-alternative-mac/">Photo Mechanic</a></td><td>Licence payante ; abonnement ou perpétuelle</td><td>Basé sur les dossiers ; ingestion en option ; Plus ajoute un catalogue</td><td>Ingestion haute cadence, IPTC, mots-clés et livraison presse/clients.</td></tr>'
                 '<tr><td><a href="/fr/guides/fastrawviewer-alternative-mac/">FastRawViewer</a></td><td>Licence payante</td><td>Sans catalogue ; parcours de dossiers</td><td>Histogramme RAW réel, contrôle d’exposition et focus peaking.</td></tr>'
-                '<tr><td><a href="/en/guides/xnview-mp-alternative-mac/" hreflang="en">XnView MP</a></td><td>Gratuit (usage perso / non commercial) ; licence pro payante</td><td>Explorateur de dossiers ; catalogue optionnel</td><td>Liste immense de formats, conversion par lot et usage multiplateforme.</td></tr>'
-                '<tr><td><a href="/en/guides/apolloone-alternative/" hreflang="en">ApolloOne</a></td><td>Version gratuite ; Max Edition payante</td><td>Sans importation ; lit les dossiers</td><td>Métadonnées natives Mac, HDR, piles, vue scindée et retouches rapides.</td></tr>'
-                '<tr><td><a href="/en/guides/flowvision-alternative/" hreflang="en">FlowVision</a></td><td>Gratuit, open source (GPL-3.0)</td><td>Explorateur de dossiers</td><td>Parcours en mur d’images ou en grille de photos et vidéos.</td></tr>'
-                '<tr><td><a href="/en/guides/cull-before-lightroom/" hreflang="en">Lightroom Classic</a></td><td>Abonnement</td><td>Importation requise dans un catalogue</td><td>Développement RAW, retouche et gestion de catalogue à long terme.</td></tr>'
+                '<tr><td><a href="/fr/guides/xnview-mp-alternative-mac/">XnView MP</a></td><td>Gratuit (usage perso / non commercial) ; licence pro payante</td><td>Explorateur de dossiers ; catalogue optionnel</td><td>Liste immense de formats, conversion par lot et usage multiplateforme.</td></tr>'
+                '<tr><td><a href="/fr/guides/apolloone-alternative/">ApolloOne</a></td><td>Version gratuite ; Max Edition payante</td><td>Sans importation ; lit les dossiers</td><td>Métadonnées natives Mac, HDR, piles, vue scindée et retouches rapides.</td></tr>'
+                '<tr><td><a href="/fr/guides/flowvision-alternative/">FlowVision</a></td><td>Gratuit, open source (GPL-3.0)</td><td>Explorateur de dossiers</td><td>Parcours en mur d’images ou en grille de photos et vidéos.</td></tr>'
+                '<tr><td><a href="/fr/guides/cull-before-lightroom/">Lightroom Classic</a></td><td>Abonnement</td><td>Importation requise dans un catalogue</td><td>Développement RAW, retouche et gestion de catalogue à long terme.</td></tr>'
                 "</tbody></table>\n"
                 "<h2>Comment choisir rapidement</h2>\n"
                 "<ul>"
@@ -866,12 +866,12 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "la recherche par contenu/texte, le filtrage par liste de noms client et les LUTs 3D .cube personnalisées.</p>\n"
                 '<p>Comparatifs par scénario : <a href="/fr/guides/cull-large-photo-folders-exfat-mac/">100 000+ photos et disques externes exFAT comparés</a> · '
                 '<a href="/fr/guides/multi-camera-raw-jpg-culling-export-mac/">Tri multi-boîtiers RAW+JPG et export sélectif comparés</a> · '
-                '<a href="/en/guides/mac-photo-viewer-benchmark/" hreflang="en">Benchmarks reproductibles vitesse et mémoire (en anglais)</a>.</p>\n'
+                '<a href="/fr/guides/mac-photo-viewer-benchmark/">Benchmarks reproductibles vitesse et mémoire</a>.</p>\n'
                 "<h2>Ce que ce tableau ne couvre pas</h2>\n"
                 "<p>Les tarifs exacts, la prise en charge des nouveaux boîtiers et les écosystèmes de plugins évoluent. "
                 "Ce tableau compare uniquement le modèle tarifaire et l’usage principal de chaque logiciel ; vérifiez le site "
                 "de l’éditeur avant d’acheter. Pour les détails ligne par ligne, ouvrez les comparatifs individuels ci-dessus.</p>\n"
-                '<p>Pour la liste complète des projets libres, voir <a href="/en/guides/open-source-image-viewers-mac/" hreflang="en">les visionneuses open source sur Mac (en anglais)</a>.</p>'
+                '<p>Pour la liste complète des projets libres, voir <a href="/fr/guides/open-source-image-viewers-mac/">les visionneuses open source sur Mac</a>.</p>'
             ),
             "howto": None,
             "faq": [
@@ -910,12 +910,12 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "Mettez 50 000 à 170 000 photos dans un seul dossier sur un disque dur externe exFAT ou NTFS, et le décor "
                 "change radicalement : le listage bloque pendant plusieurs minutes, les vignettes restent noires ou une "
                 "indexation en arrière-plan sature la bande passante USB avant même la première image.</p>\n"
-                '<p>Ce guide compare comment <strong><a href="/fr/">Flipic Lens</a> (1.0.84–1.0.86)</strong>, '
+                '<p>Ce guide compare comment <strong><a href="/fr/">Flipic Lens</a> (1.0.84–1.0.87)</strong>, '
                 "<strong>Photo Mechanic / Plus</strong>, <strong>Adobe Bridge</strong>, <strong>FastRawViewer</strong>, "
                 "<strong>Lightroom Classic</strong> et le <strong>Finder de macOS</strong> abordent les très gros dossiers "
                 "et disques externes — pour choisir l’outil adapté à vos archives ou reportages sur plusieurs jours.</p>\n"
                 "<h2>Comparatif côte à côte sur gros dossiers et disques externes</h2>\n"
-                "<table><thead><tr><th>Capacité</th><th>Flipic Lens (1.0.86)</th><th>Photo Mechanic / Plus</th><th>Adobe Bridge</th><th>FastRawViewer</th><th>Lightroom Classic</th></tr></thead><tbody>\n"
+                "<table><thead><tr><th>Capacité</th><th>Flipic Lens (1.0.87)</th><th>Photo Mechanic / Plus</th><th>Adobe Bridge</th><th>FastRawViewer</th><th>Lightroom Classic</th></tr></thead><tbody>\n"
                 "<tr><td>Catalogue / importation requis</td><td>Non (dossier direct)</td><td>Non (Plus ajoute un catalogue optionnel pour 1 M+ photos)</td><td>Non (dossier direct)</td><td>Non (dossier direct)</td><td>Oui (importation catalogue requise)</td></tr>\n"
                 "<tr><td>Listage gros dossier exFAT / NTFS</td><td>50 000 photos en &lt;1 s (évite les requêtes par fichier) ; 1re vue sur 150k en 0,2–0,3 s ; Atelier 170k en ~2 s</td><td>Lecteur rapide d’aperçus intégrés ; Camera Bits recommande un SSD pour 100k bruts ou le catalogue Plus</td><td>Explorateur de dossiers ; Adobe recommande un SSD local pour le travail actif plutôt qu’un disque externe lent</td><td>Lecture directe dossier et aperçus/RAW ; licence payante</td><td>Rapide après import, mais l’import initial et les aperçus prennent du temps</td></tr>\n"
                 "<tr><td>Cache d’aperçus disque externe</td><td>Cache LRU 500 Mo intégré sur SSD interne du Mac + préfixe RAW 4 Mo + I/O séquentiel mono-voie</td><td>Disk Cache, Sort Cache et RAM Cache configurables (éviter de surdimensionner le cache disque au démarrage)</td><td>Cache central sur le disque système + Export du cache dans le dossier en option pour disques nomades</td><td>RAM et threads de décodage RAW configurables</td><td>Aperçus stockés à côté du catalogue (SSD local recommandé)</td></tr>\n"
@@ -969,8 +969,8 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "un catalogue sur le long terme ; faire le premier tri dans Flipic Lens évite d’encombrer le catalogue avec "
                 "les RAW rejetés tout en conservant vos étoiles XMP standard.</li>\n"
                 "</ul>\n"
-                '<p>Retrouvez les mesures détaillées et la commande CLI reproductible dans le <a href="/en/guides/mac-photo-viewer-benchmark/" hreflang="en">benchmark vitesse et mémoire Flipic Lens (en anglais)</a>, '
-                'consultez notre <a href="/en/guides/fast-photo-viewer-external-hard-drive-mac/" hreflang="en">guide de dépannage des disques externes (en anglais)</a>, '
+                '<p>Retrouvez les mesures détaillées et la commande CLI reproductible dans le <a href="/fr/guides/mac-photo-viewer-benchmark/">benchmark vitesse et mémoire Flipic Lens</a>, '
+                'consultez notre <a href="/fr/guides/fast-photo-viewer-external-hard-drive-mac/">guide de dépannage des disques externes</a>, '
                 'ou comparez les flux d’export multi-boîtiers dans <a href="/fr/guides/multi-camera-raw-jpg-culling-export-mac/">Tri multi-boîtiers RAW+JPG et export sélectif sur Mac</a>. '
                 'Vue d’ensemble : <a href="/fr/compare/">comparatif des visionneuses et logiciels de tri photo Mac</a>.</p>'
             ),
@@ -1002,7 +1002,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
             "title": "Tri photo multi-boîtiers RAW+JPG et export sélectif sur Mac : comparatif (2026)",
             "short": "Tri multi-boîtiers RAW+JPG & export",
             "desc": (
-                "Comparatif de Flipic Lens 1.0.86, Photo Mechanic, FastRawViewer, Adobe Bridge et Lightroom Classic "
+                "Comparatif de Flipic Lens 1.0.87, Photo Mechanic, FastRawViewer, Adobe Bridge et Lightroom Classic "
                 "sur le filtrage CR3/ARW, l’export sélectif RAW/JPG avec .xmp, les tags couleur, la barre de progression "
                 "et l’annulation chronologique."
             ),
@@ -1014,12 +1014,12 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<em>uniquement</em> les Canon CR3 notés 5 étoiles (avec leurs fichiers annexes <code>.xmp</code>) à un "
                 "retoucheur, ou exporter seulement les JPG associés pour une sélection client rapide, sans réencoder un "
                 "seul octet.</p>\n"
-                '<p>Ce comparatif met face à face <strong><a href="/fr/">Flipic Lens</a> (1.0.83–1.0.86)</strong>, '
+                '<p>Ce comparatif met face à face <strong><a href="/fr/">Flipic Lens</a> (1.0.83–1.0.87)</strong>, '
                 "<strong>Photo Mechanic</strong>, <strong>FastRawViewer</strong>, <strong>Adobe Bridge</strong> et "
                 "<strong>Lightroom Classic</strong> sur les détails concrets de tri et de livraison que les photographes "
                 "rencontrent chaque semaine.</p>\n"
                 "<h2>Comparatif détaillé du tri et de l’export sélectif</h2>\n"
-                "<table><thead><tr><th>Point de flux</th><th>Flipic Lens (1.0.86)</th><th>Photo Mechanic</th><th>FastRawViewer</th><th>Adobe Bridge</th><th>Lightroom Classic</th></tr></thead><tbody>\n"
+                "<table><thead><tr><th>Point de flux</th><th>Flipic Lens (1.0.87)</th><th>Photo Mechanic</th><th>FastRawViewer</th><th>Adobe Bridge</th><th>Lightroom Classic</th></tr></thead><tbody>\n"
                 "<tr><td>Filtrer par format RAW précis + étoiles</td><td>L’Atelier combine Type de fichier (CR3, ARW, JPG…) avec les étoiles et marques</td><td>Filtre/tri par extension, notes, classes couleur et tags</td><td>Vue dossier avec paires RAW+JPEG ; filtre par note/libellé</td><td>Panneau Filtre combinant Type, Note et Libellé couleur (logique ET)</td><td>Filtre de bibliothèque (Type / Appareil + Note / Libellé) après import</td></tr>\n"
                 "<tr><td>Export dossier RAW seul / JPG seul (sans réencodage)</td><td>Exporter vers un dossier n’affiche que les formats présents avec leurs effectifs ; cochez CR3/ARW séparément + option <code>.xmp</code> ; ou JPG/HEIC/PNG seuls</td><td>Copier/Déplacer gère RAW+JPEG (Paire / RAW seul / JPEG seul) avec <code>.xmp</code> automatique</td><td>Copie/Déplacement vers <code>_Selected</code> / dossier choisi en gardant la paire RAW+JPEG</td><td>Filtrer par type dans le panneau puis copier/déplacer la sélection</td><td>Module Export (Original + Paramètres copie RAW + <code>.xmp</code>)</td></tr>\n"
                 "<tr><td>Progression d’export par lot et Annuler</td><td>Feuille de progression avec compteur, %, fichier en cours et Annuler / <kbd>Échap</kbd> sur Export dossier, Classer par note et Conversion par lot</td><td>Fenêtre de tâches/progression avec annulation sur Copie/Déplacement et Ingestion</td><td>Progression et arrêt sur les copies/déplacements par lot</td><td>Progression de copie/export en arrière-plan</td><td>Barre de progression en haut à gauche avec croix d’annulation</td></tr>\n"
@@ -1028,7 +1028,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<tr><td>Empêcher un double appui étoile d’effacer la note</td><td>Option dans Réglages › Affichage › Note (désactivée, rappuyer sur <kbd>2</kbd> garde 2★ ; le raccourci « 0 étoile » personnalisable ou <kbd>⌘Z</kbd> efface ; <kbd>0</kbd> reste dédié au zoom 100 %)</td><td>Rappuyer sur la même note la conserve (0 efface)</td><td>Touches de notation configurables ; 0 efface</td><td>1–5 fixe la note (0 efface)</td><td>1–5 fixe la note (0 efface)</td></tr>\n"
                 f"<tr><td>Modèle tarifaire</td><td>Cœur MIT gratuit ; Pro optionnel en achat unique ({SIZE})</td><td>Payant (abonnement ou perpétuelle)</td><td>Licence payante</td><td>Gratuit</td><td>Abonnement</td></tr>\n"
                 "</tbody></table>\n"
-                "<h2>Quatre détails pratiques ajoutés dans Flipic Lens 1.0.83–1.0.86</h2>\n"
+                "<h2>Quatre détails pratiques ajoutés dans Flipic Lens 1.0.83–1.0.87</h2>\n"
                 "<ol>\n"
                 "<li><strong>Export sélectif par boîtier sans toucher aux originaux (1.0.85) :</strong> dans la visionneuse "
                 "gratuite comme dans l’Atelier Pro, <strong>Exporter vers un dossier</strong> inspecte la sélection en cours "
@@ -1133,7 +1133,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<p>Photo Mechanic garde l’avantage dès qu’il faut automatiser l’ingestion, éditer des métadonnées "
                 "détaillées, gérer des mots-clés et livrer. Flipic Lens prend l’avantage pour ouvrir un dossier sur-le-champ "
                 "— même 50 000 à 170 000 photos sur un disque externe exFAT — et juger les images une par une sans catalogue. "
-                "Depuis les versions 1.0.83–1.0.86, Flipic Lens ajoute aussi l’export sélectif RAW/JPG par format (choisir "
+                "Depuis les versions 1.0.83–1.0.87, Flipic Lens ajoute aussi l’export sélectif RAW/JPG par format (choisir "
                 "CR3, ARW ou JPG séparément avec fichiers annexes <code>.xmp</code> en option), une barre de progression "
                 "d’export en direct avec Annuler, les filtres par type de fichier et par période (<kbd>⇧D</kbd>) dans "
                 "l’Atelier, les libellés couleur 6–9 y compris au pavé numérique, une pile chronologique <kbd>⌘Z</kbd> "
@@ -1153,8 +1153,8 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "donnée qu’il écrit concerne les notes et libellés couleur en XMP standard ; les marques sont stockées en "
                 "tags Finder. Les autres logiciels lisent vos notes. Si vous repassez ensuite sur un flux plus complet, "
                 "aucune migration n’est nécessaire.</p>\n"
-                '<p>Pour élargir la comparaison, consultez <a href="/en/guides/open-source-image-viewers-mac/" hreflang="en">les visionneuses open source sur Mac (en anglais)</a>. '
-                'Pour une méthode de tri qui commence par écarter les ratés, voir <a href="/en/guides/cull-photos-on-mac/" hreflang="en">comment trier des centaines de photos d’événement sur Mac (en anglais)</a>. '
+                '<p>Pour élargir la comparaison, consultez <a href="/fr/guides/open-source-image-viewers-mac/">les visionneuses open source sur Mac</a>. '
+                'Pour une méthode de tri qui commence par écarter les ratés, voir <a href="/fr/guides/cull-photos-on-mac/">comment trier des centaines de photos d’événement sur Mac</a>. '
                 'Comparatif général : <a href="/fr/compare/">visionneuses et outils de tri photo Mac</a>.</p>'
             ),
             "howto": None,

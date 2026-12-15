@@ -1,0 +1,1333 @@
+"""Extended German (de) locale pack for Flipic Lens (guides hub, changelog, 15 guides)."""
+
+
+def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict:
+    _ = STORE_NAME
+
+    t_patch = {
+        "lang_aria": "Sprache wählen",
+        "guides_hub_path": "/de/guides/",
+        "changelog_path": "/de/changelog/",
+        "all_guides_link": "Alle 20 Ratgeber ansehen →",
+    }
+
+    guides_hub = {
+        "title": "Mac Bildbetrachter & RAW-Auswahl: Alle Ratgeber",
+        "desc": (
+            "Alle 20 Praxis-Ratgeber zu Mac-Bildbetrachtern, RAW-Culling, Pfeiltasten in "
+            "macOS Vorschau, exFAT-Platten, Benchmarks und Alternativen wie IrfanView."
+        ),
+        "h1": "Mac-Bildbetrachter & RAW-Auswahl: Alle Ratgeber",
+        "lede": (
+            "Praxis-Anleitungen, nachprüfbare Benchmarks und ehrliche Tool-Vergleiche rund "
+            "ums Fotos aussortieren am Mac – vom Pfeiltasten-Problem in macOS Vorschau über "
+            "100.000+ RAWs auf externen exFAT-Festplatten bis zu Alternativen für IrfanView, "
+            "Photo Mechanic, FastRawViewer und Adobe Bridge."
+        ),
+        "categories": [
+            (
+                "Schnelles Blättern, RAW & externe Festplatten",
+                [
+                    "mac-preview-next-image",
+                    "view-raw-files-mac",
+                    "fast-photo-viewer-external-hard-drive-mac",
+                    "cull-large-photo-folders-exfat-mac",
+                    "mac-photo-viewer-benchmark",
+                    "irfanview-for-mac",
+                ],
+            ),
+            (
+                "Alternativen & Tool-Vergleiche für macOS",
+                [
+                    "compare",
+                    "photo-mechanic-alternative-mac",
+                    "fastrawviewer-alternative-mac",
+                    "adobe-bridge-alternative-mac",
+                    "xnview-mp-alternative-mac",
+                    "apolloone-alternative",
+                    "flowvision-alternative",
+                    "open-source-image-viewers-mac",
+                ],
+            ),
+            (
+                "Culling-Workflows, Schärfeprüfung & Stapelverarbeitung",
+                [
+                    "cull-photos-on-mac",
+                    "cull-before-lightroom",
+                    "multi-camera-raw-jpg-culling-export-mac",
+                    "check-focus-histogram-zebra-mac",
+                    "compare-photos-side-by-side-mac",
+                    "batch-convert-heic-to-jpg-mac",
+                    "read-iptc-caption-mac",
+                ],
+            ),
+        ],
+    }
+
+    changelog = {
+        "title": "Änderungsprotokoll (Changelog)",
+        "desc": (
+            "Alle Updates, Fehlerbehebungen und Leistungsverbesserungen von Flipic Lens für "
+            "macOS – von exFAT-Beschleunigung über RAW+JPG-Badges bis zu Farbtasten."
+        ),
+        "intro": (
+            '<p>Aktuelle Version: <strong>{VERSION}</strong> (Download ca. '
+            + SIZE
+            + '). Alle früheren Versionen und Installer stehen auf '
+            '<a href="https://github.com/xmasdong/flipic/releases">GitHub Releases</a> bereit.</p>'
+        ),
+        "entries": [
+            (
+                "1.0.87",
+                "2026-12-14",
+                [
+                    "Die Dateinamen-Leiste im Betrachter bleibt jetzt standardmäßig oben mittig sichtbar und zeigt ein klares RAW- bzw. RAW+JPG-Badge (inkl. gepaarter Endungen wie + CR3 oder + ARW, wenn „JPG und RAW zusammenfassen“ aktiv ist – ein Klick auf das Badge wechselt direkt vor Ort, die Sichtbarkeit lässt sich unter Einstellungen › Ansicht › Dateiname & Format anpassen). Miniaturen im Filmstreifen tragen ebenfalls kompakte RAW-/R+J-Eckbadges.",
+                    "Obere Schnellzugriffe (Arbeitsbereich, Filmlooks, Sortieren, Foto-Info, Anheften, Teilen) von der schwebenden unteren Werkzeugleiste entkoppelt: Das Ausblenden der unteren Leiste versteckt die oberen Buttons nicht mehr. Neu geöffnete Fenster blenden die obere Leiste kurz für 2,5 Sekunden ein, und unter Einstellungen › Ansicht gibt es neu die Option „Obere Schnellzugriffe immer anzeigen“.",
+                    "Symmetrischer Button „Betrachter ↗“ in der Kopfzeile des Arbeitsbereichs (samt dynamischem Menüpunkt „Zum Betrachter wechseln“), RAW-/R+J-Badges in Raster, Filmstreifen und Großvorschau des Arbeitsbereichs, aufgeräumte Einzelansicht-Kopfzeile mit Button „Zurück zum Raster“ und automatisch eingeklappter Filterleiste sowie eine neue Option unter Einstellungen › Maus & Trackpad, per Doppelklick auf ein Einzelbild zurück ins Raster zu springen.",
+                ],
+            ),
+            (
+                "1.0.86",
+                "2026-12-13",
+                [
+                    "Fehler behoben, durch den Tastenkürzel für Farbmarkierungen im Arbeitsbereich nicht griffen: Foto wählen und 6 für Rot, 7 für Gelb, 8 für Grün oder 9 für Blau drücken – nochmaliges Drücken entfernt die Farbe wieder.",
+                    "Farbmarkierungen lassen sich im Arbeitsbereich jetzt auf mehrere Fotos gleichzeitig anwenden oder per Rechtsklick-Menü setzen. Farbpunkte erscheinen an Miniaturen und Großvorschauen; ⌘Z macht Änderungen rückgängig, ⇧⌘Z stellt sie wieder her.",
+                    "Der Ziffernblock unterstützt ab sofort die Tasten 6–9 für Farbmarkierungen sowohl im Arbeitsbereich als auch im Betrachter. Eigene Tastenbelegungen behalten Vorrang.",
+                ],
+            ),
+            (
+                "1.0.85",
+                "2026-12-13",
+                [
+                    "„In Ordner exportieren …“ lässt jetzt sowohl im Betrachter als auch im Arbeitsbereich gezielt Dateiformate auswählen. Nach einem Multi-Kamera-Shooting wählst du unter „Nur RAW“ zum Beispiel Canon CR3, Sony ARW oder beides – die Liste zeigt nur tatsächlich vorhandene Formate mit jeweiliger Stückzahl.",
+                    "RAW-Exporte nehmen zugehörige .xmp-Sidecars mit deinen Bewertungen und Farbmarkierungen standardmäßig mit (auf Wunsch abwählbar). Unter „Nur JPG“ lassen sich auch weitere Standbildformate wie HEIC und PNG einzeln auswählen.",
+                    "Der neue Dateityp-Filter im Arbeitsbereich arbeitet Hand in Hand mit Sternen und Markierungen – etwa um gezielt nur 5-Sterne-CR3-Aufnahmen anzuzeigen.",
+                ],
+            ),
+            (
+                "1.0.84",
+                "2026-12-13",
+                [
+                    "Behoben: Beim Öffnen großer Ordner auf externen Festplatten mit exFAT, NTFS o. Ä. blieb der Arbeitsbereich mitunter lange auf „Wird geladen“ stehen. Ein Ordner mit 50.000 Fotos zeigt seine Bilder jetzt in unter einer Sekunde statt nach über zwei Minuten.",
+                    "Verbessert: Der Arbeitsbereich merkt sich bereits gelesene Sternebewertungen, sodass beim erneuten Öffnen eines Ordners die Zähler für 1 Stern, 2 Sterne usw. sofort statt nach mehreren Minuten erscheinen. In Lightroom oder Adobe Bridge geänderte Bewertungen werden automatisch neu eingelesen.",
+                    "Behoben: Hilfe › Diagnose exportieren … blieb ohne Wirkung, wenn das Arbeitsbereich-Fenster im Vordergrund war.",
+                ],
+            ),
+            (
+                "1.0.83",
+                "2026-12-12",
+                [
+                    "Behoben: ⌘Z Widerrufen geht deine letzten Aktionen jetzt strikt chronologisch zurück, statt Sterne, Markierungen, Tags oder Drehungen zu überspringen und ein älteres gelöschtes Foto zurückzuholen. Betrachter und Arbeitsbereich unterstützen chronologisches ⌘Z / ⇧⌘Z; das Menü Bearbeiten zeigt exakt an, welche Aktion widerrufen wird.",
+                    "Neu: „In Ordner exportieren …“, „Nach Bewertung in Ordner sortieren…“ und Stapelkonvertierung zeigen jetzt eine Live-Fortschrittsanzeige mit Stückzahl, Prozentwert, aktuellem Dateinamen und Abbrechen-Button (bzw. Esc).",
+                    "Neu: Schalter „Erneutes Drücken derselben Sterntaste löscht die Bewertung“ unter Einstellungen › Ansicht › Bewertung (standardmäßig aktiv wie bisher). Schalte ihn aus, damit doppeltes Drücken die Bewertung nicht versehentlich entfernt; zum Löschen dienen dann der 0-Sterne-Kurzbefehl oder ⌘Z.",
+                ],
+            ),
+            (
+                "1.0.82",
+                "2026-12-11",
+                [
+                    "Verbessert: In sehr großen Ordnern (über 10.000 Fotos intern, über 3.000 extern) startet der Arbeitsbereich die Prüfung auf geschlossene Augen, Unschärfe und Serienbilder nicht mehr sofort beim Öffnen, und ⌘F liest nicht mehr ungefragt den Text aller Fotos aus. Flipic fragt vorab, ob nur die gefilterte Auswahl oder alle Fotos geprüft werden sollen; die Prüfung läuft im Hintergrund weiter, während du filterst, bewertest und blätterst, und meldet sich bei Abschluss.",
+                    "Verbessert: Der Arbeitsbereich öffnet Ordner mit weit über 100.000 Fotos spürbar schneller – 170.000 Fotos erscheinen jetzt in etwa 2 Sekunden statt rund 10 Sekunden ohne Stocken, und Foto- sowie Markierungszähler in der Projektliste laden zügig.",
+                    "Verbessert: Das erneute Öffnen bereits geprüfter Ordner im Arbeitsbereich geht deutlich schneller.",
+                ],
+            ),
+            (
+                "1.0.81",
+                "2026-12-10",
+                [
+                    "Neu: Nach Zeitraum filtern. Über „Zeitraum…“ im Menü (⇧D) zeigst du gezielt Fotos aus einem gewählten Zeitfenster nach Änderungs-, Erstellungs- oder Hinzufügedatum – mit Schnellauswahl für heute, die letzten 7 Tage, die letzten 30 Tage und dieses Jahr. Funktioniert verzögerungsfrei selbst bei über 100.000 Fotos; das Tastenkürzel lässt sich in den Einstellungen anpassen.",
+                ],
+            ),
+        ],
+    }
+
+    extra_guides = [
+        # 1. mac-preview-next-image
+        {
+            "path": "/de/guides/mac-preview-next-image/",
+            "short": "Nächstes Bild in macOS Vorschau",
+            "title": "Nächstes Bild in macOS Vorschau: 3 Lösungen mit Pfeiltasten",
+            "title_suffix": True,
+            "desc": (
+                "Pfeiltasten wechseln in macOS Vorschau nicht zum nächsten Bild? So klappt es "
+                "per ⌘A + ⌘↓, Übersicht (Leertaste) oder kostenlos mit Flipic Lens am Mac."
+            ),
+            "summary": "Warum Vorschau nach einem Foto stoppt – und 3 Wege fürs Weiterblättern am Mac & MacBook",
+            "published": "2026-11-01",
+            "updated": UPDATED,
+            "body": (
+                "<p>Wer im Finder ein einzelnes Bild doppelt anklickt, öffnet in macOS Vorschau "
+                "auch wirklich nur diese eine Datei – die Pfeiltasten bewirken deshalb nichts. "
+                "Wenn du in macOS Vorschau sofort zum nächsten Foto wechseln willst, markiere "
+                "zuerst alle Fotos im Finder (<kbd>⌘A</kbd>) und drücke <kbd>⌘↓</kbd>. Möchtest "
+                "du wie unter Windows einfach ein Foto doppelklicken und mit <kbd>←</kbd> "
+                "<kbd>→</kbd> durch den ganzen Ordner blättern, nutze einen ordnerbasierten "
+                'Bildbetrachter wie <a href="/de/">Flipic Lens</a>.</p>\n'
+                "<table><thead><tr><th>Methode</th><th>So öffnest du</th><th>Kurzbefehl fürs nächste Bild</th><th>Liest ganzen Ordner nach 1 Doppelklick?</th></tr></thead><tbody>\n"
+                "<tr><td>Vorschau (1 Datei)</td><td>Ein Foto doppelklicken</td><td>Keiner (nur 1 Datei geöffnet)</td><td>Nein</td></tr>\n"
+                "<tr><td>Vorschau (mehrere Dateien)</td><td>Im Finder <kbd>⌘A</kbd>, dann <kbd>⌘↓</kbd></td><td><kbd>→</kbd> / <kbd>↓</kbd> oder <kbd>Bild ab</kbd></td><td>Nur markierte Dateien</td></tr>\n"
+                "<tr><td>Übersicht (Quick Look)</td><td>Dateien im Finder markieren, <kbd>Leertaste</kbd></td><td><kbd>←</kbd> <kbd>→</kbd> (oder <kbd>↑</kbd> <kbd>↓</kbd> in der Listenansicht)</td><td>Nur die Finder-Auswahl</td></tr>\n"
+                '<tr><td><a href="/de/">Flipic Lens</a> (kostenlos)</td><td>Beliebiges einzelnes Foto doppelklicken</td><td><kbd>←</kbd> <kbd>→</kbd> oder Zwei-Finger-Wischen</td><td>Ja, der gesamte Ordner</td></tr>\n'
+                "</tbody></table>\n"
+                "<h2>1. Zum nächsten Bild in macOS Vorschau wechseln</h2>\n"
+                "<p>macOS Vorschau blättert nur dann zum nächsten Bild weiter, wenn mehrere Fotos "
+                "gemeinsam in demselben Fenster geöffnet wurden:</p>\n"
+                "<ol>"
+                "<li>Öffne den gewünschten Bilderordner im Finder.</li>"
+                "<li>Drücke <kbd>⌘A</kbd>, um alle Fotos auszuwählen (oder klicke einzelne Bilder mit gedrückter <kbd>⌘</kbd>-Taste an).</li>"
+                "<li>Drücke <kbd>⌘↓</kbd> (oder <strong>Ablage › Öffnen</strong>). Alle markierten Fotos landen in einem gemeinsamen Vorschau-Fenster mit Seitenleiste.</li>"
+                "<li>Drücke <kbd>→</kbd>, <kbd>↓</kbd> oder <kbd>Bild ab</kbd> fürs nächste Bild und <kbd>←</kbd>, <kbd>↑</kbd> oder <kbd>Bild auf</kbd> fürs vorherige.</li>"
+                "</ol>\n"
+                "<p>Tipp: Öffnet Vorschau jedes Bild in einem eigenen Fenster statt zusammen, gehe zu "
+                "<strong>Vorschau › Einstellungen › Bilder</strong> und wähle "
+                "<strong>Dateigruppen in demselben Fenster öffnen</strong>. Bei hunderten "
+                "Kamera-RAW-Dateien bleibt das gemeinsame Öffnen dennoch träge, und du musst jedes "
+                "Mal erst wieder zurück in den Finder.</p>\n"
+                "<h2>Warum die Pfeiltasten in macOS Vorschau nicht weiterblättern</h2>\n"
+                "<p>Apple behandelt Vorschau als Dokumenten- und Markup-Werkzeug, nicht als "
+                "Ordner-Bildbetrachter. Laut "
+                '<a href="https://support.apple.com/guide/preview/cpprvw0003/mac">Apples Kurzbefehlen für Vorschau</a> '
+                "bewegen die Pfeiltasten Hoch/Runter die Auswahl in der Miniatur-Seitenleiste, und "
+                "<kbd>Bild ab</kbd> springt zum nächsten Bild im selben Fenster. Ist nur eine einzige "
+                "Datei geöffnet, gibt es in der Seitenleiste schlicht kein nächstes Bild, das die "
+                'Pfeiltasten ansteuern könnten (<a href="https://macmost.com/use-quick-look-instead-of-preview-to-view-files.html">MacMost</a>).</p>\n'
+                "<h2>2. Nächstes Bild am Mac ohne Vorschau ansehen (Übersicht / Quick Look)</h2>\n"
+                "<p>Die in macOS eingebaute Übersicht (Quick Look) spart den Start von Vorschau:</p>\n"
+                "<ol>"
+                "<li>Klicke das erste Foto im Finder an (oder markiere den Ordner mit <kbd>⌘A</kbd>).</li>"
+                "<li>Drücke die <kbd>Leertaste</kbd>, um das Übersicht-Fenster zu öffnen.</li>"
+                "<li>Wechsle mit <kbd>←</kbd> <kbd>→</kbd> (in der Finder-Listenansicht mit <kbd>↑</kbd> <kbd>↓</kbd>) zum nächsten Foto im Ordner.</li>"
+                "<li>Schließe das Fenster wieder mit <kbd>Leertaste</kbd> oder <kbd>Esc</kbd>.</li>"
+                "</ol>\n"
+                '<p>Wie <a href="https://support.apple.com/guide/mac-help/view-and-edit-files-with-quick-look-mh14119/mac">Apples Leitfaden zur Übersicht</a> '
+                "zeigt, eignet sich Quick Look prima für einen kurzen Blick – zum Zoomen braucht es "
+                "allerdings <kbd>⌘+</kbd> / <kbd>⌘-</kbd> statt Mausrad-Zoom, und Bewertungen, "
+                "EXIF-Panel oder ein Filmstreifen für den ganzen Ordner fehlen.</p>\n"
+                "<h2>3. Nächstes Foto auf dem MacBook (Pfeiltasten &amp; Trackpad-Wischen)</h2>\n"
+                "<p>Wenn du dir am MacBook den gewohnten Ablauf aus der Windows-Fotoanzeige wünschst "
+                "(ein Foto doppelklicken, per Pfeiltasten weiterblättern, mit Rad oder Fingern zoomen, "
+                'Ausschuss löschen), ist <a href="/de/">Flipic Lens</a> genau dafür gebaut – '
+                f"kostenlos, Open Source und rund {SIZE} groß:</p>\n"
+                "<ul>"
+                "<li><strong>Pfeiltasten auf Mac &amp; MacBook:</strong> Ein beliebiges Foto im Ordner doppelklicken und mit <kbd>→</kbd> zum nächsten oder <kbd>←</kbd> zum vorherigen Bild wechseln – ganz ohne <kbd>⌘A</kbd>.</li>"
+                "<li><strong>MacBook-Trackpad-Gesten:</strong> Mit zwei Fingern nach links wischen fürs nächste Foto, nach rechts fürs vorherige, mit zwei Fingern aufziehen zum Zoomen oder doppelt klicken für den Wechsel zwischen Einpassen und 100 %.</li>"
+                "<li><strong>Schnelle Schärfeprüfung &amp; Löschen:</strong> <kbd>0</kbd> gedrückt halten für 100-%-Zoom direkt am Mauszeiger, frei durch den unteren Filmstreifen scrollen und Fehlschüsse mit <kbd>⌘⌫</kbd> in den Papierkorb schieben (<kbd>⌘Z</kbd> holt sie zurück).</li>"
+                "</ul>\n"
+                f'<figure><img class="shot" src="{SHOTS}demo-paging.webp" alt="Flipic Lens blättert per Pfeiltaste verzögerungsfrei durch 34 RAW-Dateien von 34 verschiedenen Kameras" width="960" height="540" loading="lazy" decoding="async"><figcaption>Echtzeit-Bildschirmaufnahme: Mit → ohne Katalogimport durch 34 RAW-Dateien von 34 verschiedenen Kameras blättern.</figcaption></figure>\n'
+                "<h3>Flipic Lens als Standard-Bildbetrachter am Mac festlegen</h3>\n"
+                "<p>Öffne <strong>Einstellungen (<kbd>⌘,</kbd>) › Allgemein</strong> und klicke auf "
+                "<strong>Als Standard festlegen</strong>, um JPEG, HEIC, PNG, WebP und Kamera-RAW "
+                "in einem Schritt zuzuordnen. Alternativ kannst du im Finder mit gedrückter "
+                "<kbd>⌃</kbd>-Taste auf ein Foto klicken, <kbd>⌥</kbd> halten und "
+                "<strong>Immer öffnen mit › Flipic Lens</strong> wählen. Aktivierst du in den "
+                "Einstellungen zusätzlich <strong>Fenster mit Esc oder ⌘W schließen</strong>, "
+                "landest du mit einem Druck auf <kbd>Esc</kbd> sofort wieder im Finder.</p>\n"
+                '<p>Gerade von Windows gewechselt? Siehe auch <a href="/de/guides/irfanview-for-mac/">IrfanView-Alternative für Mac: kostenlose Bildbetrachter wie unter Windows</a>.</p>'
+            ),
+            "howto": [
+                "Beliebiges Bild im Finder doppelt anklicken, um es in Flipic Lens zu öffnen",
+                "Rechte Pfeiltaste (→) drücken oder auf dem MacBook-Trackpad mit zwei Fingern nach links wischen, um zum nächsten Foto zu wechseln",
+                "Taste 0 gedrückt halten, um am Mauszeiger auf 100 % zu zoomen, und loslassen, um das Bild wieder einzupassen",
+                "⌘⌫ drücken, um Ausschuss in den Papierkorb zu legen, oder Esc zum Schließen und Zurückkehren in den Finder",
+            ],
+            "faq": [
+                (
+                    "Wie komme ich in macOS Vorschau zum nächsten Bild?",
+                    "Markiere im Finder zuerst alle Fotos mit ⌘A, öffne sie per ⌘↓ gemeinsam in einem Vorschau-Fenster und blättere dann mit →, ↓ oder Bild ab weiter. Wenn du nur eine einzelne Datei doppelklickst, kann Vorschau nicht zum nächsten Foto im Ordner springen.",
+                ),
+                (
+                    "Was ist das Tastenkürzel für das nächste Bild in macOS Vorschau?",
+                    "In einem Vorschau-Fenster mit mehreren geöffneten Bildern wechseln →, ↓ oder Bild ab zum nächsten Bild und ←, ↑ oder Bild auf zum vorherigen. Ist nur ein Bild geöffnet, reagieren diese Tasten nicht.",
+                ),
+                (
+                    "Wie kann ich am Mac zum nächsten Foto blättern, ohne vorher alle Dateien zu markieren?",
+                    "Nutze entweder die Finder-Übersicht (Foto markieren, Leertaste drücken und Pfeiltasten nutzen) oder lege einen ordnerbasierten Bildbetrachter wie Flipic Lens als Standard fest – dann reicht ein Doppelklick auf ein Foto, um mit ← und → den gesamten Ordner durchzugehen.",
+                ),
+                (
+                    "Wie wechsle ich auf dem MacBook zum nächsten Bild?",
+                    "Im Finder drückst du die Leertaste für die Übersicht und blätterst mit den Pfeiltasten. In Flipic Lens klickst du ein Foto doppelt an und drückst → oder wischst mit zwei Fingern auf dem MacBook-Trackpad nach links.",
+                ),
+                (
+                    "Warum öffnet Vorschau jedes Foto in einem neuen Fenster statt in einem?",
+                    "Gehe zu Vorschau › Einstellungen › Bilder und wähle „Dateigruppen in demselben Fenster öffnen“. Danach kannst du mehrere Fotos im Finder markieren, per ⌘↓ in einem Fenster öffnen und mit den Pfeiltasten durchblättern.",
+                ),
+                (
+                    "Welcher kostenlose Mac-Bildbetrachter unterstützt Pfeiltasten nach einem einzigen Doppelklick?",
+                    "Flipic Lens ist kostenlos und Open Source (MIT): Nach einem Doppelklick auf eine beliebige JPEG-, HEIC-, PNG- oder RAW-Datei blätterst du sofort mit ← und → durch den gesamten Ordner.",
+                ),
+            ],
+        },
+        # 2. cull-before-lightroom
+        {
+            "path": "/de/guides/cull-before-lightroom/",
+            "short": "Aussortieren vor Lightroom",
+            "title": "Fotos aussortieren vor Lightroom: Warum sich eine Vor-App lohnt",
+            "title_suffix": True,
+            "desc": (
+                "Nutzt du Lightroom Classic? Wer zuerst in Flipic Lens aussortiert, importiert "
+                "keinen Ausschuss, behält XMP-Sterne und lädt nur echte Treffer in den Katalog."
+            ),
+            "summary": "Ausschuss gar nicht erst importieren: erst bewerten, dann nur die Treffer in Lightroom laden",
+            "published": "2026-11-08",
+            "updated": UPDATED,
+            "body": (
+                "<p>Wenn du bereits Lightroom Classic einsetzt, kannst du natürlich alles importieren "
+                "und direkt dort aussortieren. Beim Import legt Lightroom jedoch für jedes einzelne "
+                "Foto einen Katalogeintrag samt Vorschau an – auch für alle Fehlschüsse, die du "
+                'gleich wieder löschst. Mit einer Vorauswahl in <a href="/de/">Flipic Lens</a> '
+                "öffnest du einfach den Ordner, bewertest und markierst deine Favoriten und importierst "
+                "anschließend nur die Treffer. Lightroom Classic bietet inzwischen zwar auch die "
+                "unterstützte Auswahl (Assisted Culling) nach Augen-/Motivschärfe, offenen Augen und "
+                "Belichtung – ideal, wenn du gern direkt im Katalog arbeitest. Nutze Flipic Lens für "
+                "den ersten Durchgang, wenn Ausschuss gar nicht erst im Katalog landen soll, und "
+                "Lightroom Classic für die Entwicklung und dein Archiv.</p>\n"
+                "<table><thead><tr><th></th><th>Lightroom Classic</th><th>Flipic Lens</th></tr></thead><tbody>"
+                "<tr><td>Preismodell</td><td>Abo</td><td>Kostenlos; optionaler Pro-Einmalkauf</td></tr>"
+                "<tr><td>Import oder Katalog</td><td>Erfordert Import in einen Katalog</td><td>Kein Import, kein Katalog; liest direkt den Ordner</td></tr>"
+                "<tr><td>RAW</td><td>RAW-Entwicklung über Camera Raw</td><td>Öffnet Kamera-RAW; 0 zoomt am Mauszeiger auf 100 %</td></tr>"
+                "<tr><td>Sternebewertungen</td><td>Katalog-Metadaten, in XMP oder Sidecars schreibbar</td><td>1 bis 5 Sterne als Standard-XMP; RAW nutzt gleichnamige .xmp-Sidecars</td></tr>"
+                "<tr><td>Parallelvergleich</td><td>Vergleichsansicht für zwei; Übersichtsansicht für mehr</td><td>C für zwei, ⇧C für vier Bilder mit synchronem Zoom</td></tr>"
+                '<tr><td>Geschlossene Augen / Unschärfe / Serien</td><td>Unterstützte Auswahl (Assisted Culling) bewertet Motiv- und Augenschärfe, offene Augen und Belichtung im Bibliothek-Modul und Importfenster (<a href="https://www.adobe.com/learn/lightroom-cc/web/ai-assisted-culling-lightroom">Adobe</a>)</td><td>Ja: Aufräummodus gruppiert Serien, Duplikate, geschlossene Augen und Unschärfe lokal am Mac</td></tr>'
+                "<tr><td>Plattform</td><td>macOS und Windows</td><td>macOS 13 oder neuer</td></tr>"
+                "<tr><td>Open Source</td><td>Nein</td><td>Ja, MIT</td></tr>"
+                "</tbody></table>\n"
+                "<h2>Wo Lightroom Classic stärker ist</h2>\n"
+                "<ul>"
+                "<li><strong>Bearbeitung und RAW-Entwicklung.</strong> Entwicklungsregler, lokale Korrekturen, Presets, Masken und das komplette Lightroom-Werkzeugset.</li>"
+                "<li><strong>Der Katalog.</strong> Sammlungen, Stichwörter, Smart-Sammlungen, Protokoll und Suche über ein langfristig gewachsenes Bildarchiv.</li>"
+                "<li><strong>Ausgabe.</strong> Drucklayout, Fotobücher, Diashows, Webgalerien und Exportvorgaben.</li>"
+                "</ul>\n"
+                "<p><strong>Vergleichs- und Übersichtsansicht.</strong> Vergleichsansicht für zwei Fotos sowie Übersichtsansicht für größere Auswahlen.</p>\n"
+                "<h2>Wo Flipic Lens vor Lightroom punktet</h2>\n"
+                "<ul>"
+                "<li><strong>Kein Import für den Ausschuss.</strong> Ordner öffnen und mit den Pfeiltasten durchgehen – es entstehen keine überflüssigen Katalogeinträge, die du später wieder aufräumen müsstest.</li>"
+                "<li><strong>Schärfeprüfung und Parallelvergleich.</strong> 0 gedrückt halten für 100-%-Zoom am Mauszeiger; C und ⇧C stellen zwei oder vier Aufnahmen mit synchronem Zoom und Verschieben nebeneinander.</li>"
+                "<li><strong>Bewertungen, die Lightroom sofort versteht.</strong> 1 bis 5 Sterne landen als Standard-XMP, bei proprietären RAWs als gleichnamiges <code>.xmp</code>-Sidecar. Lightroom Classic liest diese XMP-Metadaten und Sidecars direkt beim Import ein.</li>"
+                "</ul>\n"
+                "<p><strong>Aufräummodus &amp; Tempo auf großen Platten.</strong> Kostenlose lokale "
+                "Gruppierung von Serien, Duplikaten, geschlossenen Augen und Unschärfe (sehr große "
+                "Ordner fragen vor dem Scan nach, damit du auch nur die gefilterte Auswahl prüfen "
+                "kannst); öffnet Ordner mit 50.000 exFAT-Fotos in unter einer Sekunde und "
+                "170.000-Foto-Ordner im Arbeitsbereich in rund 2 s.<br>"
+                "<strong>Pro, wenn du ein Projekt-Raster brauchst.</strong> Der Arbeitsbereich ergänzt "
+                "ein Shooting-Raster, kombinierte Dateityp- und Sternefilter, gemerkte Sternezähler "
+                "(inkl. automatischem Abgleich nach Änderungen in Lightroom), formatselektiven "
+                "RAW-/JPG-Export und Farbmarkierungen per Tasten 6–9 – als Einmalkauf mit 7 Tagen "
+                "Testphase.</p>\n"
+                "<h2>Ein schlanker Culling-Ablauf vor Lightroom</h2>\n"
+                "<p>Kopiere die Speicherkarte in einen Ordner (auf der internen SSD oder einer externen "
+                "exFAT-Festplatte). Öffne ihn in Flipic Lens, grenze bei Bedarf nach Zeitraum "
+                "(<kbd>⇧D</kbd>) oder Kameraformat ein, prüfe die Schärfe, bewerte (mit chronologischem "
+                "<kbd>⌘Z</kbd>-Widerrufen und optionalem Schutz vor versehentlichem Doppeldrücken) und "
+                "vergib Farbmarkierungen. Exportiere anschließend nur deine Treffer – nur RAW, nur JPG "
+                "oder beides samt <code>.xmp</code> – mit Live-Fortschrittsbalken und importiere genau "
+                "diese Auswahl in Lightroom Classic. Siehe auch "
+                '<a href="/de/guides/cull-large-photo-folders-exfat-mac/">100.000+ Fotos auf exFAT-Festplatten im Vergleich</a> '
+                'und <a href="/de/guides/multi-camera-raw-jpg-culling-export-mac/">Multi-Kamera RAW+JPG-Culling &amp; selektiver Export</a>.</p>\n'
+                '<p>Den vollständigen Vergleich aller Programme findest du unter <a href="/de/compare/">Mac-Bildbetrachter und Culling-Tools im Vergleich</a>.</p>'
+            ),
+            "howto": [],
+            "faq": [
+                (
+                    "Muss ich vor dem Aussortieren jedes Foto in Lightroom importieren?",
+                    "Nein. Du kannst zuerst in Flipic Lens aussortieren – selbst auf einer externen exFAT-Festplatte mit 100.000 Fotos – und anschließend nur deine Treffer exportieren oder in Lightroom Classic importieren.",
+                ),
+                (
+                    "Liest Lightroom Classic die Bewertungen aus Flipic Lens?",
+                    "Ja. Flipic Lens schreibt Sternebewertungen und Farbmarkierungen als Standard-XMP, und Lightroom Classic übernimmt XMP-Metadaten sowie gleichnamige Sidecar-Dateien. Umgekehrt erkennt Flipic Lens auch in Lightroom geänderte Bewertungen automatisch.",
+                ),
+                (
+                    "Funktioniert das auch für JPEG und HEIC?",
+                    "Ja. Flipic Lens schreibt Bewertungen direkt in die Metadaten von JPEG, HEIC und TIFF und nutzt für proprietäre RAW-Dateien ein gleichnamiges .xmp-Sidecar.",
+                ),
+                (
+                    "Kann ich meine Treffer danach normal in Lightroom bearbeiten?",
+                    "Ja. Importiere einfach die ausgewählten Treffer, oder hinterlege Lightroom in den Einstellungen von Flipic Lens als externen Editor und drücke ⌘E auf dem aktuellen Foto.",
+                ),
+            ],
+        },
+        # 3. cull-photos-on-mac
+        {
+            "path": "/de/guides/cull-photos-on-mac/",
+            "short": "Eventfotos am Mac aussortieren",
+            "title": "Hunderte Eventfotos am Mac schnell aussortieren: Workflow",
+            "title_suffix": True,
+            "desc": (
+                "Schnelles Fotos aussortieren am Mac: Serien, geschlossene Augen und Unschärfe "
+                "automatisch vorfiltern, mit 1–5 bewerten und Treffer direkt in Lightroom öffnen."
+            ),
+            "summary": "Offensichtlichen Ausschuss vorfiltern, Rest bewerten und an den Editor übergeben",
+            "published": "2026-11-07",
+            "updated": UPDATED,
+            "body": (
+                "<p>Zeit raubt nach einem Event-Shooting meist nicht die Bildbearbeitung, sondern "
+                "das Heraussuchen der fünfzig starken Bilder aus hunderten Aufnahmen. Dieser Workflow "
+                'läuft komplett in <a href="/de/">Flipic Lens</a> – ganz ohne Katalogimport.</p>\n'
+                "<h2>1. Offensichtlichen Ausschuss automatisch vorfiltern lassen</h2>\n"
+                "<p>Öffne den Ordner in Flipic Lens und drücke <kbd>⇧⌘K</kbd> für den Aufräummodus. "
+                "Die App prüft alle Fotos lokal auf deinem Mac, gruppiert ähnliche Serienbilder, "
+                "exakte Duplikate, geschlossene Augen sowie unscharfe oder verwackelte Aufnahmen "
+                "und schlägt innerhalb jeder Serie das schärfste Foto ohne Blinzler als Favoriten vor.</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}cleanup-en.webp" alt="Flipic Lens Aufräummodus gruppiert Serienbilder und schlägt den schärfsten Treffer vor" width="1440" height="967" loading="lazy" decoding="async"><figcaption>Gesichter mit erkannten geschlossenen Augen werden eingerahmt; die Leertaste zoomt zur Kontrolle heran.</figcaption></figure>\n'
+                "<p>Nichts wird gelöscht, bevor du auf „In den Papierkorb legen“ klickst – und "
+                "<kbd>⌘Z</kbd> macht es bei Bedarf rückgängig. Da automatische Erkennung sich auch "
+                "einmal irren kann, lohnt immer ein kurzer Kontrollblick vor dem Löschen.</p>\n"
+                "<h2>2. Durchblättern und mit 1–5 bewerten</h2>\n"
+                "<p>Blättere mit <kbd>→</kbd> durch die verbleibenden Aufnahmen und vergib mit "
+                "<kbd>1</kbd>–<kbd>5</kbd> Sterne (wenn die Pfeiltasten in macOS Vorschau nach "
+                'einem Bild streiken, lies <a href="/de/guides/mac-preview-next-image/">Nächstes Bild in macOS Vorschau</a>). '
+                "Fahre mit dem Mauszeiger auf ein Gesicht und halte <kbd>0</kbd> gedrückt, um die "
+                "Schärfe bei 100 % zu prüfen. Oder starte eine Diashow, pausiere per Klick bei einem "
+                "guten Bild, vergib Sterne und lasse per Klick weiterlaufen.</p>\n"
+                "<p>Alle Sterne landen als Standard-XMP: direkt in JPEG- und HEIC-Dateien sowie als "
+                "gleichnamiges <code>.xmp</code>-Sidecar neben proprietären RAW-Dateien, sodass deine "
+                "RAW-Originale unangetastet bleiben.</p>\n"
+                "<h2>3. Treffer an deinen Editor übergeben</h2>\n"
+                "<p>Lege in den Einstellungen Lightroom, Photoshop oder Capture One als externen "
+                "Editor fest und drücke <kbd>⌘E</kbd> auf einem Foto, um es dort direkt zu öffnen – "
+                "liegt ein RAW neben dem JPEG, wird automatisch das RAW übergeben. Beim Import "
+                "übernimmt Lightroom deine Sternebewertungen sofort, sodass du direkt nach ihnen "
+                "filtern kannst.</p>\n"
+                '<p>Für den direkten Vergleich ähnlicher Aufnahmen lies <a href="/de/guides/compare-photos-side-by-side-mac/">Ähnliche Fotos am Mac nebeneinander vergleichen</a>.</p>'
+            ),
+            "howto": [
+                "Ordner in Flipic Lens öffnen und ⇧⌘K für den Aufräummodus drücken",
+                "Vorgeschlagene Serienbilder, geschlossene Augen und unscharfe Fotos prüfen und in den Papierkorb legen",
+                "Die übrigen Bilder mit → durchgehen und mit den Tasten 1–5 bewerten",
+                "⌘E drücken, um die Treffer direkt in Lightroom oder Photoshop zu öffnen",
+            ],
+            "faq": [
+                (
+                    "Lädt der Aufräummodus meine Eventfotos für die Erkennung in eine Cloud hoch?",
+                    "Nein. Die Erkennung von Serien, Duplikaten, geschlossenen Augen und Unschärfe läuft komplett lokal auf deinem Mac – ohne Konto und ohne Upload.",
+                ),
+                (
+                    "Kann ich versehentlich gelöschte Fotos aus dem Aufräummodus zurückholen?",
+                    "Ja. Flipic Lens verschiebt abgelehnte Fotos nur in den macOS-Papierkorb statt sie endgültig zu löschen, und ⌘Z stellt sie sofort wieder her.",
+                ),
+                (
+                    "Ist der Aufräummodus in Flipic Lens kostenlos?",
+                    "Ja. Der Aufräummodus gehört zusammen mit Pfeiltasten-Blättern, 100-%-Schärfeprüfung, XMP-Sternen und Parallelvergleich zum dauerhaft kostenlosen Open-Source-Kern.",
+                ),
+            ],
+        },
+        # 4. fast-photo-viewer-external-hard-drive-mac
+        {
+            "path": "/de/guides/fast-photo-viewer-external-hard-drive-mac/",
+            "short": "Schnell auf externen Festplatten",
+            "title": "Warum Fotos auf externen Festplatten am Mac so langsam öffnen",
+            "title_suffix": True,
+            "desc": (
+                "Warum Fotos und RAWs auf externen USB-Festplatten am Mac stocken (HDD-Anlauf, "
+                "NTFS, Spotlight, RAW-Decode) – und wie lokales SSD-Caching das Problem löst."
+            ),
+            "summary": "Ursachen langsamer Foto-Ordner auf externen Platten und wie lokales SSD-Caching hilft",
+            "published": "2026-11-22",
+            "updated": UPDATED,
+            "body": (
+                "<p>Dauert ein Doppelklick auf ein Foto auf deiner externen USB-Festplatte in jedem "
+                "Mac-Bildbetrachter mehrere Sekunden, liegt das selten nur an einer einzelnen App. "
+                "Meist greifen vier Bremsen ineinander: Mechanik der Festplatte, Dateisystem-Overhead, "
+                "Hintergrund-Indizierung und vollständiges RAW-Dekodieren über USB.</p>\n"
+                "<h2>Warum fast jeder Bildbetrachter auf externen Laufwerken träge wirkt</h2>\n"
+                "<ul>\n"
+                "<li><strong>HDD-Anlaufzeit und niedrige Random-IOPS:</strong> Eine tragbare Magnetfestplatte parkt nach wenigen Minuten Leerlauf ihre Schreib-/Leseköpfe (3–8 Sekunden Aufwachzeit) und liefert nur rund 80–150 zufällige IOPS statt 100.000+ auf einer internen Mac-SSD. Parallele Miniatur- und Metadaten-Zugriffe lassen die Köpfe ständig springen.</li>\n"
+                "<li><strong>Dateisystem &amp; NTFS-Drittanbietertreiber:</strong> Unter macOS über Drittanbieter-Treiber eingebundene NTFS-Platten erzeugen pro Systemaufruf spürbaren Overhead. Auf exFAT lösen Abfragen nach erweiterten Finder-Attributen tausende Suchzugriffe nach versteckten <code>._*</code>-AppleDouble-Dateien aus.</li>\n"
+                "<li><strong>Spotlight-Indizierung (<code>mds_stores</code>) nach dem Anstecken:</strong> Direkt nach dem Anschließen scannt macOS das Laufwerk oft im Hintergrund und lastet die USB-Bandbreite voll aus.</li>\n"
+                "<li><strong>Volles RAW-Demosaicing über USB:</strong> Eine komplette 50–100 MB große RAW-Datei über USB einzulesen, nur um sie bildschirmfüllend anzuzeigen, kostet schnell 5–10 Sekunden pro Bild.</li>\n"
+                "</ul>\n"
+                "<h2>Wie Flipic Lens externe Festplatten &amp; riesige Ordner beschleunigt (bis 1.0.84)</h2>\n"
+                '<p>Über die Versionen 1.0.59 bis 1.0.84 hat <a href="/de/">Flipic Lens</a> eine '
+                "kostenlose Pipeline für externe Laufwerke und Mega-Ordner entwickelt – für USB-HDDs, "
+                "exFAT-/NTFS-Platten, SD-Karten und Netzlaufwerke (gemeinsam genutzt von Betrachter "
+                "und Pro-Arbeitsbereich):</p>\n"
+                "<ol>\n"
+                "<li><strong>Keine quadratischen Dateisuchen auf exFAT / NTFS mehr (1.0.77–1.0.84):</strong> Vermeidet kostspielige macOS-Pfadprüfungen pro Datei (<code>.skipsHiddenFiles</code>, dateiweises <code>statfs</code> und <code>faccessat</code>), die auf exFAT/NTFS mit der Dateizahl drastisch einbrechen. Das Einlesen von 50.000 Fotos auf exFAT sank in Betrachter und Arbeitsbereich von über zwei Minuten auf unter eine Sekunde; ein Doppelklick auf ein Bild in einem 150.000-Foto-Ordner zeigt es in 0,2–0,3 s, während der Rest im Hintergrund nachlädt.</li>\n"
+                "<li><strong>Dauerhafter lokaler SSD-Vorschau-Cache (500 MB LRU) &amp; gemerkte Sterne:</strong> Bildschirmgroße Vorschauen (bis 2560 px) und Miniaturen landen auf deiner internen Mac-SSD unter <code>~/Library/Caches</code> (500 MB Obergrenze, älteste Einträge fliegen zuerst raus). Seit 1.0.84 merkt sich der Arbeitsbereich zudem bereits gelesene Sternebewertungen, sodass 1–5★-Zähler beim Wiederöffnen sofort erscheinen – extern in Lightroom oder Bridge geänderte Dateien werden automatisch neu eingelesen. Bei 100-%-Zoom liest die App immer das Original.</li>\n"
+                "<li><strong>Sequenzielle POSIX-Lesevorgänge + 4-MB-RAW-Schnellscan + Zero-Read-Fallback:</strong> Liest eingebettete Kameravorschauen aus den ersten 4 MB einer RAW-Datei, serialisiert I/O pro langsamem Laufwerk zugunsten des aktiven Bildes und wiederholt den Lesevorgang automatisch mit <code>F_NOCACHE</code>, falls eine neuere macOS-Version leere Null-Daten aus dem exFAT-Cache liefert (1.0.80).</li>\n"
+                "<li><strong>Nachfragen vor dem Scan riesiger Ordner (1.0.82):</strong> Ab über 3.000 Fotos auf externen Laufwerken (10.000 intern) fragen Arbeitsbereich und <kbd>⌘F</kbd> zuerst nach, bevor geschlossene Augen, Unschärfe, Serien oder Text (OCR) gescannt werden – so prüfst du gezielt nur deine nach Sternen oder Zeitraum (<kbd>⇧D</kbd>) eingegrenzte Auswahl.</li>\n"
+                "</ol>\n"
+                "<h2>Drei sinnvolle System-Einstellungen am Mac</h2>\n"
+                "<ul>\n"
+                "<li><strong>APFS für reine Mac-Arbeitsplatten:</strong> Verzeichnislisten und Metadaten-Abfragen laufen auf APFS um Größenordnungen schneller als auf exFAT oder NTFS.</li>\n"
+                "<li><strong>exFAT statt NTFS-Zusatztreiber für Mac+Windows-Platten:</strong> exFAT wird von beiden Systemen nativ unterstützt und spart den FUSE-Overhead.</li>\n"
+                "<li><strong>Archiv-HDDs von Spotlight ausschließen:</strong> Selten durchsuchte Archivplatten unter <strong>Systemeinstellungen › Spotlight › Suchprivatsphäre (Datenschutz)</strong> eintragen, damit <code>mds_stores</code> nach dem Anstecken nicht mit deinem Bildbetrachter konkurriert.</li>\n"
+                "</ul>\n"
+                '<p>Wie sich verschiedene Tools auf riesigen Laufwerken schlagen, zeigt <a href="/de/guides/cull-large-photo-folders-exfat-mac/">Bester Mac-Bildbetrachter für 100.000+ Fotos &amp; exFAT-Festplatten</a>; sieh dir auch unsere <a href="/de/guides/mac-photo-viewer-benchmark/">reproduzierbaren Geschwindigkeits- &amp; Speicher-Benchmarks</a> und <a href="/de/guides/view-raw-files-mac/">RAW-Dateien am Mac schnell ansehen</a> an.</p>'
+            ),
+            "howto": [
+                "Auf Flipic Lens 1.0.84 oder neuer aktualisieren und unter Einstellungen › Ansicht › Externe Laufwerke prüfen, ob „Vorschauen externer Laufwerke auf interner SSD zwischenspeichern“ aktiv ist (standardmäßig an)",
+                "Ordner auf der externen Festplatte öffnen (auch mit 50.000–170.000 Fotos): Flipic Lens liest ohne Einzeldatei-Suchläufe, zeigt das erste Bild per 4-MB-RAW-Schnellscan und legt Vorschauen auf der Mac-SSD ab",
+                "Beim späteren Wiederöffnen oder erneuten Anstecken der Platte direkt aus dem lokalen SSD-Cache blättern und sofort gemerkte Sternezähler im Arbeitsbereich nutzen; 0 gedrückt halten für 100 % vom Original",
+                "Optional große Magnet-Archivplatten in den macOS-Systemeinstellungen unter Spotlight › Suchprivatsphäre (Datenschutz) ausnehmen",
+            ],
+            "faq": [
+                (
+                    "Füllt der Cache für externe Laufwerke meine Mac-SSD?",
+                    "Nein. Er liegt im regulären macOS-Caches-Ordner mit einer festen Obergrenze von 500 MB und räumt die am längsten ungenutzten Vorschauen automatisch bis auf 400 MB frei. Unter Einstellungen › Ansicht siehst du jederzeit die aktuelle Belegung und kannst den Cache leeren.",
+                ),
+                (
+                    "Funktioniert der Cache auch nach dem Auswerfen und erneuten Anstecken der Platte?",
+                    "Ja. Die Cache-Schlüssel kombinieren Laufwerks-UUID (bzw. Name + Kapazität bei FAT/exFAT), relativen Pfad, Dateigröße und Änderungszeitstempel. Beim erneuten Anschließen greift der Cache wieder – extern bearbeitete Fotos werden automatisch aktualisiert.",
+                ),
+                (
+                    "Leidet die 100-%-Zoomschärfe durch das Caching?",
+                    "Nein. Die zwischengespeicherten Vorschauen (bis 2560 px) dienen nur dem schnellen Blättern in Fenstergröße; sobald du 0 gedrückt hältst oder auf 100 % zoomst, dekodiert Flipic Lens immer die volle Originaldatei vom Laufwerk.",
+                ),
+                (
+                    "Ist das SSD-Caching für externe Festplatten eine Pro-Funktion?",
+                    "Nein, es ist kostenlos und sowohl in der Website-Version als auch in der Mac-App-Store-Version enthalten.",
+                ),
+            ],
+        },
+        # 5. mac-photo-viewer-benchmark
+        {
+            "path": "/de/guides/mac-photo-viewer-benchmark/",
+            "short": "Tempo- & Speicher-Benchmark",
+            "title": "Flipic Lens Tempo- & Speicher-Benchmark (selbst am Mac testen)",
+            "title_suffix": True,
+            "desc": (
+                "Reproduzierbare --bench-Messwerte von Flipic Lens für Öffnungszeit, schnelles "
+                "Pfeiltasten-Blättern, 1:1-Zoom, RAM-Bedarf und 50.000+ exFAT-Fotos am Mac."
+            ),
+            "summary": "Reproduzierbare --bench-Latenzen, RAM-Werte, exFAT-Messungen und exakter Terminal-Befehl",
+            "published": "2026-11-22",
+            "updated": UPDATED,
+            "body": (
+                "<p>Geschwindigkeitsversprechen sind schnell geschrieben und schwer zu prüfen. "
+                "Flipic Lens bringt daher ein eingebautes <code>--bench</code>-Flag mit, über das du "
+                "Öffnungslatenz, schnelles Pfeiltasten-Blättern, 1:1-Zoom-Verzögerung und "
+                "Speicherbedarf direkt auf deinem eigenen Mac und mit deinem eigenen Shooting-Ordner "
+                "messen kannst.</p>\n"
+                "<h2>Basismessung Version 1.0.59 (22.11.2026)</h2>\n"
+                "<p><strong>Hardware:</strong> Apple M5 Pro · 64 GB RAM · macOS 26.3.1 · Flipic Lens 1.0.59 (Universal arm64 + x86_64)<br>\n"
+                "<strong>Datensatz:</strong> 50 unterschiedliche JPEGs mit 6000×4000 px (24 MP) auf interner SSD</p>\n"
+                "<table><thead><tr><th>Messwert</th><th>Ergebnis</th><th>Hinweise</th></tr></thead><tbody>\n"
+                f"<tr><td>Installer-Größe (DMG)</td><td>Ca. {SIZE}</td><td>Universal-Binary (Apple Silicon + Intel) + 14 Sprachen</td></tr>\n"
+                "<tr><td>Erstes Foto öffnen (<code>firstOpen</code>)</td><td>50 ms</td><td>Vom Ordneröffnen bis zum scharfen ersten Bild</td></tr>\n"
+                "<tr><td>Schnelles Pfeiltasten-Halten (40 Schritte)</td><td>p50 = 1 ms · max = 2 ms</td><td>40/40 scharfe Schritte, <code>blankSamples = 0</code></td></tr>\n"
+                "<tr><td>Bewusstes Blättern (<code>slowNav</code>)</td><td>p50 = 2 ms · max = 4 ms</td><td>Einzelspur-Hintergrund-Prefetch-Treffer</td></tr>\n"
+                "<tr><td>1:1-Vollauflösungs-Zoom (Stall)</td><td>17 ms Main-Thread max</td><td>Off-Thread in IOSurface dekodiert (6000-px-Backing)</td></tr>\n"
+                "<tr><td>Physischer RAM-Bedarf</td><td>167 MB Start → 245–302 MB Blättern → 579 MB Spitze bei 1:1</td><td>Cache-Limits skalieren mit dem System-RAM (kleiner auf 8-GB-/16-GB-Macs)</td></tr>\n"
+                "</tbody></table>\n"
+                "<h2>Messungen für Mega-Ordner &amp; externe exFAT-Laufwerke (1.0.76–1.0.84, Dez. 2026)</h2>\n"
+                "<table><thead><tr><th>Szenario</th><th>Vorher</th><th>Ab 1.0.84</th><th>Was geändert wurde</th></tr></thead><tbody>\n"
+                "<tr><td>48.000–50.000 Fotos auf exFAT-Volume (Betrachter + Arbeitsbereich)</td><td>~155 s (&gt;2 Min.)</td><td><strong>&lt;1 s (~0,34 s)</strong></td><td>Quadratische Pfadabfragen pro Datei auf exFAT / NTFS beseitigt</td></tr>\n"
+                "<tr><td>Doppelklick auf 1 Foto in einem 150.000-Foto-Ordner</td><td>~11 s (interne SSD)</td><td><strong>0,2–0,3 s bis Bild 1</strong></td><td>Angeklicktes Foto öffnet sofort; Rest des Ordners folgt im Hintergrund</td></tr>\n"
+                "<tr><td>Pro-Arbeitsbereich mit 170.000 Fotos</td><td>~10 s</td><td><strong>~2 s bis zu den ersten Fotos</strong></td><td>Asynchrones Einlesen + Nachfrage vor Augen-/Unschärfe-/OCR-Scan</td></tr>\n"
+                "<tr><td>4-TB-USB-Magnetplatte (exFAT) Kaltstart &amp; Wiederöffnen</td><td>20 s kalt / 17 RAW-Lesezugriffe</td><td><strong>14 s kalt / 1 Lesezugriff</strong></td><td>PNG-, PSD- &amp; RAW-Vorschauen im lokalen 500-MB-SSD-LRU-Cache</td></tr>\n"
+                "<tr><td>Sternezähler beim Wiederöffnen im Arbeitsbereich</td><td>Komplettes Neueinlesen</td><td><strong>Sofort da</strong></td><td>Merkt sich gelesene Sterne; liest in Lightroom/Bridge geänderte Dateien neu</td></tr>\n"
+                "</tbody></table>\n"
+                "<h2>Ehrliche Grenzen der Messung</h2>\n"
+                "<ul>\n"
+                "<li>Die oberen Basiswerte stammen von einer internen SSD mit synthetischen 24-MP-JPEGs. Große 45–60-MP-Kamera-RAWs (ARW/RAF/CR3), ältere Intel-Macs und rotierende USB-Festplatten messen anders.</li>\n"
+                "<li>Auf Macs mit 8 GB und 16 GB RAM deckelt Flipic Lens die Vorschau- und Vollbild-Caches automatisch anteilig am Arbeitsspeicher (<code>mem/48</code> Vorschau, <code>mem/24</code> Vollbild) und gibt entfernte Bilder bei macOS-Speicherdruck frei.</li>\n"
+                '<li>Für externe USB-Platten und SD-Karten lies <a href="/de/guides/fast-photo-viewer-external-hard-drive-mac/">wie Flipic Lens externe Laufwerke per 500-MB-SSD-Cache beschleunigt</a>.</li>\n'
+                "</ul>\n"
+                "<h2>Selbst auf deinen eigenen Fotos nachmessen</h2>\n"
+                "<p>Nach der Installation von Flipic Lens führst du diesen Befehl im Terminal aus "
+                "(ersetze den Pfad durch einen beliebigen eigenen Foto-Ordner):</p>\n"
+                '<pre><code>"/Applications/Flipic Lens.app/Contents/MacOS/Flipic" --bench ~/Pictures/dein-ordner</code></pre>\n'
+                "<p>Die App öffnet den Ordner, fährt 40 schnelle Schritte, ruhiges Blättern und einen "
+                "1:1-Zoom ab, gibt die <code>BENCH</code>-Zusammenfassung aus und beendet sich, ohne "
+                "eine einzige Datei zu verändern.</p>\n"
+                '<p>Aktuelle Änderungen findest du im <a href="/de/changelog/">Änderungsprotokoll</a>, '
+                'den Vergleich auf Riesen-Laufwerken unter <a href="/de/guides/cull-large-photo-folders-exfat-mac/">100.000+ Fotos &amp; exFAT-Festplatten im Vergleich</a> '
+                'und alle Tools im Überblick unter <a href="/de/compare/">Mac-Bildbetrachter und Culling-Tools im Vergleich</a>.</p>'
+            ),
+            "howto": [],
+            "faq": [
+                (
+                    "Warum zeigt ihr keine direkten Balkendiagramme gegen Konkurrenz-Apps?",
+                    "Bildbetrachter unterscheiden sich stark bei Miniatur-Datenbanken, vorgewärmten Caches und der Frage, ob sie eine eingebettete Vorschau oder ein volles RAW-Demosaicing anzeigen – Hersteller-Vergleichsbalken lassen sich daher leicht verzerren. Wir veröffentlichen bewusst nur nachprüfbare --bench-Werte mit exakten Rahmenbedingungen, die du auf deinem eigenen Ordner gegenchecken kannst.",
+                ),
+                (
+                    "Läuft Flipic Lens auch auf einem MacBook Air mit 8 GB RAM flüssig?",
+                    "Ja. Vorschau- und Vollbild-Caches schrumpfen automatisch passend zum verbauten Speicher (auf einem 8-GB-Mac liegt das Vorschau-Limit bei rund 170 MB), und Originale in voller Auflösung werden erst beim Hineinzoomen dekodiert und auf zwei Bilder begrenzt.",
+                ),
+            ],
+        },
+        # 6. open-source-image-viewers-mac
+        {
+            "path": "/de/guides/open-source-image-viewers-mac/",
+            "short": "Open-Source-Bildbetrachter Mac",
+            "title": "Open-Source-Bildbetrachter für Mac (2026): 7 gepflegte Apps",
+            "title_suffix": True,
+            "desc": (
+                "macOS Vorschau blättert nicht durch Ordner. Diese 7 gepflegten Open-Source-"
+                "Bildbetrachter für Mac können es – geprüft nach Lizenz, Stärken und Einsatz."
+            ),
+            "summary": "Sieben gepflegte Open-Source-Optionen für macOS, ihre Stärken und zwei Auslaufmodelle",
+            "published": "2026-11-01",
+            "updated": UPDATED,
+            "body": (
+                "<p>macOS Vorschau wechselt nur zwischen Dateien, die du zusammen geöffnet hast – "
+                "nach einem Doppelklick auf ein einzelnes Foto lässt sich der restliche Ordner nicht "
+                "durchblättern. Die folgenden Bildbetrachter lösen genau das und sind allesamt Open "
+                "Source. Alle Angaben wurden im November 2026 anhand der Projektseiten, GitHub-Releases "
+                "und Lizenzen geprüft; aktuelle Versionsstände findest du direkt bei den Projekten.</p>\n"
+                "<h2>Die engere Auswahl</h2>\n"
+                "<table><thead><tr><th>Bildbetrachter</th><th>Lizenz</th><th>Besonders gut für</th></tr></thead><tbody>\n"
+                "<tr><td>Flipic Lens</td><td>MIT</td><td>Reine Mac-Nutzer, die das Windows-Bildbetrachter-Gefühl suchen: Pfeiltasten durch den Ordner, 0 für 100-%-Zoom am Zeiger, Sterne, Markierungen und Culling</td></tr>\n"
+                "<tr><td>PicView</td><td>GPL-3.0</td><td>Alle, die sowohl Mac als auch Windows nutzen; große Formatliste inkl. Kamera-RAW; <code>brew install picview</code></td></tr>\n"
+                '<tr><td><a href="/de/guides/flowvision-alternative/">FlowVision</a></td><td>GPL-3.0</td><td>Ordner als Wasserfall-Raster mit Videos durchstöbern; native Swift-App</td></tr>\n'
+                "<tr><td>qView</td><td>GPL-3.0</td><td>Maximalen Minimalismus: praktisch nur Bild und Titelleiste, Pfeiltasten zum Blättern</td></tr>\n"
+                "<tr><td>nomacs</td><td>GPL-3.0</td><td>Umsteiger, die es schon von Windows oder Linux kennen; funktionsreich, RAW via LibRaw</td></tr>\n"
+                "<tr><td>Oculante</td><td>MIT (Teile GPL)</td><td>Tempo plus leichte Bildbearbeitung; in Rust geschrieben</td></tr>\n"
+                "<tr><td>ImageGlass</td><td>GPL-3.0</td><td>Langjährige Windows-Nutzer; die Mac-Version hat gerade die Beta verlassen, setzt macOS 14 und Apple Silicon voraus, Pro-Funktionen sind kostenpflichtig</td></tr>\n"
+                "</tbody></table>\n"
+                "<h2>Zwei Kandidaten zum Überspringen</h2>\n"
+                "<p>Phew öffnet ausschließlich FLIF-Dateien und wird laut Entwickler nicht mehr "
+                "weiterentwickelt. Der gepflegte Fork von Sequential hat seit September 2024 kein "
+                "neues Release mehr erhalten.</p>\n"
+                "<h2>Wenn Open Source kein Muss ist</h2>\n"
+                "<p>XnView MP ist für Privat- und Bildungszwecke kostenlos, beherrscht über 500 "
+                "Formate und glänzt bei Stapelverarbeitung und Metadaten. FastRawViewer (23,99 US-$ "
+                "für zwei Rechner) rendert echte Sensor-RAW-Daten samt RAW-Histogramm und Fokus-Peaking "
+                "und ist damit der Spezialist fürs RAW-Culling. Lyn (29,99 US-$) ist ein ausgereifter "
+                "kostenpflichtiger Bildbrowser mit HDR- und RAW-Unterstützung.</p>\n"
+                "<h2>Welcher passt zu dir?</h2>\n"
+                "<ul>"
+                '<li>Du willst einfach ein Foto doppelklicken und per Pfeiltasten den Ordner durchgehen: <a href="/de/">Flipic Lens</a>, qView oder PicView. Vom Bediengefühl liegt Flipic Lens am nächsten an IrfanView oder Honeyview.</li>'
+                "<li>Du sortierst vor allem RAWs aus und brauchst echtes Sensor-Histogramm und Fokus-Peaking: FastRawViewer.</li>"
+                "<li>Du suchst ein großes Allround-Werkzeug zum Verwalten und Konvertieren: XnView MP.</li>"
+                '<li>Du magst Raster- und Wasserfall-Ansichten: <a href="/de/guides/flowvision-alternative/">FlowVision</a>.</li>'
+                "</ul>\n"
+                "<p>Transparenzhinweis: Flipic Lens stammt von den Machern dieser Website. Betrachten, "
+                "Sternebewertungen, Markierungen, Filtern und Export sind kostenlos und stehen unter "
+                "MIT-Lizenz; ein optionales kostenpflichtiges Pro ergänzt Stapel- und Projektwerkzeuge, "
+                "die viele im Alltag gar nicht brauchen.</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}filmstrip.webp" alt="Flipic Lens mit unterer Miniaturleiste und Pfeiltasten-Navigation" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Flipic Lens: ein Foto doppelklicken und mit den Pfeiltasten durch den ganzen Ordner blättern.</figcaption></figure>\n'
+                '<p>Schwankst du zwischen Photo Mechanic und einem leichteren Betrachter, lies <a href="/de/guides/photo-mechanic-alternative-mac/">Photo Mechanic Alternative für Mac</a>; für den reinen RAW-Ablauf siehe <a href="/de/guides/view-raw-files-mac/">RAW-Dateien am Mac schnell ansehen</a>. Das komplette Feld zeigt <a href="/de/compare/">Mac-Bildbetrachter und Culling-Tools im Vergleich</a>.</p>'
+            ),
+            "howto": [],
+            "faq": [
+                (
+                    "Welcher Open-Source-Bildbetrachter für Mac ähnelt am stärksten IrfanView oder der Windows-Fotoanzeige?",
+                    "Flipic Lens (MIT-Lizenz) kommt dem Windows-Bediengefühl am nächsten: ein Foto doppelklicken, mit ← und → den gesamten Ordner durchgehen, per Mausrad zoomen und mit 0 am Zeiger auf 100 % prüfen.",
+                ),
+                (
+                    "Welche der genannten Open-Source-Viewer unterstützen Kamera-RAW-Dateien auf dem Mac?",
+                    "Flipic Lens, PicView, FlowVision und nomacs (über LibRaw) öffnen Kamera-RAW-Formate direkt aus dem Ordner ohne Katalogimport.",
+                ),
+                (
+                    "Warum ist Open Source bei einem Bildbetrachter praktisch?",
+                    "Der Quellcode ist öffentlich einsehbar, es gibt keinen Abo- oder Cloud-Zwang, und deine Fotos bleiben vollständig lokal in deinen Finder-Ordnern ohne proprietäre Datenbank.",
+                ),
+            ],
+        },
+        # 7. xnview-mp-alternative-mac
+        {
+            "path": "/de/guides/xnview-mp-alternative-mac/",
+            "short": "XnView MP vs. Flipic Lens",
+            "title": "XnView MP vs. Flipic Lens: Welcher Mac-Bildbetrachter passt?",
+            "title_suffix": True,
+            "desc": (
+                "XnView MP punktet mit Formatvielfalt, Stapelverarbeitung und Katalog auf Mac, "
+                "Windows & Linux. Flipic Lens ist der schlanke Mac-Culler ohne Katalog mit XMP."
+            ),
+            "summary": "XnView MP für Formatvielfalt und Stapelarbeit, Flipic Lens fürs schnelle Aussortieren",
+            "published": "2026-11-08",
+            "updated": UPDATED,
+            "body": (
+                "<p>Greife zu XnView MP, wenn du einen plattformübergreifenden Bildbetrachter und "
+                "Organizer mit riesiger Formatliste, Stapelkonvertierung, Umbenennungs-Tools und "
+                'optionalem Katalog suchst. Greife zu <a href="/de/">Flipic Lens</a>, wenn du vor '
+                "allem einen Ordner öffnen, mit den Pfeiltasten durchblättern, die Schärfe prüfen und "
+                "ein Shooting ohne Katalog bewerten möchtest. Beides ergänzt sich prima: XnView MP "
+                "für Konvertierung und Verwaltung, Flipic Lens für die schnelle Vorauswahl.</p>\n"
+                "<table><thead><tr><th></th><th>XnView MP</th><th>Flipic Lens</th></tr></thead><tbody>"
+                "<tr><td>Preismodell</td><td>Kostenlos für Privat-, Bildungs-, öffentliche und gemeinnützige Zwecke; kommerzielle Nutzung kostenpflichtig</td><td>Kostenlos; optionaler Pro-Einmalkauf</td></tr>"
+                "<tr><td>Import oder Bibliothek</td><td>Ordnerbrowser; optionaler Katalog</td><td>Kein Import, kein Katalog; liest direkt den Ordner</td></tr>"
+                "<tr><td>RAW</td><td>Zeigt Kamera-RAW an; kein RAW-Entwicklungsmodul</td><td>Öffnet Kamera-RAW; 0 zoomt am Mauszeiger auf 100 %</td></tr>"
+                "<tr><td>Sternebewertungen</td><td>XMP-Sidecars, Austausch mit Lightroom und Bridge</td><td>1 bis 5 Sterne als Standard-XMP; RAW nutzt gleichnamige .xmp-Sidecars</td></tr>"
+                "<tr><td>Parallelvergleich</td><td>Bildvergleich für bis zu 4 Bilder</td><td>C für zwei, ⇧C für vier Bilder mit synchronem Zoom</td></tr>"
+                "<tr><td>Geschlossene Augen / Unschärfe / Serien</td><td>Auf offizieller Website nicht aufgeführt</td><td>Ja: Aufräummodus gruppiert Serien, Duplikate, geschlossene Augen und Unschärfe lokal am Mac</td></tr>"
+                "<tr><td>Plattform</td><td>macOS, Windows und Linux</td><td>macOS 13 oder neuer</td></tr>"
+                "<tr><td>Open Source</td><td>Nein</td><td>Ja, MIT</td></tr>"
+                "</tbody></table>\n"
+                "<h2>Wo XnView MP stärker ist</h2>\n"
+                "<ul>"
+                "<li><strong>Formatvielfalt.</strong> Öffnet eine extrem lange Liste von Bild- und Kamera-RAW-Formaten sowie PDF, DICOM und mehr.</li>"
+                "<li><strong>Stapelverarbeitung.</strong> Stapelkonvertierung, Stapelumbenennung und ein leistungsfähiges Batch-Modul, das mit XnConvert geteilt wird.</li>"
+                "<li><strong>Plattformübergreifend &amp; Katalog.</strong> Läuft auf macOS, Windows und Linux und bietet einen optionalen SQLite-Katalog für die Suche nach Sternen, Labels, Stichwörtern und Metadaten.</li>"
+                "</ul>\n"
+                "<p><strong>Bildvergleich.</strong> Vergleicht bis zu vier Bilder in einer gemeinsamen Ansicht.</p>\n"
+                "<h2>Wo Flipic Lens besser passt</h2>\n"
+                "<ul>"
+                "<li><strong>Kein Katalog zu pflegen.</strong> Ordner öffnen und losblättern – kein Import, keine Datenbank.</li>"
+                "<li><strong>Schärfeprüfung und Vergleich.</strong> 0 gedrückt halten für 100-%-Zoom am Mauszeiger; C und ⇧C vergleichen zwei oder vier Fotos mit synchronem Zoom und Verschieben.</li>"
+                "<li><strong>Bewertungen in Standard-XMP.</strong> 1 bis 5 Sterne mit gleichnamigem <code>.xmp</code>-Sidecar bei proprietären RAWs; P-Markierungen werden als Finder-Tags gespeichert.</li>"
+                "</ul>\n"
+                "<p><strong>Aufräummodus.</strong> Kostenlose lokale Gruppierung ähnlicher Serien, "
+                "Duplikate, geschlossener Augen und unscharfer Aufnahmen – du entscheidest, was wegkommt.<br>"
+                f"<strong>Klein, kostenlos und lokal.</strong> Rund {SIZE} groß, MIT-lizenziert auf "
+                "dem Mac. Pro ist ein Einmalkauf mit 7 Tagen Testphase und ergänzt das "
+                "Arbeitsbereich-Raster.</p>\n"
+                "<h2>Beide zusammen nutzen</h2>\n"
+                "<p>Nutze XnView MP für Formatkonvertierung, komplexe Stapelumbenennung, "
+                "Katalogsuchen und plattformübergreifende Projekte. Nutze Flipic Lens, wenn du dich "
+                "auf einen Ordner konzentrieren und zügig aussortieren möchtest. Da beide XMP-Sterne "
+                "schreiben können, lege am besten eine App für den Bewertungsdurchgang fest, damit "
+                "die Sidecars sauber bleiben.</p>\n"
+                '<p>Den Gesamtvergleich findest du unter <a href="/de/compare/">Mac-Bildbetrachter und Culling-Tools im Vergleich</a>.</p>'
+            ),
+            "howto": [],
+            "faq": [
+                (
+                    "Ist XnView MP kostenlos?",
+                    "XnView MP ist für private, schulische, öffentliche und gemeinnützige Zwecke kostenlos. Für den gewerblichen Einsatz in Unternehmen ist eine kostenpflichtige Lizenz erforderlich.",
+                ),
+                (
+                    "Öffnet XnView MP mehr Dateiformate als Flipic Lens?",
+                    "Ja. XnView MP bietet eine extrem breite Formatunterstützung einschließlich PDF, DICOM und sehr vieler Kamera-RAW-Formate.",
+                ),
+                (
+                    "Muss ich den Katalog in XnView MP benutzen?",
+                    "Nein. Du kannst Ordner auch ohne Katalog durchsuchen; der Katalog ist optional und ergänzt vor allem eine schnelle Suche über große Bestände.",
+                ),
+                (
+                    "Kann ich XnView MP und Flipic Lens nebeneinander verwenden?",
+                    "Ja. Viele nutzen XnView MP für Konvertierung und Verwaltung und Flipic Lens für die schnelle, katalogfreie Vorauswahl im Ordner.",
+                ),
+            ],
+        },
+        # 8. apolloone-alternative
+        {
+            "path": "/de/guides/apolloone-alternative/",
+            "short": "ApolloOne vs. Flipic Lens",
+            "title": "ApolloOne vs. Flipic Lens: Zwei Mac-Bildbetrachter im Vergleich",
+            "title_suffix": True,
+            "desc": (
+                "ApolloOne bietet Metadaten-Bearbeitung, Stapel, Split-View, HDR & Quick Edit ohne "
+                "Import. Flipic Lens ist der kostenlose Open-Source-Culler mit Aufräummodus."
+            ),
+            "summary": "ApolloOne für Metadaten und Schnellbearbeitung, Flipic Lens für die erste Auswahl",
+            "published": "2026-11-08",
+            "updated": UPDATED,
+            "body": (
+                "<p>Greife zu ApolloOne, wenn du einen nativen Mac-Betrachter mit vollständiger "
+                "Metadaten-Bearbeitung, IPTC-Stichwörtern, Split-View-Vergleich, Bildstapeln, HDR "
+                'und schneller Bearbeitung ohne Import suchst. Greife zu <a href="/de/">Flipic Lens</a>, '
+                "wenn du eine kleinere, kostenlose Open-Source-App mit Fokus auf Pfeiltasten-Blättern, "
+                "Schärfeprüfung, Bewertungen und Aufräummodus bevorzugst. Beide lassen sich gut "
+                "kombinieren: ApolloOne für Metadaten und Quick Edits, Flipic Lens für das erste "
+                "Aussortieren.</p>\n"
+                "<table><thead><tr><th></th><th>ApolloOne</th><th>Flipic Lens</th></tr></thead><tbody>"
+                "<tr><td>Preismodell</td><td>Kostenlose Edition; kostenpflichtige Max Edition per Abo oder Dauerlizenz</td><td>Kostenlos; optionaler Pro-Einmalkauf</td></tr>"
+                "<tr><td>Import oder Bibliothek</td><td>Kein Import; liest Ordner direkt</td><td>Kein Import, kein Katalog; liest direkt den Ordner</td></tr>"
+                "<tr><td>RAW</td><td>RawBridge-Engine; RAW, HEIF, TIFF und mehr</td><td>Öffnet Kamera-RAW; 0 zoomt am Mauszeiger auf 100 %</td></tr>"
+                "<tr><td>Sternebewertungen</td><td>Sterne, Farbmarkierungen und Finder-Tags als XMP</td><td>1 bis 5 Sterne als Standard-XMP; RAW nutzt gleichnamige .xmp-Sidecars</td></tr>"
+                "<tr><td>Parallelvergleich</td><td>Split-View-Vergleich</td><td>C für zwei, ⇧C für vier Bilder mit synchronem Zoom</td></tr>"
+                "<tr><td>Geschlossene Augen / Unschärfe / Serien</td><td>Auto-Stack und Focus Score; Erkennung geschlossener Augen auf Website nicht aufgeführt</td><td>Ja: Aufräummodus gruppiert Serien, Duplikate, geschlossene Augen und Unschärfe lokal am Mac</td></tr>"
+                "<tr><td>Plattform</td><td>macOS</td><td>macOS 13 oder neuer</td></tr>"
+                "<tr><td>Open Source</td><td>Nein</td><td>Ja, MIT</td></tr>"
+                "</tbody></table>\n"
+                "<h2>Wo ApolloOne stärker ist</h2>\n"
+                "<ul>"
+                "<li><strong>Metadaten und Stichwörter.</strong> Vollständige EXIF- und IPTC-Bearbeitung, hierarchische Stichwörter und Code-Ersetzungen, als XMP gespeichert.</li>"
+                "<li><strong>Mehr Ansichts- und Bearbeitungswerkzeuge.</strong> Tabs und mehrere Fenster, Split-View-Vergleich, HDR-Anzeige und -Export, Videowiedergabe sowie nicht-destruktives Quick Edit.</li>"
+                "<li><strong>Serien-Organisation.</strong> Stapel (Stacks) und Auto-Stack fassen Serien in einer Miniatur zusammen, während der Focus Score beim Schärfevergleich hilft.</li>"
+                "</ul>\n"
+                "<p><strong>Stapelverarbeitung.</strong> Stapelumbenennung und Konvertierung sind direkt eingebaut.</p>\n"
+                "<h2>Wo Flipic Lens besser passt</h2>\n"
+                "<ul>"
+                f"<li><strong>Schlank und Open Source.</strong> Rund {SIZE} groß, MIT-lizenziert auf dem Mac – ganz ohne Import und Katalog.</li>"
+                "<li><strong>Culling ohne Einrichtung.</strong> Foto doppelklicken, mit den Pfeiltasten durch den Ordner gehen, 0 für die Schärfeprüfung halten, mit C oder ⇧C vergleichen, mit 1–5 bewerten und mit P markieren.</li>"
+                "<li><strong>Sterne und Markierungen an Standardstellen.</strong> Sterne als Standard-XMP mit gleichnamigem <code>.xmp</code>-Sidecar bei proprietären RAWs; P-Markierungen als Finder-Tags.</li>"
+                "</ul>\n"
+                "<p><strong>Aufräummodus.</strong> Kostenlose lokale Gruppierung von Serien, Duplikaten, "
+                "geschlossenen Augen und Unschärfe – du entscheidest selbst, was in den Papierkorb kommt.<br>"
+                "<strong>Pro nur bei Bedarf.</strong> Der Arbeitsbereich ergänzt ein Projekt-Raster, "
+                "Zoom auf die Augen, Inhalts- und Textsuche und mehr – als Einmalkauf mit 7 Tagen "
+                "Testphase.</p>\n"
+                "<h2>Beide zusammen nutzen</h2>\n"
+                "<p>Nutze ApolloOne, wenn IPTC-Bearbeitung, Stichwörter, HDR oder schnelle "
+                "nicht-destruktive Korrekturen anstehen. Nutze Flipic Lens, wenn du einen Ordner "
+                "öffnen und zügig die erste Auswahl treffen willst. Flipic Lens zeigt gespeicherte "
+                "IPTC-Beschreibungen an und kann zuschneiden und begradigen, bearbeitet aber keine "
+                "Metadaten und führt keine Farbkorrekturen durch. Da beide XMP-Bewertungen schreiben, "
+                "bleib für den Sterndurchgang am besten bei einer der beiden Apps, wenn du möglichst "
+                "aufgeräumte Sidecars möchtest.</p>\n"
+                '<p>Den Gesamtvergleich findest du unter <a href="/de/compare/">Mac-Bildbetrachter und Culling-Tools im Vergleich</a>.</p>'
+            ),
+            "howto": [],
+            "faq": [
+                (
+                    "Ist ApolloOne kostenlos?",
+                    "Es gibt eine kostenlose Basis-Edition. Die Max Edition ist ein kostenpflichtiges Upgrade mit 14-tägiger Testphase, wahlweise als Abo oder Dauerlizenz.",
+                ),
+                (
+                    "Importiert ApolloOne meine Fotos in eine Bibliothek?",
+                    "Nein. Laut eigener Beschreibung arbeitet ApolloOne direkt auf deinen Ordnern, ohne eine einzige Datei zu importieren.",
+                ),
+                (
+                    "Welche App erkennt geschlossene Augen?",
+                    "Der Aufräummodus von Flipic Lens gruppiert geschlossene Augen, Unschärfe, Serien und Duplikate lokal auf deinem Mac. ApolloOne dokumentiert Auto-Stack und Focus Score, listet aber keine Blinzler-Erkennung.",
+                ),
+                (
+                    "Kann ich beide Programme zusammen nutzen?",
+                    "Ja. ApolloOne eignet sich für Metadaten, HDR und schnelle Korrekturen, Flipic Lens für das schnelle, katalogfreie Aussortieren.",
+                ),
+            ],
+        },
+        # 9. flowvision-alternative
+        {
+            "path": "/de/guides/flowvision-alternative/",
+            "short": "FlowVision vs. Flipic Lens",
+            "title": "FlowVision für macOS vs. Flipic Lens: Welcher ist besser? (2026)",
+            "title_suffix": True,
+            "desc": (
+                "FlowVision auf macOS vs. Flipic Lens: Wasserfall-Raster gegen Pfeiltasten-"
+                "RAW-Culling, Tempo auf externen Platten, Video und macOS-Support im Vergleich."
+            ),
+            "summary": "Zwei kostenlose, native Open-Source-Bildbetrachter für macOS im direkten Vergleich",
+            "published": "2026-11-07",
+            "updated": UPDATED,
+            "body": (
+                "<p><strong>FlowVision</strong> und <strong>Flipic Lens</strong> zählen zu den "
+                "beliebtesten kostenlosen, nativen Open-Source-Bildbetrachtern in Swift für macOS – "
+                "verfolgen aber zwei unterschiedliche Ansätze. FlowVision öffnet Ordner als "
+                "Wasserfall- oder Rasteransicht inklusive Videos direkt neben den Fotos. Flipic Lens "
+                "stellt ein Foto nach dem anderen in den Mittelpunkt: Doppelklick auf ein Bild, "
+                "mit <kbd>←</kbd> <kbd>→</kbd> durchblättern, Schärfe bei 100 % prüfen und Treffer "
+                "mit Standard-XMP-Sternen bewerten. Welcher besser passt, hängt davon ab, ob du eher "
+                "in Rastern stöberst oder Bild für Bild aussortierst.</p>\n"
+                "<h2>FlowVision (macOS) vs. Flipic Lens auf einen Blick</h2>\n"
+                "<table><thead><tr><th>Funktion</th><th>FlowVision (macOS)</th><th>Flipic Lens (macOS)</th></tr></thead><tbody>\n"
+                "<tr><td>Preis</td><td>Kostenlos</td><td>Kostenloser Kern; optionaler Pro-Einmalkauf</td></tr>\n"
+                "<tr><td>Lizenz</td><td>GPL-3.0</td><td>MIT</td></tr>\n"
+                "<tr><td>Mindest-macOS</td><td>macOS 11.0+</td><td>macOS 13.0+ (Apple Silicon &amp; Intel)</td></tr>\n"
+                "<tr><td>Hauptansicht</td><td>Wasserfall- &amp; Rasterbrowser</td><td>Einzelbild-Betrachter + unterer Filmstreifen (Raster im Pro-Arbeitsbereich)</td></tr>\n"
+                "<tr><td>Kamera-RAW</td><td>Ja</td><td>Ja (20+ RAW-Formate + verlustfreie 90°-Drehung für gepaarte JPG/RAW)</td></tr>\n"
+                "<tr><td>Videowiedergabe</td><td>Direkt in derselben Rasteransicht integriert</td><td>Spielt MP4/MOV/M4V nahtlos in der Ordnerreihenfolge ab</td></tr>\n"
+                "<tr><td>Culling &amp; XMP-Bewertungen</td><td>Dateiverwaltung, Tags &amp; Bewertungen</td><td>1–5 XMP-Sterne &amp; Farbtasten 6–9 (Lightroom-/Capture-One-kompatibel), Aufräummodus</td></tr>\n"
+                "<tr><td>Schärfe- &amp; Belichtungsprüfung</td><td>Basisansicht &amp; Zoom</td><td>Kostenlos: <kbd>0</kbd> halten für 100-%-Zoom, <kbd>H</kbd> Histogramm, <kbd>J</kbd> Clipping, <kbd>K</kbd> Peaking, <kbd>A</kbd> AF-Messfeld</td></tr>\n"
+                "<tr><td>Cache für externe Platten / SD-Karten</td><td>Standard-Ordnerlesevorgänge</td><td>Integrierter 500-MB-Mac-SSD-Vorschau-Cache + sequenzielles HDD-Lesen</td></tr>\n"
+                "<tr><td>Ideal für</td><td>Referenzsammlungen &amp; gemischte Foto-/Video-Ordner</td><td>Schnelles Pfeiltasten-Culling nach dem Shooting ohne Import</td></tr>\n"
+                "</tbody></table>\n"
+                "<h2>FlowVision auf macOS: Stärken und Grenzen</h2>\n"
+                "<p>FlowVision glänzt immer dann, wenn du visuell in ganzen Ordnern denkst. Das "
+                "typische Wasserfall-Layout zeigt Bilder mit unterschiedlichen Seitenverhältnissen "
+                "nebeneinander ohne störenden Zuschnitt – stark für Download-Ordner, Design-Referenzen "
+                "und gemischte Foto-/Video-Archive. Direkt beim Stöbern kannst du Dateien verschieben, "
+                "kopieren, umbenennen, taggen und zwischen Ordnern springen. Die App ist nativ in "
+                "Swift geschrieben, steht unter GPL-3.0 und läuft ab macOS 11.0.</p>\n"
+                "<p>Weniger leichtfüßig wirkt FlowVision beim klassischen Einzelbild-Culling: Wenn du "
+                "nach einem Shooting ein RAW doppelklickst, per Pfeiltasten durch 500 Aufnahmen "
+                "fliegst, die Augenschärfe prüfst, Histogramm und AF-Messfeld kontrollierst und "
+                "XMP-Sterne direkt an Lightroom oder Capture One übergeben willst, spart ein "
+                "spezialisierter Culling-Betrachter spürbar Reibung.</p>\n"
+                "<h2>Flipic Lens auf macOS: Stärken und Grenzen</h2>\n"
+                '<p><a href="/de/">Flipic Lens</a> setzt am anderen Ende an: Ein Foto füllt das '
+                "Fenster, darunter läuft ein frei scrollbarer Filmstreifen. Klicke ein beliebiges "
+                "Foto im Finder doppelt an und gehe mit <kbd>←</kbd> <kbd>→</kbd> durch den ganzen "
+                "Ordner. Halte <kbd>0</kbd> für die 100-%-Schärfeprüfung direkt am Mauszeiger, nutze "
+                "<kbd>H</kbd>/<kbd>J</kbd>/<kbd>K</kbd>/<kbd>A</kbd> für Live-RGB-Histogramm, "
+                "Lichter-/Tiefen-Clipping, Fokus-Peaking und Kamera-AF-Messfeld und vergib mit "
+                "<kbd>1</kbd>–<kbd>5</kbd> Standard-XMP-Sterne (nicht-destruktive <code>.xmp</code>-Sidecars "
+                "für RAW). Der Aufräummodus gruppiert Serien, Duplikate, geschlossene Augen und "
+                "Unschärfe lokal auf deinem Mac, und der interne 500-MB-SSD-Cache beschleunigt "
+                "externe Festplatten und exFAT-SD-Karten. Flipic Lens steht unter MIT-Lizenz "
+                f"(Download ca. {SIZE}, macOS 13+).</p>\n"
+                "<p>Wo Flipic Lens in der kostenlosen Version bewusster verzichtet: Suchst du in "
+                "erster Linie ein Wasserfall-Raster für gemischte Referenzordner oder tiefe "
+                "Ordnerbaum-Dateiverwaltung, liefert FlowVision das Raster sofort kostenlos (bei "
+                "Flipic Lens steckt das Projekt-Raster über mehrere Ordner im optionalen "
+                "Pro-Arbeitsbereich).</p>\n"
+                "<h2>FlowVision vs. Flipic Lens: Welches Tool passt besser?</h2>\n"
+                "<ul>"
+                "<li><strong>Wähle FlowVision für macOS,</strong> wenn du ein kostenloses Wasserfall- oder Raster-Layout willst, um ganze Ordner voller Bilder und Videos auf einen Blick zu scannen – oder wenn dein Mac noch mit macOS 11/12 läuft.</li>"
+                "<li><strong>Wähle Flipic Lens für macOS,</strong> wenn du Windows-typisches Pfeiltasten-Blättern nach einem Doppelklick, schnelles RAW-Culling auf externen Platten, XMP-Sterne für Lightroom/Capture One und kostenlose Prüf-Overlays (Fokus-Peaking, Histogramm, AF-Messfeld) willst.</li>"
+                "<li><strong>Einfach beide installieren:</strong> Beide sind kostenlose, schlanke, native Open-Source-Apps ohne Katalogzwang. Viele Mac-Nutzer nehmen FlowVision für visuelle Ordnerraster und Flipic Lens als Standard-Betrachter beim Doppelklick.</li>"
+                "</ul>\n"
+                "<h2>Fakten &amp; Links zu FlowVision</h2>\n"
+                '<p>FlowVision findest du auf <a href="https://github.com/netdcy/FlowVision">github.com/netdcy/FlowVision</a> '
+                'und <a href="https://flowvision.app/">flowvision.app</a> (GPL-3.0, macOS 11.0+, Kamera-RAW '
+                'und Video). Das breitere macOS-Feld zeigen <a href="/de/compare/">Mac-Bildbetrachter und Culling-Tools im Vergleich</a> '
+                'und <a href="/de/guides/open-source-image-viewers-mac/">Open-Source-Bildbetrachter für Mac</a>.</p>'
+            ),
+            "howto": [],
+            "faq": [
+                (
+                    "FlowVision vs. Flipic Lens: Was ist unter macOS besser?",
+                    "FlowVision ist besser, wenn du Ordner vorwiegend in einer Wasserfall- oder Rasteransicht samt Videos durchstöberst (oder noch macOS 11/12 nutzt). Flipic Lens ist besser, wenn du ein Foto doppelklickst, mit Pfeiltasten blätterst, 100-%-Schärfe, Histogramm und AF-Messfeld prüfst, RAWs auf externen Platten aussortierst und XMP-Sterne an Lightroom oder Capture One übergibst.",
+                ),
+                (
+                    "Ist FlowVision für macOS kostenlos und Open Source?",
+                    "Ja. FlowVision ist kostenlos und Open Source unter GPL-3.0; der Kern-Bildbetrachter und die Culling-Werkzeuge von Flipic Lens sind kostenlos und Open Source unter MIT-Lizenz.",
+                ),
+                (
+                    "Unterstützt FlowVision Kamera-RAW und Video auf dem Mac?",
+                    "Ja. FlowVision unterstützt Kamera-RAW-Formate und spielt Videos direkt im Ordnerbrowser ab. Flipic Lens öffnet ebenfalls über 20 Kamera-RAW-Formate sowie MP4-/MOV-Videos im Ordnerfluss und ergänzt verlustfreie 90°-Drehung für JPG+RAW-Paare sowie einen SSD-Cache für externe Laufwerke.",
+                ),
+                (
+                    "Gibt es eine FlowVision-Alternative für Pfeiltasten-Culling am Mac?",
+                    "Flipic Lens ist die naheliegendste Open-Source-Alternative unter macOS, wenn dir Einzelbild-Culling per Pfeiltaste lieber ist als ein Wasserfall-Raster: ein Foto doppelklicken, mit ← → blättern, 0 für 100-%-Zoom halten und 1–5 als Standard-XMP bewerten.",
+                ),
+                (
+                    "Kann ich FlowVision und Flipic Lens auf denselben Fotoordnern nutzen?",
+                    "Ja. Keine der beiden Apps importiert deine Fotos in eine geschlossene Datenbank – beide lesen direkt deine bestehenden Finder-Ordner.",
+                ),
+            ],
+        },
+        # 10. read-iptc-caption-mac
+        {
+            "path": "/de/guides/read-iptc-caption-mac/",
+            "short": "IPTC-Bildbeschreibung am Mac lesen",
+            "title": "IPTC-Bildbeschreibung (Caption) am Mac lesen und übersetzen",
+            "title_suffix": True,
+            "desc": (
+                "Bildbeschreibungen stecken im IPTC-Feld Description in der Datei. "
+                "So findest du sie in macOS Vorschau, liest sie in Flipic Lens und übersetzt offline."
+            ),
+            "summary": "Wo die Bildbeschreibung gespeichert ist – und wie du sie am Mac liest und übersetzt",
+            "published": "2026-11-14",
+            "updated": UPDATED,
+            "body": (
+                "<p>Eine zu einem Foto verfasste Bildunterschrift steckt direkt in der Bilddatei – "
+                "in einem Metadatenfeld, das der IPTC Photo Metadata Standard „Description“ nennt. "
+                "Am Mac kannst du im Infofenster von Vorschau danach suchen oder das Foto in Flipic "
+                "Lens öffnen und <kbd>I</kbd> drücken: Dann erscheinen Überschrift und Beschreibung "
+                "sofort ganz oben in der Foto-Info-Leiste.</p>\n"
+                "<h2>Wo die Bildbeschreibung gespeichert ist</h2>\n"
+                "<p>Die IPTC-Spezifikation definiert Description als „A textual description, "
+                "including captions, of the image“ und bezeichnet das Feld als Caption/Description. "
+                "In XMP wird es als <code>dc:description</code> abgelegt, im älteren IIM-Format als "
+                '<code>2:120 Caption/Abstract</code> (<a href="https://iptc.org/std/photometadata/specification/IPTC-PhotoMetadata-2025.1.html#description">IPTC Photo Metadata Standard 2025.1, Description</a>).</p>\n'
+                "<p>Daneben existiert das eigene Feld Headline, definiert als „A brief synopsis of the "
+                "caption“ – laut Spezifikation ausdrücklich nicht dasselbe wie Title "
+                '(<a href="https://iptc.org/std/photometadata/specification/IPTC-PhotoMetadata-2025.1.html#headline">Headline</a>). '
+                "Beide gehören zu IPTC Core, einem der beiden Schemata des Standards; das zweite ist "
+                'IPTC Extension (<a href="https://iptc.org/standards/photo-metadata/iptc-standard/">IPTC Photo Metadata Standard</a>).</p>\n'
+                "<h2>In macOS Vorschau nachschlagen</h2>\n"
+                "<p>Apples Anleitung zu Vorschau beschreibt das Infofenster (Inspektor) als Ort für "
+                "Bilddaten wie Dateigröße, Autorenname und Bildauflösung. Öffne das Foto in Vorschau "
+                "und klicke in der Symbolleiste auf den Info-Button (<kbd>⌘I</kbd>). Im Reiter "
+                "<strong>Weitere Infos</strong> zeigt Vorschau Bilddaten in verschiedenen Formaten "
+                "sowie Angaben zum Aufnahmeort; im Reiter <strong>Schlagwörter</strong> stehen die "
+                'zugewiesenen Stichwörter (<a href="https://support.apple.com/guide/preview/view-information-about-pdfs-and-images-prvw9c94f0a4/mac">Informationen zu PDFs und Bildern in Vorschau anzeigen</a>).</p>\n'
+                "<p>Da Apples Dokumentation nicht jedes einzelne Feld auflistet, lohnt in der Praxis "
+                "ein Blick durch die Unterreiter unter „Weitere Infos“ deiner Datei.</p>\n"
+                "<h2>In Flipic Lens lesen</h2>\n"
+                "<ol>"
+                "<li>Öffne das Foto in Flipic Lens. Mit den Pfeiltasten blätterst du direkt durch den restlichen Ordner.</li>"
+                "<li>Drücke <kbd>I</kbd>, um die Foto-Info-Leiste einzublenden. Die in der Datei hinterlegte Überschrift (IPTC Headline) und Bildbeschreibung (IPTC Description) stehen ganz oben, gefolgt von Urheber, Quelle/Credit, Copyright, Ort und Stichwörtern.</li>"
+                "<li>Drücke <kbd>⇧I</kbd> oder nutze den Umschalter oben rechts in der Leiste, um von der Kurzansicht auf <strong>Alle</strong> zu wechseln.</li>"
+                "</ol>\n"
+                "<p>Die Ansicht <strong>Alle</strong> gliedert sich in sechs Gruppen: "
+                "<strong>Beschreibung</strong>, <strong>Urheber und Rechte</strong>, "
+                "<strong>Aufnahme</strong>, <strong>Bild</strong>, <strong>Ort</strong> und "
+                "<strong>Datei</strong>. Sie zeigt unter anderem Farbmodell, Ausrichtung, Auflösung "
+                "und die Übertragungsreferenz von Presseagenturen. Jeder Text in der Leiste lässt "
+                "sich markieren und kopieren, Links innerhalb einer Beschreibung sind direkt "
+                "anklickbar – alles in der kostenlosen Version.</p>\n"
+                "<h2>Bildbeschreibungen offline übersetzen</h2>\n"
+                "<p>Ist die Beschreibung in einer anderen Sprache als deine App-Oberfläche verfasst, "
+                "erscheint direkt darunter der Button <strong>Übersetzen</strong>. Die Übersetzung "
+                "wird unter dem Original angezeigt; der Originaltext bleibt unverändert stehen.</p>\n"
+                "<p>Flipic Lens nutzt dafür die in macOS integrierte Übersetzungsfunktion. Alles "
+                "läuft lokal auf deinem Mac, es wird kein Text an einen Server gesendet. Beim ersten "
+                "Übersetzen aus einer neuen Sprache bietet macOS an, das passende Sprachpaket "
+                "herunterzuladen. Voraussetzung ist macOS 15 oder neuer.</p>\n"
+                "<p>Wenn jede fremdsprachige Beschreibung sofort ohne Klick übersetzt werden soll, "
+                "aktiviere <strong>Einstellungen › Ansicht › Fotobeschreibungen automatisch übersetzen</strong> "
+                "(standardmäßig aus).</p>\n"
+                "<h2>Lesen statt Bearbeiten</h2>\n"
+                '<p><a href="/de/">Flipic Lens</a> liest IPTC-Daten, verändert sie und andere '
+                "Metadaten jedoch bewusst nicht. Um Bildbeschreibungen zu verfassen, Copyright-Hinweise "
+                "zu ändern oder Stichwörter einzutragen, greife zu einem Metadaten-Editor, einem "
+                "Asset-Browser mit IPTC-Werkzeugen oder einer Ingest-/Versand-Software. Welche Apps "
+                'das abdecken, zeigt <a href="/de/compare/">Mac-Bildbetrachter und Culling-Tools im Vergleich</a>.</p>'
+            ),
+            "howto": [
+                "Foto in Flipic Lens öffnen",
+                "I drücken, um die Foto-Info-Leiste einzublenden; Überschrift und Beschreibung aus der Datei stehen ganz oben",
+                "⇧I drücken, um zwischen der Kurzansicht und allen Metadaten-Gruppen zu wechseln",
+                "Bei fremdsprachigen Beschreibungen direkt darunter auf „Übersetzen“ klicken (ab macOS 15)",
+            ],
+            "faq": [
+                (
+                    "Wo wird die Bildbeschreibung (Caption) eines Fotos gespeichert?",
+                    "Direkt in den Metadaten der Datei im IPTC-Feld Description (Caption/Description). In XMP heißt das Feld dc:description, im älteren IIM-Standard 2:120 Caption/Abstract.",
+                ),
+                (
+                    "Wie zeige ich die Bildbeschreibung in den Metadaten auf einem Mac an?",
+                    "In macOS Vorschau öffnest du das Bild, klickst auf den Info-Button (⌘I) und schaust unter „Weitere Infos“ nach. In Flipic Lens genügt ein Druck auf I – die gespeicherte Beschreibung steht direkt oben in der Foto-Info-Leiste.",
+                ),
+                (
+                    "Kann Flipic Lens die IPTC-Beschreibung auch bearbeiten?",
+                    "Nein. Flipic Lens liest IPTC-Metadaten ausschließlich und verändert die Dateien nicht. Zum Schreiben oder Ändern von Beschreibungen brauchst du ein Tool mit IPTC-Bearbeitung.",
+                ),
+                (
+                    "Werden meine Bildbeschreibungen zum Übersetzen an einen Server gesendet?",
+                    "Nein. Die Übersetzung nutzt die lokale Systemübersetzung von macOS (ab macOS 15) direkt auf deinem Mac. Nur beim ersten Einsatz einer Sprache lädt macOS auf Wunsch das jeweilige Sprachpaket herunter.",
+                ),
+                (
+                    "Ist das Lesen und Übersetzen von IPTC-Beschreibungen eine Pro-Funktion?",
+                    "Nein. Die Foto-Info-Leiste, alle IPTC-Beschreibungsfelder und die lokale Übersetzung gehören zur kostenlosen Version.",
+                ),
+            ],
+        },
+        # 11. view-raw-files-mac
+        {
+            "path": "/de/guides/view-raw-files-mac/",
+            "short": "RAW-Dateien am Mac ansehen",
+            "title": "RAW-Dateien am Mac schnell ansehen & prüfen (ohne Katalog)",
+            "title_suffix": True,
+            "desc": (
+                "Ordner voller Kamera-RAWs am Mac per Pfeiltasten durchblättern, Schärfe bei 100 % "
+                "prüfen, mit 1–5 bewerten und gleichnamige RAW+JPG-Paare sauber zusammenhalten."
+            ),
+            "summary": "RAW-Ordner direkt öffnen, mit Pfeiltasten blättern und Schärfe bei 100 % prüfen",
+            "published": "2026-11-07",
+            "updated": UPDATED,
+            "body": (
+                "<p>Kopiere die RAW-Dateien von der Speicherkarte in einen Ordner auf deinem Mac, "
+                "öffne den Ordner in Flipic Lens, klicke ein beliebiges Bild doppelt an und blättere "
+                "mit <kbd>←</kbd> <kbd>→</kbd> durch die ganze Serie – ohne Import und ohne Katalog. "
+                "Flipic Lens öffnet gängige Kamera-RAW-Formate wie ARW, CR2, CR3, NEF, RAF und DNG.</p>\n"
+                "<h2>Übersicht (Quick Look) oder Ordner-Bildbetrachter?</h2>\n"
+                "<p>Die Finder-Übersicht (Quick Look) ist praktisch für einen kurzen Blick auf wenige "
+                "Dateien: im Finder markieren, <kbd>Leertaste</kbd> drücken und mit den Pfeiltasten "
+                "durch die Auswahl springen. Die Grenze zeigt sich schnell: Du blätterst nur durch "
+                "deine aktuelle Markierung, nicht durch den ganzen Ordner.</p>\n"
+                "<p>Zudem ist Quick Look flüchtig – schließt du das Fenster, ist die Stelle weg. "
+                "Ein Ordnerbetrachter hält den Ordner offen, sodass du nach einer Pause an genau "
+                "derselben Aufnahme weitermachst.</p>\n"
+                "<p>Sobald du bei einem Bild starten und einfach weiterblättern möchtest, ist ein "
+                "Ordnerbetrachter im Vorteil. Flipic Lens liest den Ordner so, wie er auf der Platte "
+                "liegt: Das nächste Bild ist immer wirklich das nächste im Ordner (die Wege über "
+                'Vorschau und Übersicht stehen unter <a href="/de/guides/mac-preview-next-image/">Nächstes Bild in macOS Vorschau</a>). '
+                "Sortieren kannst du nach Name, Aufnahmedatum, Änderungsdatum oder Dateigröße.</p>\n"
+                "<h2>Erst Schärfe prüfen, dann bewerten</h2>\n"
+                "<p>Zeige mit der Maus auf die Augen oder ein feines Detail und halte <kbd>0</kbd> "
+                "gedrückt, um genau an dieser Stelle auf 100 % zu zoomen; loslassen passt das Bild "
+                "wieder ein. <kbd>I</kbd> zeigt Kamera, Objektiv, Verschlusszeit, Blende, ISO und "
+                "Aufnahmedatum. Liegen zwei Aufnahmen dicht beieinander, drücke <kbd>C</kbd> für den "
+                "2er-Vergleich oder <kbd>⇧C</kbd> für vier Bilder nebeneinander.</p>\n"
+                "<p>Gerade bei Serienbildern erspart dir der Parallelvergleich das ständige Hin- und "
+                "Herwechseln aus dem Gedächtnis. Zoomstufe und Bildausschnitt bleiben in allen "
+                "Feldern synchron – ideal für Augen und Mimik.</p>\n"
+                "<p>Danach bewertest du mit <kbd>1</kbd> bis <kbd>5</kbd> und markierst Favoriten "
+                "mit <kbd>P</kbd>. Bewertungen landen als Standard-XMP: bei JPEG, HEIC und TIFF "
+                "direkt in der Datei, bei proprietären RAW-Formaten in einem gleichnamigen "
+                "<code>.xmp</code>-Sidecar. Die RAW-Datei selbst bleibt unangetastet.</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}zoom.webp" alt="Flipic Lens zoomt am Mauszeiger auf 100 % zur Schärfeprüfung einer RAW-Datei" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Taste 0 gedrückt halten zur 100-%-Schärfeprüfung; loslassen passt das Bild wieder ein.</figcaption></figure>\n'
+                "<h2>Eine einfache RAW-Routine</h2>\n"
+                "<ol>"
+                "<li>Speicherkarte in einen Ordner kopieren – noch nichts umbenennen.</li>"
+                '<li>Ordner in <a href="/de/">Flipic Lens</a> öffnen, ab dem ersten Bild durchblättern und bei jedem fraglichen Bild kurz <kbd>0</kbd> zur Schärfekontrolle halten.</li>'
+                "<li>Treffer mit <kbd>1</kbd> bis <kbd>5</kbd> bewerten, Bearbeitungskandidaten mit <kbd>P</kbd> markieren und erst zum Schluss den Ausschuss aussortieren.</li>"
+                "</ol>\n"
+                "<h2>Gleichnamige RAW- und JPG-Dateien</h2>\n"
+                "<p>Speichert deine Kamera parallel RAW und JPG, zeigt die kostenlose Version beide "
+                "Dateien einzeln an, behandelt sie beim Bewerten, Löschen, Verschieben und Exportieren "
+                "aber bereits als Paar – und auch der Aufräummodus zählt sie als eine Aufnahme. Die "
+                "Pro-Version fasst das Paar auf Wunsch zu einem Eintrag zusammen; mit <kbd>V</kbd> "
+                "wechselst du im Handumdrehen zwischen RAW und JPG.</p>\n"
+                '<p>Für Serienvergleiche lies <a href="/de/guides/compare-photos-side-by-side-mac/">Ähnliche Fotos am Mac nebeneinander vergleichen</a>. '
+                "Um Flipic Lens als Standardbetrachter einzurichten, öffne die Einstellungen "
+                "(<kbd>⌘,</kbd>) und klicke auf <strong>Als Standard festlegen</strong> – gängige "
+                "Bildformate und Kamera-RAWs werden in einem Rutsch zugeordnet.</p>\n"
+                '<p>Suchst du noch den passenden Viewer, hilft <a href="/de/guides/open-source-image-viewers-mac/">Open-Source-Bildbetrachter für Mac</a>; '
+                'für ein ganzes Event-Shooting siehe <a href="/de/guides/cull-photos-on-mac/">Hunderte Eventfotos am Mac aussortieren</a>.</p>'
+            ),
+            "howto": [],
+            "faq": [
+                (
+                    "Verändert das Ansehen oder Bewerten meine RAW-Datei?",
+                    "Nein. Beim Betrachten wird die Datei nur gelesen. Sternebewertungen landen bei proprietären RAW-Formaten in einer gleichnamigen .xmp-Sidecar-Datei – das RAW selbst bleibt unberührt.",
+                ),
+                (
+                    "Kann ich RAW und JPG als ein einziges Foto anzeigen lassen?",
+                    "In der kostenlosen Version erscheinen beide Dateien einzeln, werden aber beim Bewerten, Löschen, Verschieben und Exportieren als Paar behandelt. Mit Pro kannst du Paare zusammenfassen und per Taste V zwischen RAW und JPG umschalten.",
+                ),
+                (
+                    "Welche Kamera-RAW-Formate öffnet Flipic Lens?",
+                    "Alle gängigen RAW-Formate einschließlich ARW, CR2, CR3, NEF, RAF und DNG – grundsätzlich zudem weitere Formate, die macOS dekodieren kann.",
+                ),
+            ],
+        },
+        # 12. irfanview-for-mac
+        {
+            "path": "/de/guides/irfanview-for-mac/",
+            "short": "IrfanView-Alternative für Mac",
+            "title": "IrfanView für Mac? Kostenlose native Alternativen (2026)",
+            "title_suffix": True,
+            "desc": (
+                "IrfanView und Honeyview gibt es nur für Windows. Wer am Mac Pfeiltasten-Blättern "
+                "und Mausrad-Zoom vermisst, greift zu Flipic Lens, XnView MP oder qView."
+            ),
+            "summary": "Es gibt kein echtes IrfanView für Mac – drei native Alternativen nach Bediengefühl",
+            "published": "2026-12-13",
+            "updated": UPDATED,
+            "body": (
+                "<p>IrfanView, Honeyview und die Windows-Fotoanzeige folgen alle demselben einfachen "
+                "Prinzip: ein Bild öffnen, mit den Pfeiltasten weiterblättern, mit dem Mausrad zoomen. "
+                "macOS Vorschau funktioniert anders – und genau das vermissen Windows-Umsteiger am Mac "
+                "als Erstes.</p>\n"
+                "<h2>Gibt es IrfanView für Mac?</h2>\n"
+                "<p>Nein. IrfanView unterstützt offiziell ausschließlich Windows, und auch Honeyview "
+                "von Bandisoft gibt es nur für Windows. Alles, was im Netz als „IrfanView für Mac“ "
+                "beworben wird, ist entweder eine ganz andere App oder die Windows-Version in einem "
+                "Wine-Wrapper – bei inoffiziellen Installern ist daher Vorsicht geboten.</p>\n"
+                "<h2>Alternativen, die nativ auf dem Mac laufen</h2>\n"
+                '<p><strong><a href="/de/">Flipic Lens</a>:</strong> kostenlos und Open Source '
+                f"(MIT), rund {SIZE} Download. Foto doppelklicken und mit <kbd>←</kbd> <kbd>→</kbd> "
+                "durch den gesamten Ordner blättern; das Mausrad zoomt standardmäßig; <kbd>0</kbd> "
+                "zoomt am Mauszeiger auf 100 %. Jedes Tastenkürzel lässt sich frei umbelegen – und "
+                "wer seine Mausrad-Richtung mit Mos umgekehrt hat, kann auch die Zoomrichtung "
+                "invertieren.</p>\n"
+                "<p><strong>XnView MP:</strong> umfangreicher, plattformübergreifender Bildbetrachter "
+                "und Organizer, privat kostenlos; stark bei großer Formatkonvertierung und Metadaten, "
+                "dafür deutlich vollgepacktere Oberfläche.</p>\n"
+                "<p><strong>qView:</strong> minimalistischer Open-Source-Bildbetrachter, der kaum mehr "
+                "als das Bild selbst zeigt – bewusst sehr reduziert.</p>\n"
+                "<h2>Was auf dem Mac anders funktioniert als unter Windows</h2>\n"
+                "<ul>"
+                "<li><strong>Standard-Bildbetrachter:</strong> In den Einstellungen von Flipic Lens auf <strong>Als Standard festlegen</strong> klicken, um alle gängigen Formate zuzuordnen.</li>"
+                "<li><strong>Löschen:</strong> <kbd>⌘⌫</kbd> verschiebt ein Foto in den Papierkorb; die Rückschritt- oder Entf-Taste allein löscht unter macOS nicht.</li>"
+                "<li><strong>Scrollrichtung:</strong> macOS nutzt standardmäßig „Natürliches Scrollen“, also umgekehrt zu Windows – änderbar in den Systemeinstellungen oder (nur für die Maus) über Tools wie Mos.</li>"
+                "</ul>\n"
+                '<p>Warum macOS Vorschau nach einem Bild anhält und wie du das umgehst, erklärt <a href="/de/guides/mac-preview-next-image/">Nächstes Bild in macOS Vorschau (3 Lösungen mit Pfeiltasten)</a>.</p>\n'
+                f'<figure><img class="shot" src="{SHOTS}zoom.webp" alt="Flipic Lens zoomt per Taste 0 am Mauszeiger auf 100 %" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Taste 0 gedrückt halten für 100-%-Zoom direkt unter dem Mauszeiger; loslassen passt wieder ein.</figcaption></figure>'
+            ),
+            "howto": [],
+            "faq": [
+                (
+                    "Läuft IrfanView auf einem MacBook mit Apple Silicon (M1, M2, M3, M4)?",
+                    "Eine native macOS-Version von IrfanView gibt es nicht. Statt einer Bastellösung über Wine bieten native Mac-Apps wie Flipic Lens (Universal Binary für Apple Silicon & Intel), XnView MP oder qView sofortige Pfeiltasten-Navigation ohne Umwege.",
+                ),
+                (
+                    "Welche IrfanView-Alternative am Mac unterstützt Pfeiltasten und Mausrad-Zoom wie unter Windows?",
+                    "Flipic Lens ist genau auf diese Gewohnheit ausgelegt: ein Foto im Finder doppelklicken, mit ← und → den gesamten Ordner durchgehen, mit dem Mausrad zoomen und mit ⌘⌫ Ausschuss in den Papierkorb legen.",
+                ),
+                (
+                    "Kann ich Flipic Lens auch für einfache Stapelkonvertierung und Umbenennung nutzen?",
+                    "Ja. Der kostenlose Kern von Flipic Lens enthält Stapelkonvertierung (⇧⌘C, z. B. HEIC zu JPG), Stapelumbenennung per EXIF-Vorlage sowie Zuschneiden und Begradigen (⇧R).",
+                ),
+            ],
+        },
+        # 13. batch-convert-heic-to-jpg-mac
+        {
+            "path": "/de/guides/batch-convert-heic-to-jpg-mac/",
+            "short": "HEIC in JPG umwandeln (Stapel)",
+            "title": "HEIC in JPG umwandeln am Mac: 4 kostenlose Wege (Stapel)",
+            "title_suffix": True,
+            "desc": (
+                "Vier kostenlose Wege, iPhone-HEIC-Fotos am Mac im Stapel in JPG umzuwandeln: "
+                "Finder-Schnellaktion, Vorschau-Export, sips im Terminal oder Flipic Lens."
+            ),
+            "summary": "Finder-Schnellaktion, Vorschau, Terminal-Befehl sips oder ganze Ordner auf einmal",
+            "published": "2026-12-13",
+            "updated": UPDATED,
+            "body": (
+                "<p>iPhones speichern Fotos standardmäßig als HEIC: angenehm kleine Dateien, die aber "
+                "viele Windows-PCs, Web-Formulare und ältere Programme nicht öffnen können. Dein Mac "
+                "wandelt HEIC ohne kostenpflichtige Zusatzsoftware in JPG um – der Unterschied liegt "
+                "darin, wie viele Dateien du gleichzeitig schaffst und wie viele Klicks es kostet.</p>\n"
+                "<h2>1. Finder: Schnellaktion „Bild konvertieren“</h2>\n"
+                "<ol>"
+                "<li>Markiere die gewünschten HEIC-Dateien im Finder.</li>"
+                "<li>Klicke mit der rechten Maustaste (oder <kbd>⌃</kbd>-Klick) und wähle <strong>Schnellaktionen › Bild konvertieren</strong>.</li>"
+                "<li>Wähle <strong>JPEG</strong> und <strong>Originalgröße</strong> und klicke auf <strong>In JPEG konvertieren</strong>.</li>"
+                "</ol>\n"
+                "<p>Die neuen JPGs landen direkt neben den Originalen. Seit macOS 12 fest eingebaut "
+                "und praktisch für ein paar Dutzend Fotos.</p>\n"
+                "<h2>2. Aus macOS Vorschau exportieren</h2>\n"
+                "<p>Öffne alle gewünschten Fotos gemeinsam in Vorschau, markiere sämtliche Miniaturen "
+                "in der Seitenleiste (<kbd>⌘A</kbd>), wähle <strong>Ablage › Ausgewählte Bilder "
+                "exportieren…</strong> und stelle unter <strong>Optionen</strong> das Format auf JPEG.</p>\n"
+                "<h2>3. Der Befehl <code>sips</code> im Terminal</h2>\n"
+                '<pre><code>mkdir -p jpg &amp;&amp; for f in *.HEIC *.heic; do [ -e "$f" ] &amp;&amp; sips -s format jpeg "$f" --out "jpg/${f%.*}.jpg"; done</code></pre>\n'
+                "<p>Direkt im jeweiligen Foto-Ordner ausführen. Alle Ergebnisse landen sauber im "
+                "Unterordner <code>jpg</code>, und auch tausende Dateien laufen zuverlässig durch.</p>\n"
+                "<h2>4. Flipic Lens: Einen ganzen Ordner auf einmal konvertieren</h2>\n"
+                "<ol>"
+                '<li>Öffne den Ordner in <a href="/de/">Flipic Lens</a>.</li>'
+                "<li>Wähle <strong>Werkzeuge › Format stapelweise konvertieren…</strong> oder drücke <kbd>⇧⌘C</kbd>.</li>"
+                "<li>Wähle <strong>JPEG</strong>, stelle die gewünschte Qualität ein und starte den Durchlauf.</li>"
+                "</ol>\n"
+                f'<figure><img class="shot" src="{SHOTS}convert.webp" alt="Dialog zur Stapelkonvertierung in Flipic Lens mit JPEG, PNG und HEIC" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Konvertierte Dateien landen in einem Unterordner; deine Originale bleiben unangetastet.</figcaption></figure>'
+            ),
+            "howto": [
+                "Ordner mit den HEIC-Fotos in Flipic Lens öffnen",
+                "Werkzeuge › Format stapelweise konvertieren… wählen (oder ⇧⌘C drücken)",
+                "JPEG auswählen, Qualität festlegen und die Stapelkonvertierung starten",
+            ],
+            "faq": [
+                (
+                    "Werden meine ursprünglichen HEIC-Dateien beim Konvertieren überschrieben?",
+                    "Nein. Weder die Finder-Schnellaktion noch der sips-Befehl noch Flipic Lens überschreiben deine Originale – Flipic Lens und das sips-Beispiel legen die fertigen JPGs zudem übersichtlich in einem eigenen Unterordner ab.",
+                ),
+                (
+                    "Welche Methode eignet sich am besten für mehrere hundert oder tausend HEIC-Fotos?",
+                    "Für große Ordner sind Flipic Lens (⇧⌘C, mit wählbarer JPEG-Qualität und Live-Fortschrittsanzeige samt Abbrechen) oder der eingebaute Terminal-Befehl sips deutlich zuverlässiger und schneller als Vorschau.",
+                ),
+                (
+                    "Ist die Stapelkonvertierung von HEIC zu JPG in Flipic Lens kostenlos?",
+                    "Ja. Die Stapelkonvertierung (⇧⌘C) ist Teil der kostenlosen Open-Source-Version von Flipic Lens – ganz ohne Wasserzeichen oder Dateilimit.",
+                ),
+            ],
+        },
+        # 14. check-focus-histogram-zebra-mac
+        {
+            "path": "/de/guides/check-focus-histogram-zebra-mac/",
+            "short": "Histogramm, Peaking & AF-Messfeld",
+            "title": "Fokus-Peaking, AF-Messfeld, Histogramm & Clipping am Mac prüfen",
+            "title_suffix": True,
+            "desc": (
+                "Live-RGB-Histogramm (H), Spitzlichter-/Tiefen-Zebras (J), Fokus-Peaking (K) und "
+                "Kamera-AF-Messfeld (A) kostenlos am Mac prüfen – noch vor dem Lightroom-Import."
+            ),
+            "summary": "Belichtung und Fokus per H/J/K/A prüfen, bevor Bilder in Lightroom landen",
+            "published": "2026-11-23",
+            "updated": UPDATED,
+            "body": (
+                "<p>Wer ein Shooting nur anhand kleiner Miniaturen beurteilt, schleppt leicht "
+                "knapp fehlfokussierte Aufnahmen und ausgefressene Spitzlichter mit in den "
+                "Bearbeitungskatalog. Alles erst in Lightroom zu importieren, nur um Belichtung "
+                'und Schärfe zu prüfen, kostet unnötig Zeit. In <a href="/de/">Flipic Lens</a> '
+                "drückst du direkt im Ordner-Betrachter <kbd>H</kbd>, <kbd>J</kbd>, <kbd>K</kbd> "
+                "oder <kbd>A</kbd> für die komplette technische Kontrolle – alle vier Overlays sind "
+                "kostenlos.</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}inspect-suite-en.webp" alt="Flipic Lens Einzelbild-Prüfansicht mit RGB-Histogramm, roten Spitzlichter-Zebras, cyanfarbenem Fokus-Peaking und grünem Kamera-AF-Messfeld" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Live-RGB-Histogramm (H), Spitzlichter-/Tiefen-Zebras (J), cyanfarbenes Fokus-Peaking (K) und Kamera-AF-Messfeld (A) direkt auf einem Foto-Ordner.</figcaption></figure>\n'
+                "<h2>Vier Prüf-Overlays auf einer Taste</h2>\n"
+                "<table><thead><tr><th>Taste</th><th>Overlay</th><th>Was es beim Aussortieren bringt</th></tr></thead><tbody>\n"
+                "<tr><td><kbd>H</kbd></td><td>Live-RGB- &amp; Luminanz-Histogramm</td><td>Zeigt RGB- und Helligkeitskurven samt exakten Prozentwerten für abgesoffene Tiefen (<code>S %</code>) und ausgefressene Lichter (<code>H %</code>), damit ein helles Display die Belichtung nicht beschönigt.</td></tr>\n"
+                "<tr><td><kbd>J</kbd></td><td>Spitzlichter- &amp; Tiefen-Warnung (Zebras)</td><td>Markiert überbelichtete Spitzlichter mit roten Diagonalstreifen und abgesoffene Schatten in Blau – ausgebrannte Brautkleider, Himmel oder Schnee fallen sofort auf.</td></tr>\n"
+                "<tr><td><kbd>K</kbd></td><td>Fokus-Peaking</td><td>Hebt die schärfsten, kontrastreichsten Kanten in Cyan hervor, sodass du in einer Serie sofort erkennst, ob der Fokus auf Auge, Ohr oder Hintergrund lag.</td></tr>\n"
+                "<tr><td><kbd>A</kbd></td><td>Kamera-AF-Messfeld</td><td>Blendet das bei der Aufnahme gespeicherte Autofokus-Feld der Kamera ein – so unterscheidest du Fehlfokus sicher von Bewegungsunschärfe.</td></tr>\n"
+                "</tbody></table>\n"
+                "<h2>Unterstützte AF-Messfeld-Metadaten</h2>\n"
+                "<p>Flipic Lens liest sowohl standardisierte als auch kameraspezifische AF-Metadaten "
+                "und hält alle Overlays auch nach einer 90°-Drehung deckungsgleich:</p>\n"
+                "<ul>\n"
+                "<li>Standard-EXIF <code>SubjectArea</code></li>\n"
+                "<li>XMP <code>mwg-rs:Regions</code></li>\n"
+                "<li>Sony MakerNotes (Fokusposition <code>0x2027</code>)</li>\n"
+                "<li>Fujifilm MakerNotes (Fokuspixel-Koordinaten <code>0x1023</code>)</li>\n"
+                "</ul>\n"
+                "<h2>Kombiniert mit 100-%-Check und Mehrfachvergleich</h2>\n"
+                "<ul>\n"
+                "<li><strong><kbd>0</kbd> gedrückt halten:</strong> Zeige direkt auf das grüne AF-Messfeld oder das Auge des Motivs und halte <kbd>0</kbd> für 100-%-Zoom am Zeiger; loslassen springt zurück zur Gesamtansicht.</li>\n"
+                '<li><strong><kbd>C</kbd> / <kbd>⇧C</kbd> Parallelvergleich:</strong> Stelle 2 oder 4 Aufnahmen mit synchronem Zoom und Verschieben nebeneinander. Für längere Serien vergleicht der <a href="/de/pro/">Pro-Arbeitsbereich</a> bis zu 9 Fotos gleichzeitig – inklusive Live-Foto-Info-Karte und RGB-Histogramm, die dem aktiven Fokusbild folgen.</li>\n'
+                "<li><strong>Schnellsortierung (<kbd>⇅</kbd>) &amp; Filmstreifen-Mausrad:</strong> Wechsle die Sortierung direkt oben rechts und blättere per Mausrad über dem unteren Filmstreifen geschmeidig weiter.</li>\n"
+                "</ul>\n"
+                '<p>Siehe auch <a href="/de/guides/view-raw-files-mac/">RAW-Dateien am Mac schnell ansehen</a> '
+                'und <a href="/de/guides/compare-photos-side-by-side-mac/">Ähnliche Fotos am Mac nebeneinander vergleichen</a>.</p>'
+            ),
+            "howto": [
+                "Beliebiges RAW oder JPEG im Shooting-Ordner doppelt anklicken, um es in Flipic Lens zu öffnen",
+                "H für das Live-RGB-/Luminanz-Histogramm und J für die roten/blauen Spitzlichter- und Tiefen-Zebras drücken",
+                "K für cyanfarbenes Fokus-Peaking und A für das aufgezeichnete Kamera-AF-Messfeld aktivieren",
+                "Auf das Motiv zeigen und 0 gedrückt halten, um die Schärfe bei 100 % zu prüfen, danach Treffer mit 1–5 (Lightroom-kompatibles XMP) bewerten",
+            ],
+            "faq": [
+                (
+                    "Sind Histogramm, Fokus-Peaking, Clipping-Warnung und AF-Messfeld kostenlos?",
+                    "Ja. Alle vier Einzelbild-Overlays (H, J, K, A) sind komplett kostenlos und fester Bestandteil des Open-Source-Kerns.",
+                ),
+                (
+                    "Funktionieren die Overlays auch bei Kamera-RAW-Dateien?",
+                    "Ja. Histogramm, Zebras und Fokus-Peaking berechnen sich live aus dem angezeigten Bild, und das AF-Messfeld liest EXIF- sowie Sony-/Fujifilm-MakerNotes direkt aus dem RAW-Header, ohne die Datei anzutasten.",
+                ),
+                (
+                    "Warum zeigt die Taste A bei manchen Fotos kein AF-Messfeld an?",
+                    "Aufnahmen mit manuellem Fokus, bestimmte Kameramodelle oder exportierte Bilder mit entfernten MakerNotes speichern keine AF-Koordinaten. Flipic Lens rät kein Feld herbei, sondern blendet es sauber aus – nutze in solchen Fällen Fokus-Peaking (K) und halte 0 für die 100-%-Ansicht.",
+                ),
+                (
+                    "Bremsen diese Overlays das schnelle Blättern mit den Pfeiltasten aus?",
+                    "Nein. Die Berechnung läuft asynchron abseits des Haupt-Threads und bricht veraltete Bilder sofort ab, sobald du weiterblätterst.",
+                ),
+            ],
+        },
+        # 15. compare-photos-side-by-side-mac
+        {
+            "path": "/de/guides/compare-photos-side-by-side-mac/",
+            "short": "Fotos nebeneinander vergleichen",
+            "title": "Ähnliche Fotos am Mac nebeneinander vergleichen (2er & 4er)",
+            "title_suffix": True,
+            "desc": (
+                "Zwei oder vier ähnliche Fotos am Mac mit synchronem Zoom und Bildausschnitt "
+                "nebeneinander vergleichen – für sichere Schärfe- und Mimik-Entscheidungen."
+            ),
+            "summary": "Zwei oder vier Aufnahmen gleichzeitig mit synchronem Zoom und Verschieben vergleichen",
+            "published": "2026-11-07",
+            "updated": UPDATED,
+            "body": (
+                f'<img class="shot" src="{SHOTS}compare-focus-en.webp" alt="Zwei Aufnahmen desselben Schwans nebeneinander in Flipic Lens auf denselben Ausschnitt gezoomt: links scharf, rechts unscharf" width="1600" height="1075" fetchpriority="high">\n'
+                '<p>Um ähnliche Fotos am Mac nebeneinander zu vergleichen, drücke in <a href="/de/">Flipic Lens</a> '
+                "einfach <kbd>C</kbd>: Zwei Aufnahmen stehen im exakt gleichen Zoom direkt nebeneinander, "
+                "sodass ein verfehlter Fokus wie im rechten Bild oben sofort ins Auge springt.</p>\n"
+                "<p>Öffne den Ordner in Flipic Lens, springe zum ersten Bild deiner Serie und drücke "
+                "<kbd>C</kbd> für den 2er-Vergleich – oder <kbd>⇧C</kbd>, um vier Fotos gleichzeitig "
+                "anzusehen. Zoomen und Verschieben bewegen standardmäßig alle Felder gemeinsam, sodass "
+                "du in jedem Bild exakt dieselbe Stelle betrachtest.</p>\n"
+                "<h2>Zwei oder vier Bilder gleichzeitig?</h2>\n"
+                "<p>Die 2er-Ansicht passt ideal für das Finale einer Serie: Ein Bild hat vielleicht "
+                "das schärfere Auge, das andere den besseren Gesichtsausdruck. Die 4er-Ansicht hilft "
+                "einen Schritt früher, wenn du eine kurze Sequenz überblicken und schnell eingrenzen "
+                "willst.</p>\n"
+                "<p>Eine hilfreiche Gewohnheit: erst vergleichen, dann bewerten. Wer ein Bild schon "
+                "bewertet, bevor er den Nachbarn gesehen hat, behält oft reflexartig das erste statt "
+                "das wirklich beste Foto.</p>\n"
+                "<p>Die Vergleichsansicht dient rein dem Beurteilen, nicht dem Bearbeiten. Sie legt "
+                "weder Kopien an noch führt sie Dateien zusammen – du blickst direkt auf die Originale "
+                "im Ordner und kannst sie im selben Fenster bewerten oder löschen.</p>\n"
+                "<h2>Schärfe über mehrere Bilder hinweg prüfen</h2>\n"
+                "<p>Drücke <kbd>0</kbd>, um am Mauszeiger auf 100 % zu zoomen. Weil die Ansichten "
+                "gekoppelt bleiben, bleibt derselbe Ausschnitt beim Wandern über die Bilder im Blick. "
+                "Muss ein einzelnes Bild minimal nachgerückt werden, ohne die anderen zu bewegen, halte "
+                "beim Ziehen die Wahltaste (<kbd>⌥</kbd>) gedrückt. Mit <kbd>⇧L</kbd> schaltest du die "
+                "Synchronisation komplett aus und bei Bedarf wieder ein.</p>\n"
+                "<p>Mit <kbd>←</kbd> <kbd>→</kbd> blätterst du durch den Ordner zum nächsten Paar oder "
+                "Quartett. Ist der Favorit gefunden, vergibst du mit <kbd>1</kbd> bis <kbd>5</kbd> "
+                "Sterne oder markierst ihn mit <kbd>P</kbd>. <kbd>⌘⌫</kbd> schiebt Ausschuss in den "
+                "Papierkorb.</p>\n"
+                "<h2>Eine schnelle Vergleichs-Routine</h2>\n"
+                "<ol>"
+                "<li>Ordner öffnen und das erste Foto einer kurzen Serie ansteuern.</li>"
+                "<li><kbd>C</kbd> für zwei oder <kbd>⇧C</kbd> für vier Bilder drücken, dann <kbd>0</kbd> für den Blick auf die Augen.</li>"
+                "<li>Den Favoriten bewerten, mit <kbd>→</kbd> weiterblättern und bei der nächsten Serie wiederholen.</li>"
+                "</ol>\n"
+                "<h2>Wann der Parallelvergleich am meisten bringt</h2>\n"
+                "<p>Besonders stark ist er bei Serienbildern, bei denen nur ein Blinzeln, eine kleine "
+                "Kopfbewegung oder der Unterschied zwischen scharfem Ohr und scharfem Auge entscheidet. "
+                "Einzeln hintereinander lassen sich solche Nuancen kaum im Kopf behalten; nebeneinander "
+                "im identischen Zoom siehst du sie auf einen Blick.</p>\n"
+                "<p>Genauso hilfreich ist er bei Gruppenfotos, wenn alle wach schauen und niemand halb "
+                "weggedreht sein soll. Vier Felder decken die meisten kurzen Serien ab; bei sehr langen "
+                "Reihen empfiehlt sich erst ein rasches Durchblättern und Vorbewerten.</p>\n"
+                "<p>Der Parallelvergleich ist kostenlos – genau wie Betrachten, Bewerten, Markieren, "
+                "Filtern, Exportieren und der Aufräummodus. Den kompletten Ablauf drumherum findest du "
+                'unter <a href="/de/guides/cull-photos-on-mac/">Hunderte Eventfotos am Mac aussortieren</a>, '
+                'den RAW-Workflow unter <a href="/de/guides/view-raw-files-mac/">RAW-Dateien am Mac schnell ansehen</a> '
+                'und Alternativen unter <a href="/de/guides/open-source-image-viewers-mac/">Open-Source-Bildbetrachter für Mac</a>.</p>'
+            ),
+            "howto": [],
+            "faq": [
+                (
+                    "Ist der Parallelvergleich in Flipic Lens kostenlos?",
+                    "Ja – genau wie das Betrachten, Bewerten, Markieren, Filtern, Exportieren und der Aufräummodus.",
+                ),
+                (
+                    "Kann ich auch mehr als zwei Fotos gleichzeitig vergleichen?",
+                    "Drücke C für zwei Fotos oder ⇧C für vier Fotos gleichzeitig (im optionalen Pro-Arbeitsbereich lassen sich sogar 2 bis 9 Fotos nebeneinander vergleichen).",
+                ),
+                (
+                    "Warum hat sich beim Ziehen nur ein einzelnes Bild bewegt?",
+                    "Mit gedrückter Wahltaste (⌥) verschiebst du gezielt nur ein einzelnes Feld; mit ⇧L schaltest du die Zoom- und Verschiebe-Synchronisation aus oder wieder ein.",
+                ),
+            ],
+        },
+    ]
+
+    return {
+        "code": "de",
+        "t_patch": t_patch,
+        "guides_hub": guides_hub,
+        "changelog": changelog,
+        "extra_guides": extra_guides,
+    }

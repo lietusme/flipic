@@ -1675,3 +1675,11 @@ Return  重新命名目前圖片
 "set.wbDoubleClick.zoom" = "縮放至 100% / 符合視窗";
 "set.wbDoubleClick.grid" = "返回格狀檢視";
 "set.wbDoubleClickNote" = "在工作台連按兩下縮圖進入單張大圖後，再次連按兩下大圖時的動作；隨時也可按空白鍵或 Esc 返回。";
+"set.formatBadgeLabel" = "格式角標：";
+"set.formatBadgeCheck" = "在預覽圖與縮圖角落顯示格式彩色角標";
+"set.formatBadge.bottomLeft" = "左下角";
+"set.formatBadge.topRight" = "右上角";
+"set.formatBadge.bottomRight" = "右下角";
+"set.formatBadge.rawExt" = "RAW 顯示實際副檔名（ARW / CR3）";
+"set.formatBadge.rawUnified" = "統一顯示 RAW";
+"set.formatBadgeNote" = "不同格式以固定底色區分（藍 JPG、綠 PNG、紫 HEIC、琥珀 RAW 等），大圖與縮圖同步顯示；設為預設看圖後，Finder 關閉圖像預覽時也會自動依格式分色顯示。";

@@ -1607,3 +1607,11 @@ Return  Переименовать текущее изображение
 "set.wbDoubleClick.zoom" = "Масштаб 100% / По размеру окна";
 "set.wbDoubleClick.grid" = "Вернуться к сетке";
 "set.wbDoubleClickNote" = "Действие при двойном клике по фото в одиночном просмотре Рабочего стола. Пробел и Esc всегда возвращают к сетке.";
+"set.formatBadgeLabel" = "Значок формата:";
+"set.formatBadgeCheck" = "Показывать цветной значок формата в просмотре и миниатюрах";
+"set.formatBadge.bottomLeft" = "Слева внизу";
+"set.formatBadge.topRight" = "Справа вверху";
+"set.formatBadge.bottomRight" = "Справа внизу";
+"set.formatBadge.rawExt" = "Расширение RAW (ARW / CR3)";
+"set.formatBadge.rawUnified" = "Единый значок RAW";
+"set.formatBadgeNote" = "Каждому формату назначен свой цвет фона (синий JPG, зелёный PNG, фиолетовый HEIC, янтарный RAW и др.). Если приложение выбрано по умолчанию, Finder также показывает цветные иконки при отключённых превью.";

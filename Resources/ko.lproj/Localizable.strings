@@ -1607,3 +1607,11 @@ Return  현재 이미지 이름 변경
 "set.wbDoubleClick.zoom" = "100% 확대 / 창에 맞추기";
 "set.wbDoubleClick.grid" = "그리드 보기로 돌아가기";
 "set.wbDoubleClickNote" = "워크벤치에서 썸네일을 더블클릭해 크게 본 뒤, 사진을 다시 더블클릭할 때의 동작입니다. Space 또는 Esc로도 언제든 돌아갈 수 있습니다.";
+"set.formatBadgeLabel" = "형식 배지:";
+"set.formatBadgeCheck" = "미리보기 및 썸네일 모서리에 색상별 형식 배지 표시";
+"set.formatBadge.bottomLeft" = "왼쪽 아래";
+"set.formatBadge.topRight" = "오른쪽 위";
+"set.formatBadge.bottomRight" = "오른쪽 아래";
+"set.formatBadge.rawExt" = "RAW 확장자 표시 (ARW / CR3)";
+"set.formatBadge.rawUnified" = "RAW로 통일 표시";
+"set.formatBadgeNote" = "형식마다 고유 배경색(파랑 JPG, 초록 PNG, 보라 HEIC, 호박 RAW 등)으로 구분합니다. 기본 앱으로 설정하면 Finder에서 아이콘 미리보기를 끈 폴더에도 색상별 파일 아이콘이 표시됩니다.";

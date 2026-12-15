@@ -675,6 +675,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             return
         }
+        #if DEBUG
+        if let i = CommandLine.arguments.firstIndex(of: "--formatbadgetest"), i + 2 < CommandLine.arguments.count {
+            let outDir = CommandLine.arguments[i + 1]
+            let folder = CommandLine.arguments[i + 2]
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
+                self?.windowController?.open(URL(fileURLWithPath: folder))
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                    (self?.windowController?.contentViewController as? ViewerViewController)?.runFormatBadgeTest(outDir: outDir)
+                }
+            }
+            return
+        }
+        #endif
         #if FLIPIC_PRO
         if let i = CommandLine.arguments.firstIndex(of: "--wbgatetest"), i + 2 < CommandLine.arguments.count {
             // --wbgatetest <输出目录> <照片文件夹> [--gate-marked N]：照片多时不自动检查、点按钮才开始，最后一行 WBGATE end

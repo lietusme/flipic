@@ -1607,3 +1607,11 @@ Return  表示中の画像を名称変更
 "set.wbDoubleClick.zoom" = "100% 拡大 / ウィンドウに合わせる";
 "set.wbDoubleClick.grid" = "グリッド表示へ戻る";
 "set.wbDoubleClickNote" = "ワークベンチでサムネイルをダブルクリックして単体表示にした後、写真をもう一度ダブルクリックしたときの動作です。Space や Esc でも戻れます。";
+"set.formatBadgeLabel" = "形式バッジ：";
+"set.formatBadgeCheck" = "プレビューとサムネイルの角に色分け形式バッジを表示";
+"set.formatBadge.bottomLeft" = "左下";
+"set.formatBadge.topRight" = "右上";
+"set.formatBadge.bottomRight" = "右下";
+"set.formatBadge.rawExt" = "RAW は拡張子を表示（ARW / CR3）";
+"set.formatBadge.rawUnified" = "RAW に統一表示";
+"set.formatBadgeNote" = "形式ごとに固有の背景色（青 JPG・緑 PNG・紫 HEIC・琥珀 RAW など）で表示します。デフォルトアプリに設定すると、Finder でプレビューオフ時にも色分けアイコンが表示されます。";

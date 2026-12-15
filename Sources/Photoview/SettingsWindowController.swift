@@ -919,6 +919,25 @@ private final class ViewingSettingsPane: NSViewController, SettingsPane {
         }
         return p
     }()
+    private let formatBadgeCheck = WrapCheckbox(title: L10n.t("set.formatBadgeCheck", "在预览图和缩略图角落显示格式彩色角标"))
+    private let formatCornerPopup: NSPopUpButton = {
+        let p = NSPopUpButton()
+        for (c, title) in [(FormatBadgeStyle.Corner.bottomLeft, L10n.t("set.formatBadge.bottomLeft", "左下角")),
+                           (.topRight, L10n.t("set.formatBadge.topRight", "右上角")),
+                           (.bottomRight, L10n.t("set.formatBadge.bottomRight", "右下角"))] {
+            p.addItem(withTitle: title)
+            p.lastItem?.representedObject = c.rawValue
+        }
+        return p
+    }()
+    private let formatRawPopup: NSPopUpButton = {
+        let p = NSPopUpButton()
+        p.addItem(withTitle: L10n.t("set.formatBadge.rawExt", "RAW 显示具体后缀（ARW / CR3）"))
+        p.lastItem?.tag = 1
+        p.addItem(withTitle: L10n.t("set.formatBadge.rawUnified", "统一显示 RAW"))
+        p.lastItem?.tag = 0
+        return p
+    }()
     private let backdropPopup = NSPopUpButton()
     private let recentsCheck = NSButton(checkboxWithTitle: L10n.t("set.recentsCheck", "记录并显示最近打开的文件夹"), target: nil, action: nil)
     private let transparencyCheck = NSButton(checkboxWithTitle: L10n.t("set.transparencyGrid", "透明的地方显示棋盘格"), target: nil, action: nil)
@@ -967,6 +986,15 @@ private final class ViewingSettingsPane: NSViewController, SettingsPane {
         topBarAlwaysCheck.target = self; topBarAlwaysCheck.action = #selector(topBarAlwaysChanged)
         videosCheck.target = self; videosCheck.action = #selector(videosChanged)
         fileNamePopup.target = self; fileNamePopup.action = #selector(fileNameChanged)
+        formatBadgeCheck.target = self; formatBadgeCheck.action = #selector(formatBadgeChanged)
+        formatCornerPopup.target = self; formatCornerPopup.action = #selector(formatBadgeChanged)
+        formatRawPopup.target = self; formatRawPopup.action = #selector(formatBadgeChanged)
+        let formatOptsRow = NSStackView(views: [formatCornerPopup, formatRawPopup])
+        formatOptsRow.spacing = 8
+        let formatBadgeBox = NSStackView(views: [formatBadgeCheck, formatOptsRow])
+        formatBadgeBox.orientation = .vertical
+        formatBadgeBox.alignment = .leading
+        formatBadgeBox.spacing = 6
         hdr.target = self; hdr.action = #selector(hdrChanged)
         extCacheCheck.target = self; extCacheCheck.action = #selector(extCacheChanged)
         extCacheSize.font = .systemFont(ofSize: 11.5)
@@ -1028,6 +1056,8 @@ private final class ViewingSettingsPane: NSViewController, SettingsPane {
             spacerRow(note(L10n.t("set.toolbarNote2", "只控制底部悬浮工具条；顶部快捷按钮不受影响，新开窗口时会先轻亮片刻再淡出。"))),
             [label(L10n.t("set.fileNameLabel", "文件名与格式：")), fileNamePopup],
             spacerRow(note(L10n.t("set.fileNameNote", "在窗口顶部居中显示文件名与 RAW 标识；合并显示 JPG 和 RAW 时，点击标识即可切换。"))),
+            [label(L10n.t("set.formatBadgeLabel", "格式角标：")), formatBadgeBox],
+            spacerRow(note(L10n.t("set.formatBadgeNote", "不同格式用固定底色区分（蓝 JPG、绿 PNG、紫 HEIC、琥珀 RAW 等），大图与缩略图同步显示；设为默认看图后，访达关闭图标预览时也会自动按格式分色显示。"))),
             [label(L10n.t("set.backdrop", "背景：")), backdropRow],
             [label(L10n.t("set.thumbs", "缩略图：")), thumbPopup],
             spacerRow(note(L10n.t("set.thumbsNote", "关掉后看图窗口底部不显示缩略图栏，按 T 可以临时打开。"))),
@@ -1099,6 +1129,13 @@ private final class ViewingSettingsPane: NSViewController, SettingsPane {
         if let item = fileNamePopup.itemArray.first(where: { ($0.representedObject as? String) == ViewerViewController.fileNameMode.rawValue }) {
             fileNamePopup.select(item)
         }
+        formatBadgeCheck.state = FormatBadgeStyle.enabled ? .on : .off
+        if let item = formatCornerPopup.itemArray.first(where: { ($0.representedObject as? String) == FormatBadgeStyle.corner.rawValue }) {
+            formatCornerPopup.select(item)
+        }
+        formatRawPopup.selectItem(withTag: FormatBadgeStyle.rawShowsExtension ? 1 : 0)
+        formatCornerPopup.isEnabled = FormatBadgeStyle.enabled
+        formatRawPopup.isEnabled = FormatBadgeStyle.enabled
         backdropPopup.selectItem(withTag: ZoomableImageView.backdropStyle.rawValue)
         transparencyCheck.state = ZoomableImageView.showsTransparencyGrid ? .on : .off
         recentsCheck.state = Recents.enabled ? .on : .off
@@ -1128,6 +1165,19 @@ private final class ViewingSettingsPane: NSViewController, SettingsPane {
 
     @objc private func ratingToggleClearsChanged() {
         Rating.toggleSameStarClears = ratingToggleClears.state == .on
+    }
+
+    @objc private func formatBadgeChanged() {
+        let on = formatBadgeCheck.state == .on
+        FormatBadgeStyle.enabled = on
+        if let raw = formatCornerPopup.selectedItem?.representedObject as? String,
+           let c = FormatBadgeStyle.Corner(rawValue: raw) {
+            FormatBadgeStyle.corner = c
+        }
+        FormatBadgeStyle.rawShowsExtension = formatRawPopup.selectedTag() == 1
+        formatCornerPopup.isEnabled = on
+        formatRawPopup.isEnabled = on
+        SettingsWindowController.notify("formatBadge")
     }
 
     @objc private func infoDockChanged() {

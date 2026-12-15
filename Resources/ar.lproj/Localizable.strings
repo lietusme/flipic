@@ -1607,3 +1607,11 @@ Return  إعادة تسمية الصورة الحالية
 "set.wbDoubleClick.zoom" = "تكبير 100% / ملاءمة النافذة";
 "set.wbDoubleClick.grid" = "العودة إلى عرض الشبكة";
 "set.wbDoubleClickNote" = "الإجراء عند النقر المزدوج على الصورة في العرض الفردي بمساحة العمل. يعيد مفتاح المسافة أو Esc دائمًا إلى الشبكة.";
+"set.formatBadgeLabel" = "شارة التنسيق:";
+"set.formatBadgeCheck" = "عرض شارة التنسيق الملونة على المعاينة والمصغّرات";
+"set.formatBadge.bottomLeft" = "أسفل اليسار";
+"set.formatBadge.topRight" = "أعلى اليمين";
+"set.formatBadge.bottomRight" = "أسفل اليمين";
+"set.formatBadge.rawExt" = "امتداد RAW (ARW / CR3)";
+"set.formatBadge.rawUnified" = "تسمية RAW موحّدة";
+"set.formatBadgeNote" = "يمنح كل تنسيق لون خلفية مميزاً (أزرق JPG، أخضر PNG، بنفسجي HEIC، كهرماني RAW…). عند التعيين كعارض افتراضي، يعرض Finder أيقونات ملونة مطابقة عند إيقاف معاينة الأيقونات.";

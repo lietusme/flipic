@@ -12,6 +12,9 @@ targets:
       - path: Sources/Photoview
       - path: Resources/Flipic.icns
         buildPhase: resources
+      - path: Resources/DocIcons
+        buildPhase: resources
+        type: group
       - path: Resources/ContentLabels.json
         buildPhase: resources
       - path: Resources/zh-Hans.lproj

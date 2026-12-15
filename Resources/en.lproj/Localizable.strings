@@ -1690,3 +1690,11 @@ When off, nothing is sent and ratings stay on this Mac. You can turn it off or r
 "set.wbDoubleClick.zoom" = "Zoom 100% / Fit to Window";
 "set.wbDoubleClick.grid" = "Return to Grid View";
 "set.wbDoubleClickNote" = "Action when double-clicking a photo in Workbench single view. Space or Esc always returns to Grid.";
+"set.formatBadgeLabel" = "Format badge:";
+"set.formatBadgeCheck" = "Show color-coded format badge on preview & thumbnails";
+"set.formatBadge.bottomLeft" = "Bottom Left";
+"set.formatBadge.topRight" = "Top Right";
+"set.formatBadge.bottomRight" = "Bottom Right";
+"set.formatBadge.rawExt" = "RAW extension (ARW / CR3)";
+"set.formatBadge.rawUnified" = "Unified RAW label";
+"set.formatBadgeNote" = "Assigns a distinct background color to each format (blue JPG, green PNG, purple HEIC, amber RAW, etc.) across previews and thumbnails. When set as default viewer, Finder also displays matching color-coded icons when icon previews are off.";

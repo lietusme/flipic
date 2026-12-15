@@ -25,6 +25,9 @@ cp ".build/apple/Products/Release/Flipic" "$APP/Contents/MacOS/Flipic"
 strip -x "$APP/Contents/MacOS/Flipic"
 cp "Resources/Info.plist" "$APP/Contents/Info.plist"
 cp "Resources/Flipic.icns" "$APP/Contents/Resources/"
+if [ -d "Resources/DocIcons" ]; then
+    cp Resources/DocIcons/*.icns "$APP/Contents/Resources/"
+fi
 LANGS="zh-Hans zh-Hant en ja ko fr de es it pt-BR ru ar tr vi"
 for lang in $LANGS; do
     mkdir -p "$APP/Contents/Resources/$lang.lproj"

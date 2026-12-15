@@ -74,10 +74,12 @@ enum RawFormatKind: Equatable {
     }
 }
 
-/// 缩略图角落用的小型 RAW / R+J 胶囊（用于工作台宫格、工作台胶片条、看图窗口胶片条）
+/// 缩略图角落用的小型格式 / RAW 角标（用于工作台宫格、工作台胶片条、看图窗口胶片条）
+/// 开启「格式彩色角标」时按格式专属底色显示 JPG / PNG / HEIC / ARW / PSD 等；关闭时保持克制暗底 RAW / R+J。
 final class RawCornerBadge: NSView {
     private let label = NSTextField(labelWithString: "")
     private var fontSize: CGFloat
+    private var showingColorFormat = false
 
     init(fontSize: CGFloat = 9) {
         self.fontSize = fontSize
@@ -102,21 +104,62 @@ final class RawCornerBadge: NSView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
+    /// 按当前开关状态更新：开启格式彩色角标时显示全格式彩色胶囊，关闭时回退到原 RAW / R+J 微标
+    func configure(url: URL?, hiddenPartners: [URL]) {
+        guard let url else {
+            showingColorFormat = false
+            kind = .none
+            isHidden = true
+            label.stringValue = ""
+            return
+        }
+        if FormatBadgeStyle.enabled,
+           let spec = FormatBadgeStyle.resolve(url: url, hiddenPartners: hiddenPartners, compact: true) {
+            showingColorFormat = true
+            isHidden = false
+            label.stringValue = spec.text
+            label.font = .systemFont(ofSize: fontSize, weight: .bold)
+            label.textColor = .white
+            layer?.backgroundColor = spec.color.withAlphaComponent(0.93).cgColor
+            layer?.borderWidth = 0.5
+            layer?.borderColor = NSColor.white.withAlphaComponent(0.28).cgColor
+            invalidateIntrinsicContentSize()
+            return
+        }
+        let wasColor = showingColorFormat
+        showingColorFormat = false
+        let nextKind = Video.isVideo(url) ? .none : RawFormatKind.classify(url: url, hiddenPartners: hiddenPartners)
+        if wasColor {
+            // 强制还原暗底样式（即使 nextKind 与旧 kind 相同）
+            applyRawStyle(nextKind)
+            kind = nextKind
+        } else {
+            kind = nextKind
+        }
+    }
+
     var kind: RawFormatKind = .none {
         didSet {
+            guard !showingColorFormat else { return }
             guard kind != oldValue || isHidden == kind.isVisible else { return }
-            isHidden = !kind.isVisible
-            guard kind.isVisible else { label.stringValue = ""; return }
-            label.stringValue = kind.compactText
-            label.textColor = kind.isCurrentRaw
-                ? RawFormatKind.rawAmberDark
-                : NSColor(calibratedWhite: 0.94, alpha: 0.92)
-            layer?.borderWidth = kind.isCurrentRaw ? 0.5 : 0
-            layer?.borderColor = kind.isCurrentRaw
-                ? RawFormatKind.rawAmberDark.withAlphaComponent(0.35).cgColor
-                : nil
-            invalidateIntrinsicContentSize()
+            applyRawStyle(kind)
         }
+    }
+
+    private func applyRawStyle(_ k: RawFormatKind) {
+        isHidden = !k.isVisible
+        guard k.isVisible else { label.stringValue = ""; return }
+        label.font = .systemFont(ofSize: fontSize, weight: .semibold)
+        label.stringValue = k.compactText
+        label.textColor = k.isCurrentRaw
+            ? RawFormatKind.rawAmberDark
+            : NSColor(calibratedWhite: 0.94, alpha: 0.92)
+        layer?.backgroundColor = NSColor(calibratedWhite: 0, alpha: 0.64).cgColor
+        layer?.borderWidth = k.isCurrentRaw ? 0.5 : 0
+        layer?.borderColor = k.isCurrentRaw
+            ? RawFormatKind.rawAmberDark.withAlphaComponent(0.35).cgColor
+            : nil
+        invalidateIntrinsicContentSize()
     }
 
     var text: String { isHidden ? "" : label.stringValue }

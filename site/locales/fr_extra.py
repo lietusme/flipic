@@ -1,0 +1,1414 @@
+"""Additional French (fr) guides, guides hub & changelog for Flipic Lens."""
+
+
+def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict:
+    return {
+        "code": "fr",
+        "t_patch": {
+            "lang_aria": "Choisir la langue",
+            "guides_hub_path": "/fr/guides/",
+            "changelog_path": "/fr/changelog/",
+            "all_guides_link": "Voir les 20 guides →",
+        },
+        "guides_hub": {
+            "title": "Guides visionneuse photo Mac & tri RAW",
+            "desc": (
+                "Guides photo sur Mac : défiler aux flèches, ouvrir les RAW, trier sur disque externe exFAT, "
+                "contrôler la netteté et comparer les visionneuses."
+            ),
+            "h1": "Guides visionneuse photo Mac & tri RAW",
+            "lede": (
+                "Tous nos guides pratiques pour parcourir vos dossiers photo aux flèches sur Mac, dérusher vos "
+                "fichiers RAW sans catalogue, accélérer vos disques externes exFAT et comparer les principales "
+                "visionneuses macOS."
+            ),
+            "categories": [
+                (
+                    "Navigation, RAW & vitesse sur Mac",
+                    [
+                        "mac-preview-next-image",
+                        "view-raw-files-mac",
+                        "fast-photo-viewer-external-hard-drive-mac",
+                        "cull-large-photo-folders-exfat-mac",
+                        "mac-photo-viewer-benchmark",
+                        "irfanview-for-mac",
+                    ],
+                ),
+                (
+                    "Comparatifs & alternatives sur Mac",
+                    [
+                        "compare",
+                        "photo-mechanic-alternative-mac",
+                        "fastrawviewer-alternative-mac",
+                        "adobe-bridge-alternative-mac",
+                        "xnview-mp-alternative-mac",
+                        "apolloone-alternative",
+                        "flowvision-alternative",
+                        "open-source-image-viewers-mac",
+                    ],
+                ),
+                (
+                    "Tri photo, netteté, métadonnées & export",
+                    [
+                        "cull-photos-on-mac",
+                        "cull-before-lightroom",
+                        "multi-camera-raw-jpg-culling-export-mac",
+                        "check-focus-histogram-zebra-mac",
+                        "compare-photos-side-by-side-mac",
+                        "batch-convert-heic-to-jpg-mac",
+                        "read-iptc-caption-mac",
+                    ],
+                ),
+            ],
+        },
+        "changelog": {
+            "title": "Notes de version",
+            "desc": (
+                "Historique des versions de Flipic Lens : outils de contrôle photo, cadres EXIF, cache SSD "
+                "disques externes, tri Finder, rendus argentiques et filigranes."
+            ),
+            "intro": (
+                '<p>Version actuelle : <strong>{VERSION}</strong> (environ '
+                + SIZE
+                + '). Toutes les versions précédentes et archives sont disponibles sur '
+                '<a href="https://github.com/xmasdong/flipic/releases">GitHub Releases</a>.</p>'
+            ),
+            "entries": [
+                (
+                    "1.0.87",
+                    "2026-12-14",
+                    [
+                        (
+                            "La pastille du nom de fichier en haut de la visionneuse reste désormais centrée et "
+                            "visible par défaut avec un badge RAW / RAW+JPG net (affichant l’extension associée, "
+                            "par exemple + CR3 ou + ARW, lorsque « Fusionner JPG et RAW » est activé : cliquez sur "
+                            "le badge pour basculer sur place, ou réglez la visibilité dans Réglages › Affichage › "
+                            "Nom de fichier et format). Les vignettes de la bande inférieure affichent aussi de "
+                            "discrets badges d’angle RAW / R+J."
+                        ),
+                        (
+                            "Les boutons d’accès rapide du haut (Atelier, Rendus argentiques, Tri, Infos photo, "
+                            "Épingler, Partager) sont désormais découplés de la barre d’outils flottante inférieure : "
+                            "masquer la barre du bas ne masque plus les boutons du haut. À l’ouverture d’une fenêtre, "
+                            "la barre supérieure apparaît brièvement pendant 2,5 secondes, et Réglages › Affichage "
+                            "ajoute l’option « Toujours afficher les boutons rapides du haut »."
+                        ),
+                        (
+                            "Ajout d’un bouton symétrique « Visionneuse ↗ » dans l’en-tête de l’Atelier (ainsi que "
+                            "le titre dynamique « Passer à la visionneuse » dans le menu), badges RAW / R+J dans "
+                            "toute la grille, la pellicule et le grand aperçu de l’Atelier, en-tête de photo unique "
+                            "épuré avec bouton de retour à la grille et barre de filtres repliée automatiquement, "
+                            "plus une préférence optionnelle dans Réglages › Souris et trackpad pour revenir à la "
+                            "grille en double-cliquant sur une photo."
+                        ),
+                    ],
+                ),
+                (
+                    "1.0.86",
+                    "2026-12-13",
+                    [
+                        (
+                            "Correction d’un problème qui empêchait les raccourcis couleur de fonctionner dans "
+                            "l’Atelier. Sélectionnez une photo et appuyez sur 6 pour rouge, 7 pour jaune, 8 pour "
+                            "vert ou 9 pour bleu ; appuyez de nouveau sur la même touche pour retirer la couleur."
+                        ),
+                        (
+                            "Appliquez des couleurs à plusieurs photos à la fois dans l’Atelier ou choisissez une "
+                            "couleur depuis le menu clic droit. Les pastilles de couleur s’affichent sur les "
+                            "vignettes et les grands aperçus. Appuyez sur ⌘Z pour annuler ou ⇧⌘Z pour rétablir."
+                        ),
+                        (
+                            "Le pavé numérique prend désormais en charge les touches 6 à 9 pour les libellés "
+                            "couleur dans l’Atelier comme dans la visionneuse. Vos raccourcis clavier personnalisés "
+                            "restent prioritaires."
+                        ),
+                    ],
+                ),
+                (
+                    "1.0.85",
+                    "2026-12-13",
+                    [
+                        (
+                            "« Exporter vers un dossier » permet désormais de choisir les formats de fichiers dans "
+                            "la visionneuse comme dans l’Atelier. Après un reportage multi-boîtiers, sélectionnez "
+                            "« RAW uniquement » pour cocher Canon CR3, Sony ARW ou les deux. La liste n’affiche que "
+                            "les formats présents dans votre sélection, avec le décompte pour chacun."
+                        ),
+                        (
+                            "Les exports RAW incluent par défaut les fichiers .xmp associés contenant vos notes et "
+                            "libellés (option décochable). Sous « JPG uniquement », vous pouvez aussi sélectionner "
+                            "individuellement d’autres formats d’image fixe comme HEIC et PNG."
+                        ),
+                        (
+                            "Le nouveau filtre par type de fichier dans l’Atelier se combine aux notes et aux "
+                            "marques : vous pouvez par exemple afficher uniquement vos photos CR3 notées 5 étoiles."
+                        ),
+                    ],
+                ),
+                (
+                    "1.0.84",
+                    "2026-12-13",
+                    [
+                        (
+                            "Corrigé : l’Atelier pouvait rester longuement sur « Chargement » lors de l’ouverture "
+                            "d’un gros dossier sur un disque externe formaté en exFAT, NTFS ou similaire. Un dossier "
+                            "de 50 000 photos affiche désormais ses images en moins d’une seconde au lieu de plus de "
+                            "deux minutes."
+                        ),
+                        (
+                            "Amélioré : l’Atelier mémorise les notes par étoiles déjà lues, afin que les compteurs "
+                            "1 étoile, 2 étoiles, etc. s’affichent aussitôt à la réouverture d’un dossier au lieu "
+                            "d’attendre plusieurs minutes. Les photos renotées dans Lightroom ou Bridge sont relues "
+                            "automatiquement afin de ne jamais afficher d’anciennes notes."
+                        ),
+                        (
+                            "Corrigé : Aide › Exporter le diagnostic restait sans effet lorsque la fenêtre de "
+                            "l’Atelier était au premier plan."
+                        ),
+                    ],
+                ),
+                (
+                    "1.0.83",
+                    "2026-12-12",
+                    [
+                        (
+                            "Corrigé : ⌘Z Annuler remonte désormais vos actions récentes dans l’ordre au lieu de "
+                            "sauter les changements de note, marque, étiquette ou rotation pour restaurer une photo "
+                            "supprimée plus tôt. La visionneuse et l’Atelier prennent tous deux en charge ⌘Z Annuler "
+                            "et ⇧⌘Z Rétablir chronologiques, et le menu Édition indique exactement l’action qui sera "
+                            "annulée."
+                        ),
+                        (
+                            "Nouveauté : l’export vers un dossier, le classement par note et la conversion par lot "
+                            "affichent désormais une feuille de progression en temps réel avec compteur, pourcentage, "
+                            "nom du fichier en cours et bouton Annuler (ou Échap) pour interrompre l’opération."
+                        ),
+                        (
+                            "Nouveauté : ajout de l’option « Appuyer de nouveau sur la même touche d’étoile efface "
+                            "la note » dans Réglages › Affichage › Notation (activée par défaut pour conserver "
+                            "l’habitude existante). Désactivez-la afin qu’un second appui conserve la note sans "
+                            "l’effacer par erreur ; utilisez le raccourci 0 étoile ou ⌘Z pour effacer."
+                        ),
+                    ],
+                ),
+                (
+                    "1.0.82",
+                    "2026-12-11",
+                    [
+                        (
+                            "Amélioré : dans les très grands dossiers (plus de 10 000 photos sur disque interne, "
+                            "plus de 3 000 sur disque externe), l’Atelier ne lance plus l’analyse des yeux fermés, "
+                            "du flou et des rafales dès l’ouverture, et ⌘F ne démarre plus immédiatement la lecture "
+                            "du texte dans toutes les photos. Flipic demande d’abord votre accord : vous pouvez "
+                            "n’analyser que les photos filtrées, ou tout le dossier. L’analyse s’exécute en "
+                            "arrière-plan pendant que vous continuez à filtrer, noter et parcourir, puis vous "
+                            "avertit une fois terminée."
+                        ),
+                        (
+                            "Amélioré : l’Atelier ouvre beaucoup plus rapidement les dossiers dépassant les "
+                            "100 000 photos. 170 000 photos apparaissent désormais en environ 2 secondes au lieu "
+                            "d’une dizaine, sans blocage, et les compteurs de photos et d’éléments marqués dans la "
+                            "liste de projets s’actualisent rapidement."
+                        ),
+                        (
+                            "Amélioré : la réouverture dans l’Atelier d’un dossier déjà analysé est plus rapide."
+                        ),
+                    ],
+                ),
+                (
+                    "1.0.81",
+                    "2026-12-10",
+                    [
+                        (
+                            "Nouveauté : filtrage par plage de dates. « Plage de dates… » dans le menu (⇧D) "
+                            "n’affiche que les photos de la période choisie selon la date de modification, de "
+                            "création ou d’ajout, avec des préréglages pour aujourd’hui, les 7 derniers jours, les "
+                            "30 derniers jours et cette année. Les résultats sont instantanés même au-delà de "
+                            "100 000 photos. Le raccourci est modifiable dans Réglages."
+                        ),
+                    ],
+                ),
+            ],
+        },
+        "extra_guides": [
+            # 1. mac-preview-next-image
+            {
+                "path": "/fr/guides/mac-preview-next-image/",
+                "short": "Photo suivante dans Aperçu Mac",
+                "title": "Comment passer à la photo suivante dans Aperçu sur Mac (3 solutions aux flèches)",
+                "title_suffix": True,
+                "desc": (
+                    "Impossible de passer à la photo suivante dans Aperçu macOS ? Utilisez ⌘A + ⌘↓, "
+                    "Coup d’œil (Espace) ou Flipic Lens gratuit pour défiler aux touches fléchées."
+                ),
+                "summary": "Pourquoi Aperçu s’arrête après une image, et 3 façons de défiler aux flèches sur Mac et MacBook",
+                "published": "2026-11-01",
+                "updated": UPDATED,
+                "body": (
+                    "<p>Double-cliquer sur une image dans le Finder n’ouvre que ce seul fichier dans Aperçu sur "
+                    "macOS : appuyer sur les touches fléchées ne fait donc rien. Pour passer à la photo suivante "
+                    "dans Aperçu tout de suite, sélectionnez d’abord les photos dans le Finder (<kbd>⌘A</kbd>) puis "
+                    "appuyez sur <kbd>⌘↓</kbd>. Si vous voulez double-cliquer sur une seule photo et parcourir tout "
+                    'le dossier avec <kbd>←</kbd> <kbd>→</kbd> comme sous Windows, utilisez une visionneuse de '
+                    'dossier comme <a href="/fr/">Flipic Lens</a>.</p>\n'
+                    "<table><thead><tr><th>Méthode</th><th>Ouverture</th><th>Raccourci photo suivante</th><th>Lit tout le dossier en 1 clic ?</th></tr></thead><tbody>\n"
+                    "<tr><td>Aperçu (1 fichier)</td><td>Double-clic sur une photo</td><td>Aucun (1 seul fichier ouvert)</td><td>Non</td></tr>\n"
+                    "<tr><td>Aperçu (plusieurs fichiers)</td><td>Finder <kbd>⌘A</kbd> puis <kbd>⌘↓</kbd></td><td><kbd>→</kbd> / <kbd>↓</kbd> ou <kbd>Page suiv.</kbd></td><td>Uniquement les fichiers sélectionnés</td></tr>\n"
+                    "<tr><td>Coup d’œil (Quick Look)</td><td>Sélectionner dans le Finder, puis <kbd>Espace</kbd></td><td><kbd>←</kbd> <kbd>→</kbd> (ou <kbd>↑</kbd> <kbd>↓</kbd> en vue liste)</td><td>Uniquement la sélection Finder</td></tr>\n"
+                    '<tr><td><a href="/fr/">Flipic Lens</a> (gratuit)</td><td>Double-clic sur n’importe quelle photo</td><td><kbd>←</kbd> <kbd>→</kbd> ou balayage à deux doigts</td><td>Oui, tout le dossier</td></tr>\n'
+                    "</tbody></table>\n"
+                    "<h2>1. Passer à la photo suivante dans Aperçu sur Mac</h2>\n"
+                    "<p>Aperçu ne change d’image que lorsque plusieurs photos sont ouvertes dans la même fenêtre :</p>\n"
+                    "<ol>"
+                    "<li>Ouvrez le dossier dans le Finder.</li>"
+                    "<li>Appuyez sur <kbd>⌘A</kbd> pour tout sélectionner (ou ⌘-clic sur les photos souhaitées).</li>"
+                    "<li>Appuyez sur <kbd>⌘↓</kbd> (ou Fichier › Ouvrir). Toutes les images sélectionnées se chargent dans une seule fenêtre Aperçu avec une barre latérale.</li>"
+                    "<li>Appuyez sur <kbd>→</kbd>, <kbd>↓</kbd> ou <kbd>Page suiv.</kbd> pour la photo suivante, et sur <kbd>←</kbd>, <kbd>↑</kbd> ou <kbd>Page préc.</kbd> pour la précédente.</li>"
+                    "</ol>\n"
+                    "<p>Astuce : si Aperçu ouvre chaque image dans une fenêtre séparée, allez dans "
+                    "<strong>Aperçu › Réglages › Images</strong> et choisissez <strong>Ouvrir des groupes de "
+                    "fichiers dans la même fenêtre</strong>. Malgré cela, ouvrir des centaines de fichiers RAW "
+                    "d’un coup reste lent et oblige à repasser par le Finder à chaque fois.</p>\n"
+                    "<h2>Pourquoi les touches fléchées ne changent pas d’image dans Aperçu</h2>\n"
+                    "<p>Apple conçoit Aperçu comme un lecteur de documents et un outil d’annotation, pas comme une "
+                    'visionneuse de dossiers. D’après la <a href="https://support.apple.com/guide/preview/cpprvw0003/mac">'
+                    "documentation Apple des raccourcis clavier d’Aperçu</a>, les flèches haut/bas parcourent les "
+                    "vignettes de la barre latérale et <kbd>Page suiv.</kbd> passe à l’image suivante dans cette "
+                    "fenêtre. Quand un seul fichier est ouvert, il n’y a aucune image suivante à atteindre "
+                    '(<a href="https://macmost.com/use-quick-look-instead-of-preview-to-view-files.html">MacMost</a>).</p>\n'
+                    "<h2>2. Passer à la photo suivante sur Mac sans ouvrir Aperçu (Coup d’œil)</h2>\n"
+                    "<p>Coup d’œil (Quick Look) est intégré à macOS et évite de lancer Aperçu :</p>\n"
+                    "<ol>"
+                    "<li>Cliquez sur la première photo dans le Finder (ou faites <kbd>⌘A</kbd> pour sélectionner le dossier).</li>"
+                    "<li>Appuyez sur <kbd>Espace</kbd> pour ouvrir la fenêtre Coup d’œil.</li>"
+                    "<li>Utilisez <kbd>←</kbd> <kbd>→</kbd> (ou <kbd>↑</kbd> <kbd>↓</kbd> en présentation par liste) pour parcourir les images du dossier.</li>"
+                    "<li>Appuyez sur <kbd>Espace</kbd> ou <kbd>Échap</kbd> pour fermer.</li>"
+                    "</ol>\n"
+                    '<p>Comme le détaille le <a href="https://support.apple.com/guide/mac-help/view-and-edit-files-with-quick-look-mh14119/mac">'
+                    "guide Apple sur Coup d’œil</a>, c’est rapide pour un coup d’œil ponctuel, mais le zoom passe "
+                    "par <kbd>⌘+</kbd> / <kbd>⌘-</kbd> au lieu de la molette, et il n’y a ni notation, ni panneau "
+                    "EXIF, ni bande de vignettes complète du dossier.</p>\n"
+                    "<h2>3. Défiler les photos sur MacBook (touches fléchées et gestes trackpad)</h2>\n"
+                    "<p>Si vous voulez retrouver la fluidité de Photos Windows sur MacBook (double-cliquer sur une "
+                    "image, passer à la suivante aux flèches, zoomer à la molette ou au pincement, supprimer les "
+                    'ratées), <a href="/fr/">Flipic Lens</a> est une visionneuse Mac native, gratuite et open source '
+                    f"(environ {SIZE}) conçue précisément pour cela :</p>\n"
+                    "<ul>"
+                    "<li><strong>Touches fléchées sur Mac et MacBook :</strong> double-cliquez sur n’importe quelle photo du dossier et appuyez sur <kbd>→</kbd> pour la suivante ou <kbd>←</kbd> pour la précédente, sans passer par <kbd>⌘A</kbd>.</li>"
+                    "<li><strong>Gestes trackpad MacBook :</strong> balayez vers la gauche à deux doigts pour la photo suivante, vers la droite pour la précédente, pincez pour zoomer, ou double-cliquez pour basculer entre ajusté à la fenêtre et 100 %.</li>"
+                    "<li><strong>Contrôle de netteté et suppression rapides :</strong> maintenez <kbd>0</kbd> pour vérifier la netteté à 100 % sous le curseur, faites défiler librement la bande de vignettes en bas pour sauter plus loin, et appuyez sur <kbd>⌘⌫</kbd> pour placer un cliché raté dans la Corbeille (<kbd>⌘Z</kbd> annule l’action).</li>"
+                    "</ul>\n"
+                    f'<figure><img class="shot" src="{SHOTS}demo-paging.webp" alt="Flipic Lens parcourant aux flèches 34 fichiers RAW provenant de 34 appareils photo différents" width="960" height="540" loading="lazy" decoding="async"><figcaption>Capture en temps réel : défilement avec → à travers 34 fichiers RAW issus de 34 boîtiers différents, sans aucune importation.</figcaption></figure>\n'
+                    "<h3>Définir Flipic Lens comme visionneuse photo par défaut sur Mac</h3>\n"
+                    "<p>Ouvrez <strong>Réglages (<kbd>⌘,</kbd>) › Général</strong> et cliquez sur "
+                    "<strong>Définir par défaut</strong> pour associer JPEG, HEIC, PNG, WebP et RAW d’appareil en "
+                    "un seul clic. Vous pouvez aussi faire Contrôle-clic sur une photo dans le Finder, maintenir "
+                    "<kbd>⌥</kbd> et choisir <strong>Toujours ouvrir avec › Flipic Lens</strong>. Activez l’option "
+                    "<strong>Échap ferme la fenêtre</strong> dans Réglages pour revenir directement au Finder d’une "
+                    "pression sur <kbd>Échap</kbd>.</p>\n"
+                    '<p>Vous venez de Windows ? Consultez aussi <a href="/fr/guides/irfanview-for-mac/">les '
+                    "alternatives gratuites à IrfanView et aux visionneuses Windows sur Mac</a>.</p>"
+                ),
+                "howto": [
+                    "Double-cliquez sur n’importe quelle image dans le Finder pour l’ouvrir dans Flipic Lens",
+                    "Appuyez sur la flèche droite (→) ou balayez vers la gauche à deux doigts sur le trackpad d’un MacBook pour la photo suivante",
+                    "Maintenez 0 pour zoomer à 100 % sous le curseur et relâchez pour revenir à la vue complète",
+                    "Appuyez sur ⌘⌫ pour placer une photo ratée dans la Corbeille ou sur Échap pour revenir au Finder",
+                ],
+                "faq": [
+                    (
+                        "Comment passer à la photo suivante dans Aperçu sur Mac ?",
+                        "Sélectionnez d’abord toutes les photos dans le Finder avec ⌘A, appuyez sur ⌘↓ pour les ouvrir dans une seule fenêtre Aperçu, puis utilisez →, ↓ ou Page suiv. Aperçu ne peut pas passer à la photo suivante d’un dossier si vous ne double-cliquez que sur un seul fichier.",
+                    ),
+                    (
+                        "Quel est le raccourci pour l’image suivante dans Aperçu macOS ?",
+                        "Dans une fenêtre Aperçu contenant plusieurs images, appuyez sur →, ↓ ou Page suiv. pour la photo suivante, et sur ←, ↑ ou Page préc. pour la précédente. Si un seul fichier est ouvert, aucune de ces touches n’avance.",
+                    ),
+                    (
+                        "Comment faire défiler les photos sur Mac sans tout sélectionner avant ?",
+                        "Utilisez Coup d’œil (sélectionnez une photo dans le Finder, appuyez sur Espace puis utilisez les flèches) ou définissez une visionneuse de dossier comme Flipic Lens par défaut afin qu’un simple double-clic permette à ← → de parcourir tout le dossier.",
+                    ),
+                    (
+                        "Comment passer à la photo suivante sur un MacBook ?",
+                        "Dans le Finder, appuyez sur Espace pour Coup d’œil puis utilisez les flèches. Dans Flipic Lens, double-cliquez sur une photo et appuyez sur → ou balayez vers la gauche à deux doigts sur le trackpad du MacBook.",
+                    ),
+                    (
+                        "Que faire si Aperçu ouvre chaque photo dans une nouvelle fenêtre ?",
+                        "Ouvrez Aperçu › Réglages › Images et sélectionnez « Ouvrir des groupes de fichiers dans la même fenêtre ». Sélectionnez ensuite plusieurs photos dans le Finder et appuyez sur ⌘↓ pour naviguer entre elles aux flèches.",
+                    ),
+                    (
+                        "Quelle visionneuse photo Mac gratuite permet de défiler aux flèches dès un double-clic ?",
+                        "Flipic Lens est gratuite et open source (licence MIT) : double-cliquer sur n’importe quel fichier JPEG, HEIC, PNG ou RAW permet immédiatement à ← et → de parcourir tout le dossier.",
+                    ),
+                ],
+            },
+            # 2. cull-before-lightroom
+            {
+                "path": "/fr/guides/cull-before-lightroom/",
+                "short": "Trier avant Lightroom",
+                "title": "Dérusher avant Lightroom : pourquoi utiliser un outil de tri séparé ?",
+                "title_suffix": True,
+                "desc": (
+                    "Vous utilisez Lightroom Classic ? Un premier tri dans Flipic Lens évite d’importer les ratées, "
+                    "enregistre vos étoiles en XMP et garde un catalogue léger."
+                ),
+                "summary": "Évitez d’importer vos clichés ratés : notez d’abord en XMP, importez seulement vos sélections",
+                "published": "2026-11-08",
+                "updated": UPDATED,
+                "body": (
+                    "<p>Si vous travaillez déjà avec Lightroom Classic, vous pouvez bien sûr tout importer puis trier "
+                    "dedans. Mais l’importation crée une entrée de catalogue et des aperçus pour chaque photo, y "
+                    'compris toutes celles que vous allez rejeter. Faire le premier dérushage dans <a href="/fr/">'
+                    "Flipic Lens</a> vous permet d’ouvrir le dossier tel quel, de noter et marquer vos images, puis "
+                    "de n’importer que les photos retenues. Lightroom Classic propose aussi le tri assisté (Assisted "
+                    "Culling), qui classe les clichés selon la netteté du sujet et des yeux, les yeux ouverts et "
+                    "l’exposition : c’est une bonne option si vous préférez tout faire dans le catalogue. Utilisez "
+                    "Flipic Lens pour la première passe quand vous ne voulez pas encombrer votre catalogue avec les "
+                    "rejets, et Lightroom Classic pour le développement et l’archivage.</p>\n"
+                    "<table><thead><tr><th></th><th>Lightroom Classic</th><th>Flipic Lens</th></tr></thead><tbody>"
+                    "<tr><td>Modèle tarifaire</td><td>Abonnement</td><td>Gratuit ; Pro en option (achat unique)</td></tr>"
+                    "<tr><td>Importation / catalogue</td><td>Importation obligatoire dans un catalogue</td><td>Sans importation, sans catalogue ; lit directement le dossier</td></tr>"
+                    "<tr><td>RAW</td><td>Développement RAW via Camera Raw</td><td>Ouvre les RAW d’appareils ; maintenir 0 zoome à 100 % sous le curseur</td></tr>"
+                    "<tr><td>Notes par étoiles</td><td>Métadonnées du catalogue, écrites en XMP ou fichiers annexes</td><td>1 à 5 étoiles en XMP standard ; sidecar .xmp du même nom pour les RAW</td></tr>"
+                    "<tr><td>Comparaison côte à côte</td><td>Mode Comparaison (2 photos) ; Ensemble pour davantage</td><td>C pour deux, ⇧C pour quatre, zoom synchronisé</td></tr>"
+                    '<tr><td>Yeux fermés / flous / rafales</td><td>Le tri assisté évalue la netteté du sujet et des yeux, l’ouverture des yeux et l’exposition dans Bibliothèque et Importation (<a href="https://www.adobe.com/learn/lightroom-cc/web/ai-assisted-culling-lightroom">Adobe</a>)</td><td>Oui : le Mode tri regroupe rafales, doublons, yeux fermés et flous localement sur votre Mac</td></tr>'
+                    "<tr><td>Plateforme</td><td>macOS et Windows</td><td>macOS 13 ou ultérieur</td></tr>"
+                    "<tr><td>Open source</td><td>Non</td><td>Oui, licence MIT</td></tr>"
+                    "</tbody></table>\n"
+                    "<h2>Où Lightroom Classic est plus fort</h2>\n"
+                    "<ul>"
+                    "<li><strong>Retouche et développement RAW.</strong> Réglages du module Développement, retouches locales, paramètres prédéfinis, masques IA et toute la chaîne de post-traitement Lightroom.</li>"
+                    "<li><strong>Le catalogue.</strong> Collections, mots-clés, collections dynamiques, historique et recherche sur une photothèque de plusieurs années.</li>"
+                    "<li><strong>Sorties.</strong> Impression, livres, diaporamas, galeries web et paramètres d’exportation avancés.</li>"
+                    "</ul>\n"
+                    "<p><strong>Comparaison et Ensemble.</strong> Mode Comparaison pour deux images et mode Ensemble "
+                    "pour arbitrer une série plus large.</p>\n"
+                    "<h2>Là où Flipic Lens brille avant Lightroom</h2>\n"
+                    "<ul>"
+                    "<li><strong>Aucune importation des rejets.</strong> Ouvrez le dossier et parcourez-le aux touches fléchées : il n’y a aucune entrée superflue à purger ensuite du catalogue.</li>"
+                    "<li><strong>Netteté et comparaison immédiates.</strong> Maintenez 0 pour zoomer à 100 % sous le curseur ; C et ⇧C comparent deux ou quatre vues en zoom et déplacement synchronisés.</li>"
+                    "<li><strong>Des notes lues directement par Lightroom.</strong> Les notes de 1 à 5 étoiles sont enregistrées en XMP standard, avec un fichier annexe .xmp de même nom pour les RAW propriétaires. Lightroom Classic les récupère dès l’importation.</li>"
+                    "</ul>\n"
+                    "<p><strong>Mode tri et rapidité sur gros disques.</strong> Regroupement local gratuit des rafales, "
+                    "doublons, yeux fermés et flous (les très gros dossiers demandent confirmation avant l’analyse afin "
+                    "de ne scanner que le sous-ensemble filtré) ; ouverture de 50 000 photos sur disque externe exFAT en "
+                    "moins d’une seconde et de 170 000 photos dans l’Atelier en environ 2 secondes.<br>"
+                    "<strong>Pro si vous voulez une grille de projet.</strong> L’Atelier ajoute une grille par reportage, "
+                    "des filtres par type de fichier et note, des compteurs d’étoiles mémorisés (avec relecture "
+                    "automatique des changements faits dans Lightroom), l’export sélectif RAW/JPG par format et les "
+                    "libellés couleur 6–9, en achat unique avec 7 jours d’essai.</p>\n"
+                    "<h2>Un flux simple : dérusher d’abord, importer ensuite</h2>\n"
+                    "<p>Copiez la carte mémoire dans un dossier (SSD interne ou disque externe exFAT). Ouvrez-le dans "
+                    "Flipic Lens, filtrez par plage de dates (<kbd>⇧D</kbd>) ou format d’appareil si nécessaire, "
+                    "contrôlez la netteté, notez (avec <kbd>⌘Z</kbd> Annuler chronologique et protection facultative "
+                    "contre l’effacement par double appui) puis attribuez vos libellés couleur. Exportez uniquement "
+                    "les clichés retenus — RAW seul, JPG seul ou les deux avec <code>.xmp</code> — avec barre de "
+                    "progression en direct, puis n’importez que cette sélection dans Lightroom Classic. Voir aussi "
+                    '<a href="/fr/guides/cull-large-photo-folders-exfat-mac/">100 000+ photos sur disques externes '
+                    'exFAT comparés</a> et <a href="/fr/guides/multi-camera-raw-jpg-culling-export-mac/">le tri '
+                    "multi-boîtiers RAW+JPG et export sélectif</a>.</p>\n"
+                    '<p>Consultez le comparatif complet : <a href="/fr/compare/">visionneuses et logiciels de tri '
+                    "photo sur Mac</a>.</p>"
+                ),
+                "howto": [],
+                "faq": [
+                    (
+                        "Dois-je importer toutes mes photos dans Lightroom avant de trier ?",
+                        "Non. Vous pouvez faire le premier tri dans Flipic Lens — même sur un disque externe exFAT de 100 000 photos — puis n’exporter ou n’importer que vos sélections dans Lightroom Classic.",
+                    ),
+                    (
+                        "Lightroom Classic lit-il les notes attribuées dans Flipic Lens ?",
+                        "Oui. Flipic Lens enregistre les notes par étoiles et les libellés de couleur en XMP standard, et Lightroom Classic lit directement les métadonnées XMP ainsi que les fichiers annexes .xmp du même nom. Les notes modifiées dans Lightroom sont aussi relues automatiquement par Flipic Lens.",
+                    ),
+                    (
+                        "Cela fonctionne-t-il aussi pour le JPEG et le HEIC ?",
+                        "Oui. Flipic Lens écrit les notes directement dans les métadonnées des fichiers JPEG, HEIC et TIFF, et utilise un fichier annexe .xmp pour les RAW propriétaires.",
+                    ),
+                    (
+                        "Puis-je quand même retoucher mes sélections dans Lightroom ?",
+                        "Oui. Importez uniquement vos photos retenues, ou configurez Lightroom comme éditeur externe dans Flipic Lens puis appuyez sur ⌘E sur la photo affichée.",
+                    ),
+                ],
+            },
+            # 3. cull-photos-on-mac
+            {
+                "path": "/fr/guides/cull-photos-on-mac/",
+                "short": "Trier un reportage photo sur Mac",
+                "title": "Comment trier des centaines de photos d’événement sur Mac",
+                "title_suffix": True,
+                "desc": (
+                    "Méthode rapide de dérushage photo sur Mac : écartez rafales, yeux fermés et flous en local, "
+                    "notez vos sélections de 1 à 5★, puis ouvrez-les dans Lightroom."
+                ),
+                "summary": "Écartez les ratées, notez les meilleures de 1 à 5★, transmettez à votre éditeur",
+                "published": "2026-11-07",
+                "updated": UPDATED,
+                "body": (
+                    "<p>Après un mariage, un concert ou un reportage, le plus long n’est pas la retouche : c’est de "
+                    "trouver les cinquante bonnes photos au milieu de plusieurs centaines de déclenchements. Toute "
+                    'cette méthode fonctionne directement dans <a href="/fr/">Flipic Lens</a>, sans importer dans un '
+                    "catalogue.</p>\n"
+                    "<h2>1. Laissez l’app repérer les rejets évidents</h2>\n"
+                    "<p>Ouvrez le dossier dans Flipic Lens et appuyez sur <kbd>⇧⌘K</kbd> pour lancer le Mode tri. "
+                    "Il analyse chaque photo localement sur votre Mac et regroupe les rafales similaires, les "
+                    "doublons exacts, les visages aux yeux fermés et les clichés flous ou ratés, tout en suggérant "
+                    "la vue la plus nette aux yeux ouverts dans chaque rafale.</p>\n"
+                    f'<figure><img class="shot" src="{SHOTS}cleanup-en.webp" alt="Mode tri de Flipic Lens regroupant les rafales et suggérant la meilleure vue" width="1440" height="967" loading="lazy" decoding="async"><figcaption>Les visages détectés aux yeux fermés sont encadrés ; Espace zoome pour vérifier.</figcaption></figure>\n'
+                    "<p>Rien n’est effacé tant que vous ne cliquez pas sur Placer dans la corbeille, et <kbd>⌘Z</kbd> "
+                    "annule l’opération. Comme toute détection automatique peut se tromper, jetez toujours un œil "
+                    "avant de supprimer.</p>\n"
+                    "<h2>2. Faites défiler et notez</h2>\n"
+                    "<p>Avancez avec <kbd>→</kbd> dans les clichés restants et notez de <kbd>1</kbd> à <kbd>5</kbd> "
+                    "(si les touches fléchées s’arrêtent après une seule photo dans Aperçu, voyez "
+                    '<a href="/fr/guides/mac-preview-next-image/">comment passer à la photo suivante sur Mac</a>). '
+                    "Placez le curseur sur un visage et maintenez <kbd>0</kbd> pour contrôler la netteté à 100 %. "
+                    "Vous pouvez aussi lancer un diaporama, cliquer pour mettre en pause sur une belle image, la "
+                    "noter, puis cliquer pour reprendre.</p>\n"
+                    "<p>Les notes sont enregistrées en XMP standard : dans le fichier lui-même pour JPEG et HEIC, "
+                    "et dans un fichier annexe <code>.xmp</code> du même nom pour les RAW propriétaires, sans jamais "
+                    "altérer le RAW d’origine.</p>\n"
+                    "<h2>3. Transmettez les sélections à votre éditeur</h2>\n"
+                    "<p>Choisissez Lightroom, Photoshop ou Capture One dans Réglages puis appuyez sur <kbd>⌘E</kbd> "
+                    "sur une photo pour l’y ouvrir — le RAW est envoyé en priorité s’il accompagne un JPEG. "
+                    "Lightroom récupère automatiquement vos étoiles à l’importation, vous permettant de filtrer "
+                    "vos favoris immédiatement.</p>\n"
+                    '<p>Pour comparer plusieurs vues d’une rafale, consultez <a href="/fr/guides/compare-photos-side-by-side-mac/">'
+                    "comment comparer des photos similaires côte à côte sur Mac</a>.</p>"
+                ),
+                "howto": [
+                    "Ouvrez le dossier dans Flipic Lens et appuyez sur ⇧⌘K pour lancer le Mode tri",
+                    "Passez en revue les rafales, yeux fermés et clichés flous détectés, puis placez les rejets dans la Corbeille",
+                    "Parcourez les photos restantes aux flèches et notez-les de 1 à 5",
+                    "Appuyez sur ⌘E pour ouvrir vos sélections dans Lightroom ou Photoshop",
+                ],
+                "faq": [
+                    (
+                        "Le Mode tri envoie-t-il mes photos dans le cloud pour détecter les yeux fermés et les flous ?",
+                        "Non. Toute l’analyse (rafales, doublons, yeux fermés et flou) s’exécute localement sur votre Mac, sans compte ni téléversement. Le Mode tri est inclus gratuitement.",
+                    ),
+                    (
+                        "Le Mode tri supprime-t-il automatiquement des photos ?",
+                        "Jamais. Flipic Lens propose des regroupements et des suggestions, mais aucun fichier ne bouge tant que vous ne cliquez pas sur Placer dans la corbeille — et ⌘Z annule l’action.",
+                    ),
+                    (
+                        "Mes notes 1 à 5 étoiles sont-elles conservées si j’ouvre ensuite le dossier dans Lightroom ou Capture One ?",
+                        "Oui. Les étoiles sont écrites en XMP standard (intégrées aux JPEG/HEIC et dans un sidecar .xmp de même nom pour les RAW), format lu nativement par Lightroom et Capture One.",
+                    ),
+                ],
+            },
+            # 4. fast-photo-viewer-external-hard-drive-mac
+            {
+                "path": "/fr/guides/fast-photo-viewer-external-hard-drive-mac/",
+                "short": "Visionneuse rapide sur disque externe",
+                "title": "Pourquoi les photos s’ouvrent lentement depuis un disque dur externe sur Mac",
+                "title_suffix": True,
+                "desc": (
+                    "Pourquoi vos photos et RAW rament sur disque externe Mac (réveil HDD, NTFS, Spotlight, "
+                    "décodage RAW) et comment le cache SSD local règle le problème."
+                ),
+                "summary": "Causes des lenteurs sur disque dur externe Mac et gain du cache SSD interne",
+                "published": "2026-11-22",
+                "updated": UPDATED,
+                "body": (
+                    "<p>Si un double-clic sur une photo stockée sur un disque dur externe USB prend plusieurs "
+                    "secondes dans toutes les visionneuses Mac que vous essayez, le souci vient rarement d’une seule "
+                    "application. Il résulte le plus souvent du cumul entre la mécanique d’un disque à plateaux, "
+                    "le surcoût du système de fichiers, l’indexation en arrière-plan et le décodage complet des RAW "
+                    "via USB.</p>\n"
+                    "<h2>Pourquoi toutes les visionneuses semblent lentes sur disque externe</h2>\n"
+                    "<ul>"
+                    "<li><strong>Réveil du disque mécanique (HDD) et faibles IOPS aléatoires :</strong> un disque portable à plateaux parque ses têtes après quelques minutes d’inactivité (3 à 8 secondes pour redémarrer) et n’offre que 80 à 150 IOPS aléatoires contre plus de 100 000 sur le SSD interne d’un Mac. Les lectures multithread de vignettes et métadonnées provoquent des allers-retours incessants des têtes.</li>"
+                    "<li><strong>Système de fichiers et pilotes NTFS tiers :</strong> les disques NTFS montés via un pilote tiers sur macOS ajoutent un lourd surcoût à chaque appel système. En exFAT, interroger les attributs étendus du Finder déclenche des milliers d’accès disque pour chercher les fichiers cachés AppleDouble <code>._*</code>.</li>"
+                    "<li><strong>Indexation Spotlight (<code>mds_stores</code>) au montage :</strong> juste après le branchement d’un disque, macOS l’analyse souvent en arrière-plan et sature la bande passante USB.</li>"
+                    "<li><strong>Dématriçage RAW complet sur USB :</strong> lire un fichier RAW complet de 50 à 100 Mo via USB simplement pour l’adapter à l’écran peut facilement prendre 5 à 10 secondes par vue.</li>"
+                    "</ul>\n"
+                    "<h2>Comment Flipic Lens accélère les disques externes et gros dossiers (jusqu’à 1.0.84)</h2>\n"
+                    '<p>Des versions 1.0.59 à 1.0.84, <a href="/fr/">Flipic Lens</a> a mis en place une chaîne '
+                    "gratuite dédiée aux disques externes USB, volumes exFAT/NTFS, cartes SD et partages réseau "
+                    "(partagée par la visionneuse et l’Atelier Pro) :</p>\n"
+                    "<ol>"
+                    "<li><strong>Suppression des vérifications quadratiques par fichier sur exFAT / NTFS (1.0.77–1.0.84) :</strong> évite les contrôles macOS par chemin (<code>.skipsHiddenFiles</code>, <code>statfs</code> et <code>faccessat</code> par fichier) qui ralentissent proportionnellement au nombre d’entrées sur exFAT/NTFS. Lister un dossier de 50 000 photos en exFAT est passé de plus de deux minutes à moins d’une seconde dans la visionneuse comme dans l’Atelier ; double-cliquer sur une photo au milieu d’un dossier de 150 000 images l’affiche en 0,2–0,3 s pendant que le reste du dossier se charge en arrière-plan.</li>"
+                    "<li><strong>Cache d’aperçus persistant sur SSD interne (500 Mo LRU) et notes mémorisées :</strong> les aperçus à taille d’écran (jusqu’à 2560 px) et les vignettes sont mis en cache sur le SSD interne du Mac dans <code>~/Library/Caches</code> (plafond de 500 Mo, éviction des plus anciens en premier). Depuis 1.0.84, l’Atelier mémorise aussi les étoiles déjà lues afin que les compteurs 1–5★ apparaissent immédiatement à la réouverture, tout en relisant automatiquement tout fichier modifié dans Lightroom ou Bridge. Le zoom à 100 % lit toujours l’original.</li>"
+                    "<li><strong>Lectures séquentielles POSIX + préfixe RAW de 4 Mo + reprise sur lecture nulle :</strong> extrait l’aperçu boîtier intégré dans les 4 premiers Mo des fichiers RAW, sérialise les entrées/sorties sur chaque volume lent pour donner la priorité absolue à la photo affichée, et retente automatiquement avec <code>F_NOCACHE</code> si une version récente de macOS renvoie un bloc rempli de zéros depuis un disque exFAT (1.0.80).</li>"
+                    "<li><strong>Demande avant de scanner les très gros dossiers (1.0.82) :</strong> au-delà de 3 000 photos sur disque externe (10 000 en interne), l’Atelier et <kbd>⌘F</kbd> demandent confirmation avant de lancer la détection des yeux fermés/flous/rafales ou l’OCR, afin que vous puissiez ne scanner que les images déjà filtrées par étoiles ou par plage de dates (<kbd>⇧D</kbd>).</li>"
+                    "</ol>\n"
+                    "<h2>Trois réglages système utiles côté macOS</h2>\n"
+                    "<ul>"
+                    "<li><strong>Utilisez APFS pour un disque de travail 100 % Mac :</strong> le listage des dossiers et la lecture des métadonnées sont nettement plus rapides en APFS qu’en exFAT ou NTFS.</li>"
+                    "<li><strong>Préférez exFAT aux pilotes NTFS tiers pour les disques Mac + Windows :</strong> exFAT est géré nativement par les deux systèmes sans passerelle FUSE.</li>"
+                    "<li><strong>Excluez les disques durs d’archive de Spotlight :</strong> ajoutez vos disques d’archivage rarement recherchés dans Réglages Système › Spotlight › Confidentialité de la recherche afin que <code>mds_stores</code> ne concurrence pas votre visionneuse au branchement.</li>"
+                    "</ul>\n"
+                    '<p>Découvrez le comparatif complet sur gros volumes dans <a href="/fr/guides/cull-large-photo-folders-exfat-mac/">'
+                    "Meilleure visionneuse photo Mac pour 100 000+ photos et disques exFAT</a>, ou consultez nos "
+                    '<a href="/fr/guides/mac-photo-viewer-benchmark/">benchmarks reproductibles de vitesse et '
+                    'mémoire</a> ainsi que <a href="/fr/guides/view-raw-files-mac/">comment visualiser rapidement des '
+                    "fichiers RAW sur Mac</a>.</p>"
+                ),
+                "howto": [
+                    "Mettez à jour vers Flipic Lens 1.0.84 ou ultérieur et vérifiez que Réglages › Affichage › Cache des disques externes est activé (actif par défaut)",
+                    "Ouvrez un dossier sur votre disque externe (même de 50 000 à 170 000 photos) : Flipic Lens liste sans accès parasites par fichier, affiche la première photo grâce à la lecture des 4 premiers Mo RAW et met les aperçus en cache sur le SSD du Mac",
+                    "Rouvrez le dossier ou rebranchez le disque plus tard pour naviguer depuis le cache SSD local avec des compteurs d’étoiles instantanés dans l’Atelier ; maintenez 0 pour contrôler l’original à 100 %",
+                    "Excluez éventuellement vos gros disques mécaniques d’archive dans Réglages Système › Spotlight › Confidentialité de la recherche",
+                ],
+                "faq": [
+                    (
+                        "Le cache pour disques externes risque-t-il de remplir le SSD de mon Mac ?",
+                        "Non. Il est stocké dans le dossier Caches standard de macOS avec un plafond de 500 Mo, et purge automatiquement les aperçus les moins récemment utilisés pour redescendre à 400 Mo. Vous pouvez consulter l’espace utilisé ou cliquer sur Vider le cache à tout moment dans Réglages › Affichage.",
+                    ),
+                    (
+                        "Le cache fonctionne-t-il encore après avoir éjecté puis rebranché le disque ?",
+                        "Oui. Les clés utilisent l’UUID du volume (ou le nom et la capacité sur FAT/exFAT), le chemin relatif, la taille et la date de modification du fichier : le cache reste donc valide à la reconnexion, et toute photo modifiée par une autre app est rafraîchie automatiquement.",
+                    ),
+                    (
+                        "Le cache réduit-il la netteté en zoom 100 % ?",
+                        "Non. Les aperçus mis en cache (jusqu’à 2560 px) servent uniquement à l’affichage ajusté à la fenêtre ; maintenir 0 ou zoomer à 100 % décode toujours l’original pleine définition depuis le disque.",
+                    ),
+                    (
+                        "Le cache SSD pour disques externes est-il une fonction Pro ?",
+                        "Non, il est gratuit et inclus dans la version du site web comme dans la version Mac App Store.",
+                    ),
+                ],
+            },
+            # 5. mac-photo-viewer-benchmark
+            {
+                "path": "/fr/guides/mac-photo-viewer-benchmark/",
+                "short": "Benchmarks vitesse & mémoire",
+                "title": "Benchmark vitesse et mémoire de Flipic Lens (reproductible sur votre Mac)",
+                "title_suffix": True,
+                "desc": (
+                    "Mesures réelles --bench de Flipic Lens 1.0.59 à 1.0.84 : latence d’ouverture, défilement "
+                    "rapide aux flèches, zoom 1:1, RAM, exFAT 50 000 photos et commande CLI."
+                ),
+                "summary": "Mesures reproductibles --bench : latence de défilement, mémoire, exFAT et commande exacte",
+                "published": "2026-11-22",
+                "updated": UPDATED,
+                "body": (
+                    "<p>Les promesses de rapidité sont faciles à écrire et difficiles à vérifier. Flipic Lens intègre "
+                    "une option <code>--bench</code> permettant de mesurer la latence d’ouverture, le défilement "
+                    "rapide aux touches fléchées, le temps de blocage du zoom 1:1 et l’empreinte mémoire directement "
+                    "sur votre propre Mac et votre propre dossier de photos.</p>\n"
+                    "<h2>Mesure de référence 1.0.59 (22 novembre 2026)</h2>\n"
+                    "<p><strong>Matériel :</strong> Apple M5 Pro · 64 Go RAM · macOS 26.3.1 · Flipic Lens 1.0.59 "
+                    "(binaire universel arm64 + x86_64)<br>\n"
+                    "<strong>Jeu de test :</strong> 50 JPEG distincts en 6000×4000 (24 MP) sur SSD interne</p>\n"
+                    "<table><thead><tr><th>Indicateur</th><th>Mesuré</th><th>Notes</th></tr></thead><tbody>\n"
+                    f"<tr><td>Taille de l’installeur (DMG)</td><td>Environ {SIZE}</td><td>Binaire universel (Apple Silicon + Intel) + 14 langues</td></tr>\n"
+                    "<tr><td>Ouverture première photo (<code>firstOpen</code>)</td><td>50 ms</td><td>De l’ouverture du dossier à la première image nette à l’écran</td></tr>\n"
+                    "<tr><td>Défilement rapide flèche maintenue (40 pas)</td><td>p50 = 1 ms · max = 2 ms</td><td>40/40 vues nettes, <code>blankSamples = 0</code></td></tr>\n"
+                    "<tr><td>Navigation pas à pas (<code>slowNav</code>)</td><td>p50 = 2 ms · max = 4 ms</td><td>Préchargement en arrière-plan mono-voie</td></tr>\n"
+                    "<tr><td>Blocage zoom 1:1 pleine définition</td><td>17 ms max sur le thread principal</td><td>Décodage hors thread principal vers IOSurface (tampon 6000 px)</td></tr>\n"
+                    "<tr><td>Empreinte mémoire physique</td><td>167 Mo à l’ouverture → 245–302 Mo en navigation → 579 Mo pic à 1:1</td><td>Les plafonds de cache s’adaptent à la RAM du Mac (plus bas sur 8 Go / 16 Go)</td></tr>\n"
+                    "</tbody></table>\n"
+                    "<h2>Mesures sur gros dossiers et disques externes exFAT (1.0.76–1.0.84, déc. 2026)</h2>\n"
+                    "<table><thead><tr><th>Scénario</th><th>Avant</th><th>1.0.84+</th><th>Ce qui a changé</th></tr></thead><tbody>\n"
+                    "<tr><td>48 000–50 000 photos sur volume exFAT (Visionneuse + Atelier)</td><td>~155 s (&gt;2 min)</td><td><strong>&lt;1 s (~0,34 s)</strong></td><td>Suppression des vérifications quadratiques de chemins par fichier sur exFAT / NTFS</td></tr>\n"
+                    "<tr><td>Double-clic sur une photo dans un dossier de 150 000 photos</td><td>~11 s (SSD interne)</td><td><strong>0,2–0,3 s première image</strong></td><td>La photo cliquée s’affiche aussitôt ; le reste du dossier se charge en arrière-plan</td></tr>\n"
+                    "<tr><td>Ouverture de 170 000 photos dans l’Atelier Pro</td><td>~10 s</td><td><strong>~2 s avant les premières photos</strong></td><td>Listage asynchrone + confirmation avant scan yeux fermés / flou / OCR</td></tr>\n"
+                    "<tr><td>HDD USB 4 To à plateaux (exFAT) à froid et réouverture</td><td>20 s à froid / 17 lectures RAW</td><td><strong>14 s à froid / 1 lecture</strong></td><td>Aperçus PNG, PSD et RAW mis en cache dans le cache SSD local LRU de 500 Mo</td></tr>\n"
+                    "<tr><td>Réouverture des compteurs d’étoiles de l’Atelier</td><td>Relecture complète du dossier</td><td><strong>Instantané</strong></td><td>Mémorise les étoiles lues ; relit les fichiers modifiés dans Lightroom ou Bridge</td></tr>\n"
+                    "</tbody></table>\n"
+                    "<h2>Limites mesurées en toute transparence</h2>\n"
+                    "<ul>"
+                    "<li>Ces chiffres servent de base de référence sur SSD interne avec des JPEG synthétiques de 24 MP. De gros fichiers RAW de 45 à 60 MP (ARW/RAF/CR3), des Mac Intel plus anciens et des disques mécaniques USB donneront des temps différents.</li>"
+                    "<li>Sur les Mac dotés de 8 Go ou 16 Go de RAM, les caches d’aperçus et d’images complètes se plafonnent automatiquement en proportion de la mémoire physique (<code>mem/48</code> pour les aperçus, <code>mem/24</code> pour le plein format) et libèrent les images éloignées dès que macOS signale une pression mémoire.</li>"
+                    '<li>Pour les disques externes USB et cartes SD, consultez <a href="/fr/guides/fast-photo-viewer-external-hard-drive-mac/">comment Flipic Lens accélère les disques externes grâce au cache SSD local de 500 Mo</a>.</li>'
+                    "</ul>\n"
+                    "<h2>Reproduire le test sur vos propres photos</h2>\n"
+                    "<p>Après avoir installé Flipic Lens, exécutez cette commande dans Terminal (en indiquant le chemin "
+                    "vers n’importe quel dossier contenant vos photos) :</p>\n"
+                    '<pre><code>"/Applications/Flipic Lens.app/Contents/MacOS/Flipic" --bench ~/Pictures/your-folder</code></pre>\n'
+                    "<p>La commande ouvre le dossier, enchaîne 40 pas rapides, une navigation lente et un zoom 1:1, "
+                    "affiche le résumé <code>BENCH</code> puis quitte sans modifier aucun fichier.</p>\n"
+                    '<p>Consultez les améliorations récentes dans les <a href="/fr/changelog/">Notes de version</a>, '
+                    'comparez les outils sur gros disques dans <a href="/fr/guides/cull-large-photo-folders-exfat-mac/">'
+                    '100 000+ photos et disques exFAT comparés</a>, ou parcourez le <a href="/fr/compare/">comparatif '
+                    "complet des visionneuses et logiciels de tri photo sur Mac</a>.</p>"
+                ),
+                "howto": [],
+                "faq": [
+                    (
+                        "Pourquoi ne pas publier de graphiques comparatifs face aux concurrents ?",
+                        "Les visionneuses diffèrent fortement par leurs bases de vignettes, l’état de leurs caches et le choix entre aperçu intégré et dématriçage RAW complet : les graphiques réalisés par un éditeur sont faciles à biaiser. Nous publions uniquement des mesures --bench reproductibles dans des conditions exactes afin que vous puissiez tester sur votre propre dossier.",
+                    ),
+                    (
+                        "Flipic Lens tourne-t-il bien sur un MacBook Air avec 8 Go de RAM ?",
+                        "Oui. Les caches d’aperçus et d’images complètes s’ajustent automatiquement à la mémoire du système (plafond d’environ 170 Mo pour les aperçus sur un Mac 8 Go), et les originaux pleine définition ne sont décodés qu’au zoom et conservés pour deux vues maximum.",
+                    ),
+                ],
+            },
+            # 6. open-source-image-viewers-mac
+            {
+                "path": "/fr/guides/open-source-image-viewers-mac/",
+                "short": "Visionneuses open source Mac",
+                "title": "Visionneuses d’images open source pour Mac (2026)",
+                "title_suffix": True,
+                "desc": (
+                    "Aperçu ne parcourt pas un dossier. Voici 7 visionneuses photo open source maintenues sur Mac "
+                    "(nov. 2026), leurs licences et pour quel usage les choisir."
+                ),
+                "summary": "Sept options maintenues, les points forts de chacune, et deux projets à éviter",
+                "published": "2026-11-01",
+                "updated": UPDATED,
+                "body": (
+                    "<p>Aperçu ne navigue qu’entre les fichiers ouverts ensemble : après un double-clic sur une photo, "
+                    "impossible de faire défiler le reste du dossier. Les visionneuses ci-dessous corrigent ce point et "
+                    "sont toutes open source. Chaque entrée a été vérifiée en novembre 2026 sur le site officiel, les "
+                    "versions GitHub et la licence du projet ; vérifiez toujours les pages des projets pour les "
+                    "versions les plus récentes.</p>\n"
+                    "<h2>La sélection</h2>\n"
+                    "<table><thead><tr><th>Visionneuse</th><th>Licence</th><th>Idéale pour</th></tr></thead><tbody>\n"
+                    "<tr><td>Flipic Lens</td><td>MIT</td><td>Utilisateurs Mac cherchant les réflexes des visionneuses Windows : flèches dans tout le dossier, 0 pour zoomer à 100 % sous le curseur, notes, marques et dérushage</td></tr>\n"
+                    "<tr><td>PicView</td><td>GPL-3.0</td><td>Utilisateurs à la fois sur Mac et Windows ; longue liste de formats incluant les RAW ; <code>brew install picview</code></td></tr>\n"
+                    '<tr><td><a href="/fr/guides/flowvision-alternative/">FlowVision</a></td><td>GPL-3.0</td><td>Parcourir un dossier en grille cascade avec vidéos intégrées ; application Swift native</td></tr>\n'
+                    "<tr><td>qView</td><td>GPL-3.0</td><td>L’option la plus minimaliste : juste l’image et une barre de titre, navigation aux flèches</td></tr>\n"
+                    "<tr><td>nomacs</td><td>GPL-3.0</td><td>Personnes qui l’utilisent déjà sous Windows ou Linux ; riche en fonctions, RAW via LibRaw</td></tr>\n"
+                    "<tr><td>Oculante</td><td>MIT (parties GPL)</td><td>Vitesse et petites retouches rapides ; écrit en Rust</td></tr>\n"
+                    "<tr><td>ImageGlass</td><td>GPL-3.0</td><td>Habitués de Windows de longue date ; la version Mac sort tout juste de bêta, requiert macOS 14 et Apple Silicon, et les fonctions Pro sont payantes</td></tr>\n"
+                    "</tbody></table>\n"
+                    "<h2>Deux projets à éviter</h2>\n"
+                    "<p>Phew n’ouvre que les fichiers FLIF et son auteur indique qu’il n’est plus maintenu. Quant au "
+                    "fork maintenu de Sequential, il n’a publié aucune nouvelle version depuis septembre 2024.</p>\n"
+                    "<h2>Si l’open source n’est pas indispensable</h2>\n"
+                    "<p>XnView MP est gratuit pour un usage privé et éducatif, gère plus de 500 formats et offre de "
+                    "solides outils par lot et métadonnées. FastRawViewer (23,99 $ pour deux ordinateurs) décode "
+                    "directement les données RAW avec histogrammes capteur et focus peaking, ce qui en fait le "
+                    "spécialiste du tri RAW. Lyn (29,99 $) est un explorateur payant soigné prenant en charge le HDR "
+                    "et les RAW.</p>\n"
+                    "<h2>Comment choisir</h2>\n"
+                    "<ul>"
+                    '<li>Vous voulez simplement double-cliquer sur une photo et défiler aux flèches dans le dossier : <a href="/fr/">Flipic Lens</a>, qView ou PicView. Flipic Lens est celle dont les sensations se rapprochent le plus d’IrfanView ou Honeyview.</li>'
+                    "<li>Vous dérushez surtout du RAW et avez besoin d’histogrammes RAW capteur : FastRawViewer.</li>"
+                    "<li>Vous cherchez un gros outil tout-en-un qui organise et convertit aussi : XnView MP.</li>"
+                    '<li>Vous préférez parcourir en grille visuelle : <a href="/fr/guides/flowvision-alternative/">FlowVision</a>.</li>'
+                    "</ul>\n"
+                    "<p>Transparence : Flipic Lens est développé par l’équipe derrière ce site. La visualisation, les "
+                    "notes, les marques, le filtrage et l’export sont gratuits et sous licence MIT ; une option Pro "
+                    "payante ajoute des outils avancés dont la plupart des utilisateurs n’auront pas besoin.</p>\n"
+                    f'<figure><img class="shot" src="{SHOTS}filmstrip.webp" alt="Bande de vignettes et navigation aux flèches de Flipic Lens" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Flipic Lens : double-cliquez sur une photo, puis parcourez tout le dossier aux flèches.</figcaption></figure>\n'
+                    '<p>Vous hésitez entre Photo Mechanic et une visionneuse plus légère ? Voir <a href="/fr/guides/photo-mechanic-alternative-mac/">'
+                    'Alternative à Photo Mechanic sur Mac</a> ; pour les fichiers RAW, consultez <a href="/fr/guides/view-raw-files-mac/">'
+                    'comment visualiser rapidement des fichiers RAW sur Mac</a>. Le panorama complet figure dans le '
+                    '<a href="/fr/compare/">comparatif des visionneuses et logiciels de tri photo sur Mac</a>.</p>'
+                ),
+                "howto": [],
+                "faq": [
+                    (
+                        "Quelle est la visionneuse photo open source la plus proche d’IrfanView sur Mac ?",
+                        "Flipic Lens (licence MIT) reprend le comportement attendu par les transfuges de Windows : un double-clic ouvre le dossier entier, ← → font défiler les images, la molette zoome et 0 affiche la netteté à 100 % sous le curseur.",
+                    ),
+                    (
+                        "Ces visionneuses open source ouvrent-elles les fichiers RAW d’appareils photo ?",
+                        "Oui pour la plupart : Flipic Lens, PicView, FlowVision et nomacs (via LibRaw) lisent les formats RAW courants. Flipic Lens ajoute le zoom 100 % instantané sur 0 et l’écriture de notes XMP en fichiers annexes .xmp sans toucher au RAW.",
+                    ),
+                    (
+                        "Quelle visionneuse open source choisir pour un Mac sous macOS 11 ou 12 ?",
+                        "FlowVision (GPL-3.0) prend en charge macOS 11.0 et ultérieur. Flipic Lens nécessite macOS 13 ou plus récent (Apple Silicon et Intel), tandis qu’ImageGlass sur Mac exige macOS 14 et une puce Apple Silicon.",
+                    ),
+                ],
+            },
+            # 7. xnview-mp-alternative-mac
+            {
+                "path": "/fr/guides/xnview-mp-alternative-mac/",
+                "short": "XnView MP vs Flipic Lens",
+                "title": "XnView MP vs Flipic Lens : quelle visionneuse choisir sur Mac ?",
+                "title_suffix": True,
+                "desc": (
+                    "XnView MP brille par ses 500+ formats, ses outils par lot et son catalogue optionnel multiplateforme. "
+                    "Flipic Lens mise sur le dérushage Mac léger en XMP."
+                ),
+                "summary": "XnView MP pour la richesse de formats et les lots, Flipic Lens pour un dérushage rapide",
+                "published": "2026-11-08",
+                "updated": UPDATED,
+                "body": (
+                    "<p>Choisissez XnView MP si vous avez besoin d’une visionneuse et d’un gestionnaire multiplateforme "
+                    "avec une liste de formats gigantesque, la conversion par lot, le renommage avancé et un catalogue "
+                    'optionnel. Choisissez <a href="/fr/">Flipic Lens</a> si vous voulez surtout ouvrir un dossier, '
+                    "défiler aux touches fléchées, contrôler la netteté et noter une séance sans catalogue. Vous pouvez "
+                    "garder XnView MP pour la conversion et l’organisation, et utiliser Flipic Lens pour le premier "
+                    "tri.</p>\n"
+                    "<table><thead><tr><th></th><th>XnView MP</th><th>Flipic Lens</th></tr></thead><tbody>"
+                    "<tr><td>Modèle tarifaire</td><td>Gratuit pour un usage privé, éducatif, public et associatif ; licence payante pour un usage commercial</td><td>Gratuit ; Pro en option (achat unique)</td></tr>"
+                    "<tr><td>Import / bibliothèque</td><td>Explorateur de dossiers ; catalogue optionnel</td><td>Sans importation, sans catalogue ; lit le dossier</td></tr>"
+                    "<tr><td>RAW</td><td>Affiche les RAW d’appareils ; pas de module de développement RAW</td><td>Ouvre les RAW d’appareils ; 0 zoome à 100 % sous le curseur</td></tr>"
+                    "<tr><td>Notes par étoiles</td><td>Sidecars XMP, notes échangées avec Lightroom et Bridge</td><td>1 à 5 étoiles en XMP standard ; sidecar .xmp du même nom pour les RAW</td></tr>"
+                    "<tr><td>Comparaison côte à côte</td><td>Comparer des images jusqu’à 4 photos</td><td>C pour deux, ⇧C pour quatre, zoom synchronisé</td></tr>"
+                    "<tr><td>Yeux fermés / flous / rafales</td><td>Non listé sur son site officiel</td><td>Oui : le Mode tri regroupe rafales, doublons, yeux fermés et flous sur votre Mac</td></tr>"
+                    "<tr><td>Plateforme</td><td>macOS, Windows et Linux</td><td>macOS 13 ou ultérieur</td></tr>"
+                    "<tr><td>Open source</td><td>Non</td><td>Oui, licence MIT</td></tr>"
+                    "</tbody></table>\n"
+                    "<h2>Où XnView MP est plus fort</h2>\n"
+                    "<ul>"
+                    "<li><strong>Largeur des formats pris en charge.</strong> Il ouvre une très longue liste de formats d’image et de RAW d’appareils, ainsi que les PDF, DICOM et bien d’autres.</li>"
+                    "<li><strong>Outils par lot.</strong> Conversion par lot, renommage par lot et module de traitement par lot partagé avec XnConvert.</li>"
+                    "<li><strong>Multiplateforme et catalogue.</strong> Fonctionne sous macOS, Windows et Linux, avec un catalogue SQLite facultatif pour rechercher par notes, libellés, mots-clés et métadonnées.</li>"
+                    "</ul>\n"
+                    "<p><strong>Comparaison d’images.</strong> Permet de comparer jusqu’à quatre photos dans une même "
+                    "vue.</p>\n"
+                    "<h2>Où Flipic Lens excelle</h2>\n"
+                    "<ul>"
+                    "<li><strong>Aucun catalogue à entretenir.</strong> Ouvrez le dossier et commencez à défiler : pas d’importation, pas de base de données.</li>"
+                    "<li><strong>Netteté et comparaison.</strong> 0 zoome à 100 % sous le curseur ; C et ⇧C comparent deux ou quatre photos en zoom et déplacement synchronisés.</li>"
+                    "<li><strong>Notes en XMP standard.</strong> 1 à 5 étoiles avec fichier annexe .xmp de même nom pour les RAW propriétaires ; les marques P utilisent les tags Finder.</li>"
+                    "</ul>\n"
+                    "<p><strong>Mode tri.</strong> Regroupement local gratuit des rafales similaires, doublons, yeux "
+                    "fermés et flous, où vous gardez la main sur ce qui est supprimé.<br>"
+                    f"<strong>Léger, gratuit et local.</strong> Environ {SIZE}, licence MIT sur Mac. Pro est un achat "
+                    "unique avec 7 jours d’essai qui ajoute la grille de l’Atelier.</p>\n"
+                    "<h2>Les utiliser ensemble</h2>\n"
+                    "<p>Utilisez XnView MP pour la conversion de formats, le renommage par lot, la recherche en "
+                    "catalogue et les flux multiplateformes. Utilisez Flipic Lens lorsque vous voulez vous poser sur un "
+                    "dossier et trier vite. Les deux écrivant des notes en XMP, confiez de préférence la passe de "
+                    "notation à une seule des deux apps pour garder des fichiers annexes propres.</p>\n"
+                    '<p>Consultez le comparatif complet : <a href="/fr/compare/">visionneuses et logiciels de tri '
+                    "photo sur Mac</a>.</p>"
+                ),
+                "howto": [],
+                "faq": [
+                    (
+                        "XnView MP est-il gratuit ?",
+                        "Il est gratuit pour un usage privé, éducatif, public et associatif. Une utilisation commerciale en entreprise nécessite une licence payante.",
+                    ),
+                    (
+                        "XnView MP ouvre-t-il plus de formats que Flipic Lens ?",
+                        "Oui. XnView MP propose une liste de formats très étendue, incluant PDF, DICOM et de nombreux formats RAW d’appareils photo.",
+                    ),
+                    (
+                        "Faut-il utiliser le catalogue de XnView MP ?",
+                        "Non. Vous pouvez parcourir vos dossiers sans lui ; le catalogue est optionnel et ajoute la recherche sur une vaste collection.",
+                    ),
+                    (
+                        "Peut-on utiliser XnView MP et Flipic Lens ensemble ?",
+                        "Oui. XnView MP pour la conversion et l’organisation, et Flipic Lens pour un dérushage rapide directement dans le dossier.",
+                    ),
+                ],
+            },
+            # 8. apolloone-alternative
+            {
+                "path": "/fr/guides/apolloone-alternative/",
+                "short": "ApolloOne vs Flipic Lens",
+                "title": "ApolloOne vs Flipic Lens : deux visionneuses photo Mac face à face",
+                "title_suffix": True,
+                "desc": (
+                    "ApolloOne mise sur l’édition IPTC, les piles, la vue scindée, le HDR et les retouches rapides "
+                    "sans import. Flipic Lens est un outil de tri Mac open source."
+                ),
+                "summary": "ApolloOne pour l’édition IPTC et le HDR, Flipic Lens pour le premier tri gratuit",
+                "published": "2026-11-08",
+                "updated": UPDATED,
+                "body": (
+                    "<p>Choisissez ApolloOne si vous voulez une visionneuse native Mac offrant une édition complète des "
+                    "métadonnées, les mots-clés IPTC, la comparaison en vue scindée, les piles, le HDR et des retouches "
+                    'rapides, le tout sans importation. Choisissez <a href="/fr/">Flipic Lens</a> si vous préférez une '
+                    "application plus légère, gratuite et open source centrée sur le défilement aux flèches, le "
+                    "contrôle de netteté, les notes et le Mode tri. Vous pouvez utiliser ApolloOne pour les métadonnées "
+                    "et les retouches, et Flipic Lens pour le premier dérushage.</p>\n"
+                    "<table><thead><tr><th></th><th>ApolloOne</th><th>Flipic Lens</th></tr></thead><tbody>"
+                    "<tr><td>Modèle tarifaire</td><td>Édition gratuite ; Max Edition payante (abonnement ou licence perpétuelle)</td><td>Gratuit ; Pro en option (achat unique)</td></tr>"
+                    "<tr><td>Import / bibliothèque</td><td>Sans importation ; lit les dossiers</td><td>Sans importation, sans catalogue ; lit le dossier</td></tr>"
+                    "<tr><td>RAW</td><td>Moteur RawBridge ; RAW, HEIF, TIFF et autres</td><td>Ouvre les RAW d’appareils ; 0 zoome à 100 % sous le curseur</td></tr>"
+                    "<tr><td>Notes par étoiles</td><td>Étoiles, libellés couleur et tags Finder écrits en XMP</td><td>1 à 5 étoiles en XMP standard ; sidecar .xmp du même nom pour les RAW</td></tr>"
+                    "<tr><td>Comparaison côte à côte</td><td>Comparaison en vue scindée</td><td>C pour deux, ⇧C pour quatre, zoom synchronisé</td></tr>"
+                    "<tr><td>Yeux fermés / flous / rafales</td><td>Auto-Stack et Focus Score ; détection des yeux fermés non listée sur son site</td><td>Oui : le Mode tri regroupe rafales, doublons, yeux fermés et flous sur votre Mac</td></tr>"
+                    "<tr><td>Plateforme</td><td>macOS</td><td>macOS 13 ou ultérieur</td></tr>"
+                    "<tr><td>Open source</td><td>Non</td><td>Oui, licence MIT</td></tr>"
+                    "</tbody></table>\n"
+                    "<h2>Où ApolloOne est plus fort</h2>\n"
+                    "<ul>"
+                    "<li><strong>Métadonnées et mots-clés.</strong> Édition complète EXIF et IPTC, mots-clés hiérarchiques et remplacements de codes écrits en XMP.</li>"
+                    "<li><strong>Outils de visualisation étendus.</strong> Onglets et fenêtres, comparaison en vue scindée, affichage et export HDR, lecture vidéo et Quick Edit non destructif.</li>"
+                    "<li><strong>Organisation des rafales.</strong> Les piles (Stacks et Auto-Stack) regroupent une rafale sous une seule vignette, tandis que Focus Score aide à comparer la netteté.</li>"
+                    "</ul>\n"
+                    "<p><strong>Traitements par lot.</strong> Le renommage et la conversion par lot sont intégrés.</p>\n"
+                    "<h2>Où Flipic Lens excelle</h2>\n"
+                    "<ul>"
+                    f"<li><strong>Simple et open source.</strong> Environ {SIZE}, licence MIT sur Mac, sans importation ni catalogue.</li>"
+                    "<li><strong>Tri immédiat sans configuration.</strong> Double-cliquez sur une photo, défilez aux flèches, appuyez sur 0 pour la netteté, C ou ⇧C pour comparer, 1 à 5 pour noter et P pour marquer.</li>"
+                    "<li><strong>Notes et marques aux emplacements standard.</strong> Étoiles en XMP standard avec fichier annexe .xmp du même nom pour les RAW propriétaires ; marques P en tags Finder.</li>"
+                    "</ul>\n"
+                    "<p><strong>Mode tri.</strong> Regroupement local gratuit des rafales, doublons, yeux fermés et "
+                    "flous, en vous laissant décider de ce qui part à la Corbeille.<br>"
+                    "<strong>Pro uniquement si besoin.</strong> L’Atelier ajoute une grille de projets, le zoom sur les "
+                    "yeux, la recherche par contenu et texte, etc., en achat unique avec 7 jours d’essai.</p>\n"
+                    "<h2>Les utiliser ensemble</h2>\n"
+                    "<p>Utilisez ApolloOne quand vous devez éditer l’IPTC, gérer des mots-clés, travailler en HDR ou "
+                    "faire une retouche rapide non destructive. Utilisez Flipic Lens pour ouvrir un dossier et réaliser "
+                    "une première sélection rapide. Flipic Lens affiche la légende IPTC enregistrée dans le fichier et "
+                    "permet de recadrer et redresser, mais il n’édite pas les métadonnées ni la colorimétrie. Les deux "
+                    "écrivant les notes en XMP, choisissez une seule app pour la passe de notation si vous souhaitez "
+                    "garder vos sidecars bien ordonnés.</p>\n"
+                    '<p>Consultez le comparatif complet : <a href="/fr/compare/">visionneuses et logiciels de tri '
+                    "photo sur Mac</a>.</p>"
+                ),
+                "howto": [],
+                "faq": [
+                    (
+                        "ApolloOne est-il gratuit ?",
+                        "Il existe une édition gratuite. La Max Edition est une mise à niveau payante avec essai de 14 jours, proposée en abonnement ou en licence perpétuelle.",
+                    ),
+                    (
+                        "ApolloOne importe-t-il les photos ?",
+                        "Non. Sa propre présentation précise qu’il fonctionne sans importer un seul fichier.",
+                    ),
+                    (
+                        "Quelle application détecte les yeux fermés ?",
+                        "Le Mode tri de Flipic Lens regroupe les yeux fermés, les clichés flous, les rafales et les doublons localement sur votre Mac. ApolloOne documente les piles et Focus Score, pas la détection des yeux fermés.",
+                    ),
+                    (
+                        "Peut-on utiliser les deux ?",
+                        "Oui. ApolloOne pour les métadonnées, le HDR et les retouches rapides ; Flipic Lens pour un premier dérushage rapide et sans catalogue.",
+                    ),
+                ],
+            },
+            # 9. flowvision-alternative
+            {
+                "path": "/fr/guides/flowvision-alternative/",
+                "short": "FlowVision macOS vs Flipic Lens",
+                "title": "FlowVision sur macOS vs Flipic Lens : laquelle choisir ? (2026)",
+                "title_suffix": True,
+                "desc": (
+                    "FlowVision macOS vs Flipic Lens : grille cascade ou tri RAW aux flèches, vitesse disque "
+                    "externe, vidéo et compatibilité macOS. Laquelle vous convient ?"
+                ),
+                "summary": "Deux visionneuses macOS natives, gratuites et open source comparées point par point",
+                "published": "2026-11-07",
+                "updated": UPDATED,
+                "body": (
+                    "<p><strong>FlowVision</strong> et <strong>Flipic Lens</strong> comptent parmi les visionneuses "
+                    "photo natives Swift les plus appréciées sur macOS — toutes deux gratuites et open source, mais "
+                    "pensées autour de deux façons différentes d’aborder un dossier. FlowVision ouvre un dossier en "
+                    "grille cascade avec les vidéos au milieu des photos. Flipic Lens affiche une photo à la fois afin "
+                    "de double-cliquer sur n’importe quel cliché, défiler avec <kbd>←</kbd> <kbd>→</kbd>, contrôler la "
+                    "netteté à 100 % et noter vos favoris en étoiles XMP standard. Aucune ne copie l’autre : le bon "
+                    "choix dépend de votre préférence entre l’exploration en grille et le dérushage image par image.</p>\n"
+                    "<h2>FlowVision sur macOS vs Flipic Lens en un coup d’œil</h2>\n"
+                    "<table><thead><tr><th>Critère</th><th>FlowVision (macOS)</th><th>Flipic Lens (macOS)</th></tr></thead><tbody>\n"
+                    "<tr><td>Tarif</td><td>Gratuit</td><td>Cœur gratuit ; Pro en option (achat unique)</td></tr>\n"
+                    "<tr><td>Licence</td><td>GPL-3.0</td><td>MIT</td></tr>\n"
+                    "<tr><td>macOS minimum</td><td>macOS 11.0+</td><td>macOS 13.0+ (Apple Silicon &amp; Intel)</td></tr>\n"
+                    "<tr><td>Vue principale</td><td>Navigateur en cascade et grille</td><td>Vue photo unique + bande de vignettes (grille dans l’Atelier Pro)</td></tr>\n"
+                    "<tr><td>RAW d’appareil</td><td>Oui</td><td>Oui (20+ formats RAW + rotation 90° sans perte des paires JPG/RAW)</td></tr>\n"
+                    "<tr><td>Lecture vidéo</td><td>Intégrée à la même vue en grille</td><td>Lit MP4/MOV/M4V directement dans la séquence du dossier</td></tr>\n"
+                    "<tr><td>Tri &amp; notes XMP</td><td>Gestion de fichiers, tags et notes</td><td>Étoiles XMP 1–5 et libellés couleur 6–9 (lus par Lightroom / Capture One), Mode tri</td></tr>\n"
+                    "<tr><td>Contrôle netteté &amp; exposition</td><td>Affichage et zoom de base</td><td>Gratuits : <kbd>0</kbd> maintien 100 %, <kbd>H</kbd> histogramme, <kbd>J</kbd> écrêtage, <kbd>K</kbd> focus peaking, <kbd>A</kbd> collimateur AF</td></tr>\n"
+                    "<tr><td>Cache disque externe / carte SD</td><td>Lectures dossier standard</td><td>Cache d’aperçus intégré de 500 Mo sur SSD local + lectures HDD séquentielles</td></tr>\n"
+                    "<tr><td>Idéal pour</td><td>Explorer des banques de références et dossiers mixtes photo/vidéo</td><td>Dérusher rapidement aux flèches après une séance, sans importation</td></tr>\n"
+                    "</tbody></table>\n"
+                    "<h2>FlowVision sur macOS : points forts et limites</h2>\n"
+                    "<p>FlowVision brille lorsque vous pensez visuellement à l’échelle d’un dossier complet. Sa mise en "
+                    "page en cascade affiche des images aux ratios variés côte à côte sans recadrage forcé, ce qui en "
+                    "fait un excellent navigateur macOS pour un dossier Téléchargements, des références graphiques ou "
+                    "des archives mêlant photos et vidéos. Vous pouvez déplacer, copier, renommer, taguer et sauter "
+                    "d’un dossier à l’autre directement en naviguant. L’application est écrite en Swift natif, sous "
+                    "licence GPL-3.0, et fonctionne dès macOS 11.0.</p>\n"
+                    "<p>Là où FlowVision se révèle moins adapté, c’est sur le dérushage photo image par image : si "
+                    "votre objectif après une séance est de double-cliquer sur un RAW, de passer en revue 500 clichés "
+                    "aux touches fléchées, de vérifier la mise au point sur l’œil, de contrôler histogrammes et "
+                    "collimateurs AF puis d’envoyer vos étoiles XMP dans Lightroom ou Capture One, une visionneuse "
+                    "dédiée au tri élimine beaucoup de frictions.</p>\n"
+                    "<h2>Flipic Lens sur macOS : points forts et limites</h2>\n"
+                    '<p><a href="/fr/">Flipic Lens</a> part du flux inverse : une photo remplit la fenêtre, avec une '
+                    "bande de vignettes fluide en bas. Double-cliquez sur n’importe quelle photo dans le Finder et "
+                    "appuyez sur <kbd>←</kbd> <kbd>→</kbd> pour parcourir tout le dossier. Maintenez <kbd>0</kbd> pour "
+                    "vérifier la netteté à 100 % sous le curseur, appuyez sur <kbd>H</kbd>/<kbd>J</kbd>/<kbd>K</kbd>/"
+                    "<kbd>A</kbd> pour l’histogramme RVB en direct, l’écrêtage des hautes lumières, le focus peaking et "
+                    "le collimateur AF du boîtier, puis sur <kbd>1</kbd>–<kbd>5</kbd> pour écrire des étoiles XMP "
+                    "standard (fichiers annexes <code>.xmp</code> non destructifs pour les RAW). Le Mode tri regroupe "
+                    "rafales, doublons, yeux fermés et flous localement sur votre Mac, et un cache SSD interne de "
+                    "500 Mo accélère les disques durs externes et cartes SD exFAT. Flipic Lens est sous licence MIT "
+                    f"(environ {SIZE} à télécharger, macOS 13+).</p>\n"
+                    "<p>Là où Flipic Lens en fait moins dans son édition gratuite : si vous cherchez avant tout une "
+                    "grille en cascade pour explorer des dossiers de références ou gérer l’arborescence de vos "
+                    "dossiers, FlowVision offre cette grille gratuitement dès l’ouverture (Flipic Lens réserve sa grille "
+                    "de projets multi-dossiers à l’Atelier Pro en option).</p>\n"
+                    "<h2>FlowVision vs Flipic Lens : laquelle est la meilleure ?</h2>\n"
+                    "<ul>"
+                    "<li><strong>Choisissez FlowVision sur macOS</strong> si vous voulez une vue cascade ou grille gratuite pour balayer d’un coup des dossiers entiers d’images et de vidéos, ou si vous utilisez macOS 11 ou 12.</li>"
+                    "<li><strong>Choisissez Flipic Lens sur macOS</strong> si vous voulez un défilement aux flèches façon Windows dès un double-clic, un tri RAW rapide sur disque externe, des notes XMP pour Lightroom/Capture One et les aides gratuites focus peaking / histogramme / collimateur AF.</li>"
+                    "<li><strong>Gardez les deux :</strong> ce sont deux apps macOS natives, gratuites, légères, open source et sans enfermement dans un catalogue ; de nombreux utilisateurs Mac gardent FlowVision pour les grilles visuelles et Flipic Lens comme visionneuse par défaut au double-clic.</li>"
+                    "</ul>\n"
+                    "<h2>Liens et informations FlowVision</h2>\n"
+                    '<p>FlowVision est maintenu sur <a href="https://github.com/netdcy/FlowVision">github.com/netdcy/FlowVision</a> '
+                    'et <a href="https://flowvision.app/">flowvision.app</a> (GPL-3.0, macOS 11.0+, RAW d’appareil et '
+                    'vidéo). Pour une vue d’ensemble sur macOS, consultez <a href="/fr/compare/">le comparatif des '
+                    'visionneuses et logiciels de tri photo Mac</a> ou <a href="/fr/guides/open-source-image-viewers-mac/">'
+                    "les visionneuses d’images open source pour Mac</a>.</p>"
+                ),
+                "howto": [],
+                "faq": [
+                    (
+                        "FlowVision vs Flipic Lens : laquelle est meilleure sur macOS ?",
+                        "FlowVision est préférable si vous parcourez surtout vos dossiers en vue cascade ou grille avec des vidéos (ou si vous êtes sous macOS 11/12). Flipic Lens est meilleure si vous double-cliquez sur une photo pour défiler aux flèches, contrôler netteté à 100 % / histogrammes / collimateurs AF, dérusher des RAW sur disque externe et synchroniser vos étoiles XMP avec Lightroom ou Capture One.",
+                    ),
+                    (
+                        "FlowVision est-il gratuit et open source sur macOS ?",
+                        "Oui. FlowVision est gratuit et open source sous licence GPL-3.0, et le cœur de Flipic Lens (visionneuse et outils de tri) est gratuit et open source sous licence MIT.",
+                    ),
+                    (
+                        "FlowVision prend-il en charge les RAW d’appareil et les vidéos sur macOS ?",
+                        "Oui. FlowVision prend en charge les formats RAW et lit les vidéos directement dans son navigateur de dossiers macOS. Flipic Lens ouvre aussi plus de 20 formats RAW et lit les vidéos MP4/MOV dans la séquence, en ajoutant la rotation 90° sans perte des paires JPG+RAW et un cache SSD pour disques externes.",
+                    ),
+                    (
+                        "Existe-t-il une alternative à FlowVision sur macOS pour trier aux flèches ?",
+                        "Flipic Lens est l’alternative open source macOS la plus proche si vous préférez le dérushage photo unique aux flèches plutôt qu’une grille en cascade : double-clic sur une photo, ← → pour défiler, maintenir 0 pour le 100 % et noter de 1 à 5 en XMP standard.",
+                    ),
+                    (
+                        "Puis-je utiliser FlowVision et Flipic Lens sur les mêmes dossiers photo ?",
+                        "Oui. Aucune des deux applications n’importe vos photos dans une base propriétaire : les deux lisent directement vos dossiers du Finder.",
+                    ),
+                ],
+            },
+            # 10. read-iptc-caption-mac
+            {
+                "path": "/fr/guides/read-iptc-caption-mac/",
+                "short": "Lire une légende IPTC sur Mac",
+                "title": "Comment lire une légende IPTC sur Mac",
+                "title_suffix": True,
+                "desc": (
+                    "La légende d’une photo réside dans le champ IPTC Description. Comment la voir dans "
+                    "l’Inspecteur d’Aperçu, la lire dans Flipic Lens et la traduire localement."
+                ),
+                "summary": "Où la légende est enregistrée dans le fichier, comment la lire et la traduire localement",
+                "published": "2026-11-14",
+                "updated": UPDATED,
+                "body": (
+                    "<p>La légende rédigée pour une photo est enregistrée à l’intérieur du fichier image, dans un champ "
+                    "de métadonnées que la norme IPTC Photo Metadata Standard appelle Description. Sur Mac, vous pouvez "
+                    "la chercher dans l’Inspecteur d’Aperçu, ou ouvrir la photo dans Flipic Lens et appuyer sur "
+                    "<kbd>I</kbd> pour afficher immédiatement la légende en haut du panneau Infos photo.</p>\n"
+                    "<h2>Où la légende est-elle enregistrée ?</h2>\n"
+                    "<p>La spécification IPTC définit Description comme une « description textuelle, incluant les "
+                    "légendes, de l’image » et l’intitule Caption/Description. En XMP, elle est stockée dans "
+                    "<code>dc:description</code> ; dans l’ancien format IIM, il s’agit de "
+                    '<code>2:120 Caption/Abstract</code> (<a href="https://iptc.org/std/photometadata/specification/IPTC-PhotoMetadata-2025.1.html#description">'
+                    "IPTC Photo Metadata Standard 2025.1, Description</a>).</p>\n"
+                    "<p>Headline (Titre de dépêche) est un champ distinct juste à côté, défini comme un « bref résumé "
+                    "de la légende », et la norme précise bien que Headline ne correspond pas au champ Title "
+                    '(<a href="https://iptc.org/std/photometadata/specification/IPTC-PhotoMetadata-2025.1.html#headline">'
+                    "Headline</a>). Tous deux appartiennent à IPTC Core, l’un des deux schémas de la norme avec "
+                    'IPTC Extension (<a href="https://iptc.org/standards/photo-metadata/iptc-standard/">IPTC Photo '
+                    "Metadata Standard</a>).</p>\n"
+                    "<h2>La chercher dans Aperçu</h2>\n"
+                    "<p>Le guide Apple d’Aperçu décrit l’Inspecteur comme l’endroit permettant d’afficher les "
+                    "informations sur une image « telles que la taille du fichier, le nom de l’auteur et la résolution "
+                    "de l’image ». Ouvrez la photo dans Aperçu et cliquez sur le bouton Infos dans la barre d’outils. "
+                    "Parmi les onglets de l’Inspecteur, Plus d’infos sert à « consulter des informations sur une image "
+                    "selon différents formats ainsi que le lieu de prise de vue », et l’inspecteur Mots-clés affiche "
+                    'les mots-clés associés (<a href="https://support.apple.com/guide/preview/view-information-about-pdfs-and-images-prvw9c94f0a4/mac">'
+                    "Afficher les informations sur des PDF et des images dans Aperçu</a>).</p>\n"
+                    "<p>La page Apple ne listant pas chaque champ individuel, parcourez l’onglet Plus d’infos pour "
+                    "repérer la description présente dans votre fichier.</p>\n"
+                    "<h2>La lire dans Flipic Lens</h2>\n"
+                    "<ol>"
+                    "<li>Ouvrez la photo dans Flipic Lens. Les touches fléchées parcourent le reste du dossier.</li>"
+                    "<li>Appuyez sur <kbd>I</kbd> pour ouvrir le panneau Infos photo. Le titre court (IPTC Headline) et la légende (IPTC Description) enregistrés dans le fichier apparaissent tout en haut, suivis du créateur, du crédit, du copyright, du lieu et des mots-clés.</li>"
+                    "<li>Appuyez sur <kbd>⇧I</kbd>, ou cliquez sur le sélecteur en haut à droite du panneau, pour passer d’Essentiel à Tout.</li>"
+                    "</ol>\n"
+                    "<p>La vue Tout se répartit en six groupes : Description, Crédit et droits, Prise de vue, Image, "
+                    "Lieu et Fichier. Elle inclut le modèle colorimétrique, l’orientation, la résolution et la référence "
+                    "de transmission d’une agence de presse. Le texte du panneau peut être sélectionné et copié, et tout "
+                    "lien présent dans une légende est cliquable. L’ensemble est inclus dans la version gratuite.</p>\n"
+                    "<h2>Traduire une légende hors ligne</h2>\n"
+                    "<p>Lorsque la légende est rédigée dans une autre langue que celle de l’interface, un bouton "
+                    "Traduire apparaît dessous. La traduction s’affiche sous le texte d’origine, qui reste visible.</p>\n"
+                    "<p>Flipic Lens utilise la traduction intégrée à macOS : elle s’exécute localement sur votre Mac "
+                    "sans envoyer le texte à aucun serveur. Lors de la première traduction depuis une langue donnée, "
+                    "macOS propose de télécharger le pack de langue correspondant. La traduction des légendes nécessite "
+                    "macOS 15 ou ultérieur.</p>\n"
+                    "<p>Pour traduire automatiquement chaque légende sans cliquer, activez Réglages › Affichage › "
+                    "Traduire automatiquement les légendes photo (désactivé par défaut).</p>\n"
+                    "<h2>Lecture seule, pas d’édition IPTC</h2>\n"
+                    '<p><a href="/fr/">Flipic Lens</a> lit les données IPTC mais ne les modifie pas, pas plus que les '
+                    "autres métadonnées. Pour rédiger une légende, changer une mention de copyright ou ajouter des "
+                    "mots-clés, utilisez un outil capable d’écrire l’IPTC : un éditeur de métadonnées, un explorateur "
+                    "de ressources complet ou un logiciel d’ingestion presse. Le "
+                    '<a href="/fr/compare/">comparatif des visionneuses et logiciels de tri photo sur Mac</a> indique '
+                    "quelles applications couvrent ce besoin.</p>"
+                ),
+                "howto": [
+                    "Ouvrez la photo dans Flipic Lens",
+                    "Appuyez sur I pour ouvrir le panneau Infos photo : le titre court et la légende du fichier figurent tout en haut",
+                    "Appuyez sur ⇧I pour basculer le panneau entre Essentiel et Tout",
+                    "Si la légende est dans une autre langue, cliquez sur Traduire dessous (macOS 15 ou ultérieur)",
+                ],
+                "faq": [
+                    (
+                        "Où la légende d’une photo est-elle enregistrée ?",
+                        "Dans les métadonnées du fichier, au champ IPTC Description (intitulé Caption/Description). Elle est stockée sous dc:description en XMP et sous 2:120 Caption/Abstract dans l’ancien format IIM.",
+                    ),
+                    (
+                        "Comment afficher la métadonnée de description d’une photo sur Mac ?",
+                        "Dans Aperçu, ouvrez la photo, cliquez sur le bouton Infos de la barre d’outils pour ouvrir l’Inspecteur puis explorez Plus d’infos. Dans Flipic Lens, appuyez simplement sur I : la légende apparaît tout en haut du panneau Infos photo.",
+                    ),
+                    (
+                        "Flipic Lens peut-il modifier une légende IPTC ?",
+                        "Non. Il lit les métadonnées IPTC sans les éditer. Utilisez un outil prenant en charge l’écriture IPTC pour modifier une légende.",
+                    ),
+                    (
+                        "La légende est-elle envoyée vers un serveur lors de la traduction ?",
+                        "Non. La traduction repose sur le moteur intégré à macOS et tourne localement sur votre Mac. La première fois qu’une langue est traduite, macOS propose de télécharger ce pack de langue. Cette fonction requiert macOS 15 ou ultérieur.",
+                    ),
+                    (
+                        "La lecture des légendes IPTC est-elle réservée à Pro ?",
+                        "Non. Le panneau Infos photo, les légendes IPTC et leur traduction locale font partie de la version gratuite.",
+                    ),
+                ],
+            },
+            # 11. view-raw-files-mac
+            {
+                "path": "/fr/guides/view-raw-files-mac/",
+                "short": "Ouvrir des fichiers RAW sur Mac",
+                "title": "Comment visualiser rapidement des fichiers RAW sur Mac",
+                "title_suffix": True,
+                "desc": (
+                    "Parcourez un dossier de RAW (ARW, CR3, NEF, RAF, DNG) sur Mac aux flèches, vérifiez la netteté "
+                    "à 100 %, notez de 1 à 5★ et gérez les paires RAW+JPG."
+                ),
+                "summary": "Ouvrez un dossier de RAW sans catalogue, défilez aux flèches et vérifiez la mise au point",
+                "published": "2026-11-07",
+                "updated": UPDATED,
+                "body": (
+                    "<p>Copiez vos fichiers RAW dans un dossier sur votre Mac, ouvrez ce dossier dans Flipic Lens, "
+                    "double-cliquez sur n’importe quelle photo puis naviguez avec <kbd>←</kbd> <kbd>→</kbd>. Aucune "
+                    "importation, aucun catalogue. Flipic Lens ouvre les formats RAW d’appareils courants, notamment "
+                    "ARW, CR2, CR3, NEF, RAF et DNG.</p>\n"
+                    "<h2>Coup d’œil ou visionneuse de dossier ?</h2>\n"
+                    "<p>Coup d’œil (Quick Look) dépanne pour jeter un regard rapide à quelques fichiers : sélectionnez-les "
+                    "dans le Finder, appuyez sur <kbd>Espace</kbd> et parcourez la sélection aux flèches. C’est utile "
+                    "quand vous savez déjà quels fichiers ouvrir, mais vous ne parcourez que votre sélection, pas "
+                    "l’ensemble du dossier.</p>\n"
+                    "<p>Coup d’œil est aussi éphémère : fermez la fenêtre et vous perdez votre avancée. Une visionneuse "
+                    "de dossier garde la session ouverte afin de reprendre exactement au même endroit après une pause.</p>\n"
+                    "<p>Une visionneuse de dossier est faite pour partir d’une image et dérouler toute la série. Flipic "
+                    "Lens lit le dossier tel quel : la photo suivante est vraiment la suivante dans le dossier, pas "
+                    "seulement l’élément suivant d’une sélection Finder (les méthodes Aperçu et Coup d’œil sont "
+                    'détaillées dans <a href="/fr/guides/mac-preview-next-image/">comment passer à la photo suivante '
+                    "sur Mac</a>). Vous pouvez trier par nom, date de prise de vue, date de modification ou taille de "
+                    "fichier.</p>\n"
+                    "<h2>Contrôler la netteté avant de noter</h2>\n"
+                    "<p>Pointez sur les yeux ou un détail clé et maintenez <kbd>0</kbd> pour zoomer à 100 % à cet "
+                    "endroit exact ; relâchez pour réajuster l’image à la fenêtre. Appuyez sur <kbd>I</kbd> pour voir "
+                    "boîtier, objectif, vitesse, ouverture, ISO et date de prise de vue. Quand deux clichés se valent, "
+                    "appuyez sur <kbd>C</kbd> pour en comparer deux côte à côte, ou <kbd>⇧C</kbd> pour quatre.</p>\n"
+                    "<p>Sur une rafale, la comparaison côte à côte évite les allers-retours incessants où l’on oublie "
+                    "la vue précédente. La vue comparative garde exactement le même zoom et le même cadrage : idéal "
+                    "pour trancher sur la netteté de l’œil et l’expression.</p>\n"
+                    "<p>Notez ensuite de <kbd>1</kbd> à <kbd>5</kbd> et marquez vos sélections avec <kbd>P</kbd>. Les "
+                    "notes sont écrites en XMP standard : dans le fichier pour JPEG, HEIC et TIFF, et dans un fichier "
+                    "annexe <code>.xmp</code> du même nom pour les RAW propriétaires. Le fichier RAW lui-même reste "
+                    "strictement intact.</p>\n"
+                    f'<figure><img class="shot" src="{SHOTS}zoom.webp" alt="Flipic Lens zoomant à 100 % sous le curseur pour vérifier la mise au point" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Maintenez 0 pour vérifier la netteté ; relâchez pour revenir à la vue complète.</figcaption></figure>\n'
+                    "<h2>Une routine RAW simple</h2>\n"
+                    "<ol>"
+                    "<li>Copiez la carte mémoire dans un dossier, sans rien renommer tout de suite.</li>"
+                    '<li>Ouvrez le dossier dans <a href="/fr/">Flipic Lens</a> et parcourez-le depuis la première image en maintenant <kbd>0</kbd> sur tout cliché qui semble mou.</li>'
+                    "<li>Notez les photos retenues de <kbd>1</kbd> à <kbd>5</kbd>, marquez celles à retoucher avec <kbd>P</kbd>, puis occupez-vous des rejets.</li>"
+                    "</ol>\n"
+                    "<h2>Paires RAW et JPG de même nom</h2>\n"
+                    "<p>Si votre boîtier enregistre à la fois un RAW et un JPG, la version gratuite les affiche comme "
+                    "deux images distinctes, tout en les traitant déjà comme une paire lorsque vous notez, supprimez, "
+                    "déplacez ou exportez — et le Mode tri les compte pour une seule photo. La version Pro peut "
+                    "fusionner la paire en une seule entrée ; appuyez sur <kbd>V</kbd> pour basculer entre le RAW et "
+                    "le JPG.</p>\n"
+                    '<p>Pour départager une rafale, voyez <a href="/fr/guides/compare-photos-side-by-side-mac/">'
+                    "comment comparer des photos similaires côte à côte sur Mac</a>. Pour faire de Flipic Lens votre "
+                    "visionneuse par défaut, ouvrez Réglages (<kbd>⌘,</kbd>) et cliquez sur Définir par défaut : tous "
+                    "les formats d’image courants et les RAW d’appareil sont associés d’un coup.</p>\n"
+                    '<p>Si vous comparez plusieurs outils, consultez <a href="/fr/guides/open-source-image-viewers-mac/">'
+                    "les visionneuses open source pour Mac</a> ; pour le flux complet d’un reportage, voyez "
+                    '<a href="/fr/guides/cull-photos-on-mac/">comment trier des centaines de photos d’événement sur '
+                    "Mac</a>.</p>"
+                ),
+                "howto": [],
+                "faq": [
+                    (
+                        "Visualiser un fichier RAW modifie-t-il l’original ?",
+                        "Non. L’affichage ne fait que lire le fichier. Les notes sur les RAW propriétaires sont enregistrées dans un fichier annexe .xmp du même nom : le RAW lui-même n’est jamais modifié.",
+                    ),
+                    (
+                        "Puis-je afficher une paire RAW+JPG comme une seule photo ?",
+                        "La version gratuite les affiche séparément tout en les traitant en paire pour la notation, la suppression, le déplacement et l’export. La version Pro permet de fusionner la paire et de basculer avec V.",
+                    ),
+                    (
+                        "Quels formats RAW Flipic Lens ouvre-t-il ?",
+                        "Les formats RAW courants dont ARW, CR2, CR3, NEF, RAF et DNG. Les autres formats que macOS sait décoder s’ouvrent généralement aussi.",
+                    ),
+                ],
+            },
+            # 12. irfanview-for-mac
+            {
+                "path": "/fr/guides/irfanview-for-mac/",
+                "short": "Alternatives à IrfanView sur Mac",
+                "title": "IrfanView pour Mac : les meilleures alternatives gratuites",
+                "title_suffix": True,
+                "desc": (
+                    "IrfanView et Honeyview n’existent que sur Windows. Vous passez sur Mac et cherchez flèches + "
+                    "zoom molette ? Comparez Flipic Lens, XnView MP et qView."
+                ),
+                "summary": "Pas de version Mac officielle : choisissez selon vos réflexes et vos besoins",
+                "published": "2026-12-13",
+                "updated": UPDATED,
+                "body": (
+                    "<p>IrfanView, Honeyview et l’application Photos de Windows partagent tous le même réflexe : "
+                    "ouvrir une image, appuyer sur les touches fléchées pour passer à la suivante, tourner la molette "
+                    "pour zoomer. Aperçu sur Mac ne fonctionne pas ainsi, et c’est généralement la première chose qui "
+                    "manque quand on quitte Windows.</p>\n"
+                    "<h2>Existe-t-il un IrfanView pour Mac ?</h2>\n"
+                    "<p>Non. IrfanView ne prend officiellement en charge que Windows, tout comme Honeyview de Bandisoft. "
+                    "Tout fichier présenté comme « IrfanView pour Mac » est soit un autre logiciel, soit la version "
+                    "Windows empaquetée dans Wine : méfiez-vous des installeurs non officiels.</p>\n"
+                    "<h2>Des alternatives natives gratuites sur Mac</h2>\n"
+                    f'<p><strong><a href="/fr/">Flipic Lens</a></strong> : gratuit et open source (environ {SIZE} à '
+                    "télécharger). Double-cliquez sur une photo et parcourez tout le dossier avec <kbd>←</kbd> "
+                    "<kbd>→</kbd> ; la molette zoome par défaut ; <kbd>0</kbd> zoome à 100 % sous le curseur. Tous les "
+                    "raccourcis sont personnalisables, et si vous avez inversé le sens de la molette avec Mos, vous "
+                    "pouvez aussi inverser le sens du zoom.</p>\n"
+                    "<p><strong>XnView MP</strong> : une visionneuse et un gestionnaire multiplateforme très complet, "
+                    "gratuit pour un usage personnel ; excellent pour les grosses conversions et les métadonnées, "
+                    "avec une interface plus chargée.</p>\n"
+                    "<p><strong>qView</strong> : une visionneuse open source minimaliste qui se limite presque à "
+                    "l’image seule ; volontairement épurée.</p>\n"
+                    "<h2>Ce qui fonctionne différemment sur Mac</h2>\n"
+                    "<ul>"
+                    "<li><strong>Visionneuse par défaut :</strong> cliquez sur Définir par défaut dans Réglages de Flipic Lens.</li>"
+                    "<li><strong>Suppression :</strong> <kbd>⌘⌫</kbd> place la photo dans la Corbeille ; la touche Suppr seule ne suffit pas sur macOS.</li>"
+                    "<li><strong>Sens de défilement :</strong> macOS active le défilement naturel, à l’inverse de Windows ; modifiez-le dans Réglages Système ou uniquement pour la souris via Mos.</li>"
+                    "</ul>\n"
+                    '<p>Pour retrouver le réflexe de Photos Windows dans le Finder et Aperçu, consultez aussi '
+                    '<a href="/fr/guides/mac-preview-next-image/">Comment passer à la photo suivante sur Mac '
+                    "(touches fléchées et trackpad)</a> et le <a href=\"/fr/compare/\">comparatif des visionneuses "
+                    "photo Mac</a>.</p>\n"
+                    f'<figure><img class="shot" src="{SHOTS}zoom.webp" alt="Flipic Lens zoomant à 100 % sous le curseur sur Mac" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Maintenez 0 pour zoomer à 100 % sous le curseur ; relâchez pour réajuster.</figcaption></figure>'
+                ),
+                "howto": [],
+                "faq": [
+                    (
+                        "Existe-t-il une version officielle d’IrfanView ou de Honeyview pour macOS ?",
+                        "Non. IrfanView et Honeyview (Bandisoft) sont exclusivement Windows. Les téléchargements étiquetés « pour Mac » sont des logiciels tiers ou des versions Windows encapsulées dans Wine.",
+                    ),
+                    (
+                        "Quelle alternative gratuite sur Mac permet de zoomer à la molette et de défiler aux flèches ?",
+                        "Flipic Lens (gratuit, open source MIT) ouvre tout le dossier dès un double-clic, fait défiler avec ← →, zoome à la molette par défaut et propose l’inversion du sens de zoom si vous utilisez Mos.",
+                    ),
+                    (
+                        "Pourquoi la touche Suppr ne supprime-t-elle pas une photo sur Mac ?",
+                        "Sur macOS, le raccourci standard pour envoyer un fichier à la Corbeille est ⌘⌫ (Commande + Retour arrière), et non la touche Retour arrière seule. Dans Flipic Lens, ⌘⌫ déplace la photo vers la Corbeille et ⌘Z annule l’action.",
+                    ),
+                ],
+            },
+            # 13. batch-convert-heic-to-jpg-mac
+            {
+                "path": "/fr/guides/batch-convert-heic-to-jpg-mac/",
+                "short": "Convertir HEIC en JPG par lot",
+                "title": "Comment convertir des fichiers HEIC en JPG par lot sur Mac",
+                "title_suffix": True,
+                "desc": (
+                    "Quatre méthodes gratuites pour convertir vos photos iPhone HEIC en JPG par lot sur Mac : "
+                    "action rapide Finder, Aperçu, commande sips ou Flipic Lens."
+                ),
+                "summary": "Action rapide Finder, Aperçu, commande sips ou tout un dossier d’un coup",
+                "published": "2026-12-13",
+                "updated": UPDATED,
+                "body": (
+                    "<p>L’iPhone enregistre les photos au format HEIC : des fichiers compacts, mais de nombreux PC "
+                    "Windows, formulaires web et logiciels anciens refusent de les ouvrir. Votre Mac sait les "
+                    "convertir sans logiciel payant ; tout dépend du nombre de photos à traiter et du nombre de clics "
+                    "acceptables.</p>\n"
+                    "<h2>1. Finder : Convertir l’image</h2>\n"
+                    "<ol>"
+                    "<li>Sélectionnez les fichiers HEIC dans le Finder.</li>"
+                    "<li>Faites Contrôle-clic (clic droit) et choisissez Actions rapides › Convertir l’image.</li>"
+                    "<li>Choisissez JPEG et Taille réelle, puis cliquez sur Convertir en JPEG.</li>"
+                    "</ol>\n"
+                    "<p>Les JPG apparaissent à côté des originaux. Intégré depuis macOS 12 ; très pratique pour "
+                    "quelques dizaines de photos.</p>\n"
+                    "<h2>2. Exporter depuis Aperçu</h2>\n"
+                    "<p>Ouvrez les photos ensemble dans Aperçu, sélectionnez toutes les vignettes dans la barre "
+                    "latérale, choisissez Fichier › Exporter les images sélectionnées…, puis réglez le format sur "
+                    "JPEG dans Options.</p>\n"
+                    "<h2>3. La commande sips dans Terminal</h2>\n"
+                    '<pre><code>mkdir -p jpg && for f in *.HEIC *.heic; do [ -e "$f" ] && sips -s format jpeg "$f" --out "jpg/${f%.*}.jpg"; done</code></pre>\n'
+                    "<p>Exécutez-la depuis le dossier des photos. Les fichiers convertis sont enregistrés dans un "
+                    "sous-dossier <code>jpg</code> et la commande gère sans peine plusieurs milliers d’images.</p>\n"
+                    "<h2>4. Flipic Lens : tout un dossier en une fois</h2>\n"
+                    "<ol>"
+                    '<li>Ouvrez le dossier dans <a href="/fr/">Flipic Lens</a>.</li>'
+                    "<li>Choisissez Outils › Conversion par lot, ou appuyez sur <kbd>⇧⌘C</kbd>.</li>"
+                    "<li>Sélectionnez JPEG, réglez la qualité et lancez la conversion.</li>"
+                    "</ol>\n"
+                    f'<figure><img class="shot" src="{SHOTS}convert.webp" alt="Boîte de dialogue Conversion par lot de Flipic Lens avec JPEG, PNG et HEIC" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Les fichiers convertis sont enregistrés dans un sous-dossier ; les originaux restent intacts.</figcaption></figure>'
+                ),
+                "howto": [
+                    "Ouvrez le dossier dans Flipic Lens",
+                    "Choisissez Outils › Conversion par lot (⇧⌘C)",
+                    "Sélectionnez JPEG, réglez la qualité et démarrez la conversion",
+                ],
+                "faq": [
+                    (
+                        "La conversion HEIC vers JPG écrase-t-elle mes originaux ?",
+                        "Non. Avec la commande sips proposée ci-dessus et avec Flipic Lens, les JPEG sont placés dans un sous-dossier et vos fichiers HEIC d’origine restent intacts ; avec le Finder, les JPEG sont créés à côté des originaux.",
+                    ),
+                    (
+                        "Quelle méthode choisir pour convertir plusieurs centaines ou milliers de photos HEIC ?",
+                        "Pour quelques dizaines de photos, l’action rapide du Finder suffit. Au-delà, utilisez la Conversion par lot de Flipic Lens (⇧⌘C, avec barre de progression et bouton Annuler) ou la commande sips dans Terminal.",
+                    ),
+                    (
+                        "La Conversion par lot de Flipic Lens est-elle gratuite ?",
+                        "Oui. La Conversion par lot (JPEG, PNG, HEIC avec réglage de qualité et options de redimensionnement ou filigrane) est incluse gratuitement dans Flipic Lens.",
+                    ),
+                ],
+            },
+            # 14. check-focus-histogram-zebra-mac
+            {
+                "path": "/fr/guides/check-focus-histogram-zebra-mac/",
+                "short": "Histogramme, peaking & collimateur AF",
+                "title": "Vérifier focus peaking, collimateur AF, histogramme et écrêtage sur Mac",
+                "title_suffix": True,
+                "desc": (
+                    "Affichez gratuitement histogramme RVB (H), zébras d’écrêtage (J), focus peaking (K) et "
+                    "collimateur AF (A) sur Mac avant d’importer dans Lightroom."
+                ),
+                "summary": "Contrôlez exposition et mise au point avec H/J/K/A avant d’importer dans Lightroom",
+                "published": "2026-11-23",
+                "updated": UPDATED,
+                "body": (
+                    "<p>Juger un reportage uniquement sur des vignettes laisse passer des mises au point légèrement "
+                    "décalées en avant et des hautes lumières brûlées irrécupérables jusque dans votre catalogue de "
+                    "retouche. Tout importer dans Lightroom juste pour contrôler exposition et netteté fait perdre un "
+                    'temps précieux. Dans <a href="/fr/">Flipic Lens</a>, appuyez sur <kbd>H</kbd>, <kbd>J</kbd>, '
+                    "<kbd>K</kbd> ou <kbd>A</kbd> directement dans la visionneuse de dossier pour effectuer un "
+                    "contrôle technique complet : les quatre surimpressions sont gratuites.</p>\n"
+                    f'<figure><img class="shot" src="{SHOTS}inspect-suite-en.webp" alt="Outils de contrôle en vue simple de Flipic Lens avec histogramme RVB, zébras rouges des hautes lumières, focus peaking cyan et cadre vert du collimateur AF" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Histogramme RVB en direct (H), zébras d’écrêtage (J), focus peaking cyan (K) et réticule du collimateur AF (A) directement sur un dossier photo.</figcaption></figure>\n'
+                    "<h2>Quatre contrôles en une touche</h2>\n"
+                    "<table><thead><tr><th>Touche</th><th>Surimpression</th><th>Utilité pendant le dérushage</th></tr></thead><tbody>\n"
+                    "<tr><td><kbd>H</kbd></td><td>Histogramme RVB et luminance en direct</td><td>Affiche les courbes RVB + luminance ainsi que les pourcentages exacts d’ombres bouchées (<code>S %</code>) et de hautes lumières écrêtées (<code>H %</code>), pour ne jamais être trompé par la luminosité de l’écran.</td></tr>\n"
+                    "<tr><td><kbd>J</kbd></td><td>Zébras d’écrêtage hautes lumières / ombres</td><td>Colorie les hautes lumières brûlées en hachures diagonales rouges et les ombres bouchées en bleu : repérez aussitôt une robe de mariée, un ciel ou de la neige surexposés.</td></tr>\n"
+                    "<tr><td><kbd>K</kbd></td><td>Focus peaking</td><td>Souligne en cyan les contours les plus nets à fort contraste afin de voir instantanément, sur une rafale, si le point est sur l’œil, l’oreille ou l’arrière-plan.</td></tr>\n"
+                    "<tr><td><kbd>A</kbd></td><td>Collimateur AF de l’appareil</td><td>Superpose la zone autofocus enregistrée par le boîtier au déclenchement pour distinguer une erreur d’AF d’un flou de bougé.</td></tr>\n"
+                    "</tbody></table>\n"
+                    "<h2>Métadonnées de collimateur AF prises en charge</h2>\n"
+                    "<p>Flipic Lens lit les métadonnées AF standard et propriétaires et conserve l’alignement parfait "
+                    "de chaque surimpression lorsque vous faites pivoter une photo de 90° :</p>\n"
+                    "<ul>"
+                    "<li>EXIF standard <code>SubjectArea</code></li>"
+                    "<li>XMP <code>mwg-rs:Regions</code></li>"
+                    "<li>Sony MakerNotes (position de mise au point <code>0x2027</code>)</li>"
+                    "<li>Fujifilm MakerNotes (coordonnées des pixels AF <code>0x1023</code>)</li>"
+                    "</ul>\n"
+                    "<h2>À combiner avec le zoom 100 % et la comparaison multiple</h2>\n"
+                    "<ul>"
+                    "<li><strong>Maintenir <kbd>0</kbd> :</strong> pointez directement sur le cadre AF vert ou sur l’œil du sujet et maintenez <kbd>0</kbd> pour zoomer à 100 % sous le curseur ; relâchez pour revenir au cadrage complet.</li>"
+                    '<li><strong>Comparaison côte à côte <kbd>C</kbd> / <kbd>⇧C</kbd> :</strong> placez 2 ou 4 vues côte à côte en zoom et déplacement synchronisés. Pour les longues rafales, l’<a href="/fr/pro/">Atelier Pro</a> compare jusqu’à 9 photos à la fois avec une fiche Infos photo et un histogramme RVB qui suivent en direct l’image active.</li>'
+                    "<li><strong>Tri rapide (<kbd>⇅</kbd>) et défilement à la molette :</strong> changez l’ordre de tri depuis la barre en haut à droite et faites rouler la molette sur la bande de vignettes inférieure pour parcourir le dossier avec fluidité.</li>"
+                    "</ul>\n"
+                    '<p>Voir aussi <a href="/fr/guides/view-raw-files-mac/">comment visualiser rapidement des fichiers '
+                    'RAW sur Mac</a> et <a href="/fr/guides/compare-photos-side-by-side-mac/">comment comparer des '
+                    "photos similaires côte à côte</a>.</p>"
+                ),
+                "howto": [
+                    "Double-cliquez sur n’importe quel RAW ou JPEG de votre dossier pour l’ouvrir dans Flipic Lens",
+                    "Appuyez sur H pour l’histogramme RVB/luminance en direct et sur J pour les zébras rouges/bleus d’écrêtage",
+                    "Appuyez sur K pour le focus peaking cyan et sur A pour superposer le collimateur AF enregistré par le boîtier",
+                    "Pointez sur le sujet et maintenez 0 pour confirmer la netteté à 100 %, puis notez vos sélections de 1 à 5 (XMP compatible Lightroom)",
+                ],
+                "faq": [
+                    (
+                        "L’histogramme, le focus peaking, les zébras d’écrêtage et le collimateur AF sont-ils gratuits ?",
+                        "Oui. Les quatre surimpressions de contrôle en vue simple (H, J, K, A) sont entièrement gratuites et font partie du cœur open source.",
+                    ),
+                    (
+                        "Fonctionnent-ils sur les fichiers RAW d’appareils photo ?",
+                        "Oui. L’histogramme, les zébras et le focus peaking sont calculés en direct sur l’image affichée, et le réticule AF lit les données EXIF ainsi que les MakerNotes Sony/Fujifilm directement dans l’en-tête RAW sans modifier le fichier.",
+                    ),
+                    (
+                        "Pourquoi la touche A n’affiche-t-elle aucun cadre AF sur certaines photos ?",
+                        "Les prises de vue en mise au point manuelle, certains modèles d’appareils ou les fichiers exportés dont les MakerNotes ont été supprimées ne stockent pas de coordonnées AF. Flipic Lens s’abstient d’afficher un cadre au lieu de deviner ; utilisez alors le focus peaking (K) et le maintien de 0 à 100 %.",
+                    ),
+                    (
+                        "Ces surimpressions ralentissent-elles le défilement rapide aux touches fléchées ?",
+                        "Non. Leur calcul s’exécute de manière asynchrone hors du thread principal et annule immédiatement les images obsolètes dès que vous continuez à défiler.",
+                    ),
+                ],
+            },
+            # 15. compare-photos-side-by-side-mac
+            {
+                "path": "/fr/guides/compare-photos-side-by-side-mac/",
+                "short": "Comparer des photos côte à côte",
+                "title": "Comment comparer des photos similaires côte à côte sur Mac",
+                "title_suffix": True,
+                "desc": (
+                    "Comparez deux ou quatre clichés similaires côte à côte sur Mac avec zoom et déplacement "
+                    "synchronisés pour vérifier la netteté et les expressions."
+                ),
+                "summary": "Deux ou quatre vues à l’écran, en zoom et déplacement synchronisés",
+                "published": "2026-11-07",
+                "updated": UPDATED,
+                "body": (
+                    f'<img class="shot" src="{SHOTS}compare-focus-en.webp" alt="Deux photos du même cygne côte à côte dans Flipic Lens, zoomées au même endroit : celle de gauche est nette, celle de droite est floue" width="1600" height="1075" fetchpriority="high">\n'
+                    '<p>Pour comparer des photos côte à côte sur Mac, appuyez sur <kbd>C</kbd> dans <a href="/fr/">'
+                    "Flipic Lens</a> : deux vues s’affichent l’une à côté de l’autre au même grossissement, ce qui "
+                    "rend immédiatement évidente celle dont la mise au point est ratée, comme sur l’image de droite "
+                    "ci-dessus.</p>\n"
+                    "<p>Ouvrez le dossier dans Flipic Lens, affichez la première vue à comparer et appuyez sur "
+                    "<kbd>C</kbd> pour placer deux photos côte à côte, ou sur <kbd>⇧C</kbd> pour en comparer quatre "
+                    "en même temps. Le zoom et le déplacement sont synchronisés par défaut sur tous les panneaux, "
+                    "afin d’inspecter exactement la même zone sur chaque image.</p>\n"
+                    "<h2>Deux ou quatre vues ?</h2>\n"
+                    "<p>Deux vues suffisent quand vous hésitez entre les deux finalistes d’une rafale : l’une a "
+                    "peut-être l’œil plus net, l’autre une meilleure expression. Quatre vues sont plus efficaces en "
+                    "amont, devant une courte série de déclenchements proches que vous voulez embrasser d’un seul "
+                    "regard avant d’affiner.</p>\n"
+                    "<p>Un bon réflexe consiste à comparer avant de noter : si vous notez un cliché avant d’avoir vu "
+                    "son voisin, on finit souvent par garder le premier par habitude plutôt que parce qu’il était "
+                    "meilleur.</p>\n"
+                    "<p>La vue comparative sert à arbitrer, pas à retoucher : elle ne fusionne aucun fichier et ne "
+                    "crée aucune copie. Vous consultez directement les originaux du dossier, et vous pouvez noter ou "
+                    "supprimer depuis cette même fenêtre.</p>\n"
+                    "<h2>Vérifier la mise au point sur plusieurs images</h2>\n"
+                    "<p>Appuyez sur <kbd>0</kbd> pour zoomer à 100 % sous le curseur. Comme les panneaux restent "
+                    "synchronisés, la même zone reste centrée lorsque vous passez de l’un à l’autre. Si un panneau "
+                    "demande un léger recadrage individuel sans bouger les autres, maintenez <kbd>⌥</kbd> en le "
+                    "faisant glisser. Appuyez sur <kbd>⇧L</kbd> pour désactiver la synchronisation, puis de nouveau "
+                    "pour la réactiver.</p>\n"
+                    "<p>Utilisez <kbd>←</kbd> <kbd>→</kbd> pour avancer dans le dossier et charger une autre paire ou "
+                    "un autre quatuor. Dès que vous avez trouvé la bonne image, appuyez sur <kbd>1</kbd> à "
+                    "<kbd>5</kbd> pour la noter ou sur <kbd>P</kbd> pour la marquer. Appuyez sur <kbd>⌘⌫</kbd> pour "
+                    "placer un cliché raté dans la Corbeille.</p>\n"
+                    "<h2>Une routine de comparaison simple</h2>\n"
+                    "<ol>"
+                    "<li>Ouvrez le dossier et placez-vous sur la première image d’une courte rafale.</li>"
+                    "<li>Appuyez sur <kbd>C</kbd> pour deux vues ou <kbd>⇧C</kbd> pour quatre, puis sur <kbd>0</kbd> pour contrôler les yeux.</li>"
+                    "<li>Notez la photo retenue, avancez avec <kbd>→</kbd>, et répétez sur la série suivante.</li>"
+                    "</ol>\n"
+                    "<h2>Quand le côte à côte fait toute la différence</h2>\n"
+                    "<p>Il est précieux sur les rafales où tout se joue à un clignement d’œil, une légère rotation de "
+                    "tête ou une mise au point accrochée sur l’oreille plutôt que sur l’œil. En regardant les photos "
+                    "une par une, ces nuances s’effacent vite de la mémoire ; deux panneaux au même zoom les rendent "
+                    "flagrantes.</p>\n"
+                    "<p>C’est aussi l’outil idéal pour les photos de groupe, afin de trouver l’image où tout le monde "
+                    "regarde l’objectif avec les yeux ouverts. Quatre panneaux couvrent la majorité des courtes séries ; "
+                    "sur de longues rafales, mieux vaut d’abord défiler et écrémer par notes.</p>\n"
+                    "<p>La comparaison côte à côte est gratuite, au même titre que l’affichage, les notes, les marques, "
+                    "le filtrage, l’export et le Mode tri. Pour tout le flux de dérushage autour, consultez "
+                    '<a href="/fr/guides/cull-photos-on-mac/">comment trier des centaines de photos d’événement sur '
+                    'Mac</a>. Pour le flux RAW, voyez <a href="/fr/guides/view-raw-files-mac/">comment visualiser '
+                    'rapidement des fichiers RAW sur Mac</a>, et pour découvrir les autres outils, '
+                    '<a href="/fr/guides/open-source-image-viewers-mac/">les visionneuses open source pour Mac</a>.</p>'
+                ),
+                "howto": [],
+                "faq": [
+                    (
+                        "La comparaison côte à côte est-elle gratuite ?",
+                        "Oui, tout comme la visualisation, les notes, les marques, le filtrage, l’export et le Mode tri.",
+                    ),
+                    (
+                        "Puis-je comparer plus de deux photos à la fois ?",
+                        "Appuyez sur C pour comparer deux photos ou sur ⇧C pour en comparer quatre.",
+                    ),
+                    (
+                        "Pourquoi un seul panneau s’est-il déplacé ?",
+                        "Maintenir Option (⌥) permet de recadrer un seul panneau indépendamment ; ⇧L désactive puis réactive la synchronisation.",
+                    ),
+                ],
+            },
+        ],
+    }

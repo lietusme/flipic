@@ -1687,3 +1687,11 @@ Esc  先关掉右上角的照片信息
 "set.wbDoubleClick.zoom" = "放大到 100% / 适应窗口";
 "set.wbDoubleClick.grid" = "返回宫格视图";
 "set.wbDoubleClickNote" = "在工作台双击缩略图进入单张大图后，再次双击大图时的动作；随时也可以按空格或 Esc 返回。";
+"set.formatBadgeLabel" = "格式角标：";
+"set.formatBadgeCheck" = "在预览图和缩略图角落显示格式彩色角标";
+"set.formatBadge.bottomLeft" = "左下角";
+"set.formatBadge.topRight" = "右上角";
+"set.formatBadge.bottomRight" = "右下角";
+"set.formatBadge.rawExt" = "RAW 显示具体后缀（ARW / CR3）";
+"set.formatBadge.rawUnified" = "统一显示 RAW";
+"set.formatBadgeNote" = "不同格式用固定底色区分（蓝 JPG、绿 PNG、紫 HEIC、琥珀 RAW 等），大图与缩略图同步显示；设为默认看图后，访达关闭图标预览时也会自动按格式分色显示。";

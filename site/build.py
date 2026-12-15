@@ -10,7 +10,7 @@ REPO = ROOT.parent
 DOCS = REPO / "docs"
 OUT = ROOT / "public"
 BASE = "https://flipic.app"
-UPDATED = "2026-12-13"
+UPDATED = "2026-12-14"
 # 水印功能 1.0.43 发布后改成 True；False 时站点里不出现任何水印文字和图片
 SHOW_WATERMARK = True
 # Windows 版候补名单：首页的留邮箱区块、首屏的「用 Windows？」链接、隐私政策里的说明。False 时三处都不生成（Worker 的 /api/waitlist 不受影响）
@@ -66,11 +66,28 @@ MULTI_LOCALE_EN_PATHS = {
     "/en/",
     "/en/pro/",
     "/en/compare/",
+    "/en/guides/",
+    "/en/changelog/",
     "/en/guides/cull-large-photo-folders-exfat-mac/",
     "/en/guides/multi-camera-raw-jpg-culling-export-mac/",
     "/en/guides/photo-mechanic-alternative-mac/",
     "/en/guides/fastrawviewer-alternative-mac/",
     "/en/guides/adobe-bridge-alternative-mac/",
+    "/en/guides/mac-preview-next-image/",
+    "/en/guides/cull-before-lightroom/",
+    "/en/guides/cull-photos-on-mac/",
+    "/en/guides/fast-photo-viewer-external-hard-drive-mac/",
+    "/en/guides/mac-photo-viewer-benchmark/",
+    "/en/guides/open-source-image-viewers-mac/",
+    "/en/guides/xnview-mp-alternative-mac/",
+    "/en/guides/apolloone-alternative/",
+    "/en/guides/flowvision-alternative/",
+    "/en/guides/read-iptc-caption-mac/",
+    "/en/guides/view-raw-files-mac/",
+    "/en/guides/irfanview-for-mac/",
+    "/en/guides/batch-convert-heic-to-jpg-mac/",
+    "/en/guides/check-focus-histogram-zebra-mac/",
+    "/en/guides/compare-photos-side-by-side-mac/",
 }
 GLOBE_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
               'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -104,6 +121,7 @@ PAIRS = {
     "/guides/fix-wrong-image-extension-mac/": "/en/guides/fix-wrong-image-extension-mac/",
     "/guides/mac-large-photo-folder-exfat-compare/": "/en/guides/cull-large-photo-folders-exfat-mac/",
     "/guides/mac-raw-jpg-culling-export-compare/": "/en/guides/multi-camera-raw-jpg-culling-export-mac/",
+    "/guides/": "/en/guides/",
     "/changelog/": "/en/changelog/",
 }
 
@@ -148,6 +166,25 @@ for _zh_p, _en_p in PAIRS.items():
     for _p in _grp.values():
         ALT_MAP[_p] = _grp
 
+# 仅有英文 + 六大语种（无简体中文对等页）的多语种组
+for _en_p in MULTI_LOCALE_EN_PATHS:
+    if _en_p not in ALT_MAP:
+        _grp = {"en": _en_p}
+        _suffix = _en_p[len("/en"):]
+        for _loc in EXTRA_LOCALES:
+            _grp[_loc] = f"/{_loc}{_suffix}"
+        for _p in _grp.values():
+            ALT_MAP[_p] = _grp
+
+# 单语种专属指南也要自引用 hreflang（避免被审计为缺失）
+for _solo_lang, _solo_path in [
+    ("en", "/en/guides/mac-photo-viewer-like-windows/"),
+    ("zh", "/guides/star-rating-lightroom/"),
+    ("zh", "/guides/burst-closed-eyes-cleanup/"),
+]:
+    if _solo_path not in ALT_MAP:
+        ALT_MAP[_solo_path] = {_solo_lang: _solo_path}
+
 DOWNLOAD_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
                  'stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>')
 
@@ -187,26 +224,38 @@ def esc(s):
     return html.escape(s, quote=True)
 
 
+def og_image_url(lang):
+    return f"{BASE}/og.jpg" if lang == "zh" else f"{BASE}/og-en.jpg"
+
+
 def head(lang, path, title, desc, schema, og_type="website"):
     t = T[lang]
     grp = ALT_MAP.get(path)
     alts = ""
+    og_alt_lines = []
     if grp:
         alt_lines = []
         for code in LOCALE_ORDER:
             if code in grp:
                 alt_lines.append(f'<link rel="alternate" hreflang="{LOCALE_META[code]["bcp47"]}" href="{BASE}{grp[code]}">')
+                if code != lang:
+                    og_alt_lines.append(f'<meta property="og:locale:alternate" content="{LOCALE_META[code]["og"]}">')
         if "en" in grp:
             alt_lines.append(f'<link rel="alternate" hreflang="x-default" href="{BASE}{grp["en"]}">')
+        elif "zh" in grp and len(grp) == 1:
+            alt_lines.append(f'<link rel="alternate" hreflang="x-default" href="{BASE}{grp["zh"]}">')
         alts = "\n".join(alt_lines) + "\n"
+    og_alts = ("\n".join(og_alt_lines) + "\n") if og_alt_lines else ""
     ld = "\n".join(f'<script type="application/ld+json">{json.dumps(s, ensure_ascii=False)}</script>' for s in schema)
     og_loc = t.get("og_locale", LOCALE_META[lang]["og"])
+    og_img = og_image_url(lang)
     skip_txt = t.get("skip", "跳到正文" if lang == "zh" else "Skip to content")
     return f"""<!doctype html>
 <html lang="{t['lang']}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="content-language" content="{t['lang']}">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{BASE}{path}">
@@ -217,12 +266,12 @@ def head(lang, path, title, desc, schema, og_type="website"):
 <meta property="og:site_name" content="Flipic Lens for Mac">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
-<meta property="og:image" content="{BASE}/og.jpg">
+<meta property="og:image" content="{og_img}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="{BASE}{path}">
 <meta property="og:locale" content="{og_loc}">
-<meta name="twitter:card" content="summary_large_image">
+{og_alts}<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/site.css?v={ASSET_V}">
 <script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}
@@ -241,6 +290,8 @@ def header(lang, path):
     grp = ALT_MAP.get(path) or {}
     home = t["home"]
     pro_path = t.get("pro_path", "/pro/" if lang == "zh" else "/en/pro/")
+    guides_hub = t.get("guides_hub_path", "/guides/" if lang == "zh" else "/en/guides/")
+    lang_aria = t.get("lang_aria", "切换语言" if lang == "zh" else "Language")
     lang_items = []
     for code in LOCALE_ORDER:
         meta = LOCALE_META[code]
@@ -251,15 +302,15 @@ def header(lang, path):
         )
     lang_menu = (
         f'<details class="lang-menu">'
-        f'<summary aria-label="Language">{GLOBE_ICON}<span>{LOCALE_META[lang]["label"]}</span></summary>'
+        f'<summary aria-label="{esc(lang_aria)}">{GLOBE_ICON}<span>{LOCALE_META[lang]["label"]}</span></summary>'
         f'<div class="lang-list">{"".join(lang_items)}</div>'
         f'</details>'
     )
     return f"""<header class="wrap top">
-  <a class="brand" href="{home}"><img src="/icon-256.png" alt="" width="30" height="30">Flipic Lens</a>
+  <a class="brand" href="{home}"><img src="/icon-256.png" alt="" aria-hidden="true" width="30" height="30">Flipic Lens</a>
   <nav>
     <a href="{home}#features">{t['features']}</a>
-    <a href="{home}#guides">{t['guides']}</a>
+    <a href="{guides_hub}">{t['guides']}</a>
     <a href="{home}#faq">{t['faq']}</a>
     <a href="{pro_path}">Pro</a>
     {lang_menu}
@@ -296,7 +347,8 @@ def legal_links(lang):
         return ""
     t = T[lang]
     pre = t.get("legal_prefix", "" if lang == "zh" else "/en")
-    return f' · <a href="{pre}/privacy/">{t["privacy"]}</a> · <a href="{pre}/terms/">{t["terms"]}</a>'
+    hl = "" if lang in ("zh", "en") else (' hreflang="zh-CN"' if pre == "" else ' hreflang="en"')
+    return f' · <a href="{pre}/privacy/"{hl}>{t["privacy"]}</a> · <a href="{pre}/terms/"{hl}>{t["terms"]}</a>'
 
 
 def footer(lang):
@@ -304,7 +356,7 @@ def footer(lang):
     links = [(g["path"], g["short"]) for g in GUIDES[lang]]
     nav = "".join(f'<a href="{p}">{esc(n)}</a>' for p, n in links)
     pre = t.get("legal_prefix", "" if lang == "zh" else "/en")
-    changelog_path = f"{pre}/changelog/"
+    changelog_path = t.get("changelog_path", f"{pre}/changelog/")
     return f"""<footer class="wrap">
   <nav>{nav}</nav>
   <p>{t['footer_line'].format(v=VERSION)} · <a href="{GITHUB}">{t['src']}</a> · <a href="{GITHUB}/issues">{t['feedback']}</a> · <a href="{changelog_path}">{t['releases']}</a>{legal_links(lang)}</p>
@@ -340,6 +392,7 @@ def app_schema(lang, desc):
         ]
     )
     pre = t.get("legal_prefix", "" if lang == "zh" else "/en")
+    changelog_path = t.get("changelog_path", f"{pre}/changelog/")
     return {
         "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Flipic Lens",
         # 「Flipic Lens」这个词常被当成拼错的 flip icon / flipaclip，写全称帮搜索引擎认出是哪个软件
@@ -347,10 +400,10 @@ def app_schema(lang, desc):
         "sameAs": [GITHUB, f"{GITHUB}/releases"],
         "operatingSystem": "macOS 13+", "applicationCategory": "MultimediaApplication",
         "softwareVersion": VERSION, "fileSize": SIZE.replace(" ", ""),
-        "releaseNotes": f"{BASE}{pre}/changelog/",
+        "releaseNotes": f"{BASE}{changelog_path}",
         "featureList": features,
         "downloadUrl": f"{BASE}/download/Flipic.dmg", "installUrl": f"{BASE}/download/Flipic.dmg",
-        "image": f"{BASE}/og.jpg", "screenshot": f"{BASE}{SHOTS}browse-01.webp",
+        "image": og_image_url(lang), "screenshot": f"{BASE}{SHOTS}browse-01.webp",
         "url": f"{BASE}{t['home']}", "inLanguage": t["lang"],
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": True,
@@ -358,17 +411,24 @@ def app_schema(lang, desc):
     }
 
 
-def faq_schema(items):
-    return {"@context": "https://schema.org", "@type": "FAQPage",
+def faq_schema(items, lang=None):
+    data = {"@context": "https://schema.org", "@type": "FAQPage",
             "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub("<[^>]+>", "", a)}} for q, a in items]}
+    if lang and lang in T:
+        data["inLanguage"] = T[lang]["lang"]
+    return data
 
 
-def crumbs_schema(lang, title, path):
+def crumbs_schema(lang, title, path, parent_guides=True):
     t = T[lang]
-    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "Flipic Lens", "item": f"{BASE}{t['home']}"},
-        {"@type": "ListItem", "position": 2, "name": t["crumbs_guides"], "item": f"{BASE}{t['home']}#guides"},
-        {"@type": "ListItem", "position": 3, "name": title, "item": f"{BASE}{path}"}]}
+    guides_hub = t.get("guides_hub_path", "/guides/" if lang == "zh" else "/en/guides/")
+    items = [{"@type": "ListItem", "position": 1, "name": "Flipic Lens", "item": f"{BASE}{t['home']}"}]
+    if parent_guides:
+        items.append({"@type": "ListItem", "position": 2, "name": t["crumbs_guides"], "item": f"{BASE}{guides_hub}"})
+        items.append({"@type": "ListItem", "position": 3, "name": title, "item": f"{BASE}{path}"})
+    else:
+        items.append({"@type": "ListItem", "position": 2, "name": title, "item": f"{BASE}{path}"})
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}
 
 
 def shot(name, alt, w=1440, h=900, eager=False):
@@ -1363,7 +1423,7 @@ guide("en", "/en/compare/", "Compare Mac photo viewers and culling tools",
 <h2>A quick way to choose</h2>
 <ul><li><strong>Just open a folder and cull:</strong> Flipic Lens, with no import and XMP ratings. Preview can open a file but does not browse a folder on its own.</li><li><strong>Metadata, keywords or Adobe batch work:</strong> Adobe Bridge.</li><li><strong>High-volume ingest, IPTC and delivery:</strong> Photo Mechanic.</li></ul>
 <p><strong>RAW histogram, exposure and focus peaking:</strong> FastRawViewer.<br><strong>Many formats, batch conversion or Linux:</strong> XnView MP.<br><strong>Mac-native metadata, HDR, stacks and quick edits:</strong> ApolloOne.<br><strong>Waterfall or grid browsing with video:</strong> FlowVision.<br><strong>Editing and a long-term catalog:</strong> Lightroom Classic.</p>
-<h2>What Flipic Lens covers (updated for 1.0.86)</h2>
+<h2>What Flipic Lens covers (updated for 1.0.87)</h2>
 <p>Flipic Lens reads the folder you open without importing: double-click any photo and page with the arrow keys. Hold 0 to zoom to 100% at the pointer, press C or Shift-C to compare two or four frames with synced zoom, H/J/K/A for histogram, clipping, focus peaking and camera AF point, 1 to 5 to rate (with an optional setting to prevent repeat presses from clearing stars), 6 to 9 (including the numeric keypad) for color labels, P to mark, Shift-D for instant date-range filtering, and chronological ⌘Z Undo / ⇧⌘Z Redo across ratings, labels, marks, rotations and Trash. Export to Folder lets you pick individual RAW/JPG formats (such as CR3, ARW or JPG + optional .xmp) with a live progress bar and Cancel. On exFAT/NTFS external drives, 50,000-photo folders list in under a second and 170,000-photo Workbench folders open in ~2 seconds, backed by a 500 MB local SSD preview cache. Cleanup Mode groups bursts, duplicates, closed eyes and blur on your Mac. The app is about {SIZE}, MIT-licensed and keeps photos on your Mac. Pro is a one-time purchase with a 7-day trial adding the Workbench grid, file-type + rating filters, remembered star counts, zoom to the eyes, content/text search, client filename list matching and custom .cube 3D LUTs.</p>
 <p>Deep-dive scenario comparisons: <a href="/en/guides/cull-large-photo-folders-exfat-mac/">100,000+ photos &amp; exFAT external drives compared</a> · <a href="/en/guides/multi-camera-raw-jpg-culling-export-mac/">Multi-camera RAW+JPG culling &amp; selective export compared</a> · <a href="/en/guides/mac-photo-viewer-benchmark/">Reproducible speed &amp; memory benchmarks</a>.</p>
 <h2>What this table does not cover</h2>
@@ -1389,7 +1449,7 @@ guide("zh", "/compare/", "Mac 看图与挑片软件对比",
 <h2>怎么快速选</h2>
 <ul><li><strong>只想打开文件夹挑一遍：</strong> Flipic Lens，不导入，星级写 XMP。预览能打开文件，但不适合翻整个文件夹。</li><li><strong>元数据、关键词或 Adobe 批处理：</strong> Adobe Bridge。</li><li><strong>大量拷卡、IPTC 和交付：</strong> Photo Mechanic。</li></ul>
 <p><strong>RAW 直方图、曝光和峰值对焦：</strong> FastRawViewer。<br><strong>格式多、批量转换或 Linux：</strong> XnView MP。<br><strong>Mac 原生元数据、HDR、堆栈和快速编辑：</strong> ApolloOne。<br><strong>瀑布流或网格浏览，还要看视频：</strong> FlowVision。<br><strong>修图和长期目录管理：</strong> Lightroom Classic。</p>
-<h2>Flipic Lens 覆盖什么（已更新至 1.0.86）</h2>
+<h2>Flipic Lens 覆盖什么（已更新至 1.0.87）</h2>
 <p>Flipic Lens 直接读你打开的文件夹，双击一张就用方向键翻。按住 0 在鼠标处放大到 100%，C 两张、⇧C 四张缩放同步；H/J/K/A 看直方图、过曝死黑、焦点峰值与相机对焦框；1–5 打星（支持设置关闭重复按键清零）、6–9（含数字小键盘）标色写标准 XMP（专有 RAW 写同名 .xmp），P 标记是访达标签；⇧D 按日期范围秒筛，统一时间线 ⌘Z / ⇧⌘Z 撤销重做。导出到文件夹支持按 CR3/ARW/JPG 分格式勾选（可选附带 .xmp）并带实时进度条与中途取消。exFAT/NTFS 外接盘 5 万张不到 1 秒出图，工作台 17 万张约 2 秒打开，配合 500 MB 本机 SSD 缓存。清理模式在本机分连拍、重复、闭眼和模糊。安装包约 {SIZE}，MIT 开源，不用账号。Pro 一次买断，带 7 天试用，增加工作台宫格、文件类型组合筛选、记住星级计数、放大到眼睛、按内容和文字搜索、按客户文件名清单挑图和自定义 .cube 3D LUT。</p>
 <p>专题场景对比：<a href="/guides/mac-large-photo-folder-exfat-compare/">外接硬盘十几万张照片挑片软件对比</a> · <a href="/guides/mac-raw-jpg-culling-export-compare/">多机位 RAW+JPG 挑片与分格式导出对比</a> · <a href="/guides/mac-photo-viewer-benchmark/">实测性能与内存占用</a>。</p>
 <h2>这张表不覆盖什么</h2>
@@ -2109,9 +2169,9 @@ guide("en", "/en/guides/cull-large-photo-folders-exfat-mac/", "Best Mac Photo Vi
       "Comparing Flipic Lens, Photo Mechanic, Adobe Bridge, FastRawViewer and Lightroom Classic when opening 50,000–170,000 photos on an exFAT or NTFS external drive on Mac.",
       "How Mac culling tools handle 50,000–170,000 photos on exFAT & external hard drives",
       f"""<p>Most Mac photo viewers feel fast on a folder of 200 JPEGs on an internal SSD. Put 50,000 to 170,000 photos into one folder on an exFAT or NTFS external drive and the picture changes completely: directory scans stall for minutes, thumbnails go black, or background indexing saturates USB bandwidth before you see the first frame.</p>
-<p>This guide compares how <strong><a href="/en/">Flipic Lens</a> (1.0.84–1.0.86)</strong>, <strong>Photo Mechanic / Plus</strong>, <strong>Adobe Bridge</strong>, <strong>FastRawViewer</strong>, <strong>Lightroom Classic</strong> and <strong>macOS Finder</strong> approach massive folders and external hard drives—so you can pick the right tool for your archive or multi-day shoot.</p>
+<p>This guide compares how <strong><a href="/en/">Flipic Lens</a> (1.0.84–1.0.87)</strong>, <strong>Photo Mechanic / Plus</strong>, <strong>Adobe Bridge</strong>, <strong>FastRawViewer</strong>, <strong>Lightroom Classic</strong> and <strong>macOS Finder</strong> approach massive folders and external hard drives—so you can pick the right tool for your archive or multi-day shoot.</p>
 <h2>Side-by-side comparison for large folders &amp; external drives</h2>
-<table><thead><tr><th>Capability</th><th>Flipic Lens (1.0.86)</th><th>Photo Mechanic / Plus</th><th>Adobe Bridge</th><th>FastRawViewer</th><th>Lightroom Classic</th></tr></thead><tbody>
+<table><thead><tr><th>Capability</th><th>Flipic Lens (1.0.87)</th><th>Photo Mechanic / Plus</th><th>Adobe Bridge</th><th>FastRawViewer</th><th>Lightroom Classic</th></tr></thead><tbody>
 <tr><td>Catalog / import required</td><td>No (direct folder)</td><td>No (Plus adds optional catalog for 1M+ photos)</td><td>No (direct folder)</td><td>No (direct folder)</td><td>Yes (catalog import required)</td></tr>
 <tr><td>exFAT / NTFS large-folder listing</td><td>50,000 photos in &lt;1 s (avoids per-file path lookups); 150k first frame in 0.2–0.3 s; 170k Workbench in ~2 s</td><td>Fast embedded-preview reader; Camera Bits recommends SSDs for raw 100k folders or Plus catalogs</td><td>Folder browser; Adobe recommends local SSDs for active work over slow external drives</td><td>Direct folder &amp; embedded/RAW reader; paid license</td><td>Fast after import, but initial catalog import &amp; preview build take time</td></tr>
 <tr><td>External drive preview cache</td><td>Built-in 500 MB local Mac SSD LRU cache + 4 MB RAW prefix scan + single-lane sequential I/O</td><td>Configurable Disk Cache, Sort Cache &amp; RAM Cache (avoid oversizing disk cache on startup)</td><td>Central Cache on system drive + optional Export Cache to Folder for portable drives</td><td>Configurable RAM &amp; RAW decode threads</td><td>Catalog Previews stored beside the catalog (local SSD recommended)</td></tr>
@@ -2150,12 +2210,12 @@ guide("en", "/en/guides/cull-large-photo-folders-exfat-mac/", "Best Mac Photo Vi
 
 guide("zh", "/guides/mac-large-photo-folder-exfat-compare/", "Mac 外接硬盘十几万张照片挑片软件对比：exFAT 实测对比（2026）",
       "十几万张照片与外接盘软件对比",
-      "外接 exFAT/NTFS 移动硬盘里放了 5 万到 17 万张照片，Mac 上哪款看图挑片软件不卡？实测对比 Flipic Lens 1.0.86、Photo Mechanic、Adobe Bridge、FastRawViewer 与 Lightroom Classic。",
+      "外接 exFAT/NTFS 移动硬盘里放了 5 万到 17 万张照片，Mac 上哪款看图挑片软件不卡？实测对比 Flipic Lens 1.0.87、Photo Mechanic、Adobe Bridge、FastRawViewer 与 Lightroom Classic。",
       "5 万–17 万张照片与 exFAT 外接硬盘：主流 Mac 挑片软件横向对比",
       f"""<p>内置 SSD 上放两百张 JPG，几乎所有 Mac 看图软件都很顺滑。可一旦把 5 万到 17 万张照片塞进一块 exFAT 或 NTFS 外接硬盘，很多工具就会原形毕露：列目录卡两三分钟、窗口黑屏不出缩略图，或者一打开就在后台疯狂扫盘把 USB 带宽占满。</p>
-<p>这篇针对 <strong>5 万–17 万张超大文件夹与外接硬盘</strong> 这一真实痛点，横向对比 <strong><a href="/">Flipic Lens</a>（1.0.84–1.0.86）</strong>、<strong>Photo Mechanic / Plus</strong>、<strong>Adobe Bridge</strong>、<strong>FastRawViewer</strong> 与 <strong>Lightroom Classic</strong> 的底层处理方式和适用边界。</p>
+<p>这篇针对 <strong>5 万–17 万张超大文件夹与外接硬盘</strong> 这一真实痛点，横向对比 <strong><a href="/">Flipic Lens</a>（1.0.84–1.0.87）</strong>、<strong>Photo Mechanic / Plus</strong>、<strong>Adobe Bridge</strong>、<strong>FastRawViewer</strong> 与 <strong>Lightroom Classic</strong> 的底层处理方式和适用边界。</p>
 <h2>大文件夹与外接硬盘核心能力对比</h2>
-<table><thead><tr><th>对比项</th><th>Flipic Lens（1.0.86）</th><th>Photo Mechanic / Plus</th><th>Adobe Bridge</th><th>FastRawViewer</th><th>Lightroom Classic</th></tr></thead><tbody>
+<table><thead><tr><th>对比项</th><th>Flipic Lens（1.0.87）</th><th>Photo Mechanic / Plus</th><th>Adobe Bridge</th><th>FastRawViewer</th><th>Lightroom Classic</th></tr></thead><tbody>
 <tr><td>是否需要导入建库</td><td>否（直接读文件夹）</td><td>否（Plus 版可选跨盘数据库，支持百万级）</td><td>否（直接浏览文件夹）</td><td>否（直接浏览文件夹）</td><td>是（需先导入目录）</td></tr>
 <tr><td>exFAT / NTFS 超大文件夹打开</td><td>5 万张不到 1 秒出图；15 万张双击单张 0.2–0.3 秒上屏；工作台 17 万张约 2 秒</td><td>读内嵌预览很快；官方建议 10 万级原文件夹放 SSD，或建 Plus 图库</td><td>文件夹浏览；Adobe 官方建议活跃项目放在本地高速 SSD 而非慢速外接盘</td><td>直接读文件夹与内嵌/RAW 预览；付费授权</td><td>导入后流畅，但十几万张初次导入与建预览耗时较长</td></tr>
 <tr><td>外接硬盘预览缓存</td><td>内置 500 MB 本机 SSD LRU 缓存 + RAW 前 4 MB 快扫 + 单通道顺序读</td><td>可配磁盘缓存、排序缓存与内存缓存（官方提示磁盘缓存不宜过大免拖慢启动）</td><td>系统盘集中缓存，可选把缓存导出到移动盘文件夹里</td><td>可配置内存缓存与 RAW 解码线程</td><td>目录预览文件随图库存本地 SSD</td></tr>
@@ -2194,12 +2254,12 @@ guide("zh", "/guides/mac-large-photo-folder-exfat-compare/", "Mac 外接硬盘�
 
 guide("en", "/en/guides/multi-camera-raw-jpg-culling-export-mac/", "Multi-Camera RAW+JPG Culling & Selective Export on Mac: Tool Comparison (2026)",
       "Multi-camera RAW+JPG culling & export",
-      "Comparing Flipic Lens 1.0.86, Photo Mechanic, FastRawViewer, Adobe Bridge and Lightroom Classic on multi-camera CR3/ARW filtering, selective RAW/JPG export with .xmp, color tags, progress bars and chronological Undo.",
+      "Comparing Flipic Lens 1.0.87, Photo Mechanic, FastRawViewer, Adobe Bridge and Lightroom Classic on multi-camera CR3/ARW filtering, selective RAW/JPG export with .xmp, color tags, progress bars and chronological Undo.",
       "Multi-camera RAW+JPG filtering, selective export, color shortcuts and safe Undo compared",
       f"""<p>A wedding, concert or commercial shoot rarely comes off a single camera body anymore. One folder often holds Canon <code>.CR3</code>, Sony <code>.ARW</code>, Fuji <code>.RAF</code> and paired <code>.JPG</code> or <code>.HEIC</code> files—and after culling you want to hand over <em>only</em> the 5-star Canon CR3 files (with their <code>.xmp</code> sidecars) to one retoucher, or export only the paired JPGs for quick client proofs, without re-encoding a single byte.</p>
-<p>This review compares <strong><a href="/en/">Flipic Lens</a> (1.0.83–1.0.86)</strong> against <strong>Photo Mechanic</strong>, <strong>FastRawViewer</strong>, <strong>Adobe Bridge</strong> and <strong>Lightroom Classic</strong> across the exact culling and handoff details photographers hit every week.</p>
+<p>This review compares <strong><a href="/en/">Flipic Lens</a> (1.0.83–1.0.87)</strong> against <strong>Photo Mechanic</strong>, <strong>FastRawViewer</strong>, <strong>Adobe Bridge</strong> and <strong>Lightroom Classic</strong> across the exact culling and handoff details photographers hit every week.</p>
 <h2>Feature-by-feature culling &amp; export comparison</h2>
-<table><thead><tr><th>Workflow detail</th><th>Flipic Lens (1.0.86)</th><th>Photo Mechanic</th><th>FastRawViewer</th><th>Adobe Bridge</th><th>Lightroom Classic</th></tr></thead><tbody>
+<table><thead><tr><th>Workflow detail</th><th>Flipic Lens (1.0.87)</th><th>Photo Mechanic</th><th>FastRawViewer</th><th>Adobe Bridge</th><th>Lightroom Classic</th></tr></thead><tbody>
 <tr><td>Filter by specific camera RAW format + rating</td><td>Workbench combines File Type (e.g. CR3, ARW, JPG) with stars &amp; marks</td><td>Filter/sort by extension, ratings, color classes &amp; tags</td><td>Folder view with RAW+JPEG pairing; filter by rating/label</td><td>Filter panel combines File Type, Rating &amp; Color Label (AND logic)</td><td>Library Filter (File Type / Camera + Rating / Label) after import</td></tr>
 <tr><td>Selective RAW-only / JPG-only folder export (no re-encode)</td><td>Export to Folder shows only present formats with counts; pick CR3/ARW individually + toggle <code>.xmp</code>; or JPG/HEIC/PNG only</td><td>Copy/Move Photos dialog has RAW+JPEG Handling (Pair / RAW only / JPEG only) with automatic <code>.xmp</code></td><td>Copy/Move to <code>_Selected</code> / custom folder keeps RAW+JPEG pair together</td><td>Filter by type in panel, then Copy/Move selected files</td><td>Export module (Original + Settings copies RAW + <code>.xmp</code>)</td></tr>
 <tr><td>Live batch export progress &amp; Cancel</td><td>Progress sheet with count, %, live filename &amp; Cancel / <kbd>Esc</kbd> across Folder Export, Split by Stars &amp; Batch Convert</td><td>Task/progress window with cancel on Copy/Move &amp; Ingest</td><td>Progress &amp; stop on batch copy/move operations</td><td>Background copy/export progress</td><td>Top-left progress bar with X cancel</td></tr>
@@ -2237,12 +2297,12 @@ guide("en", "/en/guides/multi-camera-raw-jpg-culling-export-mac/", "Multi-Camera
 
 guide("zh", "/guides/mac-raw-jpg-culling-export-compare/", "多机位 RAW+JPG 挑片与分格式导出对比：Mac 挑片软件实测（2026）",
       "多机位 RAW+JPG 挑片导出对比",
-      "婚礼、活动多机位拍摄混着 CR3、ARW、RAF 和 JPG，Mac 上哪款软件筛选、标色、撤销和按格式导出最顺手？对比 Flipic Lens 1.0.86、Photo Mechanic、FastRawViewer、Adobe Bridge 与 Lightroom Classic。",
+      "婚礼、活动多机位拍摄混着 CR3、ARW、RAF 和 JPG，Mac 上哪款软件筛选、标色、撤销和按格式导出最顺手？对比 Flipic Lens 1.0.87、Photo Mechanic、FastRawViewer、Adobe Bridge 与 Lightroom Classic。",
       "多机位 CR3/ARW 筛选、分格式导出（带 .xmp）、6–9 标色与时间线撤销横评",
       f"""<p>一场婚礼、活动或旅拍，往往是佳能 <code>.CR3</code>、索尼 <code>.ARW</code>、富士 <code>.RAF</code> 再配一堆 <code>.JPG</code> 混在同一个文件夹里。挑完之后，常见需求就两个：<strong>只要挑中的某台机位 RAW（带 <code>.xmp</code>）交给后期</strong>，或者<strong>只导 JPG 给客户看初选</strong>，而且原图不能被重新压缩。</p>
-<p>这篇围绕多机位挑片、分格式导出、进度可控性与防误操作细节，把 <strong><a href="/">Flipic Lens</a>（1.0.83–1.0.86）</strong> 与 <strong>Photo Mechanic</strong>、<strong>FastRawViewer</strong>、<strong>Adobe Bridge</strong>、<strong>Lightroom Classic</strong> 放在一起做一次实打实的对比。</p>
+<p>这篇围绕多机位挑片、分格式导出、进度可控性与防误操作细节，把 <strong><a href="/">Flipic Lens</a>（1.0.83–1.0.87）</strong> 与 <strong>Photo Mechanic</strong>、<strong>FastRawViewer</strong>、<strong>Adobe Bridge</strong>、<strong>Lightroom Classic</strong> 放在一起做一次实打实的对比。</p>
 <h2>多机位挑片与导出细节横评</h2>
-<table><thead><tr><th>挑片与导出环节</th><th>Flipic Lens（1.0.86）</th><th>Photo Mechanic</th><th>FastRawViewer</th><th>Adobe Bridge</th><th>Lightroom Classic</th></tr></thead><tbody>
+<table><thead><tr><th>挑片与导出环节</th><th>Flipic Lens（1.0.87）</th><th>Photo Mechanic</th><th>FastRawViewer</th><th>Adobe Bridge</th><th>Lightroom Classic</th></tr></thead><tbody>
 <tr><td>按相机 RAW 格式 + 星级组合筛选</td><td>工作台支持文件类型（如 CR3 / ARW / JPG）与星级、标记组合筛选</td><td>支持按扩展名、星级、颜色分类与标签筛选排序</td><td>按文件夹浏览 + RAW+JPG 配对 + 星级/标签筛选</td><td>筛选面板支持文件类型 × 星级 × 颜色标签组合（AND）</td><td>入库后在图库筛选栏按文件类型/相机 + 星级筛选</td></tr>
 <tr><td>无损按格式导出（只要 RAW / 只要 JPG）</td><td>导出到文件夹自动列出当前批里存在的格式与张数：可分别勾选 CR3/ARW + 开关 <code>.xmp</code>，或只选 JPG/HEIC/PNG</td><td>Copy/Move 对话框内置 RAW+JPEG Handling（成对 / 仅 RAW / 仅 JPG），自动带 <code>.xmp</code></td><td>复制/移动到 <code>_Selected</code> 或指定文件夹默认成对处理 RAW+JPG</td><td>在面板筛出格式后再手动复制/移动</td><td>导出模块选「原图 + 设置」可连同 <code>.xmp</code> 导出</td></tr>
 <tr><td>批量导出实时进度条与中途取消</td><td>导出到文件夹、按星级分文件夹、批量转换统一带实时进度条（张数/百分比/当前文件名）与取消 / <kbd>Esc</kbd></td><td>Copy/Move 与拷卡均有任务进度与取消</td><td>批量复制/移动带进度与停止</td><td>后台复制与导出进度条</td><td>左上角任务进度条支持点 × 取消</td></tr>
@@ -2388,7 +2448,7 @@ def render_home(lang):
         if lang == "zh" else
         "38-second real-UI overview: double-click to arrow through 20+ camera RAW formats, hold 0 for 100% focus, 1–5★ XMP ratings for Lightroom, free H/J/K/A inspection overlays, on-device blink cleanup, Pro Workbench multi-compare, film/LUTs and EXIF photo frames."
     )
-    schema = [app_schema(lang, h["desc"]), faq_schema(h["faq"] + (h["wm_faq"] if SHOW_WATERMARK else [])),
+    schema = [app_schema(lang, h["desc"]), faq_schema(h["faq"] + (h["wm_faq"] if SHOW_WATERMARK else []), lang),
               {"@context": "https://schema.org", "@type": "WebSite", "name": "Flipic Lens", "url": f"{BASE}{path}", "inLanguage": t["lang"]},
               {"@context": "https://schema.org", "@type": "VideoObject", "name": video_name, "description": video_desc,
                "thumbnailUrl": f"{BASE}{poster_url}", "contentUrl": f"{BASE}{mp4_url}",
@@ -2459,8 +2519,10 @@ def render_home(lang):
 """
     pro = HOME_PRO[lang]
     out += f'<section class="wrap pro-note"><h2>{pro[0]}</h2><p>{pro[1]}</p><p><a href="{pro[2]}">{pro[3]}</a></p></section>\n'
+    guides_hub_path = t.get("guides_hub_path", "/guides/" if lang == "zh" else "/en/guides/")
+    all_guides_link = t.get("all_guides_link", f"查看全部 {len(GUIDES[lang])} 篇指南 →" if lang == "zh" else f"Browse all {len(GUIDES[lang])} guides →")
     items = "".join(f'<li><a href="{g["path"]}"><b>{esc(g["title"])}</b><span>{esc(g["summary"])}</span></a></li>' for g in GUIDES[lang])
-    out += f'<section class="wrap guides" id="guides"><h2>{h["guides_title"]}</h2><ol>{items}</ol></section>\n'
+    out += f'<section class="wrap guides" id="guides"><h2>{h["guides_title"]}</h2><ol>{items}</ol><p style="margin-top:1.25rem"><a href="{guides_hub_path}">{esc(all_guides_link)}</a></p></section>\n'
     faqs = "".join(f"<details><summary>{esc(q)}</summary><p>{a}</p></details>" for q, a in h["faq"] + (h["wm_faq"] if SHOW_WATERMARK else []))
     out += f'<section class="wrap faq" id="faq"><h2>{t["faq"]}</h2>{faqs}</section>\n'
     out += f'<section class="wrap end"><h2>{h["end"]}</h2>{download_block(lang)}</section>\n'
@@ -2472,9 +2534,10 @@ def render_home(lang):
 
 def render_guide(lang, g):
     t = T[lang]
+    guides_hub = t.get("guides_hub_path", "/guides/" if lang == "zh" else "/en/guides/")
     schema = [crumbs_schema(lang, g["title"], g["path"]),
               {"@context": "https://schema.org", "@type": "Article", "headline": g["title"], "description": g["desc"],
-               "inLanguage": t["lang"], "datePublished": g["published"], "dateModified": g["updated"], "image": f"{BASE}/og.jpg",
+               "inLanguage": t["lang"], "datePublished": g["published"], "dateModified": g["updated"], "image": og_image_url(lang),
                "mainEntityOfPage": f"{BASE}{g['path']}", "author": {"@type": "Organization", "name": "Flipic Lens"},
                "publisher": {"@type": "Organization", "name": "Flipic Lens", "logo": {"@type": "ImageObject", "url": f"{BASE}/icon-256.png"}}}]
     if g["howto"]:
@@ -2482,7 +2545,7 @@ def render_guide(lang, g):
                        "tool": [{"@type": "HowToTool", "name": "Flipic Lens"}],
                        "step": [{"@type": "HowToStep", "position": i + 1, "text": s} for i, s in enumerate(g["howto"])]})
     if g["faq"]:
-        schema.append(faq_schema(g["faq"]))
+        schema.append(faq_schema(g["faq"], lang))
     suffix = ""
     if g["title_suffix"]:
         suffix = " | Flipic Lens"
@@ -2495,12 +2558,92 @@ def render_guide(lang, g):
         faq_html = f'<section class="faq"><h2>{t["faq"]}</h2>{faq_items}</section>\n'
     updated_line = t.get("updated_prefix", "更新于 " if lang == "zh" else "Updated ") + g["updated"]
     out += f"""<main id="main" class="narrow article">
-<p class="crumbs"><a href="{t['home']}">{t['crumbs_home']}</a> › <a href="{t['home']}#guides">{t['crumbs_guides']}</a></p>
+<p class="crumbs"><a href="{t['home']}">{t['crumbs_home']}</a> › <a href="{guides_hub}">{t['crumbs_guides']}</a></p>
 <h1>{esc(g['title'])}</h1>
 <p class="updated">{updated_line}</p>
 <div class="prose">{g['body']}</div>
 {faq_html}<div class="cta"><p>{t['cta']}</p>{download_block(lang)}</div>
 <nav class="related" aria-label="{t['related']}"><h2>{t['related']}</h2>{related}</nav>
+</main>
+"""
+    return out + footer(lang)
+
+
+GUIDES_HUB = {
+    "zh": {
+        "title": "Mac 看图、RAW 挑片与摄影工具对比指南",
+        "desc": "Flipic Lens 完整使用指南与 Mac 看图软件实测对比：外接硬盘 17 万张挑片、多机位 RAW+JPG 导出、Photo Mechanic / Bridge / FastRawViewer 对比与摄影质检。",
+        "h1": "Mac 看图与挑片指南",
+        "lede": "面向 Mac 摄影师的实测指南、软件横评与提速方法：从「预览」不能方向键翻图，到外接 exFAT 硬盘十几万张照片挑片与多机位 RAW 交付。",
+        "categories": [
+            ("看图提速与外接硬盘", ["mac-next-image", "mac-view-raw", "external-drive-slow-photos-mac", "mac-large-photo-folder-exfat-compare", "mac-photo-viewer-benchmark", "windows-image-viewer-for-mac"]),
+            ("Mac 看图与挑片软件横评", ["compare", "photo-mechanic-mac", "fastrawviewer-mac", "adobe-bridge-mac", "xnview-mp-mac", "flowvision-mac", "mac-image-viewer-recommend"]),
+            ("RAW 挑片、质检与实用工具", ["cull-event-photos", "mac-raw-jpg-culling-export-compare", "star-rating-lightroom", "burst-closed-eyes-cleanup", "check-focus-histogram-zebra-mac", "heic-to-jpg-mac", "exif-photo-frame-mac", "exif-batch-rename-photos-mac", "cube-lut-preview-photos-mac", "match-client-photo-list-mac", "read-iptc-caption-mac", "fix-wrong-image-extension-mac"]),
+        ],
+    },
+    "en": {
+        "title": "Mac Photo Viewer & RAW Culling Guides",
+        "desc": "Hands-on guides and honest tool comparisons for Mac photographers: arrow-key browsing, 170k exFAT external drives, multi-camera RAW+JPG culling, and Lightroom-ready XMP ratings.",
+        "h1": "Mac Photo Viewing & Culling Guides",
+        "lede": "Practical workflows, reproducible benchmarks, and honest comparisons for photographers moving between Finder, Preview, Lightroom Classic, Photo Mechanic, FastRawViewer, and Adobe Bridge.",
+        "categories": [
+            ("Fast Browsing & External Drives", ["mac-preview-next-image", "view-raw-files-mac", "fast-photo-viewer-external-hard-drive-mac", "cull-large-photo-folders-exfat-mac", "mac-photo-viewer-benchmark", "irfanview-for-mac", "mac-photo-viewer-like-windows"]),
+            ("Mac Photo Viewer Comparisons", ["compare", "photo-mechanic-alternative-mac", "fastrawviewer-alternative-mac", "adobe-bridge-alternative-mac", "xnview-mp-alternative-mac", "apolloone-alternative", "flowvision-alternative", "open-source-image-viewers-mac"]),
+            ("RAW Culling, Inspection & Export", ["cull-photos-on-mac", "cull-before-lightroom", "multi-camera-raw-jpg-culling-export-mac", "check-focus-histogram-zebra-mac", "compare-photos-side-by-side-mac", "batch-convert-heic-to-jpg-mac", "exif-photo-frame-mac", "exif-batch-rename-photos-mac", "cube-lut-preview-photos-mac", "match-client-photo-list-mac", "read-iptc-caption-mac", "fix-wrong-image-extension-mac"]),
+        ],
+    },
+}
+
+CHANGELOG = {}
+
+
+def render_guides_hub(lang):
+    t = T[lang]
+    hub = GUIDES_HUB[lang]
+    path = t.get("guides_hub_path", "/guides/" if lang == "zh" else "/en/guides/")
+    by_slug = {}
+    for g in GUIDES[lang]:
+        slug = g["path"].strip("/").split("/")[-1]
+        by_slug[slug] = g
+    used = set()
+    sections = []
+    item_list = []
+    pos = 1
+    for cat_title, slugs in hub["categories"]:
+        lis = []
+        for s in slugs:
+            g = by_slug.get(s)
+            if not g or g["path"] in used:
+                continue
+            used.add(g["path"])
+            lis.append(f'<li><a href="{g["path"]}"><b>{esc(g["title"])}</b><span>{esc(g["summary"])}</span></a></li>')
+            item_list.append({"@type": "ListItem", "position": pos, "name": g["title"], "url": f"{BASE}{g['path']}"})
+            pos += 1
+        if lis:
+            sections.append(f'<section class="wrap guides" style="padding-block:2.25rem"><h2>{esc(cat_title)}</h2><ol>{"".join(lis)}</ol></section>')
+    # Append any remaining guides not explicitly listed in categories
+    rem = [g for g in GUIDES[lang] if g["path"] not in used]
+    if rem:
+        lis = "".join(f'<li><a href="{g["path"]}"><b>{esc(g["title"])}</b><span>{esc(g["summary"])}</span></a></li>' for g in rem)
+        for g in rem:
+            item_list.append({"@type": "ListItem", "position": pos, "name": g["title"], "url": f"{BASE}{g['path']}"})
+            pos += 1
+        sections.append(f'<section class="wrap guides" style="padding-block:2.25rem"><h2>{esc(t["related"])}</h2><ol>{lis}</ol></section>')
+    schema = [
+        crumbs_schema(lang, t["crumbs_guides"], path, parent_guides=False),
+        {"@context": "https://schema.org", "@type": "CollectionPage", "name": hub["title"], "description": hub["desc"],
+         "url": f"{BASE}{path}", "inLanguage": t["lang"],
+         "mainEntity": {"@type": "ItemList", "numberOfItems": len(item_list), "itemListElement": item_list}},
+    ]
+    out = head(lang, path, hub["title"] + " | Flipic Lens", hub["desc"], schema) + header(lang, path)
+    out += f"""<main id="main">
+<section class="wrap article" style="padding-bottom:1.5rem">
+  <p class="crumbs"><a href="{t['home']}">{t['crumbs_home']}</a> › {esc(t['crumbs_guides'])}</p>
+  <h1>{esc(hub['h1'])}</h1>
+  <p class="lede">{esc(hub['lede'])}</p>
+</section>
+{"".join(sections)}
+<section class="wrap" style="padding-block:2.5rem"><div class="cta"><p>{t['cta']}</p>{download_block(lang)}</div></section>
 </main>
 """
     return out + footer(lang)
@@ -2738,10 +2881,19 @@ def render_pro(lang):
     t = T[lang]
     p = PRO[lang]
     path = p["path"]
-    schema = [faq_schema(p["faq"])]
-    out = head(lang, path, p["title"], p["desc"], schema) + header(lang, path)
     price = PRO_PRICE[lang]
     value, currency = PRO_VALUE[lang]
+    pro_app_schema = {
+        "@context": "https://schema.org", "@type": "SoftwareApplication",
+        "name": "Flipic Lens Pro", "operatingSystem": "macOS 13+",
+        "applicationCategory": "MultimediaApplication", "softwareVersion": VERSION,
+        "url": f"{BASE}{path}", "inLanguage": t["lang"], "image": og_image_url(lang),
+        "description": p["desc"],
+        "offers": {"@type": "Offer", "price": str(value), "priceCurrency": currency,
+                   "availability": "https://schema.org/InStock", "url": PRO_BUY_URL},
+    }
+    schema = [crumbs_schema(lang, "Pro", path, parent_guides=False), pro_app_schema, faq_schema(p["faq"], lang)]
+    out = head(lang, path, p["title"], p["desc"], schema) + header(lang, path)
     buy_btn = f'<a class="btn" href="{PRO_BUY_URL}" data-value="{value}" data-currency="{currency}">{p["buy"]}{" · " + esc(price) if price else ""}</a>'
     try_btn = f'<a class="btn line" href="/download/Flipic.dmg" download>{DOWNLOAD_ICON}{p["try"]}</a>'
     paras = lambda xs: "".join(f"<p>{x}</p>" for x in xs)
@@ -2931,7 +3083,12 @@ def legal_pages(lang):
 
 def render_legal(lang, page):
     path, title, desc, body = page
-    out = head(lang, path, title + (" | Flipic Lens" ), desc, []) + header(lang, path)
+    schema = [
+        crumbs_schema(lang, title, path, parent_guides=False),
+        {"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc,
+         "url": f"{BASE}{path}", "inLanguage": T[lang]["lang"]},
+    ]
+    out = head(lang, path, title + (" | Flipic Lens"), desc, schema) + header(lang, path)
     return out + f'<main id="main" class="narrow article">\n<h1>{title}</h1>{body}\n</main>\n' + footer(lang)
 
 
@@ -2942,6 +3099,10 @@ def render_changelog(lang):
     desc = ("Flipic Lens 各版本更新记录：摄影质检、EXIF 参数相框、外接盘 SSD 缓存、跟随访达排序、胶片滤镜与水印导出。" if is_zh
             else "Flipic Lens release history: photographer inspection tools, EXIF photo frame, external drive SSD cache, Same as Finder sort, film looks and watermarks.")
     entries_zh = [
+        ("1.0.88", "2026-12-16", [
+            "新增「设置 › 看图 › 格式角标」可选开关（默认关闭）：开启后，看图大图角落、底部胶片条以及工作台缩略图会按格式显示固定语义底色的彩色角标（蓝 JPG、绿 PNG、紫 HEIC、琥珀 RAW、青 WebP、靛蓝 PSD、粉 GIF、灰 TIFF、红视频），并支持自定义角标位置（左下 / 右上 / 右下，自动避让已标记、颜色标签和胶片滤镜标）以及选择 RAW 显示具体后缀（ARW / CR3）或统一显示 RAW。",
+            "新增 macOS 访达（Finder）按格式分色的 9 套原生文档图标（JPG / PNG / HEIC / RAW / WebP / PSD / GIF / TIFF / 通用图片）：将 Flipic Lens 设为默认看图软件后，隐私文件夹关闭「显示图标预览」（⌘J）或切到列表视图时，每种格式自动展示对应的彩色底部色带文件图标，一眼分辨格式且不暴露照片内容。",
+        ]),
         ("1.0.87", "2026-12-14", [
             "看图窗口顶部文件名胶囊现在居中常驻并显示 RAW / RAW+JPG 标识（合并显示 JPG 和 RAW 时自动拼出 + CR3 / + ARW 等搭档格式，点标识即可原地切换，也可在「设置 › 看图 › 文件名与格式」改回悬停或隐藏）；底部缩略图条左下角同步显示 RAW / R+J 角标。",
             "把底部悬浮工具条与顶部快捷按钮（工作台、胶片滤镜、排序、照片信息等）解耦：将工具条设为「不显示」时不再隐藏顶部按钮；新开窗口会先轻亮 2.5 秒提示按钮位置，也可在「设置 › 看图」开启「顶部快捷按钮常驻显示」。",
@@ -3089,6 +3250,10 @@ def render_changelog(lang):
         ]),
     ]
     entries_en = [
+        ("1.0.88", "2026-12-16", [
+            "Added an optional Color-Coded Format Badge toggle in Settings › Viewing › Format badge (off by default): displays a crisp format badge with a dedicated semantic background color (blue JPG, green PNG, purple HEIC, amber RAW, teal WebP, indigo PSD, magenta GIF, slate TIFF, crimson video) on the viewer preview corner, filmstrip and Workbench thumbnails, with configurable corner placement (Bottom Left / Top Right / Bottom Right, auto-stacking cleanly around Marks, Color Tags and Film Badges) and RAW label mode (specific extension like ARW/CR3 or unified RAW).",
+            "Added 9 native macOS Finder per-format document icons (JPG, PNG, HEIC, RAW, WebP, PSD, GIF, TIFF and generic image) sharing the same color palette: when Flipic Lens is set as the default viewer and Finder icon previews are turned off (⌘J, ideal for private folders) or in List View, every file automatically displays its matching color-coded format icon.",
+        ]),
         ("1.0.87", "2026-12-14", [
             "The viewer filename pill now stays centered at the top by default with a crisp RAW / RAW+JPG badge (showing paired extensions such as + CR3 or + ARW when Merge JPG & RAW is on—click the badge to switch in place, or change visibility in Settings › Viewing › File name & format). Filmstrip thumbnails also show compact RAW / R+J corner badges.",
             "Decoupled top shortcut buttons (Workbench, Film Looks, Sort, Photo Info, Pin, Share) from the floating bottom toolbar: hiding the bottom toolbar no longer hides the top buttons. Newly opened windows briefly reveal the top bar for 2.5 seconds, and Settings › Viewing adds an Always show top shortcut buttons option.",
@@ -3235,15 +3400,27 @@ def render_changelog(lang):
             "Pro Workbench (⌥⌘B), on-device content & text search, zoom to eyes (E), before & after comparison, and Apple notarization.",
         ]),
     ]
-    rows = entries_zh if is_zh else entries_en
+    if lang in CHANGELOG:
+        cl = CHANGELOG[lang]
+        path = T[lang].get("changelog_path", f"/{lang}/changelog/")
+        title = cl["title"]
+        desc = cl["desc"]
+        rows = cl["entries"]
+        intro = cl["intro"].replace("{VERSION}", VERSION).replace("{SIZE}", SIZE)
+    else:
+        rows = entries_zh if is_zh else entries_en
+        intro = (f'<p>当前版本 <strong>{VERSION}</strong>（安装包约 {SIZE}）。完整历史版本与安装包见 <a href="{GITHUB}/releases">GitHub Releases</a>。</p>'
+                 if is_zh else
+                 f'<p>Current version <strong>{VERSION}</strong> (about {SIZE} download). Every release archive is also on <a href="{GITHUB}/releases">GitHub Releases</a>.</p>')
     sections = []
     for ver, dt, bullets in rows:
         lis = "".join(f"<li>{esc(b)}</li>" for b in bullets)
         sections.append(f'<h2>v{ver} <span class="updated">({dt})</span></h2><ul>{lis}</ul>')
-    intro = (f'<p>当前版本 <strong>{VERSION}</strong>（安装包约 {SIZE}）。完整历史版本与安装包见 <a href="{GITHUB}/releases">GitHub Releases</a>。</p>'
-             if is_zh else
-             f'<p>Current version <strong>{VERSION}</strong> (about {SIZE} download). Every release archive is also on <a href="{GITHUB}/releases">GitHub Releases</a>.</p>')
-    schema = [crumbs_schema(lang, title, path)]
+    schema = [
+        crumbs_schema(lang, title, path, parent_guides=False),
+        {"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc,
+         "url": f"{BASE}{path}", "inLanguage": T[lang]["lang"], "dateModified": UPDATED},
+    ]
     out = head(lang, path, title + " | Flipic Lens", desc, schema) + header(lang, path)
     return (out + f'<main id="main" class="narrow article">\n<h1>{title}</h1>\n<div class="prose">{intro}{"".join(sections)}</div>\n'
             f'<div class="cta"><p>{T[lang]["cta"]}</p>{download_block(lang)}</div>\n</main>\n' + footer(lang))
@@ -3261,8 +3438,9 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
-    for name in ["favicon.png", "icon-256.png", "og.jpg", "version.json"]:
-        shutil.copy(DOCS / name, OUT / name)
+    for name in ["favicon.png", "icon-256.png", "og.jpg", "og-en.jpg", "version.json"]:
+        if (DOCS / name).exists():
+            shutil.copy(DOCS / name, OUT / name)
     shutil.copytree(DOCS / "shots", OUT / "shots" / SHOTS_V,
                     ignore=None if SHOW_WATERMARK else shutil.ignore_patterns("wm-*"))
     if MEDIA_FILES:
@@ -3274,7 +3452,7 @@ def main():
     shutil.copy(ROOT / "src/site.css", OUT / "site.css")
     shutil.copy(ROOT / "src/site.js", OUT / "site.js")
 
-    # 加载小语种内容包（ja / zh-hant / ko / de）
+    # 加载小语种内容包（ja / zh-hant / ko / de / fr / es）
     from locales import load_extra_locales
     extra_packs = load_extra_locales(SIZE, UPDATED, SHOTS, STORE_NAME)
     for pack in extra_packs:
@@ -3286,11 +3464,18 @@ def main():
         VOICES[code] = pack["VOICES"]
         PRO[code] = pack["PRO"]
         GUIDES[code] = pack["GUIDES"]
+        if pack.get("GUIDES_HUB"):
+            GUIDES_HUB[code] = pack["GUIDES_HUB"]
+        if pack.get("CHANGELOG"):
+            CHANGELOG[code] = pack["CHANGELOG"]
 
     urls = []
     for lang in ("zh", "en"):
         write(T[lang]["home"], render_home(lang))
         urls.append(T[lang]["home"])
+        hub_path = "/guides/" if lang == "zh" else "/en/guides/"
+        write(hub_path, render_guides_hub(lang))
+        urls.append(hub_path)
         for g in GUIDES[lang]:
             write(g["path"], render_guide(lang, g))
             urls.append(g["path"])
@@ -3306,11 +3491,19 @@ def main():
     for lang in EXTRA_LOCALES:
         write(T[lang]["home"], render_home(lang))
         urls.append(T[lang]["home"])
+        if lang in GUIDES_HUB:
+            hub_path = T[lang].get("guides_hub_path", f"/{lang}/guides/")
+            write(hub_path, render_guides_hub(lang))
+            urls.append(hub_path)
         for g in GUIDES[lang]:
             write(g["path"], render_guide(lang, g))
             urls.append(g["path"])
         write(PRO[lang]["path"], render_pro(lang))
         urls.append(PRO[lang]["path"])
+        if lang in CHANGELOG:
+            cl_path = T[lang].get("changelog_path", f"/{lang}/changelog/")
+            write(cl_path, render_changelog(lang))
+            urls.append(cl_path)
     if not LEGAL_READY:
         print("注意：LEGAL 没填完（运营主体、邮箱、退款天数），隐私政策和用户协议这次没有生成")
 
@@ -3326,8 +3519,10 @@ def main():
                          for c in LOCALE_ORDER if c in grp]
             if "en" in grp:
                 alt_parts.append(f'<xhtml:link rel="alternate" hreflang="x-default" href="{BASE}{grp["en"]}"/>')
+            elif "zh" in grp and len(grp) == 1:
+                alt_parts.append(f'<xhtml:link rel="alternate" hreflang="x-default" href="{BASE}{grp["zh"]}"/>')
             alts = "".join(alt_parts)
-        pri = "1.0" if u in home_urls else "0.7"
+        pri = "1.0" if u in home_urls else ("0.85" if u.endswith(("/guides/", "/compare/", "/pro/")) else "0.7")
         items.append(f"<url><loc>{BASE}{u}</loc><lastmod>{page_dates.get(u, UPDATED)}</lastmod><priority>{pri}</priority>{alts}</url>")
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
                                      'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(items) + "\n</urlset>\n")
@@ -3337,7 +3532,7 @@ def main():
     WM_LLMS = ("- Export watermark (free): text or picture, tiled or single position, adjustable size, opacity, color and angle, plus {index} sequence number; used in Export, Batch Convert and export presets; originals are never changed; videos and animated images are skipped.\n" if SHOW_WATERMARK else "")
     guide_lines = "\n".join(f"- [{g['title']}]({BASE}{g['path']}): {g['desc']}" for lang in ("en", "zh", "ja", "zh-hant", "ko", "de", "fr", "es") for g in GUIDES[lang])
     intl_home_lines = "\n".join(
-        f"- [Flipic Lens ({LOCALE_META[c]['label']})]({BASE}{LOCALE_META[c]['home']}) · [Pro]({BASE}/{c}/pro/) · [Compare]({BASE}/{c}/compare/)"
+        f"- [Flipic Lens ({LOCALE_META[c]['label']})]({BASE}{LOCALE_META[c]['home']}) · [Guides]({BASE}/{c}/guides/) · [Pro]({BASE}/{c}/pro/) · [Compare]({BASE}/{c}/compare/) · [Changelog]({BASE}/{c}/changelog/)"
         for c in EXTRA_LOCALES
     )
     (OUT / "llms.txt").write_text(f"""# Flipic Lens
@@ -3349,7 +3544,8 @@ Key facts:
 - Paging & sorting: ← → through every image in the folder (default Same as Finder sort, or Date Added, Date Taken, Date Modified, Name, Size); Space wraps the window to the photo; hold 0 to zoom to 100% at the pointer.
 - Single-viewer inspection tools (free): H live RGB/luma histogram with highlight/shadow clipping %, J red/blue highlight and shadow clipping zebras, K focus peaking, A camera AF point overlay (EXIF SubjectArea, XMP mwg-rs:Regions, Sony 0x2027, Fujifilm 0x1023).
 - External drive & large-folder acceleration (free, updated through 1.0.84): eliminates quadratic per-file path lookups on exFAT/NTFS (50,000-photo folder lists in <1 s instead of >2 min in both Viewer and Workbench; 150,000-photo viewer opens first photo in 0.2–0.3 s; 170,000-photo Workbench opens in ~2 s); persistent local Mac SSD preview & thumbnail cache (500 MB LRU); 4 MB RAW prefix scan; single-lane sequential I/O; zero-read F_NOCACHE fallback; asks before running AI/OCR scans above 10,000 internal / 3,000 external photos; remembers Workbench star counts across reopens.
-- Star ratings 1–5, color labels 6–9 & chronological Undo/Redo (1.0.83–1.0.86): standard XMP (xmp:Rating and xmp:Label embedded for JPEG/HEIC/TIFF/DNG, .xmp sidecar for proprietary RAW), readable by Lightroom, Bridge and Capture One; 6–9 color tags work in both Viewer and Workbench including numeric keypad and batch coloring; optional setting to keep current rating when repeating the same star key; unified chronological ⌘Z Undo / ⇧⌘Z Redo across ratings, color tags, marks, rotations and Trash.
+- Viewer & Workbench polish (1.0.87): persistent centered filename pill with clickable RAW / RAW+JPG pair badge (+ CR3 / + ARW), compact RAW / R+J filmstrip & grid badges, decoupled top shortcut buttons (hiding bottom toolbar never hides top bar, 2.5 s launch peek, optional Always Show), symmetric Viewer ↗ / Workbench switching, and single-photo Back to Grid header.
+- Star ratings 1–5, color labels 6–9 & chronological Undo/Redo (1.0.83–1.0.87): standard XMP (xmp:Rating and xmp:Label embedded for JPEG/HEIC/TIFF/DNG, .xmp sidecar for proprietary RAW), readable by Lightroom, Bridge and Capture One; 6–9 color tags work in both Viewer and Workbench including numeric keypad and batch coloring; optional setting to keep current rating when repeating the same star key; unified chronological ⌘Z Undo / ⇧⌘Z Redo across ratings, color tags, marks, rotations and Trash.
 - Selective multi-camera export & progress (1.0.83–1.0.85): Export to Folder lets you check individual RAW formats (CR3, ARW, NEF, RAF, etc. with counts) + toggle .xmp sidecars, or pick JPG/HEIC/PNG only; Workbench adds File Type filtering combinable with stars & marks; instant Date Range filter (⇧D) even on 100k+ folders; live progress sheet (count, %, current filename, Cancel/Esc) on Export to Folder, Split by Star Rating and Batch Convert.
 - Cleanup Mode (free): finds similar bursts, exact duplicates, closed eyes and blurry photos on-device using Apple Vision.
 - EXIF photo frame (free, ⇧B): adds camera, lens, focal length, aperture, shutter and ISO caption along the bottom border with auto light/dark ink contrast; works in Export, Batch Convert and presets.
@@ -3375,7 +3571,7 @@ Key facts:
 - [Lightroom Classic]({BASE}/en/guides/cull-before-lightroom/): choose Lightroom Classic for editing and a catalog; choose Flipic Lens to cull before import.
 - [Preview]({BASE}/en/guides/mac-preview-next-image/): choose Preview for a quick look at a file; choose Flipic Lens to page and rate a whole folder.
 - [Photos](https://support.apple.com/guide/photos/welcome/mac): choose Photos for a personal Apple photo library; choose Flipic Lens for a folder-based first cull.
-- [100,000+ photos & exFAT external drives compared]({BASE}/en/guides/cull-large-photo-folders-exfat-mac/): compares Flipic Lens 1.0.86, Photo Mechanic / Plus, Adobe Bridge, FastRawViewer and Lightroom Classic on 50,000–170,000 photos and exFAT/NTFS drives.
+- [100,000+ photos & exFAT external drives compared]({BASE}/en/guides/cull-large-photo-folders-exfat-mac/): compares Flipic Lens 1.0.87, Photo Mechanic / Plus, Adobe Bridge, FastRawViewer and Lightroom Classic on 50,000–170,000 photos and exFAT/NTFS drives.
 - [Multi-camera RAW+JPG culling & selective export compared]({BASE}/en/guides/multi-camera-raw-jpg-culling-export-mac/): compares per-format CR3/ARW/JPG export with .xmp, file-type + rating filters, 6–9 numpad color labels, live export progress + Cancel, and chronological Undo/Redo.
 - [All comparisons]({BASE}/en/compare/): one table of Mac viewers, cullers and catalog tools.
 
@@ -3427,10 +3623,11 @@ Key facts:
 /kr /ko/ 301
 /kr/ /ko/ 301
 """)
-    (OUT / "404.html").write_text(head("zh", "/404", "页面不存在 | Flipic Lens", "这个页面不存在。", []).replace(
+    all_homes_404 = " · ".join(f'<a href="{LOCALE_META[c]["home"]}" hreflang="{LOCALE_META[c]["bcp47"]}">{LOCALE_META[c]["label"]}</a>' for c in LOCALE_ORDER)
+    (OUT / "404.html").write_text(head("en", "/404", "Page Not Found | Flipic Lens", "This page does not exist.", []).replace(
         '<link rel="canonical" href="https://flipic.app/404">\n', '<meta name="robots" content="noindex">\n')
-        + header("zh", "/") + '<main id="main" class="narrow article"><h1>页面不存在</h1><p class="prose">'
-        '回到 <a href="/">Flipic Lens 首页</a>，或看看 <a href="/en/">English</a>。</p></main>\n' + footer("zh"))
+        + header("en", "/en/") + '<main id="main" class="narrow article"><h1>404 · Page Not Found / 页面不存在</h1><p class="prose">'
+        f'Choose your language to return to Flipic Lens: {all_homes_404}.</p></main>\n' + footer("en"))
     print("built", len(urls), "pages ->", OUT)
 
 

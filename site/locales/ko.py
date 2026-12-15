@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Korean (ko) localization for flipic.app (Flipic Lens 1.0.86)."""
+"""Korean (ko) localization for flipic.app (Flipic Lens 1.0.87)."""
 
 
 def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict:
@@ -432,7 +432,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                     "작성자·크레딧·저작권·장소·키워드가 이어집니다. 텍스트 선택·복사와 링크 클릭이 가능하며 ⇧I로 핵심/전체 정보를 전환합니다. "
                     "캡션이 다른 언어로 되어 있으면 하단 번역 버튼으로 macOS 내장 온디바이스 번역을 볼 수 있습니다(macOS 15 이상, 서버 전송 없음). "
                     "Flipic Lens는 읽기 전용이며 메타데이터를 편집하지 않습니다. 자세한 방법은 "
-                    "<a href=\"/en/guides/read-iptc-caption-mac/\">Mac에서 IPTC 캡션 읽기 가이드(영문)</a>를 참고하세요."
+                    "<a href=\"/ko/guides/read-iptc-caption-mac/\">Mac에서 IPTC 캡션 읽기 가이드</a>를 참고하세요."
                 ),
             ],
             [
@@ -470,7 +470,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                     "설정 › 보기 › 외장 드라이브에서 전환·비우기 가능)하고, RAW 파일은 앞부분 4 MB만 읽어 내장 미리보기를 추출하며 "
                     "느린 저장장치에서는 단일 채널 순차 I/O로 전환합니다. 같은 드라이브를 다시 연결하거나 재방문할 때 로컬에 가까운 속도로 넘길 수 있으며 "
                     "100% 확대 시에는 항상 원본을 읽습니다. 자세한 내용은 "
-                    "<a href=\"/en/guides/fast-photo-viewer-external-hard-drive-mac/\">Mac 외장하드 사진이 느리게 열리는 이유(영문)</a> 및 "
+                    "<a href=\"/ko/guides/fast-photo-viewer-external-hard-drive-mac/\">Mac 외장하드 사진이 느리게 열리는 이유</a> 및 "
                     "<a href=\"/ko/guides/cull-large-photo-folders-exfat-mac/\">10만 장 · exFAT 외장하드 비교 가이드</a>를 참고하세요."
                 ),
             ],
@@ -822,15 +822,15 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "카탈로그 관리·대량 메타데이터·센서 RAW 계측·납품 자동화가 주 목적이라면 다른 전문 도구가 더 적합합니다.</p>\n"
                 "<table><thead><tr><th>도구</th><th>가격 정책</th><th>가져오기 / 카탈로그</th><th>가장 잘 맞는 용도</th></tr></thead><tbody>"
                 '<tr><td><a href="/ko/">Flipic Lens</a></td><td>무료; 선택형 일회성 Pro</td><td>가져오기 없음; 폴더 직접 읽기</td><td>방향키 탐색, XMP 별점·채택, 정리 모드로 끝내는 빠르고 가벼운 카탈로그 없는 사진 셀렉.</td></tr>'
-                '<tr><td><a href="/en/guides/mac-preview-next-image/">미리보기 (Preview)</a></td><td>macOS 기본 포함</td><td>라이브러리 없음; 선택한 파일 열기</td><td>소수의 이미지나 PDF 열람·주석 달기(폴더 전체 넘기기에는 부적합).</td></tr>'
+                '<tr><td><a href="/ko/guides/mac-preview-next-image/">미리보기 (Preview)</a></td><td>macOS 기본 포함</td><td>라이브러리 없음; 선택한 파일 열기</td><td>소수의 이미지나 PDF 열람·주석 달기(폴더 전체 넘기기에는 부적합).</td></tr>'
                 '<tr><td><a href="https://support.apple.com/guide/photos/welcome/mac">사진 (Photos)</a></td><td>macOS 기본 포함</td><td>라이브러리 가져오기 필요</td><td>Apple 기기 간 개인 사진 보관함 관리(촬영본 셀렉 도구는 아님).</td></tr>'
                 '<tr><td><a href="/ko/guides/adobe-bridge-alternative-mac/">Adobe Bridge</a></td><td>무료</td><td>폴더 브라우저; 선택형 Photo Downloader</td><td>메타데이터, 키워드, Camera Raw 연동 및 Adobe 일괄 작업.</td></tr>'
                 '<tr><td><a href="/ko/guides/photo-mechanic-alternative-mac/">Photo Mechanic</a></td><td>유료 라이선스 (구독 또는 영구)</td><td>폴더 기반; 선택형 인제스트; Plus는 카탈로그 추가</td><td>대량 카드 인제스트, IPTC 캡션, 키워딩 및 현장 납품.</td></tr>'
                 '<tr><td><a href="/ko/guides/fastrawviewer-alternative-mac/">FastRawViewer</a></td><td>유료 라이선스</td><td>카탈로그 없음; 폴더 직접 탐색</td><td>센서 RAW 데이터 기반 히스토그램, 노출 복구 여유 확인, 초점 피킹.</td></tr>'
-                '<tr><td><a href="/en/guides/xnview-mp-alternative-mac/">XnView MP</a></td><td>개인·비상업 무료; 상업용 유료</td><td>폴더 브라우저; 선택형 카탈로그</td><td>방대한 지원 포맷, 일괄 변환 도구 및 크로스 플랫폼 작업.</td></tr>'
-                '<tr><td><a href="/en/guides/apolloone-alternative/">ApolloOne</a></td><td>무료 버전; 유료 Max Edition</td><td>가져오기 없음; 폴더 직접 읽기</td><td>Mac 네이티브 메타데이터, HDR, 스택, 분할 보기 및 간단한 보정.</td></tr>'
-                '<tr><td><a href="/en/guides/flowvision-alternative/">FlowVision</a></td><td>무료 오픈소스 (GPL-3.0)</td><td>폴더 브라우저</td><td>사진·동영상의 워터폴 또는 그리드 탐색.</td></tr>'
-                '<tr><td><a href="/en/guides/cull-before-lightroom/">Lightroom Classic</a></td><td>구독제</td><td>카탈로그 가져오기 필수</td><td>본격적인 RAW 현상·보정과 장기 카탈로그 아카이브 관리.</td></tr>'
+                '<tr><td><a href="/ko/guides/xnview-mp-alternative-mac/">XnView MP</a></td><td>개인·비상업 무료; 상업용 유료</td><td>폴더 브라우저; 선택형 카탈로그</td><td>방대한 지원 포맷, 일괄 변환 도구 및 크로스 플랫폼 작업.</td></tr>'
+                '<tr><td><a href="/ko/guides/apolloone-alternative/">ApolloOne</a></td><td>무료 버전; 유료 Max Edition</td><td>가져오기 없음; 폴더 직접 읽기</td><td>Mac 네이티브 메타데이터, HDR, 스택, 분할 보기 및 간단한 보정.</td></tr>'
+                '<tr><td><a href="/ko/guides/flowvision-alternative/">FlowVision</a></td><td>무료 오픈소스 (GPL-3.0)</td><td>폴더 브라우저</td><td>사진·동영상의 워터폴 또는 그리드 탐색.</td></tr>'
+                '<tr><td><a href="/ko/guides/cull-before-lightroom/">Lightroom Classic</a></td><td>구독제</td><td>카탈로그 가져오기 필수</td><td>본격적인 RAW 현상·보정과 장기 카탈로그 아카이브 관리.</td></tr>'
                 "</tbody></table>\n"
                 "<h2>빠르게 고르는 기준</h2>\n"
                 "<ul>"
@@ -843,7 +843,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<strong>Mac 네이티브 메타데이터, HDR, 스택과 간편 보정:</strong> ApolloOne.<br>"
                 "<strong>동영상 포함 워터폴·그리드 브라우징:</strong> FlowVision.<br>"
                 "<strong>본격적인 보정과 장기 카탈로그 관리:</strong> Lightroom Classic.</p>\n"
-                "<h2>Flipic Lens 1.0.86이 다루는 범위</h2>\n"
+                "<h2>Flipic Lens 1.0.87이 다루는 범위</h2>\n"
                 f"<p>Flipic Lens는 가져오기 단계 없이 연 폴더를 그대로 읽습니다. 사진 한 장을 더블클릭해 방향키로 넘기고, "
                 "0 키를 누르고 있으면 포인터 위치가 100% 확대되며, <kbd>C</kbd>·<kbd>⇧C</kbd>로 2장·4장을 확대 동기화 상태로 비교합니다. "
                 "<kbd>H</kbd>/<kbd>J</kbd>/<kbd>K</kbd>/<kbd>A</kbd>로 히스토그램·클리핑·초점 피킹·카메라 AF 포인트를 확인하고, "
@@ -857,12 +857,12 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 '<p>시나리오별 심층 비교: '
                 '<a href="/ko/guides/cull-large-photo-folders-exfat-mac/">10만 장 대용량 폴더·exFAT 외장하드 비교</a> · '
                 '<a href="/ko/guides/multi-camera-raw-jpg-culling-export-mac/">멀티 카메라 RAW+JPG 셀렉 및 선택 내보내기 비교</a> · '
-                '<a href="/en/guides/mac-photo-viewer-benchmark/">재현 가능한 속도·메모리 벤치마크(영문)</a>.</p>\n'
+                '<a href="/ko/guides/mac-photo-viewer-benchmark/">재현 가능한 속도·메모리 벤치마크</a>.</p>\n'
                 "<h2>이 비교표가 다루지 않는 항목</h2>\n"
                 "<p>실제 판매 가격, 신규 카메라 RAW 지원 여부, 플러그인 생태계는 수시로 바뀝니다. "
                 "이 표는 가격 정책과 각 앱이 주력으로 삼는 작업만 정리했으므로 구매 전 각 제조사 공식 페이지를 확인해 주세요. "
                 "항목별 자세한 비교는 위 표의 개별 비교 페이지에서 보실 수 있습니다.</p>\n"
-                '<p>오픈소스 Mac 뷰어 전체 목록은 <a href="/en/guides/open-source-image-viewers-mac/">Mac용 오픈소스 이미지 뷰어 모음(영문)</a>에서 확인할 수 있습니다.</p>'
+                '<p>오픈소스 Mac 뷰어 전체 목록은 <a href="/ko/guides/open-source-image-viewers-mac/">Mac용 오픈소스 이미지 뷰어 모음</a>에서 확인할 수 있습니다.</p>'
             ),
             "howto": None,
             "faq": [
@@ -900,11 +900,11 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<p>내장 SSD에 들어 있는 JPEG 200장 정도는 어떤 Mac 사진 뷰어로 열어도 빠릅니다. "
                 "하지만 exFAT이나 NTFS 외장하드 한 폴더에 50,000장~170,000장의 사진이 쌓이면 상황은 완전히 달라집니다. "
                 "폴더 목록을 읽는 데만 몇 분씩 멈추거나 썸네일이 까맣게 비고, 첫 사진을 보기도 전에 백그라운드 인덱싱이 USB 대역폭을 점유해 버립니다.</p>\n"
-                '<p>이 가이드에서는 <strong><a href="/ko/">Flipic Lens</a> (1.0.84–1.0.86)</strong>, <strong>Photo Mechanic / Plus</strong>, '
+                '<p>이 가이드에서는 <strong><a href="/ko/">Flipic Lens</a> (1.0.84–1.0.87)</strong>, <strong>Photo Mechanic / Plus</strong>, '
                 "<strong>Adobe Bridge</strong>, <strong>FastRawViewer</strong>, <strong>Lightroom Classic</strong>, <strong>macOS Finder</strong>가 "
                 "대용량 폴더와 외장하드를 각각 어떻게 처리하는지 비교해, 장기 아카이브나 다일 촬영본에 가장 맞는 도구를 고를 수 있도록 정리했습니다.</p>\n"
                 "<h2>대용량 폴더 · 외장하드 핵심 기능 비교</h2>\n"
-                "<table><thead><tr><th>항목</th><th>Flipic Lens (1.0.86)</th><th>Photo Mechanic / Plus</th><th>Adobe Bridge</th><th>FastRawViewer</th><th>Lightroom Classic</th></tr></thead><tbody>\n"
+                "<table><thead><tr><th>항목</th><th>Flipic Lens (1.0.87)</th><th>Photo Mechanic / Plus</th><th>Adobe Bridge</th><th>FastRawViewer</th><th>Lightroom Classic</th></tr></thead><tbody>\n"
                 "<tr><td>카탈로그 / 가져오기 필요 여부</td><td>불필요 (폴더 직접 열기)</td><td>불필요 (Plus는 100만 장 이상용 선택형 카탈로그 제공)</td><td>불필요 (폴더 직접 열기)</td><td>불필요 (폴더 직접 열기)</td><td>필요 (카탈로그 가져오기 필수)</td></tr>\n"
                 "<tr><td>exFAT / NTFS 대용량 폴더 목록 로딩</td><td>50,000장 1초 미만 (파일별 경로 조회 제거); 150,000장 중 첫 사진 0.2~0.3초; Pro 워크벤치 170,000장 약 2초</td><td>빠른 내장 미리보기 리더; Camera Bits는 10만 장 단위 raw 폴더에 SSD 또는 Plus 카탈로그 권장</td><td>폴더 브라우저; Adobe는 느린 외장하드 대신 로컬 SSD에서 활성 작업 권장</td><td>폴더 직접 열기 및 내장/RAW 리더; 유료 라이선스</td><td>가져오기 후에는 빠르지만 초기 카탈로그 가져오기 및 미리보기 생성 시간 소요</td></tr>\n"
                 "<tr><td>외장하드 미리보기 캐시</td><td>Mac 내장 SSD 500 MB 자동 LRU 캐시 + 4 MB RAW 앞부분 스캔 + 단일 채널 순차 I/O</td><td>디스크 캐시·정렬 캐시·RAM 캐시 설정 가능 (시작 지연 방지를 위해 디스크 캐시 과다 설정 주의)</td><td>시스템 드라이브 중앙 캐시 + 휴대용 드라이브용 '폴더로 캐시 내보내기' 지원</td><td>RAM 및 RAW 디코드 스레드 수 설정 가능</td><td>카탈로그 옆에 미리보기 저장 (로컬 SSD 권장)</td></tr>\n"
@@ -939,8 +939,8 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<li><strong>Lightroom Classic이 맞는 경우:</strong> 본격적인 RAW 보정·마스킹과 장기 카탈로그 관리가 필요할 때. 먼저 Flipic Lens로 1차 셀렉을 마치면 탈락 RAW를 카탈로그에 쌓지 않으면서 표준 XMP 별점만 깔끔하게 넘길 수 있습니다.</li>\n"
                 "</ul>\n"
                 '<p>정확한 측정치와 내 폴더에서 직접 재현할 수 있는 <code>--bench</code> CLI 명령은 '
-                '<a href="/en/guides/mac-photo-viewer-benchmark/">Flipic Lens 속도·메모리 벤치마크(영문)</a>에서, '
-                '외장 드라이브 문제 해결 팁은 <a href="/en/guides/fast-photo-viewer-external-hard-drive-mac/">외장하드 최적화 가이드(영문)</a>에서 확인할 수 있습니다. '
+                '<a href="/ko/guides/mac-photo-viewer-benchmark/">Flipic Lens 속도·메모리 벤치마크</a>에서, '
+                '외장 드라이브 문제 해결 팁은 <a href="/ko/guides/fast-photo-viewer-external-hard-drive-mac/">외장하드 최적화 가이드</a>에서 확인할 수 있습니다. '
                 '멀티 카메라 RAW+JPG 작업은 <a href="/ko/guides/multi-camera-raw-jpg-culling-export-mac/">Mac 멀티 카메라 RAW+JPG 셀렉 및 선택 내보내기 비교</a>를, '
                 '전체 10종 라인업은 <a href="/ko/compare/">Mac 사진 뷰어 및 셀렉 프로그램 비교</a>를 참고하세요.</p>'
             ),
@@ -973,7 +973,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
             "short": "멀티 카메라 RAW+JPG 셀렉·내보내기",
             "desc": (
                 "멀티 카메라 CR3/ARW 필터링, .xmp 포함 RAW/JPG 선택 내보내기, 컬러 라벨, 실시간 진행률 바, 시간순 실행 취소까지 "
-                "Flipic Lens 1.0.86, Photo Mechanic, FastRawViewer, Adobe Bridge, Lightroom Classic을 비교합니다."
+                "Flipic Lens 1.0.87, Photo Mechanic, FastRawViewer, Adobe Bridge, Lightroom Classic을 비교합니다."
             ),
             "summary": "멀티 카메라 RAW+JPG 필터링, 선택 내보내기, 컬러 라벨 단축키, 안전한 실행 취소 비교",
             "body": (
@@ -981,11 +981,11 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "한 폴더 안에 Canon <code>.CR3</code>, Sony <code>.ARW</code>, Fujifilm <code>.RAF</code>와 동시 촬영한 <code>.JPG</code>·<code>.HEIC</code>가 뒤섞여 들어오고, "
                 "셀렉을 마친 뒤에는 리터처에게 <em>5점짜리 Canon CR3 원본(+ <code>.xmp</code> 사이드카)만</em> 따로 넘기거나 "
                 "고객 확인용으로 동명 JPG만 1바이트의 재인코딩도 없이 추출해야 하는 상황이 매주 반복됩니다.</p>\n"
-                '<p>이 리뷰에서는 <strong><a href="/ko/">Flipic Lens</a> (1.0.83–1.0.86)</strong>를 '
+                '<p>이 리뷰에서는 <strong><a href="/ko/">Flipic Lens</a> (1.0.83–1.0.87)</strong>를 '
                 "<strong>Photo Mechanic</strong>, <strong>FastRawViewer</strong>, <strong>Adobe Bridge</strong>, <strong>Lightroom Classic</strong>과 "
                 "실무 멀티 카메라 셀렉·전달 디테일 기준으로 꼼꼼히 비교합니다.</p>\n"
                 "<h2>멀티 카메라 셀렉 · 내보내기 세부 기능 비교</h2>\n"
-                "<table><thead><tr><th>실무 항목</th><th>Flipic Lens (1.0.86)</th><th>Photo Mechanic</th><th>FastRawViewer</th><th>Adobe Bridge</th><th>Lightroom Classic</th></tr></thead><tbody>\n"
+                "<table><thead><tr><th>실무 항목</th><th>Flipic Lens (1.0.87)</th><th>Photo Mechanic</th><th>FastRawViewer</th><th>Adobe Bridge</th><th>Lightroom Classic</th></tr></thead><tbody>\n"
                 "<tr><td>특정 카메라 RAW 포맷 + 별점 복합 필터</td><td>워크벤치에서 파일 형식(CR3, ARW, JPG 등)과 별점·채택 표시를 조합 필터링</td><td>확장자, 별점, 컬러 클래스, 태그로 필터 및 정렬</td><td>RAW+JPEG 페어링 폴더 뷰; 별점·라벨 필터링</td><td>필터 패널에서 파일 형식·별점·컬러 라벨 AND 조건 조합</td><td>가져오기 후 라이브러리 필터(파일 형식/카메라 + 별점/라벨)</td></tr>\n"
                 "<tr><td>RAW만 / JPG만 무손실 선택 내보내기</td><td>'폴더로 내보내기'에 현재 선택된 포맷과 장수만 표시; CR3·ARW 개별 체크 + <code>.xmp</code> 토글, 또는 JPG/HEIC/PNG만 추출</td><td>복사/이동 대화상자에서 RAW+JPEG 처리(페어 / RAW만 / JPEG만) 및 <code>.xmp</code> 자동 포함</td><td><code>_Selected</code> 또는 지정 폴더 복사/이동 시 RAW+JPEG 페어 유지</td><td>패널에서 형식별 필터링 후 선택 파일 복사/이동</td><td>내보내기 모듈(원본 + 설정으로 RAW + <code>.xmp</code> 복사)</td></tr>\n"
                 "<tr><td>실시간 일괄 내보내기 진행률 바 &amp; 취소</td><td>폴더로 내보내기·별점별 분류·일괄 변환 모두 완료 장수·%·현재 파일명 및 취소 / <kbd>Esc</kbd> 시트 표시</td><td>복사/이동 및 인제스트 작업 진행 창과 취소 지원</td><td>일괄 복사/이동 진행 표시 및 중지 지원</td><td>백그라운드 복사/내보내기 진행 표시</td><td>좌측 상단 진행률 막대 및 X 취소 버튼</td></tr>\n"
@@ -994,7 +994,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<tr><td>같은 별점 키 반복 입력 시 0점 초기화 방지</td><td>설정 › 보기 › 별점에서 선택 토글 제공 (끄면 <kbd>2</kbd>를 두 번 눌러도 2★ 유지; 단축키 설정의 0성 단축키 또는 <kbd>⌘Z</kbd>로 해제)</td><td>같은 별점 키를 누르면 해당 별점 유지 (0 키로 해제)</td><td>별점 키 사용자 지정 가능 (0 키로 해제)</td><td>1~5 키로 해당 별점 설정 (0 키로 해제)</td><td>1~5 키로 해당 별점 설정 (0 키로 해제)</td></tr>\n"
                 f"<tr><td>가격 정책</td><td>무료 MIT 코어; 선택형 일회성 Pro (약 {SIZE})</td><td>유료 (구독 또는 영구)</td><td>유료 라이선스</td><td>무료</td><td>구독제</td></tr>\n"
                 "</tbody></table>\n"
-                "<h2>Flipic Lens 1.0.83–1.0.86에서 개선된 실무 디테일 4가지</h2>\n"
+                "<h2>Flipic Lens 1.0.83–1.0.87에서 개선된 실무 디테일 4가지</h2>\n"
                 "<ol>\n"
                 "<li><strong>원본을 건드리지 않는 카메라별 선택 내보내기 (1.0.85):</strong> 무료 뷰어와 Pro 워크벤치 모두에서 <strong>폴더로 내보내기</strong>를 열면 "
                 "현재 선택 영역에 실제로 존재하는 포맷만 정확한 장수와 함께 나열합니다. 예를 들어 'RAW만' 아래에 <em>CR3 (142)</em>, <em>ARW (88)</em>가 따로 표시되고 "
@@ -1079,7 +1079,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<h2>두 도구의 차이점</h2>\n"
                 "<p>인제스트 자동화, 상세 메타데이터 편집, 키워딩, 현장 납품이 중요하다면 Photo Mechanic이 확실히 앞섭니다. "
                 "반면 카탈로그 없이 폴더를 빠르게 열어—심지어 exFAT 외장하드의 50,000~170,000장 폴더라도—한 컷씩 가볍게 판별하고 싶다면 Flipic Lens가 강점을 보입니다. "
-                "1.0.83–1.0.86에서는 포맷별 RAW/JPG 선택 내보내기(CR3, ARW, JPG 개별 선택 + 선택형 <code>.xmp</code> 사이드카), "
+                "1.0.83–1.0.87에서는 포맷별 RAW/JPG 선택 내보내기(CR3, ARW, JPG 개별 선택 + 선택형 <code>.xmp</code> 사이드카), "
                 "취소 가능한 실시간 일괄 내보내기 진행률 바, 워크벤치 파일 형식·날짜 범위(<kbd>⇧D</kbd>) 필터, 숫자 키패드 지원 6–9 컬러 라벨, "
                 "시간순 <kbd>⌘Z</kbd> 실행 취소 / <kbd>⇧⌘Z</kbd> 다시 실행, 같은 별점 키 반복 입력 시 해제 방지 옵션까지 더해졌습니다. "
                 "파일에 담긴 IPTC 제목·캡션을 읽고 번역할 수는 있지만 메타데이터를 직접 편집하지는 않습니다. "
@@ -1094,8 +1094,8 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "Flipic Lens는 파일을 가져오거나 복사·카탈로그화하지 않으며 폴더를 열어도 아무 파일도 옮기지 않습니다. "
                 "회전이나 자르기를 하지 않는 한 파일에 기록하는 데이터는 표준 XMP 별점(및 컬러 라벨)뿐이며, 채택 표시는 Finder 태그로 저장됩니다. "
                 "다른 앱이 별점을 그대로 읽을 수 있으므로 나중에 더 큰 워크플로로 돌아가도 별도의 마이그레이션이 필요 없습니다.</p>\n"
-                '<p>다른 무료 선택지는 <a href="/en/guides/open-source-image-viewers-mac/">Mac용 오픈소스 이미지 뷰어(영문)</a>에서, '
-                '탈락 컷부터 걸러내는 셀렉 루틴은 <a href="/en/guides/cull-photos-on-mac/">Mac에서 수백 장 행사 사진 셀렉하는 법(영문)</a>에서, '
+                '<p>다른 무료 선택지는 <a href="/ko/guides/open-source-image-viewers-mac/">Mac용 오픈소스 이미지 뷰어</a>에서, '
+                '탈락 컷부터 걸러내는 셀렉 루틴은 <a href="/ko/guides/cull-photos-on-mac/">Mac에서 수백 장 행사 사진 셀렉하는 법</a>에서, '
                 '전체 비교는 <a href="/ko/compare/">Mac 사진 뷰어 및 셀렉 프로그램 비교</a>에서 확인하세요.</p>'
             ),
             "howto": None,

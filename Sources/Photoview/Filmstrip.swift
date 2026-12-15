@@ -389,6 +389,14 @@ final class FilmstripItem: NSCollectionViewItem {
         rawBadge.kind = kind
     }
 
+    /// 统一配置缩略图左下角格式角标：格式彩色角标关闭时仅 RAW/R+J 创建视图，零额外内存开销
+    func setFormat(url: URL, hiddenPartners: [URL]) {
+        let needsBadge = FormatBadgeStyle.enabled || (!Video.isVideo(url) && RawFormatKind.classify(url: url, hiddenPartners: hiddenPartners).isVisible)
+        guard needsBadge || hasRawBadge else { return }
+        hasRawBadge = true
+        rawBadge.configure(url: url, hiddenPartners: hiddenPartners)
+    }
+
     func setMarked(_ on: Bool) {
         guard on || hasMarkIcon else { return }
         hasMarkIcon = true
@@ -403,7 +411,7 @@ final class FilmstripItem: NSCollectionViewItem {
         if hasMarkIcon { markIcon.isHidden = true }
         if hasTagDots { tagDots.isHidden = true }
         if hasDuration { durationLabel.isHidden = true }
-        if hasRawBadge { rawBadge.kind = .none }
+        if hasRawBadge { rawBadge.configure(url: nil, hiddenPartners: []) }
     }
 
     override var isSelected: Bool {

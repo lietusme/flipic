@@ -1,0 +1,997 @@
+"""Extra localized guides, hub, and changelog for Traditional Chinese (Taiwan / Hong Kong)."""
+
+
+def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict:
+    t_patch = {
+        "lang_aria": "切換語言",
+        "guides_hub_path": "/zh-hant/guides/",
+        "changelog_path": "/zh-hant/changelog/",
+        "all_guides_link": "查看全部 20 篇指南 →",
+    }
+
+    guides_hub = {
+        "title": "Mac 看圖軟體與 RAW 挑片指南總覽",
+        "desc": "完整彙整 20 篇 Mac 看圖軟體、相機 RAW 挑片、外接硬碟加速、速度實測與各大挑片工具評比指南，協助攝影師建立免建庫的高速選片流程。",
+        "h1": "Mac 看圖與 RAW 挑片指南",
+        "lede": (
+            "從解決 macOS「預覽程式」無法按方向鍵看下一張開始，涵蓋相機 RAW 檢視、"
+            "exFAT 外接硬碟大資料夾加速、各家挑片軟體實測比較，到連拍挑片、峰值對焦與批次轉檔實戰流程。"
+        ),
+        "categories": [
+            (
+                "看圖入門、RAW 與外接硬碟加速",
+                [
+                    "mac-preview-next-image",
+                    "view-raw-files-mac",
+                    "fast-photo-viewer-external-hard-drive-mac",
+                    "cull-large-photo-folders-exfat-mac",
+                    "mac-photo-viewer-benchmark",
+                    "irfanview-for-mac",
+                ],
+            ),
+            (
+                "Mac 看圖與挑片軟體橫向評比",
+                [
+                    "compare",
+                    "photo-mechanic-alternative-mac",
+                    "fastrawviewer-alternative-mac",
+                    "adobe-bridge-alternative-mac",
+                    "xnview-mp-alternative-mac",
+                    "apolloone-alternative",
+                    "flowvision-alternative",
+                    "open-source-image-viewers-mac",
+                ],
+            ),
+            (
+                "挑片工作流程、檢視工具與轉檔技巧",
+                [
+                    "cull-photos-on-mac",
+                    "cull-before-lightroom",
+                    "multi-camera-raw-jpg-culling-export-mac",
+                    "check-focus-histogram-zebra-mac",
+                    "compare-photos-side-by-side-mac",
+                    "batch-convert-heic-to-jpg-mac",
+                    "read-iptc-caption-mac",
+                ],
+            ),
+        ],
+    }
+
+    changelog = {
+        "title": "版本更新紀錄",
+        "desc": "Flipic Lens macOS 版最新版本更新紀錄：看圖介面改進、多機位 RAW+JPG 指定格式匯出、exFAT 外接硬碟大資料夾加速與工作台效能提升。",
+        "intro": (
+            "<p>目前最新版本為 <strong>{VERSION}</strong>（安裝檔約 "
+            + SIZE
+            + '）。完整歷史版本與安裝檔請見 <a href="https://github.com/xmasdong/flipic/releases">GitHub Releases</a>。</p>'
+        ),
+        "entries": [
+            (
+                "1.0.87",
+                "2026-12-14",
+                [
+                    "看圖視窗的檔名膠囊預設維持置中於頂部，並搭配清晰的 RAW／RAW+JPG 徽章（開啟「合併顯示 JPG 與 RAW」時會顯示配對副檔名，例如 + CR3 或 + ARW；點一下徽章即可原地切換，也可在「設定 › 檢視 › 檔名與格式」調整顯示方式）。底部縮圖底片條亦同步加入精巧的 RAW／R+J 角落徽章。",
+                    "將頂部快捷按鈕（工作台、底片色調、排序、照片資訊、置頂、分享）與底部懸浮工具列分離：隱藏底部工具列時，頂部按鈕不再跟著消失。新開啟的視窗會先短暫顯示頂部列 2.5 秒，並於「設定 › 檢視」新增「一律顯示頂部快捷按鈕」選項。",
+                    "工作台頂部列新增對稱的「看圖 ↗」按鈕（並動態更新「切換至看圖視窗」選單名稱），於工作台格狀檢視、底片條與大圖預覽全面加入 RAW／R+J 徽章；單張檢視頂部列更精簡，新增「返回格狀檢視」按鈕與自動收合篩選列，並於「設定 › 滑鼠與軌跡板」新增選用項目，支援點兩下單張照片直接回到格狀檢視。",
+                ],
+            ),
+            (
+                "1.0.86",
+                "2026-12-13",
+                [
+                    "修正工作台無法使用色彩標籤快速鍵的問題。選取照片後按 6 標記紅色、7 黃色、8 綠色、9 藍色；再按一次同一個按鍵即可移除該色彩標籤。",
+                    "支援在工作台同時替多張照片批次套用色彩標籤，或從右鍵選單指定顏色；縮圖與大圖預覽皆會顯示色彩圓點，並支援按 ⌘Z 還原、⇧⌘Z 重做。",
+                    "右側數字鍵盤現已同時支援於工作台與看圖視窗使用 6–9 色彩標籤，並優先套用你自訂的快速鍵設定。",
+                ],
+            ),
+            (
+                "1.0.85",
+                "2026-12-13",
+                [
+                    "「匯出到資料夾」現於看圖視窗與工作台全面支援自選檔案格式。多機位拍攝後選擇「僅 RAW」即可單獨勾選 Canon CR3、Sony ARW 或同時勾選；清單只會列出目前選取範圍內實際存在的格式與精確張數。",
+                    "匯出 RAW 時預設自動連同紀錄星等與色彩標籤的同名 .xmp 附屬檔一併複製（可取消勾選）；選擇「僅 JPG」時也可單獨勾選 HEIC、PNG 等其他靜態影像格式。",
+                    "工作台新增「檔案類型」篩選器，可與星等評分和保留標記自由組合——例如一鍵只顯示 5 星的 CR3 照片。",
+                ],
+            ),
+            (
+                "1.0.84",
+                "2026-12-13",
+                [
+                    "修正：在 exFAT、NTFS 等外接硬碟開啟大型資料夾時，工作台曾會長時間停在「載入中」。現在 5 萬張照片的資料夾不到 1 秒即可顯示畫面，不再需要等上超過 2 分鐘。",
+                    "改善：工作台會記憶已讀取過的星等評分，重開資料夾時立即顯示 1 星、2 星等各星等張數，無須等待數分鐘重讀；若照片已在 Lightroom 或 Adobe Bridge 重新評星，則會自動重新讀取，絕不顯示舊資料。",
+                    "修正：當工作台視窗位於最前景時，點擊「輔助說明 › 匯出診斷資訊」沒有反應的問題。",
+                ],
+            ),
+            (
+                "1.0.83",
+                "2026-12-12",
+                [
+                    "修正：⌘Z 還原現在會嚴格依照操作時間順序逐步退回，不再跳過星等、保留標記、色彩標籤或旋轉等變更而意外拉回先前刪除的照片。看圖視窗與工作台全面支援時間軸 ⌘Z 還原與 ⇧⌘Z 重做，「編輯」選單也會明確顯示即將還原的項目名稱。",
+                    "新增：「匯出到資料夾」、依星等分裝資料夾與批次轉檔全面顯示即時進度視窗，清楚呈現張數、百分比、目前處理檔名與「取消」按鈕（或按 Esc）隨時中止匯出。",
+                    "新增：「設定 › 檢視 › 評分」加入「再次按下相同星等鍵時清除評分」開關（預設開啟以維持既有操作習慣）。關閉後連按同一顆星等鍵將維持原評分、不怕誤清，需要清除時改用 0 星快速鍵或 ⌘Z。",
+                ],
+            ),
+            (
+                "1.0.82",
+                "2026-12-11",
+                [
+                    "改善：開啟超大型資料夾（內接硬碟超過 10,000 張、外接硬碟超過 3,000 張）時，工作台不再一開就自動掃描閉眼、模糊與連拍，按 ⌘F 也不會立刻對全部照片執行文字辨識。Flipic Lens 會先詢問你：可以只掃描已篩選出的子集，或掃描全部照片；掃描在背景進行，完全不影響你繼續篩選、評星與看圖，完成後再通知你。",
+                    "改善：工作台開啟超過 10 萬張照片的大型資料夾速度大幅躍進——17 萬張照片從約 10 秒縮短至約 2 秒顯示且不卡頓，專案清單中的總張數與已標記數也能迅速呈現。",
+                    "改善：在工作台重新開啟已掃描過的資料夾速度更快。",
+                ],
+            ),
+            (
+                "1.0.81",
+                "2026-12-10",
+                [
+                    "新增：依日期區間篩選。透過選單「日期區間…」（快速鍵 ⇧D）可依修改日期、建立日期或加入日期篩選指定時段的照片，並內建「今天」、「最近 7 天」、「最近 30 天」與「今年」快速預設；即使面對超過 10 萬張照片的資料夾也能瞬間出結果，快速鍵可於設定中自訂。",
+                ],
+            ),
+        ],
+    }
+
+    extra_guides = [
+        # 1. mac-preview-next-image
+        {
+            "path": "/zh-hant/guides/mac-preview-next-image/",
+            "short": "Mac 預覽程式看下一張",
+            "title": "Mac 預覽程式怎麼看下一張照片？方向鍵沒反應的 3 種解法",
+            "title_suffix": True,
+            "desc": "Mac 預覽程式點兩下開圖後不能用方向鍵看下一張？用 ⌘A + ⌘↓、Finder 快速查看（空白鍵），或免費開源 Flipic Lens 讓 Mac 與 MacBook 直接用方向鍵與軌跡板翻完整個資料夾。",
+            "summary": "為什麼 macOS 預覽程式只會開單張照片，以及 Mac／MacBook 翻下一張圖的 3 種實用方法",
+            "published": "2026-11-01",
+            "updated": UPDATED,
+            "body": (
+                '<p>在 Finder 裡點兩下單張照片時，macOS 內建的「預覽程式」只會開啟這一個檔案，所以按鍵盤方向鍵完全不會有任何反應。如果你現在就想在 Mac 預覽程式裡看下一張照片，請先在 Finder 全選照片（<kbd>⌘A</kbd>）再按 <kbd>⌘↓</kbd> 開啟。如果你想要像 Windows 一樣，點兩下任一張照片就能用 <kbd>←</kbd> <kbd>→</kbd> 翻完整個資料夾，建議改用支援資料夾連翻的看圖軟體，例如免費開源的 <a href="/zh-hant/">Flipic Lens</a>。</p>\n'
+                "<table><thead><tr><th>方法</th><th>開啟方式</th><th>切換下一張快速鍵</th><th>點兩下單張就能翻整夾？</th></tr></thead><tbody>\n"
+                "<tr><td>預覽程式（單檔）</td><td>點兩下單張照片</td><td>無（僅開啟 1 個檔案）</td><td>否</td></tr>\n"
+                "<tr><td>預覽程式（多檔）</td><td>在 Finder 按 <kbd>⌘A</kbd> 再按 <kbd>⌘↓</kbd></td><td><kbd>→</kbd>／<kbd>↓</kbd> 或 <kbd>Page Down</kbd></td><td>僅限有選取的檔案</td></tr>\n"
+                "<tr><td>快速查看（Quick Look）</td><td>在 Finder 選取檔案，按 <kbd>空白鍵</kbd></td><td><kbd>←</kbd> <kbd>→</kbd>（列表顯示方式為 <kbd>↑</kbd> <kbd>↓</kbd>）</td><td>僅限 Finder 選取項目</td></tr>\n"
+                '<tr><td><a href="/zh-hant/">Flipic Lens</a>（免費）</td><td>點兩下任一張照片</td><td><kbd>←</kbd> <kbd>→</kbd> 或軌跡板雙指滑動</td><td>是，完整讀取整個資料夾</td></tr>\n'
+                "</tbody></table>\n"
+                "<h2>1. 如何在 Mac 預覽程式裡檢視並切換下一張照片</h2>\n"
+                "<p>macOS 預覽程式只有在同一個視窗內開啟多張照片時，才能切換到下一張：</p>\n"
+                "<ol>"
+                "<li>在 Finder 打開裝有照片的資料夾。</li>"
+                "<li>按 <kbd>⌘A</kbd> 全選所有照片（或按住 <kbd>⌘</kbd> 逐一點選想看的照片）。</li>"
+                "<li>按 <kbd>⌘↓</kbd>（或從選單點選「檔案 › 打開」），所有選取的照片會載入到同一個附有側邊欄縮圖清單的預覽程式視窗。</li>"
+                "<li>按 <kbd>→</kbd>、<kbd>↓</kbd> 或 <kbd>Page Down</kbd> 切換到下一張，按 <kbd>←</kbd>、<kbd>↑</kbd> 或 <kbd>Page Up</kbd> 回到上一張。</li>"
+                "</ol>\n"
+                "<p>小提示：如果預覽程式把每張照片都開成獨立視窗而不是合併在同一個視窗，請打開<strong>「預覽程式 › 設定 › 影像」</strong>，選擇<strong>「在同一個視窗中打開檔案群組」</strong>。即便如此，同時用預覽程式打開數百張相機 RAW 檔依然相當緩慢，而且每次換資料夾都得切回 Finder 重新全選。</p>\n"
+                "<h2>為什麼 macOS 預覽程式按方向鍵不會切換下一張？</h2>\n"
+                '<p>Apple 對「預覽程式」的定位是文件檢視與標註工具，而非資料夾照片瀏覽器。依據 <a href="https://support.apple.com/guide/preview/cpprvw0003/mac">Apple 官方預覽程式鍵盤快速鍵說明</a>，上下方向鍵負責移動側邊欄縮圖，<kbd>Page Down</kbd> 則切換到同視窗中的下一張影像。當視窗內只有一個檔案時，側邊欄裡並沒有下一張圖可供方向鍵移動（參見 <a href="https://macmost.com/use-quick-look-instead-of-preview-to-view-files.html">MacMost</a>）。</p>\n'
+                "<h2>2. 不開預覽程式也能翻下一張：使用 macOS「快速查看」</h2>\n"
+                "<p>macOS 內建的「快速查看（Quick Look）」能省去啟動預覽程式的步驟：</p>\n"
+                "<ol>"
+                "<li>在 Finder 點一下第一張照片（或按 <kbd>⌘A</kbd> 全選整個資料夾）。</li>"
+                "<li>按下 <kbd>空白鍵</kbd> 開啟快速查看視窗。</li>"
+                "<li>按 <kbd>←</kbd> <kbd>→</kbd>（在 Finder 列表檢視模式下為 <kbd>↑</kbd> <kbd>↓</kbd>）即可瀏覽該資料夾裡的其他照片。</li>"
+                "<li>再按一次 <kbd>空白鍵</kbd> 或 <kbd>Esc</kbd> 關閉視窗。</li>"
+                "</ol>\n"
+                '<p>如同 <a href="https://support.apple.com/guide/mac-help/view-and-edit-files-with-quick-look-mh14119/mac">Apple 官方快速查看指南</a>所述，它非常適合快速瞄一眼照片；不過縮放得按 <kbd>⌘+</kbd>／<kbd>⌘-</kbd> 而無法用滑鼠滾輪直接縮放，也沒有星等評分、EXIF 資訊面板或整夾縮圖底片條。</p>\n'
+                "<h2>3. 在 MacBook 上順暢翻下一張（方向鍵與軌跡板手勢）</h2>\n"
+                f'<p>如果你想要 Windows 相片檢視器那套順手流程（點兩下任一張圖、按方向鍵看下一張、滾輪或捏合縮放、順手刪廢片），<a href="/zh-hant/">Flipic Lens</a> 是專為這件事打造的免費開源（安裝檔約 {SIZE}）Mac 原生看圖軟體：</p>\n'
+                "<ul>"
+                "<li><strong>Mac 與 MacBook 方向鍵翻圖：</strong>在資料夾裡點兩下任一張照片，直接按 <kbd>→</kbd> 看下一張、按 <kbd>←</kbd> 看上一張，完全不需要先 <kbd>⌘A</kbd> 全選。</li>"
+                "<li><strong>MacBook 軌跡板手勢：</strong>雙指往左滑看下一張、雙指往右滑回上一張，雙指捏合即可縮放，點兩下畫面在「符合視窗」與「100%」之間切換。</li>"
+                "<li><strong>快速對焦檢查與刪廢片：</strong>按住 <kbd>0</kbd> 在滑鼠游標位置直接放大至 100% 檢查準焦，滑動底部縮圖底片條快速跳轉，按 <kbd>⌘⌫</kbd> 把廢片移至垃圾桶（按 <kbd>⌘Z</kbd> 立刻還原）。</li>"
+                "</ul>\n"
+                f'<figure><img class="shot" src="{SHOTS}demo-paging.webp" alt="Flipic Lens 免匯入即時翻看 34 款不同相機拍攝的 34 個 RAW 檔案實錄" width="960" height="540" loading="lazy" decoding="async"><figcaption>實機錄影：免匯入建庫，按 → 流暢翻看 34 款不同機身拍攝的 34 個相機 RAW 檔。</figcaption></figure>\n'
+                "<h3>將 Flipic Lens 設為 Mac 預設看圖軟體</h3>\n"
+                "<p>打開<strong>「設定（<kbd>⌘,</kbd>）› 一般」</strong>並點擊<strong>「設為預設看圖軟體」</strong>，就能一鍵關聯 JPEG、HEIC、PNG、WebP 與各家相機 RAW 檔；或者在 Finder 對照片按右鍵、按住 <kbd>⌥</kbd> 鍵選擇<strong>「永遠以此應用程式打開 › Flipic Lens」</strong>。若在設定裡開啟<strong>「按 Esc 關閉視窗」</strong>，看完按一下 <kbd>Esc</kbd> 就能立刻退回 Finder。</p>\n"
+                '<p>剛從 Windows 換到 Mac？延伸閱讀：<a href="/zh-hant/guides/irfanview-for-mac/">IrfanView 有 Mac 版嗎？像 Windows 一樣用方向鍵翻圖的免費 Mac 看圖軟體推薦</a>。</p>'
+            ),
+            "howto": [
+                "在 Finder 點兩下任一張照片，透過 Flipic Lens 開啟",
+                "按右方向鍵（→）或在 MacBook 軌跡板上雙指往左滑，即可看下一張照片",
+                "按住 0 鍵在滑鼠游標處放大至 100% 檢查對焦，放開即回到整張預覽",
+                "按 ⌘⌫ 將廢片移至垃圾桶，或按 Esc 立刻返回 Finder",
+            ],
+            "faq": [
+                (
+                    "在 Mac 預覽程式裡怎麼看下一張照片？",
+                    "請先在 Finder 按 ⌘A 全選照片，再按 ⌘↓ 讓所有照片在同一個預覽程式視窗開啟，接著就能按 →、↓ 或 Page Down 切換下一張。如果只點兩下單一檔案，預覽程式無法翻到資料夾裡的其他照片。",
+                ),
+                (
+                    "macOS 預覽程式切換下一張圖片的快速鍵是什麼？",
+                    "在已開啟多張圖片的預覽程式視窗裡，按 →、↓ 或 Page Down 看下一張，按 ←、↑ 或 Page Up 回上一張。若視窗只開了單一檔案，這些按鍵都不會切換圖片。",
+                ),
+                (
+                    "Mac 上怎麼不用先全選檔案就能翻下一張照片？",
+                    "可以在 Finder 選中一張照片按空白鍵開啟「快速查看」再按方向鍵，或是將 Flipic Lens 這類支援資料夾連翻的看圖軟體設為預設，之後點兩下任一張就能用 ← → 翻完整個資料夾。",
+                ),
+                (
+                    "在 MacBook 上要怎麼快速翻下一張照片？",
+                    "在 Finder 裡可以按空白鍵啟動「快速查看」再用方向鍵切換；若改用 Flipic Lens，點兩下任一張照片後按 →，或用軌跡板雙指往左滑，就能順暢翻看下一張。",
+                ),
+                (
+                    "如果 Mac 預覽程式把每張照片都開成新視窗怎麼辦？",
+                    "打開「預覽程式 › 設定 › 影像」，勾選「在同一個視窗中打開檔案群組」。設定好之後，在 Finder 選取多張照片再按 ⌘↓ 開啟，就能在同一視窗內用方向鍵切換。",
+                ),
+                (
+                    "哪一款免費 Mac 看圖軟體點兩下就能用方向鍵翻整夾？",
+                    "Flipic Lens 免費且採 MIT 開源授權：點兩下資料夾裡任一張 JPEG、HEIC、PNG 或相機 RAW 檔，馬上就能按 ← 與 → 翻完整個資料夾。",
+                ),
+            ],
+        },
+        # 2. cull-before-lightroom
+        {
+            "path": "/zh-hant/guides/cull-before-lightroom/",
+            "short": "匯入 Lightroom 前先挑片",
+            "title": "匯入 Lightroom 前先挑片：為什麼攝影師要多裝一款挑片軟體？",
+            "title_suffix": True,
+            "desc": "已經在用 Lightroom Classic 了嗎？先在 Flipic Lens 完成第一輪挑片，不用把廢片匯入編目，星等直接以標準 XMP 寫入，只把保留片送進 Lightroom 後製。",
+            "summary": "別再把廢片全部匯入編目：先快速評星挑片，只匯入值得修圖的保留片",
+            "published": "2026-11-08",
+            "updated": UPDATED,
+            "body": (
+                '<p>如果你平常就在用 Lightroom Classic，當然可以把整張記憶卡全部匯入後再慢慢挑片。但匯入動作會幫每一張照片建立編目紀錄與預覽檔——就連那些你等一下就要刪掉的閉眼、手震廢片也不例外。先用 <a href="/zh-hant/">Flipic Lens</a> 完成第一輪選片，就能直接開啟資料夾評星與標記，最後只把保留片匯入 Lightroom。Lightroom Classic 本身也提供「輔助挑片（Assisted Culling）」，能依主體與眼部清晰度、睜眼與曝光替照片評分，如果你習慣全部留在編目裡操作，那確實很方便；但只要你不想把大量廢片塞進編目，用 Flipic Lens 跑第一輪初選、再進 Lightroom Classic 修圖與歸檔，整體流程會輕快許多。</p>\n'
+                "<table><thead><tr><th></th><th>Lightroom Classic</th><th>Flipic Lens</th></tr></thead><tbody>"
+                "<tr><td>收費模式</td><td>訂閱制</td><td>免費開源；可選一次買斷 Pro</td></tr>"
+                "<tr><td>匯入與編目</td><td>必須先匯入編目（Catalog）</td><td>免匯入、無須建立編目，直接讀取資料夾</td></tr>"
+                "<tr><td>RAW 處理</td><td>透過 Adobe Camera Raw 完整後製解碼</td><td>直接開啟各家相機 RAW；按住 0 在游標處放大至 100%</td></tr>"
+                "<tr><td>星等評分</td><td>存於編目中繼資料，可寫入 XMP 或附屬檔</td><td>1–5 星寫入標準 XMP；專有 RAW 使用同名 .xmp 附屬檔</td></tr>"
+                "<tr><td>並排比對</td><td>比較檢視（兩張）；篩選檢視（多張）</td><td>按 C 兩張、按 ⇧C 四張，縮放與拖曳同步連動</td></tr>"
+                '<tr><td>閉眼／模糊／連拍偵測</td><td>圖庫模組與匯入視窗內建輔助挑片，依眼部與主體清晰度、睜眼與曝光評分（<a href="https://www.adobe.com/learn/lightroom-cc/web/ai-assisted-culling-lightroom">Adobe</a>）</td><td>有：清理模式在 Mac 本機自動分組連拍、重複、閉眼與模糊照片</td></tr>'
+                "<tr><td>支援平台</td><td>macOS 與 Windows</td><td>macOS 13 或更新版本</td></tr>"
+                "<tr><td>開源授權</td><td>否</td><td>是（MIT 授權）</td></tr>"
+                "</tbody></table>\n"
+                "<h2>Lightroom Classic 更強的地方</h2>\n"
+                "<ul>"
+                "<li><strong>完整修圖與 RAW 後製。</strong>編輯相片面板、局部遮色片、風格預設集與完整的 Camera Raw 調色工具鏈。</li>"
+                "<li><strong>長期編目與資產檢索。</strong>收藏集、關鍵字、智慧型收藏集、編修歷程與跨年份大量圖庫搜尋。</li>"
+                "<li><strong>多元輸出功能。</strong>相片列印、相簿書、幻燈片、網路相簿與可自訂的批次匯出預設。</li>"
+                "</ul>\n"
+                "<p><strong>比較與篩選檢視。</strong>內建雙張「比較檢視」與多張「篩選檢視」，適合在編目內反覆推敲。</p>\n"
+                "<h2>在匯入 Lightroom 之前，Flipic Lens 最適合扮演的角色</h2>\n"
+                "<ul>"
+                "<li><strong>不必為廢片建編目。</strong>直接開啟資料夾用方向鍵翻看，淘汰的照片從頭到尾不會進編目，事後也不必再清理。</li>"
+                "<li><strong>對焦檢查與同步比對。</strong>按住 <kbd>0</kbd> 在滑鼠游標處瞬間放大至 100%；按 <kbd>C</kbd> 或 <kbd>⇧C</kbd> 並排比對兩張或四張連拍，縮放與拖曳完全同步。</li>"
+                "<li><strong>Lightroom 直接讀得到的星等評分。</strong>1 到 5 星皆寫入標準 XMP，專有相機 RAW 則寫入同名 <code>.xmp</code> 附屬檔，匯入 Lightroom Classic 時原封不動自動帶入。</li>"
+                "</ul>\n"
+                "<p><strong>本機清理模式與大型外接硬碟高速引擎。</strong>免費在 Mac 本機分組相似連拍、重複、閉眼與模糊（面對超大型資料夾會先詢問，讓你只掃描已篩選的子集）；5 萬張 exFAT 外接硬碟資料夾不到 1 秒開啟，17 萬張工作台資料夾約 2 秒呈現。<br>"
+                "<strong>需要專案格狀總覽時再加購 Pro。</strong>一次買斷（含 7 天免費試用）的 Pro 工作台提供跨專案格狀檢視、檔案類型 + 星等複合篩選、記憶星等計數（自動感應你在 Lightroom 中修改的星等）、指定 RAW／JPG 格式無損匯出，以及 6–9 色彩標籤。</p>\n"
+                "<h2>一套輕快的「先挑片、再匯入」流程</h2>\n"
+                '<p>拍完收工後先把記憶卡複製到內接或 exFAT 外接硬碟資料夾。用 Flipic Lens 開啟資料夾，必要時先按 <kbd>⇧D</kbd> 依日期區間或依相機格式縮小範圍，檢查對焦、評星（具備時間軸 <kbd>⌘Z</kbd> 還原與選用防連按誤清保護）並標上色彩標籤。最後透過「匯出到資料夾」附帶即時進度條，只複製保留片——可自由選擇僅 RAW、僅 JPG 或兩者連同 <code>.xmp</code>——再將這批精選保留片匯入 Lightroom Classic。延伸閱讀：<a href="/zh-hant/guides/cull-large-photo-folders-exfat-mac/">10 萬張以上照片與 exFAT 外接硬碟軟體評比</a>與<a href="/zh-hant/guides/multi-camera-raw-jpg-culling-export-mac/">多機位 RAW+JPG 挑片與指定格式匯出評比</a>。</p>\n'
+                '<p>完整十款軟體對照請見<a href="/zh-hant/compare/">Mac 看圖與挑片軟體比較總覽</a>。</p>'
+            ),
+            "howto": [],
+            "faq": [
+                (
+                    "挑片之前一定要先把每張照片都匯入 Lightroom 嗎？",
+                    "不用。你可以先在 Flipic Lens 完成第一輪挑片——即使放在 10 萬張照片的 exFAT 外接硬碟裡也一樣流暢——最後只把保留片匯出或匯入 Lightroom Classic。",
+                ),
+                (
+                    "Lightroom Classic 讀得到 Flipic Lens 給的星等評分嗎？",
+                    "讀得到。Flipic Lens 會將星等評分與色彩標籤寫入標準 XMP，專有相機 RAW 則寫入同名 .xmp 附屬檔，Lightroom Classic 原生支援讀取；之後如果你在 Lightroom 裡修改星等，Flipic Lens 也會自動更新顯示。",
+                ),
+                (
+                    "這套做法對 JPEG 與 HEIC 照片也適用嗎？",
+                    "適用。Flipic Lens 會將星等評分直接寫入 JPEG、HEIC 與 TIFF 的檔案中繼資料中，專有相機 RAW 則另外寫入同名 .xmp 附屬檔。",
+                ),
+                (
+                    "挑完之後還是可以照常在 Lightroom 修圖嗎？",
+                    "當然可以。你可以只把保留片匯入 Lightroom，或在 Flipic Lens 設定裡將預設修圖軟體設為 Lightroom，瀏覽到喜歡的照片時直接按 ⌘E 開啟。",
+                ),
+            ],
+        },
+        # 3. cull-photos-on-mac
+        {
+            "path": "/zh-hant/guides/cull-photos-on-mac/",
+            "short": "Mac 活動照片挑片教學",
+            "title": "Mac 活動照片快速挑片教學：幾百張連拍怎麼 10 分鐘挑完？",
+            "title_suffix": True,
+            "desc": "專為 Mac 攝影師整理的免建庫快速挑片流程：先用本機清理模式自動抓出連拍、閉眼與模糊照，再按 1–5 鍵評星，最後把保留片一鍵送進 Lightroom 或 Photoshop 修圖。",
+            "summary": "先清掉明顯廢片、再快速評星選片，最後把保留片交給修圖軟體",
+            "published": "2026-11-07",
+            "updated": UPDATED,
+            "body": (
+                '<p>拍完一場活動或婚禮，最花時間的往往不是調色，而是從幾百張甚至上千張連拍裡找出那 50 張真正能交件的好照片。這套工作流程只要打開免費的 <a href="/zh-hant/">Flipic Lens</a> 就能一次完成，完全不必先匯入建立編目。</p>\n'
+                "<h2>1. 讓軟體先幫你挑出明顯廢片</h2>\n"
+                "<p>用 Flipic Lens 開啟照片資料夾，按下 <kbd>⇧⌘K</kbd> 啟動「清理模式」。軟體會在你的 Mac 本機掃描資料夾裡每一張照片，自動將相似連拍、完全重複、閉眼與模糊失焦的照片分門別類，並在每組連拍中優先建議最銳利且沒有眨眼的那一張。</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}cleanup-en.webp" alt="Flipic Lens 清理模式自動分組相似連拍並建議最佳保留片" width="1440" height="967" loading="lazy" decoding="async"><figcaption>系統偵測到閉眼的臉部會以方框標示，按空白鍵即可即時放大確認。</figcaption></figure>\n'
+                "<p>在你親手按下「移至垃圾桶」之前，任何檔案都不會被刪除，就算誤刪按 <kbd>⌘Z</kbd> 也能立刻還原。自動偵測難免有判斷誤差，刪除前建議還是快速目視確認一遍。</p>\n"
+                "<h2>2. 用方向鍵翻頁並評星</h2>\n"
+                '<p>清掉明顯廢片後，按 <kbd>→</kbd> 逐張翻看剩餘照片，順手用 <kbd>1</kbd>–<kbd>5</kbd> 給予星等評分（如果習慣的 Mac 預覽程式按方向鍵停在第一張不動，可參考<a href="/zh-hant/guides/mac-preview-next-image/">Mac 預覽程式看下一張照片的 3 種解法</a>）。把滑鼠游標移到人物臉部按住 <kbd>0</kbd>，馬上放大至 100% 確認有沒有移焦；也可以開啟投影片自動播放，看到不錯的畫面點一下暫停並評星，再點一下繼續播放。</p>\n'
+                "<p>所有星等評分都採用業界標準 XMP 格式：JPEG 與 HEIC 直接寫入檔案中繼資料，專有相機 RAW 則建立同名 <code>.xmp</code> 附屬檔，絕不改動 RAW 原始檔本體。</p>\n"
+                "<h2>3. 將保留片交給修圖軟體</h2>\n"
+                "<p>先在設定裡選好慣用的修圖軟體（Lightroom、Photoshop 或 Capture One），看到想精修的照片按下 <kbd>⌘E</kbd> 就能直接開啟；若同目錄下有成對的 JPG 與 RAW，會優先把 RAW 送進修圖軟體。匯入 Lightroom 時，你剛打好的星等評分會自動帶入，立刻就能用星等篩選開修。</p>\n"
+                '<p>遇到極為接近的連拍不知選哪張？延伸閱讀：<a href="/zh-hant/guides/compare-photos-side-by-side-mac/">如何在 Mac 上並排比對相似照片</a>。</p>'
+            ),
+            "howto": [
+                "用 Flipic Lens 開啟照片資料夾，按 ⇧⌘K 啟動清理模式",
+                "檢視系統分組出的連拍、閉眼與模糊照，確認後將廢片移至垃圾桶",
+                "按方向鍵瀏覽剩餘照片，並以數字鍵 1–5 給予星等評分",
+                "在保留片上按 ⌘E 直接送進 Lightroom 或 Photoshop 修圖",
+            ],
+            "faq": [
+                (
+                    "清理模式偵測閉眼與模糊時，會把照片上傳到雲端嗎？",
+                    "不會。清理模式完全在你的 Mac 本機離線運算，照片不會上傳至任何伺服器，也不必連網就能使用。",
+                ),
+                (
+                    "用 1–5 鍵評星時，會更動到相機 RAW 原始檔嗎？",
+                    "不會。對 ARW、CR3、NEF、RAF 等專有相機 RAW，Flipic Lens 只會在旁邊寫入同名 .xmp 附屬檔，RAW 原始檔案本體完全不會被改動。",
+                ),
+                (
+                    "如果一場活動拍了上萬張照片且放在外接硬碟，能用這套流程挑片嗎？",
+                    "可以。Flipic Lens 支援外接硬碟 500 MB 本機 SSD 預覽快取，而且外接硬碟超過 3,000 張時會先詢問是否掃描，你可以先用日期區間（⇧D）或星等縮小範圍後再挑片。",
+                ),
+            ],
+        },
+        # 4. fast-photo-viewer-external-hard-drive-mac
+        {
+            "path": "/zh-hant/guides/fast-photo-viewer-external-hard-drive-mac/",
+            "short": "外接硬碟快速看圖",
+            "title": "Mac 開外接硬碟照片為什麼特別慢？原因解析與本機 SSD 快取加速指南",
+            "title_suffix": True,
+            "desc": "解析 Mac 讀取外接硬碟照片與相機 RAW 緩慢的四大主因（傳統硬碟喚醒、NTFS 驅動、Spotlight 索引、整檔 RAW 解碼），以及 Flipic Lens 透過 500 MB 本機 SSD 快取加速的實作原理。",
+            "summary": "外接硬碟看圖卡頓的系統成因，以及本機 SSD 預覽快取如何有效加速",
+            "published": "2026-11-22",
+            "updated": UPDATED,
+            "body": (
+                "<p>如果你在 Mac 上點兩下 USB 外接硬碟裡的照片，不管換哪一套看圖軟體都要等好幾秒才出圖，通常問題並不只出在軟體本身，而是傳統硬碟物理特性、檔案系統開銷、系統背景索引，加上透過 USB 傳輸並完整解碼 RAW 檔疊加出來的結果。</p>\n"
+                "<h2>為什麼每款看圖軟體在外接硬碟上都特別慢？</h2>\n"
+                "<ul>\n"
+                "<li><strong>傳統硬碟（HDD）喚醒延遲與極低隨機 IOPS：</strong>外接傳統行動硬碟閒置幾分鐘後就會自動休眠停轉，再次喚醒起轉動輒耗時 3–8 秒；而且隨機 IOPS 只有約 80–150，遠低於 Mac 內建 SSD 的 100,000+。只要軟體開多執行緒同時亂序讀取縮圖與中繼資料，磁頭就會來回劇烈尋道卡死。</li>\n"
+                "<li><strong>檔案系統與第三方 NTFS 驅動負擔：</strong>在 macOS 上透過第三方驅動程式掛載 NTFS 外接硬碟，每一次系統呼叫都會產生額外效能損耗；在 exFAT 磁碟上查詢 Finder 延伸屬性，更會針對隱藏的 <code>._*</code> AppleDouble 附屬檔觸發成千上萬次額外尋道。</li>\n"
+                "<li><strong>接上硬碟瞬間的 Spotlight（<code>mds_stores</code>）背景索引：</strong>外接硬碟剛插上 Mac 時，macOS 經常立刻在背景掃描整顆磁碟建立索引，把 USB 頻寬吃個精光。</li>\n"
+                "<li><strong>透過 USB 完整解碼超大 RAW 檔：</strong>如果為了把畫面縮放到符合螢幕尺寸，就得透過 USB 把整份 50–100 MB 的相機 RAW 讀進來做完整解馬賽克，翻一張卡 5–10 秒完全不意外。</li>\n"
+                "</ul>\n"
+                "<h2>Flipic Lens 如何加速外接硬碟與大型資料夾（更新至 1.0.84）</h2>\n"
+                '<p>從 1.0.59 到 1.0.84，<a href="/zh-hant/">Flipic Lens</a> 針對 USB 傳統硬碟、exFAT／NTFS 外接碟、SD 記憶卡與網路芳鄰打造了一套免費的外接硬碟高速引擎（看圖視窗與 Pro 工作台全面共用）：</p>\n'
+                "<ol>\n"
+                "<li><strong>拔除 exFAT／NTFS 上的平方級逐檔查詢（1.0.77–1.0.84）：</strong>避開在 exFAT／NTFS 上會隨檔案數線性惡化的 macOS 逐檔檢查（<code>.skipsHiddenFiles</code>、逐檔 <code>statfs</code> 與 <code>faccessat</code>）。5 萬張照片的 exFAT 資料夾在看圖視窗與工作台從超過 2 分鐘縮短到不到 1 秒列出；在 15 萬張資料夾裡點兩下單張照片，0.2–0.3 秒就能先出圖，其餘清單於背景無縫補齊。</li>\n"
+                "<li><strong>常駐本機 SSD 預覽快取（500 MB LRU）與記憶星等：</strong>符合螢幕解析度（最高 2560px）的預覽圖與縮圖會自動快取在 Mac 內建 SSD 的 <code>~/Library/Caches</code>（上限 500 MB，自動淘汰最久未用項目）。從 1.0.84 起，工作台還會記憶已讀過的星等評分，重開資料夾立刻顯示 1–5★ 張數，同時自動重讀在 Lightroom 或 Bridge 修改過的檔案。需要 100% 放大檢查細節時，依然會直接讀取原始檔案。</li>\n"
+                "<li><strong>POSIX 循序讀取 + RAW 前 4 MB 檔頭快掃 + 全零讀取補救：</strong>優先從 RAW 檔頭前 4 MB 提取相機內嵌預覽，針對慢速磁碟採用單通道循序排程、確保目前觀看那張絕對優先；若新版 macOS 從 exFAT 磁碟快取回傳全零資料，也會自動改用 <code>F_NOCACHE</code> 重讀（1.0.80）。</li>\n"
+                "<li><strong>超大型資料夾掃描前先詢問（1.0.82）：</strong>外接硬碟超過 3,000 張（內接硬碟超過 10,000 張）時，工作台與 <kbd>⌘F</kbd> 不會擅自啟動閉眼／模糊／連拍或 OCR 掃描，而是先問你是否只掃描用星等或日期區間（<kbd>⇧D</kbd>）篩出來的子集。</li>\n"
+                "</ol>\n"
+                "<h2>三個值得順手檢查的 macOS 系統設定</h2>\n"
+                "<ul>\n"
+                "<li><strong>只在 Mac 使用的工作硬碟，優先格式化為 APFS：</strong>APFS 的目錄列舉與中繼資料查詢速度遠勝 exFAT 與 NTFS。</li>\n"
+                "<li><strong>需要 Mac 與 Windows 跨系統共用時，優先選 exFAT 而非第三方 NTFS 驅動：</strong>兩大系統都原生支援 exFAT，能避開 FUSE 橋接層的額外開銷。</li>\n"
+                "<li><strong>把長期封存用的傳統硬碟排除在 Spotlight 索引之外：</strong>前往「系統設定 › Spotlight › 搜尋隱私權」將較少搜尋的備份硬碟加入排除清單，避免插上硬碟時 <code>mds_stores</code> 跟看圖軟體搶頻寬。</li>\n"
+                "</ul>\n"
+                '<p>想看各大挑片軟體面對超大硬碟的表現，請見<a href="/zh-hant/guides/cull-large-photo-folders-exfat-mac/">10 萬張以上照片與 exFAT 外接硬碟 Mac 軟體評比</a>，或檢視<a href="/zh-hant/guides/mac-photo-viewer-benchmark/">可重現的速度與記憶體基準測試</a>與<a href="/zh-hant/guides/view-raw-files-mac/">在 Mac 上快速檢視 RAW 檔指南</a>。</p>'
+            ),
+            "howto": [
+                "更新至 Flipic Lens 1.0.84 或更新版本，確認「設定 › 檢視 › 外接硬碟快取」已開啟（預設開啟）",
+                "開啟外接硬碟上的照片資料夾（即使達 5 萬至 17 萬張）：Flipic Lens 會跳過逐檔尋道，以 RAW 前 4 MB 快掃秒出首圖，並將預覽快取至 Mac 內建 SSD",
+                "之後重開資料夾或重新接上硬碟，直接命中本機 SSD 快取並即時呈現記憶的工作台星等計數；按住 0 依然讀取原檔檢查 100% 銳利度",
+                "可視需要到 macOS「系統設定 › Spotlight › 搜尋隱私權」排除大型傳統封存硬碟",
+            ],
+            "faq": [
+                (
+                    "外接硬碟預覽快取會把我的 Mac 內建 SSD 塞滿嗎？",
+                    "不會。快取存放在 macOS 標準 Caches 資料夾中且嚴格限制 500 MB 上限，達標時會自動從最久未使用的項目清理回 400 MB；你也能隨時在「設定 › 檢視」查看目前用量或一鍵清除快取。",
+                ),
+                (
+                    "把外接硬碟退出拔掉、改天再重新接上，快取還有效嗎？",
+                    "有效。快取索引鍵結合了磁碟區 UUID（FAT／exFAT 則為名稱加容量）、相對路徑、檔案大小與修改時間戳記，重接硬碟依然會命中；若有照片被其他軟體修改過，也會自動重新產生最新預覽。",
+                ),
+                (
+                    "開啟預覽快取會影響 100% 放大檢查對焦的清晰度嗎？",
+                    "不會。快取預覽圖（最高 2560px）只用於符合視窗瀏覽；只要你按住 0 鍵或放大到 100%，軟體仍會從硬碟讀取並解碼全解析度原始檔案。",
+                ),
+                (
+                    "外接硬碟 SSD 預覽快取是 Pro 付費功能嗎？",
+                    "不是。這項功能完全免費，官網下載版與 Mac App Store 版本皆直接內建。",
+                ),
+            ],
+        },
+        # 5. mac-photo-viewer-benchmark
+        {
+            "path": "/zh-hant/guides/mac-photo-viewer-benchmark/",
+            "short": "速度與記憶體基準測試",
+            "title": "Flipic Lens 速度與記憶體實測基準（可在你的 Mac 親自重現）",
+            "title_suffix": True,
+            "desc": "公開可重現的 Flipic Lens --bench 實測數據：50 張 2400 萬畫素 JPEG 開啟延遲、高速方向鍵翻頁、1:1 放大卡頓、記憶體用量、exFAT 外接硬碟大資料夾實測與完整終端機測試指令。",
+            "summary": "可自行重現的 --bench 翻頁延遲、記憶體用量實測與終端機指令",
+            "published": "2026-11-22",
+            "updated": UPDATED,
+            "body": (
+                "<p>口號式的「極速看圖」很容易寫，卻很難查證。Flipic Lens 直接內建 <code>--bench</code> 命令列參數，讓你可以拿自己的 Mac 與自己平常拍攝的照片資料夾，親自實測開圖延遲、按住方向鍵高速連翻、1:1 放大卡頓與實體記憶體佔用。</p>\n"
+                "<h2>1.0.59 基準實測數據（2026-11-22）</h2>\n"
+                "<p><strong>測試硬體：</strong>Apple M5 Pro · 64 GB 記憶體 · macOS 26.3.1 · Flipic Lens 1.0.59（arm64 + x86_64 通用執行檔）<br>\n"
+                "<strong>測試資料集：</strong>位於內建 SSD 的 50 張不同內容 6000×4000（24 MP）JPEG 照片</p>\n"
+                "<table><thead><tr><th>測試項目</th><th>實測結果</th><th>說明</th></tr></thead><tbody>\n"
+                f"<tr><td>安裝檔大小（DMG）</td><td>約 {SIZE}</td><td>Apple 晶片與 Intel 通用執行檔 + 14 種介面語言</td></tr>\n"
+                "<tr><td>首張照片開啟延遲（<code>firstOpen</code>）</td><td>50 ms</td><td>從開啟資料夾到第一張清晰畫面繪製上螢幕</td></tr>\n"
+                "<tr><td>按住方向鍵高速連翻（40 步）</td><td>p50 = 1 ms · 最大 = 2 ms</td><td>40/40 步皆清晰無模糊，<code>blankSamples = 0</code></td></tr>\n"
+                "<tr><td>一般節奏翻頁（<code>slowNav</code>）</td><td>p50 = 2 ms · 最大 = 4 ms</td><td>單通道背景預載完整命中</td></tr>\n"
+                "<tr><td>1:1 全解析度放大主執行緒停頓</td><td>主執行緒最大 17 ms</td><td>於背景執行緒解碼至 IOSurface（6000px 緩衝）</td></tr>\n"
+                "<tr><td>實體記憶體佔用</td><td>開圖 167 MB → 翻頁 245–302 MB → 1:1 峰值 579 MB</td><td>快取上限依電腦總記憶體動態縮放（8 GB／16 GB Mac 會更低）</td></tr>\n"
+                "</tbody></table>\n"
+                "<h2>大型資料夾與 exFAT 外接硬碟實測（1.0.76–1.0.84，2026 年 12 月）</h2>\n"
+                "<table><thead><tr><th>實測情境</th><th>最佳化前</th><th>1.0.84+ 實測</th><th>關鍵改進</th></tr></thead><tbody>\n"
+                "<tr><td>exFAT 外接磁碟 48,000–50,000 張照片（看圖視窗 + 工作台）</td><td>約 155 秒（超過 2 分鐘）</td><td><strong>不到 1 秒（約 0.34 秒）</strong></td><td>移除 exFAT／NTFS 上平方級的逐檔路徑查詢</td></tr>\n"
+                "<tr><td>在 150,000 張照片的資料夾裡點兩下單張照片</td><td>約 11 秒（內建 SSD）</td><td><strong>首張 0.2–0.3 秒顯示</strong></td><td>點擊的那張立刻亮出，完整清單於背景無縫補齊</td></tr>\n"
+                "<tr><td>Pro 工作台開啟 170,000 張照片</td><td>約 10 秒</td><td><strong>約 2 秒顯示首批照片</strong></td><td>非同步資料夾列表 + 掃描閉眼／模糊／OCR 前先詢問</td></tr>\n"
+                "<tr><td>4 TB USB 傳統硬碟（exFAT）冷讀取與重新開啟</td><td>冷讀 20 秒／17 次 RAW 讀取</td><td><strong>冷讀 14 秒／1 次讀取</strong></td><td>PNG、PSD 與 RAW 預覽統一快取至 500 MB 本機 SSD LRU</td></tr>\n"
+                "<tr><td>重開工作台顯示各星等張數</td><td>重新讀取整個資料夾</td><td><strong>立即顯示</strong></td><td>記憶已讀取的星等；僅重讀 Lightroom／Bridge 修改過的檔案</td></tr>\n"
+                "</tbody></table>\n"
+                "<h2>誠實說明測試邊界</h2>\n"
+                "<ul>\n"
+                "<li>以上基準數據是在內建 SSD 上測試 2400 萬畫素合成 JPEG 所得。若換成 4500–6000 萬畫素的相機 RAW 檔（ARW／RAF／CR3）、較舊的 Intel Mac 或外接傳統硬碟，實測數字自然會有所不同。</li>\n"
+                "<li>在 8 GB 與 16 GB 記憶體的 Mac 上，預覽圖與全尺寸影像快取會自動依系統實體記憶體比例縮減（預覽約 <code>mem/48</code>、全圖約 <code>mem/24</code>），並在 macOS 發出記憶體壓力通知時主動釋放較遠的照片。</li>\n"
+                '<li>針對外接 USB 硬碟與 SD 記憶卡的詳細機制，請見<a href="/zh-hant/guides/fast-photo-viewer-external-hard-drive-mac/">Flipic Lens 如何用 500 MB 本機 SSD 快取加速外接硬碟</a>。</li>\n'
+                "</ul>\n"
+                "<h2>用你自己的照片資料夾親自重現測試</h2>\n"
+                "<p>安裝好 Flipic Lens 後，打開「終端機」執行以下指令（將路徑換成你自己的任一個照片資料夾）：</p>\n"
+                '<pre><code>"/Applications/Flipic Lens.app/Contents/MacOS/Flipic" --bench ~/Pictures/your-folder</code></pre>\n'
+                "<p>程式會自動開啟該資料夾，依序執行 40 步高速連翻、慢速翻頁與 1:1 放大，在終端機印出 <code>BENCH</code> 彙總報表後自動結束，全程不會修改任何檔案。</p>\n"
+                '<p>查看近期所有最佳化紀錄請見<a href="/zh-hant/changelog/">版本更新紀錄</a>；想看大型硬碟跨軟體比較請見<a href="/zh-hant/guides/cull-large-photo-folders-exfat-mac/">10 萬張以上照片與 exFAT 外接硬碟軟體評比</a>；十款工具總表請見<a href="/zh-hant/compare/">Mac 看圖與挑片軟體比較總覽</a>。</p>'
+            ),
+            "howto": [],
+            "faq": [
+                (
+                    "為什麼不放一張跟其他競品並排的跑分長條圖？",
+                    "各家看圖軟體在縮圖資料庫、快取暖機狀態，以及顯示內嵌預覽還是完整解碼 RAW 上差異極大，廠商自己跑的競品長條圖非常容易失真。我們只公開附帶明確環境條件、能用 --bench 親自驗證的數據，讓你拿自己的資料夾實測最準。",
+                ),
+                (
+                    "在 8 GB 記憶體的 MacBook Air 上跑起來順嗎？",
+                    "很順。預覽與全尺寸影像快取會依系統總記憶體自動縮放（8 GB 機型預覽快取上限約 170 MB），全解析度原檔只在你放大時才解碼，且最多僅常駐兩張。",
+                ),
+            ],
+        },
+        # 6. open-source-image-viewers-mac
+        {
+            "path": "/zh-hant/guides/open-source-image-viewers-mac/",
+            "short": "Mac 開源看圖軟體推薦",
+            "title": "2026 Mac 免費開源看圖軟體推薦：7 款支援方向鍵翻頁的工具評比",
+            "title_suffix": True,
+            "desc": "macOS 預覽程式點兩下不能翻完整個資料夾？實測整理 2026 年仍在持續維護的 7 款 Mac 開源看圖軟體（Flipic Lens、PicView、FlowVision、qView、nomacs、Oculante、ImageGlass）與選購建議。",
+            "summary": "7 款持續維護的 Mac 開源看圖工具各自強項，以及 2 款建議跳過的舊專案",
+            "published": "2026-11-01",
+            "updated": UPDATED,
+            "body": (
+                "<p>macOS 內建的「預覽程式」只會在你同時開啟的多個檔案之間切換，所以點兩下單張照片後沒辦法翻看資料夾裡的其他圖片。以下清單整理了能解決這個痛點、且全部採開源授權的 Mac 看圖軟體。所有資訊皆於 2026 年 11 月核對各專案官網、GitHub Releases 與授權條款；最新釋出版本請以各專案頁面為準。</p>\n"
+                "<h2>精選 7 款持續維護的開源看圖軟體</h2>\n"
+                "<table><thead><tr><th>看圖軟體</th><th>開源授權</th><th>最適合誰</th></tr></thead><tbody>\n"
+                "<tr><td>Flipic Lens</td><td>MIT</td><td>追求 Windows 看圖手感的純 Mac 使用者：方向鍵翻完整夾、按住 0 在游標處放大至 100%、評星、標記與攝影挑片</td></tr>\n"
+                "<tr><td>PicView</td><td>GPL-3.0</td><td>同時使用 Mac 與 Windows 的人；支援大量影像格式（含相機 RAW），可用 <code>brew install picview</code> 安裝</td></tr>\n"
+                '<tr><td><a href="/zh-hant/guides/flowvision-alternative/">FlowVision</a></td><td>GPL-3.0</td><td>偏好用瀑布流格狀檢視瀏覽資料夾與影片的人；原生 Swift 開發</td></tr>\n'
+                "<tr><td>qView</td><td>GPL-3.0</td><td>追求極簡主義：畫面上幾乎只有圖片和標題列，單純用方向鍵翻圖</td></tr>\n"
+                "<tr><td>nomacs</td><td>GPL-3.0</td><td>原本就在 Windows 或 Linux 用習慣的人；功能豐富，透過 LibRaw 支援 RAW</td></tr>\n"
+                "<tr><td>Oculante</td><td>MIT（部分 GPL）</td><td>看重啟動與翻頁速度並需要輕量修圖功能；以 Rust 編寫</td></tr>\n"
+                "<tr><td>ImageGlass</td><td>GPL-3.0</td><td>老牌 Windows 使用者；Mac 版剛脫離測試階段，需 macOS 14 與 Apple 晶片，Pro 功能採付費制</td></tr>\n"
+                "</tbody></table>\n"
+                "<h2>2 款建議跳過的舊專案</h2>\n"
+                "<p>Phew 只能開啟 FLIF 格式，且作者已宣告停止維護。Sequential 的維護分支自 2024 年 9 月後也未再推出新版本。</p>\n"
+                "<h2>如果「開源」不是必要條件</h2>\n"
+                "<p>XnView MP 對個人與教育用途免費，支援超過 500 種格式，批次轉檔與中繼資料工具相當完整。FastRawViewer（兩台電腦授權 $23.99）直接算圖解碼 RAW 原始資料並附上真實直方圖與峰值對焦，是純 RAW 檢驗專家。Lyn（$29.99）則是介面細緻、支援 HDR 與 RAW 的付費圖片瀏覽器。</p>\n"
+                "<h2>怎麼選最適合自己？</h2>\n"
+                "<ul>"
+                '<li>只想點兩下一張照片就用方向鍵翻完整個資料夾：<a href="/zh-hant/">Flipic Lens</a>、qView 或 PicView，其中 Flipic Lens 的操作手感最接近 IrfanView 或 Honeyview。</li>'
+                "<li>工作幾乎都在檢驗 RAW 曝光與對焦細節：FastRawViewer。</li>"
+                "<li>想要一套大而全、兼顧管理與批次轉檔的工具：XnView MP。</li>"
+                '<li>喜歡一口氣看整面瀑布流格狀縮圖：<a href="/zh-hant/guides/flowvision-alternative/">FlowVision</a>。</li>'
+                "</ul>\n"
+                "<p>利益揭露：Flipic Lens 由本站團隊開發。看圖、評星、標記、篩選與匯出等核心功能皆免費且採 MIT 開源授權；另有選購的付費 Pro 版提供進階批次與工作台工具，一般日常看圖並不需要購買。</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}filmstrip.webp" alt="Flipic Lens 底部縮圖底片條與方向鍵翻頁介面" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Flipic Lens：點兩下任一張照片，就能用方向鍵流暢翻完整個資料夾。</figcaption></figure>\n'
+                '<p>如果你正在 Photo Mechanic 與輕量看圖軟體之間猶豫，請參考<a href="/zh-hant/guides/photo-mechanic-alternative-mac/">Photo Mechanic 的 Mac 免費替代方案</a>；專注 RAW 看圖流程請見<a href="/zh-hant/guides/view-raw-files-mac/">如何在 Mac 上快速檢視相機 RAW 檔</a>；十款工具完整總覽請見<a href="/zh-hant/compare/">Mac 看圖與挑片軟體比較總覽</a>。</p>'
+            ),
+            "howto": [],
+            "faq": [
+                (
+                    "這幾款 Mac 開源看圖軟體裡，哪一款手感最接近 Windows 看圖或 IrfanView？",
+                    "Flipic Lens 與 PicView 最接近 Windows 看圖習慣。Flipic Lens 專為 macOS 原生打造，支援點兩下開圖、方向鍵翻整夾、滑鼠滾輪縮放、按住 0 於游標處 100% 檢查細節，所有快速鍵皆可自訂。",
+                ),
+                (
+                    "想直接翻看 Sony ARW、Canon CR3、Nikon NEF 等相機 RAW，推薦哪幾款？",
+                    "Flipic Lens、PicView、FlowVision 與 nomacs 都支援常見相機 RAW 格式；其中 Flipic Lens 還額外內建標準 XMP 星等評分、免費直方圖／過曝／峰值對焦／對焦框疊層，以及外接硬碟 SSD 預覽快取。",
+                ),
+                (
+                    "這些開源看圖軟體會強迫把照片匯入圖庫或複製一份佔硬碟空間嗎？",
+                    "不會。這 7 款開源軟體皆直接讀取你的 Finder 資料夾，完全免匯入、無須建立專有圖庫，也不會動到你原本的資料夾結構。",
+                ),
+            ],
+        },
+        # 7. xnview-mp-alternative-mac
+        {
+            "path": "/zh-hant/guides/xnview-mp-alternative-mac/",
+            "short": "XnView MP vs Flipic Lens",
+            "title": "XnView MP 與 Flipic Lens 比較：Mac 看圖挑片該選哪一款？",
+            "title_suffix": True,
+            "desc": "XnView MP 支援超多冷門格式、批次轉檔與跨平台選用圖庫；Flipic Lens 則是專注 Mac 資料夾方向鍵翻圖、對焦檢查與 XMP 星等評分的免費開源挑片工具。",
+            "summary": "格式支援與批次轉檔交給 XnView MP，日常快速挑片交給 Flipic Lens",
+            "published": "2026-11-08",
+            "updated": UPDATED,
+            "body": (
+                '<p>如果你需要一款跨平台的圖片瀏覽與管理工具，擁有極為龐大的冷門格式清單、批次轉檔、批次重新命名與選用圖庫資料庫，請選 XnView MP。如果你主要只是想打開資料夾、用方向鍵順手翻頁、檢查對焦並幫整場照片快速評星而不碰任何圖庫，請選 <a href="/zh-hant/">Flipic Lens</a>。你也可以兩套並存：用 XnView MP 處理轉檔與歸檔，用 Flipic Lens 完成第一輪高速挑片。</p>\n'
+                "<table><thead><tr><th></th><th>XnView MP</th><th>Flipic Lens</th></tr></thead><tbody>"
+                "<tr><td>收費模式</td><td>個人、教育、公部門與非營利免費；商業使用需付費授權</td><td>免費開源；可選一次買斷 Pro</td></tr>"
+                "<tr><td>匯入與圖庫</td><td>資料夾瀏覽；選用 SQLite 圖庫</td><td>免匯入、無須建立圖庫，直接讀取資料夾</td></tr>"
+                "<tr><td>RAW 支援</td><td>可瀏覽相機 RAW；非 RAW 顯像修圖模組</td><td>直接開啟相機 RAW；按住 0 在游標處放大至 100%</td></tr>"
+                "<tr><td>星等評分</td><td>XMP 附屬檔，星等可與 Lightroom、Bridge 互通</td><td>1–5 星寫入標準 XMP；專有 RAW 使用同名 .xmp 附屬檔</td></tr>"
+                "<tr><td>並排比對</td><td>影像比對（Image Compare）最多 4 張</td><td>按 C 兩張、按 ⇧C 四張，縮放與拖曳同步連動</td></tr>"
+                "<tr><td>閉眼／模糊／連拍偵測</td><td>官網未列出</td><td>有：清理模式在 Mac 本機自動分組連拍、重複、閉眼與模糊</td></tr>"
+                "<tr><td>支援平台</td><td>macOS、Windows 與 Linux</td><td>macOS 13 或更新版本</td></tr>"
+                "<tr><td>開源授權</td><td>否</td><td>是（MIT 授權）</td></tr>"
+                "</tbody></table>\n"
+                "<h2>XnView MP 更強的地方</h2>\n"
+                "<ul>"
+                "<li><strong>格式覆蓋極廣。</strong>支援海量常見與專業影像、相機 RAW，甚至包含 PDF、DICOM 醫療影像等格式。</li>"
+                "<li><strong>強大的批次處理。</strong>內建批次轉檔、批次重新命名，以及與 XnConvert 共用的批次處理模組。</li>"
+                "<li><strong>跨平台與選用圖庫。</strong>橫跨 macOS、Windows 與 Linux，並可選用 SQLite 圖庫檢索星等、色彩標籤、關鍵字與中繼資料。</li>"
+                "</ul>\n"
+                "<p><strong>影像比對功能。</strong>可在單一檢視中最多同時比對四張影像。</p>\n"
+                "<h2>Flipic Lens 適合的場景</h2>\n"
+                "<ul>"
+                "<li><strong>零圖庫負擔。</strong>打開資料夾直接開翻，沒有匯入流程也沒有資料庫要維護。</li>"
+                "<li><strong>為對焦與連拍比對而生。</strong>按住 <kbd>0</kbd> 在游標處放大至 100%；按 <kbd>C</kbd> 或 <kbd>⇧C</kbd> 並排比對兩張或四張照片，縮放與平移同步連動。</li>"
+                "<li><strong>標準 XMP 星等評分。</strong>1 到 5 星寫入標準 XMP，專有相機 RAW 使用同名 <code>.xmp</code> 附屬檔；<kbd>P</kbd> 鍵保留標記同步存為 Finder 標籤。</li>"
+                "</ul>\n"
+                f"<p><strong>本機清理模式。</strong>免費在 Mac 本機自動分組相似連拍、重複、閉眼與模糊照片，刪與留全權由你把關。<br>"
+                f"<strong>輕巧、免費且本機執行。</strong>安裝檔約 {SIZE}、MIT 開源授權專為 Mac 打造。選購一次買斷（含 7 天免費試用）的 Pro 另增工作台格狀檢視。</p>\n"
+                "<h2>兩套搭配使用</h2>\n"
+                "<p>把格式轉換、批次改名、跨資料夾圖庫搜尋與跨平台作業交給 XnView MP；需要專注在單一資料夾裡高速挑片時就開 Flipic Lens。由於兩款都能寫入 XMP 星等，建議固定在同一套軟體完成評星步驟，讓 <code>.xmp</code> 附屬檔保持整齊單純。</p>\n"
+                '<p>完整十款工具比較請見<a href="/zh-hant/compare/">Mac 看圖與挑片軟體比較總覽</a>。</p>'
+            ),
+            "howto": [],
+            "faq": [
+                (
+                    "XnView MP 是免費的嗎？",
+                    "對個人、教育、公部門與非營利組織免費；若用於公司行號商業用途，則需要購買商業授權。",
+                ),
+                (
+                    "XnView MP 支援的檔案格式比 Flipic Lens 多嗎？",
+                    "是的。XnView MP 的格式支援清單非常龐大，除了大量相機 RAW 之外，還涵蓋 PDF、DICOM 等多種特殊格式。",
+                ),
+                (
+                    "使用 XnView MP 一定要啟用它的圖庫功能嗎？",
+                    "不用。你完全可以直接瀏覽資料夾；圖庫屬於選用功能，主要用來在龐大照片收藏裡快速搜尋。",
+                ),
+                (
+                    "我可以同時安裝並搭配使用 XnView MP 與 Flipic Lens 嗎？",
+                    "可以。轉檔、改名與跨平台整理交給 XnView MP，純粹的單夾高速挑片交給 Flipic Lens。",
+                ),
+            ],
+        },
+        # 8. apolloone-alternative
+        {
+            "path": "/zh-hant/guides/apolloone-alternative/",
+            "short": "ApolloOne vs Flipic Lens",
+            "title": "ApolloOne 與 Flipic Lens 比較：兩款 Mac 原生看圖挑片軟體怎麼選？",
+            "title_suffix": True,
+            "desc": "ApolloOne 提供完整中繼資料編輯、堆疊、分割檢視、HDR 與快速編修且免匯入；Flipic Lens 則是小巧免費開源、內建本機清理模式的 Mac 挑片軟體。",
+            "summary": "中繼資料編輯與快速修圖交給 ApolloOne，第一輪高速挑片交給 Flipic Lens",
+            "published": "2026-11-08",
+            "updated": UPDATED,
+            "body": (
+                '<p>如果你想要一款 Mac 原生看圖軟體，免匯入就能編輯完整中繼資料與 IPTC 關鍵字，並提供分割檢視比對、照片堆疊、HDR 顯示與快速編修，請選 ApolloOne。如果你偏好更小巧、免費且開源的軟體，專注於方向鍵翻頁、對焦檢查、評星與本機清理模式，請選 <a href="/zh-hant/">Flipic Lens</a>。兩套也能順暢分工：用 ApolloOne 處理中繼資料與快速修圖，用 Flipic Lens 完成第一輪初選。</p>\n'
+                "<table><thead><tr><th></th><th>ApolloOne</th><th>Flipic Lens</th></tr></thead><tbody>"
+                "<tr><td>收費模式</td><td>免費版；付費 Max 版提供訂閱或買斷授權</td><td>免費開源；可選一次買斷 Pro</td></tr>"
+                "<tr><td>匯入與圖庫</td><td>免匯入，直接讀取資料夾</td><td>免匯入、無須建立圖庫，直接讀取資料夾</td></tr>"
+                "<tr><td>RAW 支援</td><td>RawBridge 引擎；支援 RAW、HEIF、TIFF 等格式</td><td>直接開啟相機 RAW；按住 0 在游標處放大至 100%</td></tr>"
+                "<tr><td>星等評分</td><td>星等、色彩標籤與 Finder 標籤皆寫入 XMP</td><td>1–5 星寫入標準 XMP；專有 RAW 使用同名 .xmp 附屬檔</td></tr>"
+                "<tr><td>並排比對</td><td>分割檢視比對（Split-view）</td><td>按 C 兩張、按 ⇧C 四張，縮放與拖曳同步連動</td></tr>"
+                "<tr><td>閉眼／模糊／連拍偵測</td><td>自動堆疊（Auto-Stack）與對焦評分（Focus Score）；官網未列出閉眼偵測</td><td>有：清理模式在 Mac 本機自動分組連拍、重複、閉眼與模糊</td></tr>"
+                "<tr><td>支援平台</td><td>macOS</td><td>macOS 13 或更新版本</td></tr>"
+                "<tr><td>開源授權</td><td>否</td><td>是（MIT 授權）</td></tr>"
+                "</tbody></table>\n"
+                "<h2>ApolloOne 更強的地方</h2>\n"
+                "<ul>"
+                "<li><strong>中繼資料與關鍵字編寫。</strong>支援完整 EXIF 與 IPTC 編輯、階層式關鍵字與代碼替換，並以標準 XMP 儲存。</li>"
+                "<li><strong>更豐富的檢視與編修工具。</strong>分頁與多視窗、分割檢視比對、HDR 顯示與匯出、影片播放，以及非破壞性快速編修（Quick Edit）。</li>"
+                "<li><strong>連拍整理工具。</strong>堆疊與自動堆疊能將整組連拍收合成一張縮圖，對焦評分則協助判別清晰度。</li>"
+                "</ul>\n"
+                "<p><strong>批次作業。</strong>內建批次重新命名與批次轉檔工具。</p>\n"
+                "<h2>Flipic Lens 適合的場景</h2>\n"
+                "<ul>"
+                f"<li><strong>極簡輕量且開源。</strong>安裝檔僅約 {SIZE}，採 MIT 開源授權，免匯入、不建圖庫。</li>"
+                "<li><strong>免設定立刻開挑。</strong>點兩下照片、方向鍵翻整夾，按住 <kbd>0</kbd> 檢查對焦、按 <kbd>C</kbd> 或 <kbd>⇧C</kbd> 並排比對、按 <kbd>1</kbd>–<kbd>5</kbd> 評星、按 <kbd>P</kbd> 標記保留。</li>"
+                "<li><strong>星等與標記放在標準位置。</strong>星等以標準 XMP 儲存（專有 RAW 使用同名 <code>.xmp</code> 附屬檔），<kbd>P</kbd> 鍵標記寫入 Finder 標籤。</li>"
+                "</ul>\n"
+                "<p><strong>本機清理模式。</strong>免費在 Mac 本機自動分組連拍、重複、閉眼與模糊，最後由你決定去留。<br>"
+                "<strong>需要時再選購 Pro。</strong>一次買斷（含 7 天試用）的工作台新增專案格狀檢視、一鍵放大至雙眼、畫面內容與文字本機搜尋等進階工具。</p>\n"
+                "<h2>兩套搭配使用</h2>\n"
+                "<p>需要編寫 IPTC 中繼資料、整理關鍵字、處理 HDR 或做非破壞性快速編修時開 ApolloOne；純粹要打開一個資料夾完成第一輪快速挑片時用 Flipic Lens。Flipic Lens 可檢視檔案中的 IPTC 圖說並提供裁切與拉直，但不編輯中繼資料也不做色彩調整。兩款都會將星等寫入 XMP，建議由其中一套負責評星階段，讓附屬檔維持整潔。</p>\n"
+                '<p>完整十款工具比較請見<a href="/zh-hant/compare/">Mac 看圖與挑片軟體比較總覽</a>。</p>'
+            ),
+            "howto": [],
+            "faq": [
+                (
+                    "ApolloOne 是免費的嗎？",
+                    "它提供免費版；進階的 Max Edition 為付費升級，提供 14 天試用，並有訂閱制與買斷授權兩種方案。",
+                ),
+                (
+                    "ApolloOne 需要先把照片匯入圖庫嗎？",
+                    "不需要。依照官方說明，ApolloOne 免匯入任何檔案即可直接瀏覽資料夾。",
+                ),
+                (
+                    "這兩款軟體哪一個能自動找出閉眼照片？",
+                    "Flipic Lens 的清理模式會在 Mac 本機自動分組閉眼、模糊、連拍與重複照片；ApolloOne 官方文件列出的是連拍堆疊與對焦評分，未列出閉眼偵測功能。",
+                ),
+                (
+                    "我可以同時使用 ApolloOne 與 Flipic Lens 嗎？",
+                    "可以。用 ApolloOne 處理中繼資料、HDR 與快速編修，用 Flipic Lens 做免建庫的第一輪高速挑片。",
+                ),
+            ],
+        },
+        # 9. flowvision-alternative
+        {
+            "path": "/zh-hant/guides/flowvision-alternative/",
+            "short": "FlowVision vs Flipic Lens",
+            "title": "FlowVision 與 Flipic Lens 比較（2026）：Mac 開源看圖軟體該選哪款？",
+            "title_suffix": True,
+            "desc": "兩款熱門 Mac 原生 Swift 免費開源看圖軟體正面比較：瀑布流格狀瀏覽 vs 方向鍵單張 RAW 挑片、外接硬碟快取、影片播放與 macOS 版本需求完整解析。",
+            "summary": "兩款免費開源的 Mac 原生 Swift 看圖軟體正面對決",
+            "published": "2026-11-07",
+            "updated": UPDATED,
+            "body": (
+                "<p><strong>FlowVision</strong> 與 <strong>Flipic Lens</strong> 是 macOS 上最受歡迎的兩款免費開源原生 Swift 看圖軟體，但兩者的核心思維截然不同。FlowVision 以瀑布流或格狀版面開啟整個資料夾，讓照片與影片同屏展開；Flipic Lens 則主打單張滿版檢視，讓你點兩下任一張照片就能按 <kbd>←</kbd> <kbd>→</kbd> 翻完整夾、放大 100% 檢查對焦，並用標準 XMP 星等挑選保留片。兩款並非彼此的複製品，哪一款比較好用，完全取決於你是偏好「格狀瀏覽」還是「單張逐幀挑片」。</p>\n"
+                "<h2>FlowVision 與 Flipic Lens 重點規格對照</h2>\n"
+                "<table><thead><tr><th>項目</th><th>FlowVision（macOS）</th><th>Flipic Lens（macOS）</th></tr></thead><tbody>\n"
+                "<tr><td>價格</td><td>免費</td><td>核心免費；可選一次買斷 Pro</td></tr>\n"
+                "<tr><td>開源授權</td><td>GPL-3.0</td><td>MIT</td></tr>\n"
+                "<tr><td>最低系統需求</td><td>macOS 11.0+</td><td>macOS 13.0+（Apple 晶片與 Intel）</td></tr>\n"
+                "<tr><td>主要檢視方式</td><td>瀑布流與格狀瀏覽器</td><td>單張看圖視窗 + 底部縮圖底片條（Pro 工作台提供格狀檢視）</td></tr>\n"
+                "<tr><td>相機 RAW 支援</td><td>支援</td><td>支援（20+ 種 RAW 格式 + 成對 JPG／RAW 無損 90° 旋轉）</td></tr>\n"
+                "<tr><td>影片播放</td><td>直接整合於同一個格狀檢視中</td><td>依資料夾順序於看圖視窗內直接播放 MP4／MOV／M4V</td></tr>\n"
+                "<tr><td>挑片與 XMP 星等</td><td>檔案管理、標籤與評分</td><td>1–5 XMP 星等與 6–9 色彩標籤（Lightroom／Capture One 可讀）、本機清理模式</td></tr>\n"
+                "<tr><td>對焦與曝光檢查</td><td>基本檢視與縮放</td><td>免費按住 <kbd>0</kbd> 放大至 100%、<kbd>H</kbd> 直方圖、<kbd>J</kbd> 過曝警示、<kbd>K</kbd> 峰值對焦、<kbd>A</kbd> 相機對焦框</td></tr>\n"
+                "<tr><td>外接硬碟／記憶卡快取</td><td>標準資料夾讀取</td><td>內建 500 MB Mac 本機 SSD 預覽快取 + 傳統硬碟循序讀取</td></tr>\n"
+                "<tr><td>最適合情境</td><td>瀏覽設計參考素材庫與圖影混合資料夾</td><td>拍完收工免匯入、用方向鍵高速挑 RAW</td></tr>\n"
+                "</tbody></table>\n"
+                "<h2>FlowVision 的強項與限制</h2>\n"
+                "<p>當你習慣以「整個資料夾的視覺總覽」來找圖時，FlowVision 表現非常亮眼。它最具代表性的瀑布流排版能把不同長寬比的圖片自然並排呈現而不硬性裁切，極適合拿來逛下載資料夾、設計靈感素材庫以及圖片加影片的混合歸檔。瀏覽過程中還能直接搬移、複製、重新命名、加標籤與跨資料夾跳轉。它以原生 Swift 編寫，採 GPL-3.0 授權，並支援 macOS 11.0 或更新版本。</p>\n"
+                "<p>相對地，FlowVision 在單張攝影挑片上會略顯繁重：如果你的目標是拍完照後點兩下 RAW 檔，用方向鍵一路掃過 500 張連拍、確認眼神準焦、檢查直方圖與對焦框，再把 XMP 星等直接交給 Lightroom 或 Capture One，一款專職挑片的看圖軟體能省下許多操作阻力。</p>\n"
+                "<h2>Flipic Lens 的強項與限制</h2>\n"
+                f'<p><a href="/zh-hant/">Flipic Lens</a> 從完全相反的工作流程出發：單張照片填滿整個視窗，下方配上可自由捲動的縮圖底片條。在 Finder 點兩下任一張照片就能用 <kbd>←</kbd> <kbd>→</kbd> 翻完整夾；按住 <kbd>0</kbd> 在游標處檢視 100% 銳利度，按 <kbd>H</kbd>／<kbd>J</kbd>／<kbd>K</kbd>／<kbd>A</kbd> 叫出即時 RGB 直方圖、過曝警示、峰值對焦與相機對焦框，按 <kbd>1</kbd>–<kbd>5</kbd> 寫入標準 XMP 星等（專有 RAW 使用非破壞性 <code>.xmp</code> 附屬檔）。免費的「清理模式」能在 Mac 本機分組連拍、重複、閉眼與模糊，內建 500 MB 本機 SSD 快取則能大幅加速外接硬碟與 exFAT SD 記憶卡。Flipic Lens 採 MIT 授權（安裝檔約 {SIZE}，需 macOS 13+）。</p>\n'
+                "<p>Flipic Lens 免費版刻意收斂的地方在於：如果你最主要的需求是用免費瀑布流格狀總覽來整理大量參考素材或複雜的資料夾樹狀管理，FlowVision 一打開就能免費滿足（Flipic Lens 則是將多資料夾專案格狀檢視放在選購的 Pro 工作台裡）。</p>\n"
+                "<h2>FlowVision 與 Flipic Lens 該怎麼選？</h2>\n"
+                "<ul>"
+                "<li><strong>選 FlowVision：</strong>如果你想要免費的瀑布流或格狀排版，一口氣掃描整夾圖片與影片，或是你的 Mac 停留在 macOS 11／12。</li>"
+                "<li><strong>選 Flipic Lens：</strong>如果你想要點兩下就能像 Windows 一樣用方向鍵翻整夾、在外接硬碟高速挑 RAW、與 Lightroom／Capture One 同步 XMP 星等，並免費使用峰值對焦、直方圖與對焦框疊層。</li>"
+                "<li><strong>兩款都裝最省事：</strong>兩套都是免費、輕量、開源且無圖庫綁定的 Mac 原生軟體，許多使用者會用 FlowVision 瀏覽素材格狀牆，同時把 Flipic Lens 設為點兩下開圖的預設看圖軟體。</li>"
+                "</ul>\n"
+                "<h2>FlowVision 專案資訊與相關連結</h2>\n"
+                '<p>FlowVision 維護於 <a href="https://github.com/netdcy/FlowVision">github.com/netdcy/FlowVision</a> 與 <a href="https://flowvision.app/">flowvision.app</a>（GPL-3.0 授權、macOS 11.0+，支援相機 RAW 與影片）。更多 Mac 軟體選型請見<a href="/zh-hant/compare/">Mac 看圖與挑片軟體比較總覽</a>與<a href="/zh-hant/guides/open-source-image-viewers-mac/">Mac 免費開源看圖軟體推薦</a>。</p>'
+            ),
+            "howto": [],
+            "faq": [
+                (
+                    "在 macOS 上，FlowVision 跟 Flipic Lens 哪一個比較好？",
+                    "如果你習慣用瀑布流或格狀版面同時瀏覽大量照片與影片（或系統為 macOS 11／12），FlowVision 較合適；如果你偏好點兩下開單張、用方向鍵翻頁、檢查 100% 對焦／直方圖／對焦框、在外接硬碟挑 RAW 並同步 XMP 星等給 Lightroom 或 Capture One，Flipic Lens 會更順手。",
+                ),
+                (
+                    "FlowVision 和 Flipic Lens 都是免費開源的 Mac 軟體嗎？",
+                    "是的。FlowVision 採 GPL-3.0 免費開源授權；Flipic Lens 的核心看圖與挑片工具則採 MIT 免費開源授權。",
+                ),
+                (
+                    "FlowVision 在 macOS 上支援相機 RAW 與影片播放嗎？",
+                    "支援。FlowVision 可直接在資料夾瀏覽器中開啟相機 RAW 與播放影片。Flipic Lens 同樣支援 20+ 種相機 RAW 與同夾播放 MP4／MOV 影片，並額外提供成對 JPG+RAW 無損 90° 旋轉與外接硬碟 SSD 預覽快取。",
+                ),
+                (
+                    "想要像 FlowVision 一樣開源、但改走方向鍵單張挑片的 Mac 替代軟體有嗎？",
+                    "Flipic Lens 就是最貼近的開源替代選擇：點兩下任一張照片、用 ← → 翻完整夾、按住 0 放大至 100% 檢查對焦，並以 1–5 鍵寫入標準 XMP 星等。",
+                ),
+                (
+                    "FlowVision 和 Flipic Lens 可以共用同一個照片資料夾嗎？",
+                    "完全可以。兩套軟體都不會把照片鎖進專有資料庫，而是直接讀取你原本的 Finder 資料夾。",
+                ),
+            ],
+        },
+        # 10. read-iptc-caption-mac
+        {
+            "path": "/zh-hant/guides/read-iptc-caption-mac/",
+            "short": "在 Mac 讀取 IPTC 圖說",
+            "title": "如何在 Mac 讀取與翻譯照片的 IPTC 圖說（Description）中繼資料？",
+            "title_suffix": True,
+            "desc": "照片圖說儲存在檔案的 IPTC Description 欄位中。本文說明如何在 Mac 預覽程式的檢閱器尋找圖說，或用免費的 Flipic Lens 按 I 一鍵檢視並離線翻譯外文圖說。",
+            "summary": "照片圖說儲存在哪個欄位，以及如何在 Mac 快速查看與本機離線翻譯",
+            "published": "2026-11-14",
+            "updated": UPDATED,
+            "body": (
+                "<p>寫給照片的文字圖說，會直接保存在影像檔案內部——位於 IPTC 照片中繼資料標準所稱的 <strong>Description</strong> 欄位中。在 Mac 上，你可以打開「預覽程式」的檢閱器去翻找，或者直接用 Flipic Lens 開啟照片按下 <kbd>I</kbd>，照片資訊面板的最上方就會立刻把圖說完整呈現出來。</p>\n"
+                "<h2>照片圖說究竟儲存在哪裡？</h2>\n"
+                '<p>IPTC 規範將 Description 定義為「影像的文字說明，包含圖說（caption）」，並標示為 Caption/Description。在 XMP 中它對應 <code>dc:description</code>，在較舊的 IIM 格式中則對應 <code>2:120 Caption/Abstract</code>（參見 <a href="https://iptc.org/std/photometadata/specification/IPTC-PhotoMetadata-2025.1.html#description">IPTC Photo Metadata Standard 2025.1, Description</a>）。</p>\n'
+                '<p>緊鄰在旁的是 Headline（標題摘要），規範定義為「圖說的簡短概要」，並特別強調 Headline 並不等同於 Title（<a href="https://iptc.org/std/photometadata/specification/IPTC-PhotoMetadata-2025.1.html#headline">Headline</a>）。這兩個欄位皆屬於 IPTC Core——IPTC 標準的兩大架構之一，另一架構為 IPTC Extension（<a href="https://iptc.org/standards/photo-metadata/iptc-standard/">IPTC Photo Metadata Standard</a>）。</p>\n'
+                "<h2>在 macOS「預覽程式」裡尋找圖說</h2>\n"
+                '<p>依據 Apple 的預覽程式說明文件，檢閱器視窗可用來檢視影像的各項資訊，「例如檔案大小、作者名稱與影像解析度」。用預覽程式打開照片後，點擊工具列的「資訊（i）」按鈕；檢閱器內的「更多資訊」分頁可用來檢視不同格式的影像中繼資料與拍攝資訊，「關鍵字」分頁則列出指派給圖片的關鍵字（<a href="https://support.apple.com/guide/preview/view-information-about-pdfs-and-images-prvw9c94f0a4/mac">在預覽程式中檢視 PDF 和影像的相關資訊</a>）。</p>\n'
+                "<p>由於 Apple 官方說明並未逐一列出各欄位位置，你通常得在「更多資訊」的不同分頁裡自行尋找圖說內容。</p>\n"
+                "<h2>用 Flipic Lens 一鍵讀取 IPTC 圖說</h2>\n"
+                "<ol>"
+                "<li>在 Flipic Lens 開啟照片，並隨時可用方向鍵翻看同資料夾的其他照片。</li>"
+                "<li>按下 <kbd>I</kbd> 打開照片資訊面板。檔案中紀錄的標題（IPTC Headline）與圖說（IPTC Description）會直接顯示在最上方，下方依序為作者、署名、版權、地點與關鍵字。</li>"
+                "<li>按下 <kbd>⇧I</kbd>（或點面板右上角切換鍵），即可在「精簡」與「全部」之間切換。</li>"
+                "</ol>\n"
+                "<p>「全部」檢視分為六大區塊：說明、署名與版權、拍攝、影像、地點與檔案，包含色彩模式、方向、解析度以及通訊社發稿參考編號（Transmission Reference）。面板中的文字皆可直接選取複製，圖說內的網址也能直接點擊開啟。上述功能全部包含在免費版中。</p>\n"
+                "<h2>本機離線翻譯外文圖說</h2>\n"
+                "<p>當照片圖說的語言與你的介面語言不同時，圖說下方會自動出現「翻譯」按鈕；點一下就會在原文下方顯示譯文，同時保留原文方便對照。</p>\n"
+                "<p>Flipic Lens 呼叫的是 macOS 系統內建的翻譯框架，全程在你的 Mac 本機執行，文字絕不會上傳至任何伺服器。首次翻譯某個語言時，macOS 會詢問是否下載該語言離線包。圖說翻譯功能需要 macOS 15 或更新版本。</p>\n"
+                "<p>如果你希望每翻一張外文照片都自動翻好而不必逐張點擊，可以到「設定 › 檢視 › 自動翻譯照片圖說」開啟（預設關閉）。</p>\n"
+                "<h2>專注讀取，不改動中繼資料</h2>\n"
+                '<p><a href="/zh-hant/">Flipic Lens</a> 僅讀取 IPTC 中繼資料，不會修改圖說或其他欄位。若需要撰寫圖說、更改版權宣告或批次加入關鍵字，請使用支援寫入 IPTC 的專用中繼資料編輯器、素材管理瀏覽器或專業匯入交稿軟體；各工具支援範圍可參考<a href="/zh-hant/compare/">Mac 看圖與挑片軟體比較總覽</a>。</p>'
+            ),
+            "howto": [
+                "在 Flipic Lens 中開啟照片",
+                "按 I 開啟照片資訊面板，檔案裡的標題（Headline）與圖說（Description）會直接顯示在最上方",
+                "按 ⇧I 在「精簡」與「全部」六大中繼資料分組之間切換",
+                "若圖說為其他語言，點擊圖說下方的「翻譯」即可在本機離線翻譯（需 macOS 15 或更新版本）",
+            ],
+            "faq": [
+                (
+                    "照片的圖說文字是儲存在檔案裡的哪個欄位？",
+                    "儲存在檔案中繼資料的 IPTC Description（標示為 Caption/Description）欄位中；在 XMP 格式下是 dc:description，在舊版 IIM 格式下則是 2:120 Caption/Abstract。",
+                ),
+                (
+                    "在 Mac 上怎麼檢視照片的說明（Description）中繼資料？",
+                    "在預覽程式裡開啟照片、點選工具列的「資訊」鈕開啟檢閱器，再到「更多資訊」中尋找；或者直接用 Flipic Lens 開圖並按 I，圖說就會直接顯示在資訊面板最上方。",
+                ),
+                (
+                    "Flipic Lens 可以編輯或修改照片的 IPTC 圖說嗎？",
+                    "不行。Flipic Lens 只負責讀取 IPTC 資料而不做編輯；若要改寫圖說或關鍵字，請搭配支援 IPTC 寫入的工具（如 Photo Mechanic、Adobe Bridge 或 ApolloOne）。",
+                ),
+                (
+                    "翻譯照片圖說時，文字會被傳送到網路伺服器嗎？",
+                    "不會。翻譯功能使用 macOS 內建的本機翻譯引擎，全程離線在你的 Mac 上運算；首次翻譯特定語言時系統會提示下載該語言套件，此功能需 macOS 15 或更新版本。",
+                ),
+                (
+                    "查看與翻譯 IPTC 圖說是 Pro 付費功能嗎？",
+                    "不是。照片資訊面板、IPTC 圖說檢視與本機離線翻譯全都包含在免費版裡。",
+                ),
+            ],
+        },
+        # 11. view-raw-files-mac
+        {
+            "path": "/zh-hant/guides/view-raw-files-mac/",
+            "short": "在 Mac 快速看 RAW 檔",
+            "title": "如何在 Mac 上快速檢視相機 RAW 檔？免匯入方向鍵翻頁與對焦檢查教學",
+            "title_suffix": True,
+            "desc": "在 Mac 上直接用方向鍵翻看整夾 ARW、CR2、CR3、NEF、RAF 與 DNG 相機 RAW 檔，按住 0 放大至 100% 檢查對焦、1–5 鍵寫入 XMP 星等，並輕鬆處理同名 RAW+JPG 配對。",
+            "summary": "直接打開 RAW 資料夾、方向鍵翻頁、100% 檢查對焦與 RAW+JPG 成對管理",
+            "published": "2026-11-07",
+            "updated": UPDATED,
+            "body": (
+                "<p>把相機記憶卡裡的 RAW 檔複製到 Mac 資料夾後，用 Flipic Lens 打開該資料夾、點兩下任一張照片，就能立刻按 <kbd>←</kbd> <kbd>→</kbd> 翻看整夾照片。完全免匯入、無須建立編目。Flipic Lens 支援各大品牌常見相機 RAW 格式，包含 ARW、CR2、CR3、NEF、RAF 與 DNG。</p>\n"
+                "<h2>「快速查看」還是「資料夾看圖軟體」？</h2>\n"
+                "<p>macOS 內建的「快速查看（Quick Look）」適合隨手瞄幾張檔案：在 Finder 選取幾個檔案、按 <kbd>空白鍵</kbd>，再用方向鍵在選取範圍內切換。當你早就知道要看哪幾張時很好用，但它的限制是只能看「已選取的檔案」，而非整個資料夾。</p>\n"
+                "<p>此外，快速查看是暫時性的——一旦關掉視窗，剛剛的選取狀態就沒了。專用的資料夾看圖軟體會幫你保留目前進度，中間去泡杯咖啡回來還能接著同一張繼續往下看。</p>\n"
+                '<p>如果你想從第一張開始順著整個資料夾一路看下去，資料夾看圖軟體會順手得多。Flipic Lens 直接讀取資料夾原始內容，下一張永遠是資料夾裡的下一張，而不是你不小心漏選後的結果（關於預覽程式與快速查看的操作細節，請見<a href="/zh-hant/guides/mac-preview-next-image/">Mac 預覽程式看下一張照片的 3 種解法</a>）。你也能隨時依檔名、拍攝日期、修改日期或檔案大小重新排序。</p>\n'
+                "<h2>評星之前，先確認有沒有準焦</h2>\n"
+                "<p>把滑鼠游標指向人物眼睛或任何細節部位，按住 <kbd>0</kbd> 就能在游標處立刻放大至 100%；放開按鍵隨即退回整張預覽。按 <kbd>I</kbd> 檢視機身、鏡頭、快門、光圈、ISO 與拍攝日期。遇到兩張連拍難分軒輊時，按 <kbd>C</kbd> 兩張並排比對，或按 <kbd>⇧C</kbd> 四張並列。</p>\n"
+                "<p>拍連拍時，並排比對能省去前後反覆切換、靠記憶猜哪一張比較銳利的痛苦。比對視窗的縮放倍率與平移位置會同步連動，檢查眼神與表情變化特別清楚。</p>\n"
+                "<p>確認過關就按 <kbd>1</kbd> 到 <kbd>5</kbd> 給予星等，按 <kbd>P</kbd> 標記保留。星等評分以標準 XMP 儲存：JPEG、HEIC 與 TIFF 直接寫入檔案本身，專有相機 RAW 則建立同名 <code>.xmp</code> 附屬檔，不會改寫 RAW 原始檔任何一個位元組。</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}zoom.webp" alt="Flipic Lens 按住 0 在滑鼠游標處放大至 100% 檢查對焦" width="1440" height="900" loading="lazy" decoding="async"><figcaption>按住 0 鍵在游標處放大至 100% 檢查對焦；放開即回到整張預覽。</figcaption></figure>\n'
+                "<h2>一套順手的 RAW 檢視與初選步驟</h2>\n"
+                "<ol>"
+                "<li>先把記憶卡檔案完整複製到硬碟資料夾，先別急著改檔名。</li>"
+                '<li>用 <a href="/zh-hant/">Flipic Lens</a> 打開資料夾從頭開始翻頁，看到疑似沒準焦的畫面就按住 <kbd>0</kbd> 確認。</li>'
+                "<li>用 <kbd>1</kbd>–<kbd>5</kbd> 幫保留片評星、按 <kbd>P</kbd> 標記要修的照片，最後統一處理淘汰的廢片。</li>"
+                "</ol>\n"
+                "<h2>同名 RAW 與 JPG 成對檔案怎麼處理？</h2>\n"
+                "<p>如果你的相機設為 RAW+JPG 雙格式儲存，Flipic Lens 免費版會把它們顯示為兩張照片，但在評星、刪除、移動或匯出時依然自動視為同一組配對，清理模式也會將它們算作同一張畫面。若升級 Pro 版，還可開啟「合併顯示 JPG 與 RAW」將配對合為單張檢視，隨時按 <kbd>V</kbd> 原地切換看 RAW 或看 JPG。</p>\n"
+                '<p>想更深入挑連拍，請參考<a href="/zh-hant/guides/compare-photos-side-by-side-mac/">如何在 Mac 上並排比對相似照片</a>。想把 Flipic Lens 設為預設看圖軟體，只要按 <kbd>⌘,</kbd> 打開設定並點擊「設為預設看圖軟體」，常見圖片與相機 RAW 一次全部設妥。</p>\n'
+                '<p>還在挑選合適的軟體？延伸閱讀<a href="/zh-hant/guides/open-source-image-viewers-mac/">Mac 免費開源看圖軟體推薦</a>；如果要整理一整場活動照片，可參考<a href="/zh-hant/guides/cull-photos-on-mac/">Mac 活動照片快速挑片教學</a>。</p>'
+            ),
+            "howto": [],
+            "faq": [
+                (
+                    "用 Flipic Lens 看相機 RAW 檔會改寫原始檔案嗎？",
+                    "不會。瀏覽照片時只做唯讀讀取；就算給予星等評分，對專有相機 RAW 也只會寫入同名 .xmp 附屬檔，RAW 原始檔本體完全不受影響。",
+                ),
+                (
+                    "可以把同名 RAW 和 JPG 合併顯示成一張照片嗎？",
+                    "免費版會分開顯示兩張，但評星、刪除、移動與匯出時仍會成對同步處理；Pro 版可將同名 RAW+JPG 合併為單張顯示，並隨時按 V 鍵切換檢視。",
+                ),
+                (
+                    "Flipic Lens 支援開啟哪些相機 RAW 格式？",
+                    "支援所有主流相機 RAW，包含 Sony ARW、Canon CR2／CR3、Nikon NEF、Fujifilm RAF 與 DNG 等；凡是 macOS 系統支援解碼的 RAW 格式通常也都能直接開啟。",
+                ),
+            ],
+        },
+        # 12. irfanview-for-mac
+        {
+            "path": "/zh-hant/guides/irfanview-for-mac/",
+            "short": "IrfanView Mac 替代方案",
+            "title": "IrfanView 有 Mac 版嗎？從 Windows 跳槽 Mac 的 3 款免費看圖替代軟體",
+            "title_suffix": True,
+            "desc": "IrfanView 與 Honeyview 皆僅支援 Windows，並沒有官方 Mac 版。如果你剛換 Mac、懷念點兩下方向鍵翻圖與滑鼠滾輪縮放，推薦試試 Flipic Lens、XnView MP 或 qView。",
+            "summary": "IrfanView 與 Honeyview 沒有官方 Mac 版，依操作手感挑選最適合的原生替代品",
+            "published": "2026-12-13",
+            "updated": UPDATED,
+            "body": (
+                "<p>IrfanView、Honeyview 與 Windows 內建相片檢視器的操作直覺如出一轍：點兩下開一張圖、按方向鍵換下一張、轉動滑鼠滾輪縮放。但 macOS 的「預覽程式」偏偏不是這樣運作，這往往是剛從 Windows 換到 Mac 的人第一個最不習慣的地方。</p>\n"
+                "<h2>IrfanView 有官方 Mac 版嗎？</h2>\n"
+                "<p>沒有。IrfanView 官方僅支援 Windows，Bandisoft 推出的 Honeyview 同樣只有 Windows 版。網路上任何標榜「IrfanView for Mac」的下載頁，不是掛羊頭賣狗肉的其他軟體，就是用 Wine 打包的 Windows 版本，下載非官方安裝檔時務必提高警覺。</p>\n"
+                "<h2>3 款真正原生支援 macOS 的免費替代軟體</h2>\n"
+                f'<p><strong><a href="/zh-hant/">Flipic Lens</a>：</strong>免費開源，安裝檔僅約 {SIZE}。點兩下任一張照片就能按 <kbd>←</kbd> <kbd>→</kbd> 翻完整個資料夾；預設就能用滑鼠滾輪縮放；按住 <kbd>0</kbd> 在游標處放大至 100%。所有快速鍵都能自訂，如果你有裝 Mos 反轉滑鼠滾輪方向，也能在設定裡把縮放方向調成自己順手的樣子。</p>\n'
+                "<p><strong>XnView MP：</strong>功能完整的跨平台看圖與管理軟體，個人使用免費；擅長大量格式轉換與中繼資料整理，但介面元素較多。</p>\n"
+                "<p><strong>qView：</strong>極簡風格的開源看圖器，畫面上幾乎只有照片本身，刻意維持極少功能以換取純粹體驗。</p>\n"
+                "<h2>從 Windows 換到 Mac 要適應的三個細節</h2>\n"
+                "<ul>"
+                "<li><strong>設定預設看圖軟體：</strong>在 Flipic Lens 的「設定」裡點一下「設為預設看圖軟體」，就能一次取代預覽程式。</li>"
+                "<li><strong>刪除照片的按鍵：</strong>macOS 上要把照片移至垃圾桶得按 <kbd>⌘⌫</kbd>，單按 Delete 鍵並不會刪檔。</li>"
+                "<li><strong>滑鼠滾輪方向：</strong>macOS 預設採用與 Windows 相反的「自然捲動」，可在「系統設定」調整，或搭配免費工具 Mos 只反轉外接滑鼠滾輪、保留軌跡板原本手勢。</li>"
+                "</ul>\n"
+                '<p>想了解為什麼 macOS 預覽程式不能直接按方向鍵換圖與完整解決步驟，請見<a href="/zh-hant/guides/mac-preview-next-image/">Mac 預覽程式怎麼看下一張照片？方向鍵沒反應的 3 種解法</a>，或查看<a href="/zh-hant/compare/">Mac 看圖與挑片軟體比較總覽</a>。</p>\n'
+                f'<figure><img class="shot" src="{SHOTS}zoom.webp" alt="Flipic Lens 按住 0 在滑鼠游標處放大至 100% 檢查細節" width="1440" height="900" loading="lazy" decoding="async"><figcaption>按住 0 鍵在滑鼠游標處放大至 100%；放開立即回到符合視窗大小。</figcaption></figure>'
+            ),
+            "howto": [],
+            "faq": [
+                (
+                    "網路上搜尋到的「IrfanView for Mac」下載連結可以安心安裝嗎？",
+                    "不建議。IrfanView 官方從未推出 macOS 原生版本，非官方網站提供的「Mac 版」多半是透過 Wine 封裝或夾帶不相干程式的安裝檔，建議改用原生支援 macOS 且已通過 Apple 公證的開源軟體如 Flipic Lens。",
+                ),
+                (
+                    "在 Mac 上怎麼像 Windows 看圖軟體一樣用滑鼠滾輪直接縮放照片？",
+                    "macOS 預覽程式與快速查看都不支援單純轉動滾輪直接縮放。安裝 Flipic Lens 後，預設就能在滑鼠游標位置直接以滾輪流暢縮放，也能在設定裡切換成「滾輪翻頁」或反轉縮放方向。",
+                ),
+                (
+                    "為什麼在 Mac 上看照片時，單按鍵盤的 Delete 鍵刪不掉照片？",
+                    "這是 macOS 的系統慣例：刪除檔案必須按 ⌘⌫（Command + Delete）才會將照片移至垃圾桶，避免誤觸。在 Flipic Lens 裡同樣沿用 ⌘⌫ 刪檔，且支援按 ⌘Z 立刻還原，也允許在設定裡自訂成其他快速鍵。",
+                ),
+            ],
+        },
+        # 13. batch-convert-heic-to-jpg-mac
+        {
+            "path": "/zh-hant/guides/batch-convert-heic-to-jpg-mac/",
+            "short": "Mac 批次把 HEIC 轉 JPG",
+            "title": "Mac 怎麼把 HEIC 批次轉成 JPG？4 種免費方法一次整理（含大量轉檔）",
+            "title_suffix": True,
+            "desc": "iPhone 拍的 HEIC 照片傳到 Windows 或網頁表單打不開？教你 4 種免費的 Mac 批次轉檔方法：Finder 快速動作、預覽程式匯出、終端機 sips 指令，以及 Flipic Lens 整夾一鍵轉檔。",
+            "summary": "Finder 快速動作、預覽程式匯出、sips 終端機指令，或用 Flipic Lens 整夾批次轉檔",
+            "published": "2026-12-13",
+            "updated": UPDATED,
+            "body": (
+                "<p>iPhone 預設會把照片存成 HEIC 格式：檔案體積小、畫質又好，但傳給 Windows 電腦、上傳部分網頁表單或較舊的辦公軟體時常常打不開。其實在 Mac 上不必花錢買轉檔軟體就能批次轉成 JPG，四種免費方法的差別只在於一次能處理多少張，以及要點幾下滑鼠。</p>\n"
+                "<h2>1. Finder 內建：「轉換影像」快速動作</h2>\n"
+                "<ol>"
+                "<li>在 Finder 選取要轉檔的 HEIC 檔案。</li>"
+                "<li>按右鍵（或 Control + 點一下），選擇「快速動作 › 轉換影像」。</li>"
+                "<li>格式選「JPEG」、影像大小選「實際大小」，再點「轉換為 JPEG」。</li>"
+                "</ol>\n"
+                "<p>轉好的 JPG 會直接出現在原檔旁邊。從 macOS 12 起即原生內建，處理幾十張照片最順手。</p>\n"
+                "<h2>2. 用「預覽程式」批次匯出</h2>\n"
+                "<p>把多張 HEIC 一起在預覽程式裡打開，於左側縮圖側邊欄按 <kbd>⌘A</kbd> 全選，接著點選「檔案 › 輸出所選影像…」，在底部點擊「選項」並將格式設為 JPEG 後匯出。</p>\n"
+                "<h2>3. 終端機一行 <code>sips</code> 指令</h2>\n"
+                '<pre><code>mkdir -p jpg &amp;&amp; for f in *.HEIC *.heic; do [ -e "$f" ] &amp;&amp; sips -s format jpeg "$f" --out "jpg/${f%.*}.jpg"; done</code></pre>\n'
+                "<p>在終端機切到照片所在資料夾後貼上執行。所有轉好的檔案會整齊輸出到新建的 <code>jpg</code> 子資料夾，一次轉幾千張也沒問題。</p>\n"
+                "<h2>4. Flipic Lens：整夾視覺化批次轉檔</h2>\n"
+                "<ol>"
+                '<li>用 <a href="/zh-hant/">Flipic Lens</a> 開啟照片資料夾。</li>'
+                "<li>點選選單「工具 › 批次轉換格式…」，或直接按快速鍵 <kbd>⇧⌘C</kbd>。</li>"
+                "<li>格式選擇 JPEG、依需求調整畫質滑桿並按下開始，全程附帶即時進度條與取消按鈕。</li>"
+                "</ol>\n"
+                f'<figure><img class="shot" src="{SHOTS}convert.webp" alt="Flipic Lens 批次轉換格式視窗，支援轉為 JPEG、PNG 與 HEIC" width="1440" height="900" loading="lazy" decoding="async"><figcaption>轉檔結果會自動存進子資料夾，原始 HEIC 檔案完全不受影響。</figcaption></figure>'
+            ),
+            "howto": [
+                "用 Flipic Lens 開啟裝有 HEIC 照片的資料夾",
+                "選擇「工具 › 批次轉換格式…」（或按快速鍵 ⇧⌘C）",
+                "將輸出格式選為 JPEG、設定品質後點擊開始轉檔",
+            ],
+            "faq": [
+                (
+                    "批次把 HEIC 轉成 JPG 時，原本的 HEIC 檔案會被覆蓋或刪掉嗎？",
+                    "不會。這四種方法都不會刪除原本的 HEIC 檔案；其中終端機 sips 指令與 Flipic Lens 還會把轉好的 JPG 獨立放進子資料夾，不會跟原檔混在一起。",
+                ),
+                (
+                    "如果資料夾裡有上千張 iPhone HEIC 照片，哪一種方法最穩最快？",
+                    "不熟悉命令列的話，建議用 Flipic Lens 的「批次轉換格式」（⇧⌘C），可自訂品質並查看即時進度條與隨時取消；習慣使用終端機的人則可用內建的 sips 迴圈指令一次跑完。",
+                ),
+                (
+                    "用 Flipic Lens 批次轉成 JPG 時，可以順便移除定位或隱私資訊嗎？",
+                    "可以。Flipic Lens 在匯出與批次轉檔時支援移除隱私中繼資料（包含 GPS 座標與相機／鏡頭序號），方便將照片安心上傳至網路或傳送給客戶。",
+                ),
+            ],
+        },
+        # 14. check-focus-histogram-zebra-mac
+        {
+            "path": "/zh-hant/guides/check-focus-histogram-zebra-mac/",
+            "short": "直方圖、峰值對焦與對焦框",
+            "title": "Mac 挑片必備：免費檢查峰值對焦、相機對焦框、直方圖與過曝警示",
+            "title_suffix": True,
+            "desc": "不必先把全部照片匯入 Lightroom！用免費的 Flipic Lens 在 Mac 資料夾裡直接按 H 看即時 RGB 直方圖、J 看過曝／暗部斑馬紋、K 看峰值對焦、A 顯示相機對焦框。",
+            "summary": "匯入 Lightroom 之前，用 H／J／K／A 四個單鍵疊層完成曝光與對焦檢查",
+            "published": "2026-11-23",
+            "updated": UPDATED,
+            "body": (
+                '<p>只靠縮圖挑片，很容易把微微前移焦的人像、或高光完全死白救不回來的畫面誤送進修圖編目；反過來，為了確認曝光與準焦而把整張記憶卡全部匯入 Lightroom 又非常耗時。使用 <a href="/zh-hant/">Flipic Lens</a>，直接在資料夾看圖視窗按下 <kbd>H</kbd>、<kbd>J</kbd>、<kbd>K</kbd> 或 <kbd>A</kbd>，就能完成全套技術檢視——而且這四項疊層工具全部免費。</p>\n'
+                f'<figure><img class="shot" src="{SHOTS}inspect-suite-en.webp" alt="Flipic Lens 單張檢視疊層套件：左下角即時 RGB 直方圖、紅色過曝斑馬紋、青色峰值對焦與綠色相機對焦框" width="1440" height="900" loading="lazy" decoding="async"><figcaption>直接在照片資料夾裡即時運作：RGB 直方圖（H）、過曝斑馬紋（J）、青色峰值對焦（K）與相機對焦框（A）。</figcaption></figure>\n'
+                "<h2>四個單鍵檢視疊層一覽</h2>\n"
+                "<table><thead><tr><th>快速鍵</th><th>檢視疊層</th><th>挑片時的實戰幫助</th></tr></thead><tbody>\n"
+                "<tr><td><kbd>H</kbd></td><td>即時 RGB 與亮度直方圖</td><td>同時顯示 RGB 與亮度曲線，並標出精確的暗部死黑（<code>S %</code>）與亮部過曝（<code>H %</code>）裁切比例，避免被高亮度螢幕誤導曝光判斷。</td></tr>\n"
+                "<tr><td><kbd>J</kbd></td><td>過曝與暗部斑馬紋警示</td><td>用紅色斜紋標示過曝亮部、藍色斜紋標示死黑暗部——婚紗白紗細節、天空雲彩或雪地有沒有爆掉一眼看穿。</td></tr>\n"
+                "<tr><td><kbd>K</kbd></td><td>峰值對焦</td><td>以青色勾勒出畫面中最銳利的高反差邊緣，在連拍中立刻看清焦點究竟落在眼睛、耳朵還是背景上。</td></tr>\n"
+                "<tr><td><kbd>A</kbd></td><td>相機對焦框</td><td>疊加相機按下快門瞬間紀錄的自動對焦框位置，幫你快速分辨失焦是因為「對焦點跑掉（移焦）」還是「手震動態模糊」。</td></tr>\n"
+                "</tbody></table>\n"
+                "<h2>支援的相機對焦框中繼資料</h2>\n"
+                "<p>Flipic Lens 同時支援讀取業界標準與各家相機專屬的對焦點中繼資料，且在 90° 旋轉照片時所有疊層皆會自動精準對齊：</p>\n"
+                "<ul>\n"
+                "<li>標準 EXIF <code>SubjectArea</code></li>\n"
+                "<li>XMP <code>mwg-rs:Regions</code></li>\n"
+                "<li>Sony 原廠 MakerNotes（<code>0x2027</code> 對焦位置）</li>\n"
+                "<li>Fujifilm 原廠 MakerNotes（<code>0x1023</code> 對焦像素座標）</li>\n"
+                "</ul>\n"
+                "<h2>搭配 100% 局部放大與多張並排比對</h2>\n"
+                "<ul>\n"
+                "<li><strong>按住 <kbd>0</kbd>：</strong>把滑鼠游標移到綠色對焦框或主體眼睛上按住 <kbd>0</kbd>，瞬間在游標處放大至 100% 確認細節；放開即彈回整張預覽。</li>\n"
+                '<li><strong><kbd>C</kbd>／<kbd>⇧C</kbd> 並排比對：</strong>2 張或 4 張連拍並排檢視，縮放與拖曳完全同步。遇到更大量連拍時，<a href="/zh-hant/pro/">Pro 工作台</a>支援同屏最多 9 張同步比對，並附帶跟隨焦點切換的即時照片資訊卡與 RGB 直方圖。</li>\n'
+                "<li><strong>快速排序（<kbd>⇅</kbd>）與底片條滾輪翻圖：</strong>直接在右上角工具列切換排序方式，將滑鼠停在底部縮圖底片條上滾動滾輪即可順暢瀏覽整夾。</li>\n"
+                "</ul>\n"
+                '<p>延伸閱讀：<a href="/zh-hant/guides/view-raw-files-mac/">如何在 Mac 上快速檢視相機 RAW 檔</a>與<a href="/zh-hant/guides/compare-photos-side-by-side-mac/">如何在 Mac 上並排比對相似照片</a>。</p>'
+            ),
+            "howto": [
+                "在資料夾裡點兩下任一張 RAW 或 JPEG 照片，透過 Flipic Lens 開啟",
+                "按 H 顯示即時 RGB／亮度直方圖，按 J 顯示紅／藍過曝與暗部斑馬紋警示",
+                "按 K 開啟青色峰值對焦，按 A 疊加相機拍攝當下記錄的自動對焦框",
+                "將游標對準主體按住 0 確認 100% 銳利度，再以 1–5 鍵評星（自動寫入 Lightroom 相容的標準 XMP）",
+            ],
+            "faq": [
+                (
+                    "直方圖、峰值對焦、過曝警示與相機對焦框都是免費的嗎？",
+                    "是的。這四項單張檢視疊層（H、J、K、A）完全免費，皆內建在 MIT 開源核心版本中。",
+                ),
+                (
+                    "這四項檢視疊層支援相機 RAW 檔案嗎？",
+                    "支援。直方圖、斑馬紋與峰值對焦皆由目前顯示的畫面即時運算產生，相機對焦框則直接從 RAW 檔頭讀取 EXIF 與 Sony／Fujifilm MakerNotes，全程不會修改原始檔案。",
+                ),
+                (
+                    "為什麼有些照片按了 A 卻沒有顯示相機對焦框？",
+                    "手動對焦拍攝的照片、部分未公開座標格式的機身，或是經由其他軟體匯出時已被抹除 MakerNotes 的圖檔，裡面並沒有紀錄對焦點座標。Flipic Lens 找不到資料時會直接略過而不亂猜，此時改用峰值對焦（K）搭配按住 0 鍵檢查 100% 清晰度最準確。",
+                ),
+                (
+                    "開啟這些疊層會不會拖慢按方向鍵高速翻頁的速度？",
+                    "不會。所有疊層運算都在背景非同步執行，絕不卡住主執行緒；只要你繼續按方向鍵翻頁，過時畫面的計算會立刻取消。",
+                ),
+            ],
+        },
+        # 15. compare-photos-side-by-side-mac
+        {
+            "path": "/zh-hant/guides/compare-photos-side-by-side-mac/",
+            "short": "Mac 並排比對相似照片",
+            "title": "如何在 Mac 上並排比對相似照片？2 張與 4 張同步縮放挑出最準焦那張",
+            "title_suffix": True,
+            "desc": "連拍好幾張分不出哪張眼神最銳利？用免費的 Flipic Lens 在 Mac 上按 C 兩張並排、按 ⇧C 四張並列，縮放與拖曳完全同步，一眼揪出移焦與閉眼。",
+            "summary": "同時並排檢視 2 張或 4 張連拍，縮放與拖曳位置完全同步",
+            "published": "2026-11-07",
+            "updated": UPDATED,
+            "body": (
+                f'<img class="shot" src="{SHOTS}compare-focus-en.webp" alt="Flipic Lens 並排比對同一隻天鵝的兩張連拍，同步放大至相同位置：左圖銳利準焦，右圖明顯失焦" width="1600" height="1075" fetchpriority="high">\n'
+                '<p>想在 Mac 上並排比對相似照片，在 <a href="/zh-hant/">Flipic Lens</a> 裡直接按下 <kbd>C</kbd> 就行：兩張照片會以相同倍率並排顯示，哪一張稍微失焦馬上現形——就像上圖右側那張一樣一目了然。</p>\n'
+                "<p>用 Flipic Lens 開啟資料夾，找到想比較的第一張照片按下 <kbd>C</kbd> 就能兩張並排，按 <kbd>⇧C</kbd> 則可四張同時並列。預設情況下，縮放與拖曳畫面會讓每一個窗格完全同步移動，確保你的目光始終對照在每張照片的同一個位置上。</p>\n"
+                "<h2>該選 2 張並排還是 4 張並列？</h2>\n"
+                "<p>「2 張並排」最適合用來做最終決選：比如一組連拍最後剩下兩張，一張眼神更銳利、另一張表情更自然，放大擺在一起看最容易下決定。「4 張並列」則適合在初篩階段，一口氣把一小段連拍全部攤開，先刪掉明顯較差的那幾張。</p>\n"
+                "<p>一個很實用的挑片習慣是「先比對、再評星」。如果還沒看下一張就急著先幫第一張打星等，往往只是出於慣性保留了比較早看到的那一張，而不是真正挑出整組最好的那一張。</p>\n"
+                "<p>並排比對模式專注於檢視與判斷，不會合併檔案也不會多存副本。你看到的始終是資料夾裡的原始檔案，而且可以直接在比對視窗裡評星、標記或移至垃圾桶。</p>\n"
+                "<h2>跨畫面同步檢查對焦的操作技巧</h2>\n"
+                "<p>按下 <kbd>0</kbd> 在滑鼠游標位置放大至 100%。因為所有窗格保持同步，拖曳查看細節時每一張都會停在相同區域。如果連拍過程構圖有輕微偏移，想單獨微調其中一張而不帶動其他張，只要按住 <kbd>⌥</kbd> 再拖曳該窗格即可；按 <kbd>⇧L</kbd> 可隨時關閉或重新開啟同步連動。</p>\n"
+                "<p>按 <kbd>←</kbd> <kbd>→</kbd> 就能順著資料夾載入下一組照片。決定好保留片後，按 <kbd>1</kbd>–<kbd>5</kbd> 評星或按 <kbd>P</kbd> 標記保留，淘汰的照片按 <kbd>⌘⌫</kbd> 直接移至垃圾桶。</p>\n"
+                "<h2>三步驟完成連拍比對</h2>\n"
+                "<ol>"
+                "<li>打開資料夾，停在一段相似連拍的第一張。</li>"
+                "<li>按 <kbd>C</kbd> 進入兩張並排（或按 <kbd>⇧C</kbd> 四張並列），接著按 <kbd>0</kbd> 放大檢查眼睛與細節。</li>"
+                "<li>幫勝出的那張評星，按 <kbd>→</kbd> 跳到下一段連拍，重複操作直到挑完。</li>"
+                "</ol>\n"
+                "<h2>哪些拍攝場景最需要並排比對？</h2>\n"
+                "<p>當連拍之間的差別只在一瞬間的眨眼、些微的轉頭角度，或焦點差一點點落在耳朵而不是眼睛時，單張前後切換很難靠大腦短暫記憶比出高下；把兩張以相同倍率並排在眼前，優劣立刻見分曉。</p>\n"
+                "<p>拍團體大合照時也非常實用——四張並列能快速找出每個人都張開眼睛、沒有半轉頭的那一格。四格對多數短連拍已相當足夠；若遇上超長連拍，先方向鍵快翻評星縮小範圍再進並排比對會更有效率。</p>\n"
+                '<p>並排比對與看圖、評星、標記、篩選、匯出及清理模式一樣完全免費。完整的活動選片流程請見<a href="/zh-hant/guides/cull-photos-on-mac/">Mac 活動照片快速挑片教學</a>；相機 RAW 看圖流程請見<a href="/zh-hant/guides/view-raw-files-mac/">如何在 Mac 上快速檢視相機 RAW 檔</a>；其他開源選項則可參考<a href="/zh-hant/guides/open-source-image-viewers-mac/">Mac 免費開源看圖軟體推薦</a>。</p>'
+            ),
+            "howto": [],
+            "faq": [
+                (
+                    "並排比對照片是免費功能嗎？",
+                    "是的。2 張與 4 張同步並排比對，連同看圖、評星、標記、篩選、匯出與本機清理模式皆完全免費。",
+                ),
+                (
+                    "最多可以同時並排比對幾張照片？",
+                    "在免費看圖視窗裡，按 C 可並排比對 2 張、按 ⇧C 可並列比對 4 張（升級 Pro 工作台後更支援同屏最多 9 張同步比對）。",
+                ),
+                (
+                    "為什麼拖曳時只有其中一個窗格在動、其他張沒跟著動？",
+                    "按住 Option（⌥）拖曳會只微調單一窗格的位置；另外按 ⇧L 可以切換開啟或關閉多窗格同步連動。",
+                ),
+            ],
+        },
+    ]
+
+    return {
+        "code": "zh-hant",
+        "t_patch": t_patch,
+        "guides_hub": guides_hub,
+        "changelog": changelog,
+        "extra_guides": extra_guides,
+    }

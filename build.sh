@@ -14,6 +14,9 @@ cp "Resources/Info.plist" "$APP/Contents/Info.plist"
 if [ -f "Resources/Flipic.icns" ]; then
     cp "Resources/Flipic.icns" "$APP/Contents/Resources/"
 fi
+if [ -d "Resources/DocIcons" ]; then
+    cp Resources/DocIcons/*.icns "$APP/Contents/Resources/"
+fi
 LANGS="zh-Hans zh-Hant en ja ko fr de es it pt-BR ru ar tr vi"
 for lang in $LANGS; do
     mkdir -p "$APP/Contents/Resources/$lang.lproj"

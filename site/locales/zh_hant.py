@@ -319,7 +319,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
             ),
             (
                 "可以讀取照片裡儲存的圖說或 IPTC 資訊嗎？",
-                '可以。按 I 即可在資訊面板最上方看到寫入檔案的標題（IPTC Headline）與圖說（IPTC Description），下方接著顯示作者、署名、版權、拍攝地點與關鍵字。文字皆可選取複製，圖說中的網址也能直接點擊，按 ⇧I 可在「精簡」與「全部」之間切換。當圖說語言與介面不同時，下方會出現「翻譯」按鈕，使用 macOS 內建本機引擎直接翻譯（不傳送至伺服器，需 macOS 15 或更新版本）。Flipic Lens 僅讀取而不編輯 IPTC。詳細步驟請參考<a href="/en/guides/read-iptc-caption-mac/" hreflang="en">在 Mac 上讀取 IPTC 圖說指南（英文）</a>。',
+                '可以。按 I 即可在資訊面板最上方看到寫入檔案的標題（IPTC Headline）與圖說（IPTC Description），下方接著顯示作者、署名、版權、拍攝地點與關鍵字。文字皆可選取複製，圖說中的網址也能直接點擊，按 ⇧I 可在「精簡」與「全部」之間切換。當圖說語言與介面不同時，下方會出現「翻譯」按鈕，使用 macOS 內建本機引擎直接翻譯（不傳送至伺服器，需 macOS 15 或更新版本）。Flipic Lens 僅讀取而不編輯 IPTC。詳細步驟請參考<a href="/zh-hant/guides/read-iptc-caption-mac/">在 Mac 上讀取 IPTC 圖說指南</a>。',
             ),
             (
                 "為什麼某些照片在地圖上的定位會偏移幾百公尺？",
@@ -588,15 +588,15 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<p>沒有任何一款軟體適合所有 Mac 攝影工作流程。這張總表是一份定位地圖：先依你手邊的工作挑選工具，再點進對應的深度評比。Flipic Lens 專注在直接開啟資料夾、用方向鍵快速挑片；如果你的工作重度仰賴圖庫管理、深度中繼資料、感光元件 RAW 原始資料分析或即時交稿，其他專業工具會更合適。</p>\n"
                 "<table><thead><tr><th>軟體</th><th>收費模式</th><th>是否需匯入建庫</th><th>最適合的用途</th></tr></thead><tbody>"
                 '<tr><td><a href="/zh-hant/">Flipic Lens</a></td><td>免費開源；可選一次買斷 Pro</td><td>免匯入，直接讀資料夾</td><td>免建庫快速挑片：方向鍵翻頁、XMP 星等、標記與本機清理模式。</td></tr>'
-                '<tr><td><a href="/en/guides/mac-preview-next-image/" hreflang="en">預覽程式（Preview）</a></td><td>macOS 內建</td><td>無圖庫，單開檔案</td><td>快速檢視與標註少量圖片或 PDF，不適合整夾翻圖。</td></tr>'
+                '<tr><td><a href="/zh-hant/guides/mac-preview-next-image/">預覽程式（Preview）</a></td><td>macOS 內建</td><td>無圖庫，單開檔案</td><td>快速檢視與標註少量圖片或 PDF，不適合整夾翻圖。</td></tr>'
                 '<tr><td><a href="https://support.apple.com/guide/photos/welcome/mac">照片（Photos）</a></td><td>macOS 內建</td><td>需匯入照片圖庫</td><td>跨 Apple 裝置管理個人生活相簿，非攝影挑片工具。</td></tr>'
                 '<tr><td><a href="/zh-hant/guides/adobe-bridge-alternative-mac/">Adobe Bridge</a></td><td>免費</td><td>資料夾瀏覽；選用 Photo Downloader</td><td>中繼資料、關鍵字、Camera Raw 與 Adobe 生態批次作業。</td></tr>'
                 '<tr><td><a href="/zh-hant/guides/photo-mechanic-alternative-mac/">Photo Mechanic</a></td><td>付費授權（訂閱或買斷）</td><td>資料夾瀏覽；選用讀卡匯入；Plus 版附圖庫</td><td>高吞吐讀卡匯入、IPTC 編目、關鍵字與新聞／商業即時交稿。</td></tr>'
                 '<tr><td><a href="/zh-hant/guides/fastrawviewer-alternative-mac/">FastRawViewer</a></td><td>付費買斷</td><td>免圖庫，直接瀏覽資料夾</td><td>真實感光元件 RAW 直方圖、曝光寬容度檢查與峰值對焦。</td></tr>'
-                '<tr><td><a href="/en/guides/xnview-mp-alternative-mac/" hreflang="en">XnView MP</a></td><td>個人與非商業免費；商業需付費</td><td>資料夾瀏覽；選用圖庫</td><td>超廣泛檔案格式支援、批次轉換與跨平台（含 Linux）作業。</td></tr>'
-                '<tr><td><a href="/en/guides/apolloone-alternative/" hreflang="en">ApolloOne</a></td><td>免費版；付費 Max 版</td><td>免匯入，直接讀資料夾</td><td>Mac 原生中繼資料、HDR、堆疊、分割檢視與快速編修。</td></tr>'
-                '<tr><td><a href="/en/guides/flowvision-alternative/" hreflang="en">FlowVision</a></td><td>免費開源（GPL-3.0）</td><td>資料夾瀏覽</td><td>瀑布流或格狀方式同時瀏覽大量圖片與影片。</td></tr>'
-                '<tr><td><a href="/en/guides/cull-before-lightroom/" hreflang="en">Lightroom Classic</a></td><td>訂閱制</td><td>必須匯入編目（Catalog）</td><td>完整 RAW 後製調色與長期商業圖庫管理。</td></tr>'
+                '<tr><td><a href="/zh-hant/guides/xnview-mp-alternative-mac/">XnView MP</a></td><td>個人與非商業免費；商業需付費</td><td>資料夾瀏覽；選用圖庫</td><td>超廣泛檔案格式支援、批次轉換與跨平台（含 Linux）作業。</td></tr>'
+                '<tr><td><a href="/zh-hant/guides/apolloone-alternative/">ApolloOne</a></td><td>免費版；付費 Max 版</td><td>免匯入，直接讀資料夾</td><td>Mac 原生中繼資料、HDR、堆疊、分割檢視與快速編修。</td></tr>'
+                '<tr><td><a href="/zh-hant/guides/flowvision-alternative/">FlowVision</a></td><td>免費開源（GPL-3.0）</td><td>資料夾瀏覽</td><td>瀑布流或格狀方式同時瀏覽大量圖片與影片。</td></tr>'
+                '<tr><td><a href="/zh-hant/guides/cull-before-lightroom/">Lightroom Classic</a></td><td>訂閱制</td><td>必須匯入編目（Catalog）</td><td>完整 RAW 後製調色與長期商業圖庫管理。</td></tr>'
                 "</tbody></table>\n"
                 "<h2>一眼選出適合你的工具</h2>\n"
                 "<ul>"
@@ -613,10 +613,10 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 f"<p>Flipic Lens 直接讀取你開啟的資料夾、完全免匯入：按兩下任一張照片就能用方向鍵翻頁。按住 <kbd>0</kbd> 在滑鼠游標處放大至 100%，按 <kbd>C</kbd> 或 <kbd>⇧C</kbd> 進行 2 張或 4 張同步縮放比對，按 <kbd>H</kbd>/<kbd>J</kbd>/<kbd>K</kbd>/<kbd>A</kbd> 檢視直方圖、過曝警示、峰值對焦與相機對焦框；<kbd>1</kbd> 到 <kbd>5</kbd> 評星（可在設定中關閉「連按同星等鍵清除」以防誤觸）、<kbd>6</kbd> 到 <kbd>9</kbd>（含右側數字鍵盤）標記色彩標籤、<kbd>P</kbd> 鍵標記保留、<kbd>⇧D</kbd> 即時日期區間篩選，以及涵蓋評星、標籤、標記、旋轉與垃圾桶的完整時間軸 <kbd>⌘Z</kbd> 還原／<kbd>⇧⌘Z</kbd> 重做。「匯出到資料夾」支援獨立勾選特定 RAW／JPG 格式（例如只複製 CR3、ARW 或 JPG，預設連同 .xmp 附屬檔），並附上即時進度條與取消按鈕。在 exFAT／NTFS 外接硬碟上，5 萬張照片資料夾列出清單不到 1 秒，17 萬張照片在工作台約 2 秒開啟，並搭配 500 MB 本機 SSD 預覽快取。「清理模式」在 Mac 本機自動分組連拍、重複、閉眼與模糊。整個軟體約 {SIZE}，採 MIT 開源授權且照片全程留在本機。可選購一次買斷（$12.99）的 Pro 附 7 天試用，加入 5 檢視模式工作台、檔案類型 + 星等複合篩選、記憶星等計數、一鍵放大至雙眼、畫面內容／文字搜尋、依客戶檔名清單挑圖與自訂 .cube 3D LUT。</p>\n"
                 '<p>實戰情境深度比較：<a href="/zh-hant/guides/cull-large-photo-folders-exfat-mac/">10 萬張以上照片與 exFAT 外接硬碟比較</a> · '
                 '<a href="/zh-hant/guides/multi-camera-raw-jpg-culling-export-mac/">多機位 RAW+JPG 挑片與指定格式匯出比較</a> · '
-                '<a href="/en/guides/mac-photo-viewer-benchmark/" hreflang="en">可重現的速度與記憶體基準測試（英文）</a>。</p>\n'
+                '<a href="/zh-hant/guides/mac-photo-viewer-benchmark/">可重現的速度與記憶體基準測試</a>。</p>\n'
                 "<h2>這張比較表未涵蓋的項目</h2>\n"
                 "<p>各廠商的實際售價、新相機 RAW 支援度與外掛生態系都會隨時變動。本表僅整理收費模式與各軟體的核心定位，購買前請至官方網站確認最新資訊。若想看更詳細的項目對照，請點開上方各款軟體的專文評比。</p>\n"
-                '<p>想看完整的 Mac 開源看圖工具清單，可參考<a href="/en/guides/open-source-image-viewers-mac/" hreflang="en">Mac 開源看圖軟體列表（英文）</a>。</p>'
+                '<p>想看完整的 Mac 開源看圖工具清單，可參考<a href="/zh-hant/guides/open-source-image-viewers-mac/">Mac 開源看圖軟體列表</a>。</p>'
             ),
             "howto": None,
             "faq": [
@@ -649,9 +649,9 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
             "summary": "各大 Mac 挑片工具如何應對 exFAT 外接硬碟裡的 5 萬到 17 萬張照片",
             "body": (
                 "<p>在 Mac 內建 SSD 裡放 200 張 JPEG，幾乎所有看圖軟體用起來都很流暢。但只要插上一顆存了 5 萬到 17 萬張照片的 exFAT 或 NTFS 外接硬碟，情況就完全不同：光掃描資料夾就卡死好幾分鐘、縮圖整片變黑，或還沒看到第一張照片，背景索引就把 USB 頻寬吃乾抹淨。</p>\n"
-                '<p>這篇指南實際比較 <strong><a href="/zh-hant/">Flipic Lens</a>（1.0.84–1.0.86）</strong>、<strong>Photo Mechanic / Plus</strong>、<strong>Adobe Bridge</strong>、<strong>FastRawViewer</strong>、<strong>Lightroom Classic</strong> 與 <strong>macOS Finder</strong> 面對超大資料夾與外接硬碟時的機制差異，幫你挑出最適合整理歸檔或跨天大案的工具。</p>\n'
+                '<p>這篇指南實際比較 <strong><a href="/zh-hant/">Flipic Lens</a>（1.0.84–1.0.87）</strong>、<strong>Photo Mechanic / Plus</strong>、<strong>Adobe Bridge</strong>、<strong>FastRawViewer</strong>、<strong>Lightroom Classic</strong> 與 <strong>macOS Finder</strong> 面對超大資料夾與外接硬碟時的機制差異，幫你挑出最適合整理歸檔或跨天大案的工具。</p>\n'
                 "<h2>超大資料夾與外接硬碟能力橫向比較</h2>\n"
-                "<table><thead><tr><th>項目</th><th>Flipic Lens (1.0.86)</th><th>Photo Mechanic / Plus</th><th>Adobe Bridge</th><th>FastRawViewer</th><th>Lightroom Classic</th></tr></thead><tbody>\n"
+                "<table><thead><tr><th>項目</th><th>Flipic Lens (1.0.87)</th><th>Photo Mechanic / Plus</th><th>Adobe Bridge</th><th>FastRawViewer</th><th>Lightroom Classic</th></tr></thead><tbody>\n"
                 "<tr><td>是否需建庫／匯入</td><td>否（直接開啟資料夾）</td><td>否（Plus 版提供 100 萬張以上選用圖庫）</td><td>否（直接開啟資料夾）</td><td>否（直接開啟資料夾）</td><td>是（必須先匯入編目）</td></tr>\n"
                 "<tr><td>exFAT／NTFS 大資料夾列表速度</td><td>5 萬張不到 1 秒（移除逐檔路徑查詢）；15 萬張首張 0.2–0.3 秒顯示；17 萬張工作台約 2 秒開啟</td><td>讀取內嵌預覽極快；官方仍建議 10 萬張級資料夾放 SSD 或搭配 Plus 圖庫</td><td>資料夾瀏覽；Adobe 官方建議現行專案放本機 SSD 而非慢速外接碟</td><td>直接讀取資料夾與內嵌／RAW 預覽；付費授權</td><td>匯入後流暢，但初次匯入編目與建立預覽相當耗時</td></tr>\n"
                 "<tr><td>外接硬碟預覽快取</td><td>內建 500 MB Mac 本機 SSD LRU 快取 + 4 MB RAW 檔頭快掃 + 單通道循序 I/O</td><td>可自訂磁碟快取、排序快取與記憶體快取（避免磁碟快取設過大拖慢啟動）</td><td>系統碟集中快取 + 可選匯出快取至外接資料夾</td><td>可自訂記憶體快取與 RAW 解碼執行緒數</td><td>預覽檔存放於編目旁（官方建議放本機 SSD）</td></tr>\n"
@@ -676,7 +676,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<li><strong>選 FastRawViewer：</strong>當你最在意在進解馬賽克之前，直接檢視感光元件真實 RAW 直方圖與亮部拉回空間時。</li>\n"
                 "<li><strong>選 Lightroom Classic：</strong>當你準備進入完整調色、遮色片與長期編目管理階段時；先用 Flipic Lens 完成第一輪挑片，既能把廢片擋在編目之外，又能透過標準 XMP 完整帶入星等評分。</li>\n"
                 "</ul>\n"
-                '<p>想看完整實測結果與終端機 <code>--bench</code> 重現指令，請見<a href="/en/guides/mac-photo-viewer-benchmark/" hreflang="en">Flipic Lens 速度與記憶體基準測試（英文）</a>與<a href="/en/guides/fast-photo-viewer-external-hard-drive-mac/" hreflang="en">外接硬碟開圖緩慢排解指南（英文）</a>；若常跑多機位婚禮或活動交片，也別錯過<a href="/zh-hant/guides/multi-camera-raw-jpg-culling-export-mac/">Mac 多機位 RAW+JPG 挑片與指定格式匯出評比</a>。全系列十款工具對照請見<a href="/zh-hant/compare/">Mac 看圖與挑片軟體比較總覽</a>。</p>'
+                '<p>想看完整實測結果與終端機 <code>--bench</code> 重現指令，請見<a href="/zh-hant/guides/mac-photo-viewer-benchmark/">Flipic Lens 速度與記憶體基準測試</a>與<a href="/zh-hant/guides/fast-photo-viewer-external-hard-drive-mac/">外接硬碟開圖緩慢排解指南</a>；若常跑多機位婚禮或活動交片，也別錯過<a href="/zh-hant/guides/multi-camera-raw-jpg-culling-export-mac/">Mac 多機位 RAW+JPG 挑片與指定格式匯出評比</a>。全系列十款工具對照請見<a href="/zh-hant/compare/">Mac 看圖與挑片軟體比較總覽</a>。</p>'
             ),
             "howto": None,
             "faq": [
@@ -705,13 +705,13 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
             "path": "/zh-hant/guides/multi-camera-raw-jpg-culling-export-mac/",
             "title": "Mac 多機位 RAW+JPG 挑片與指定格式匯出評比（2026）",
             "short": "多機位 RAW+JPG 挑片與匯出",
-            "desc": "深入比較 Flipic Lens 1.0.86、Photo Mechanic、FastRawViewer、Adobe Bridge 與 Lightroom Classic 在多機位 CR3/ARW 篩選、指定 RAW/JPG + .xmp 匯出、色彩標籤、即時進度條與時間軸還原的表現。",
+            "desc": "深入比較 Flipic Lens 1.0.87、Photo Mechanic、FastRawViewer、Adobe Bridge 與 Lightroom Classic 在多機位 CR3/ARW 篩選、指定 RAW/JPG + .xmp 匯出、色彩標籤、即時進度條與時間軸還原的表現。",
             "summary": "多機位 RAW+JPG 篩選、無損指定格式匯出、數字鍵盤標色與時間軸還原實戰對比",
             "body": (
                 "<p>現在跑婚禮、演唱會或商業活動，幾乎不可能只帶單一機身。同一個資料夾裡常常混著 Canon <code>.CR3</code>、Sony <code>.ARW</code>、Fujifilm <code>.RAF</code> 與成對的 <code>.JPG</code> 或 <code>.HEIC</code>——挑完片之後，你可能得把<em>只有</em> 5 星的 Canon CR3（連同 <code>.xmp</code> 附屬檔）交給修圖師，同時另存一包純 JPG 給客戶搶先看毛片，而且一個位元組都不能重新壓縮。</p>\n"
-                '<p>這篇評測針對攝影師每週都會撞上的挑片與交片細節，實測比較 <strong><a href="/zh-hant/">Flipic Lens</a>（1.0.83–1.0.86）</strong>、<strong>Photo Mechanic</strong>、<strong>FastRawViewer</strong>、<strong>Adobe Bridge</strong> 與 <strong>Lightroom Classic</strong>。</p>\n'
+                '<p>這篇評測針對攝影師每週都會撞上的挑片與交片細節，實測比較 <strong><a href="/zh-hant/">Flipic Lens</a>（1.0.83–1.0.87）</strong>、<strong>Photo Mechanic</strong>、<strong>FastRawViewer</strong>、<strong>Adobe Bridge</strong> 與 <strong>Lightroom Classic</strong>。</p>\n'
                 "<h2>挑片與交片細節逐項對照</h2>\n"
-                "<table><thead><tr><th>工作流程細節</th><th>Flipic Lens (1.0.86)</th><th>Photo Mechanic</th><th>FastRawViewer</th><th>Adobe Bridge</th><th>Lightroom Classic</th></tr></thead><tbody>\n"
+                "<table><thead><tr><th>工作流程細節</th><th>Flipic Lens (1.0.87)</th><th>Photo Mechanic</th><th>FastRawViewer</th><th>Adobe Bridge</th><th>Lightroom Classic</th></tr></thead><tbody>\n"
                 "<tr><td>依特定相機 RAW 格式 + 星等複合篩選</td><td>工作台將檔案類型（如 CR3、ARW、JPG）與星等、標記自由組合篩選</td><td>依副檔名、星等、色彩分類與標籤篩選排序</td><td>資料夾檢視搭配 RAW+JPEG 成對顯示；可依星等／標籤篩選</td><td>篩選面板以 AND 條件組合檔案類型、星等與色彩標籤</td><td>匯入後於「圖庫篩選器」依檔案類型／相機 + 星等／標籤篩選</td></tr>\n"
                 "<tr><td>無損指定只匯出 RAW 或只匯出 JPG</td><td>「匯出到資料夾」僅列出目前選取範圍實際存在的格式與精確張數；可單獨勾選 CR3／ARW 並開關 <code>.xmp</code>，或只選 JPG／HEIC／PNG</td><td>Copy/Move Photos 對話框提供 RAW+JPEG 處理選項（成對／僅 RAW／僅 JPEG），自動帶上 <code>.xmp</code></td><td>複製／移動至 <code>_Selected</code> 或自訂資料夾，預設保持 RAW+JPEG 成對</td><td>先在篩選面板依格式過濾，再複製／移動所選檔案</td><td>匯出模組（原檔 + 設定可複製 RAW + <code>.xmp</code>）</td></tr>\n"
                 "<tr><td>即時批次匯出進度條與取消</td><td>匯出到資料夾、依星等分裝與批次轉檔皆顯示張數、百分比、目前檔名與「取消」／<kbd>Esc</kbd></td><td>Copy/Move 與 Ingest 皆具任務進度視窗與取消按鈕</td><td>批次複製／移動具備進度顯示與停止按鈕</td><td>背景複製／匯出進度顯示</td><td>左上角進度條附 X 取消鈕</td></tr>\n"
@@ -720,7 +720,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<tr><td>防止連按同一星等鍵歸零</td><td>「設定 › 檢視 › 評分」可選關閉（關閉後連按兩次 <kbd>2</kbd> 維持 2★；改以自訂的 0 星快速鍵或 <kbd>⌘Z</kbd> 清除）</td><td>連按同一星等鍵維持該星等（其他軟體預設按 0 歸零）</td><td>可自訂評星按鍵</td><td>按 1–5 設為該星等（Bridge 內建按 0 歸零）</td><td>按 1–5 設為該星等（Lightroom 內建按 0 歸零）</td></tr>\n"
                 f"<tr><td>收費模式</td><td>免費 MIT 開源核心；可選一次買斷 Pro（{SIZE}）</td><td>付費（訂閱或買斷）</td><td>付費買斷</td><td>免費</td><td>訂閱制</td></tr>\n"
                 "</tbody></table>\n"
-                "<h2>Flipic Lens 1.0.83–1.0.86 新增的四個實戰細節</h2>\n"
+                "<h2>Flipic Lens 1.0.83–1.0.87 新增的四個實戰細節</h2>\n"
                 "<ol>\n"
                 "<li><strong>依機身格式精準無損匯出（1.0.85）：</strong>無論在免費看圖視窗或 Pro 工作台，「匯出到資料夾」都會先掃描你選取的照片，只列出實際存在的格式與精確張數——例如在「僅 RAW」下方列出 <em>CR3 (142)</em> 與 <em>ARW (88)</em>，或在「僅 JPG」下方列出 <em>JPG / HEIC / PNG</em>。紀錄星等與標籤的同名 <code>.xmp</code> 附屬檔預設一併帶走，也可以一鍵取消勾選。搭配工作台新增的「檔案類型」篩選器，一秒就能抓出「5★ + CR3」直接交片。</li>\n"
                 "<li><strong>看得到即時進度、隨時可安全中止（1.0.83）：</strong>把幾百張每張 60 MB 的 RAW 複製到客戶 SSD 再也不用盲等。匯出到資料夾、依星等分裝資料夾與批次轉檔全都顯示即時進度條，標明已完成張數、百分比與正在處理的檔名；按下「取消」（或 <kbd>Esc</kbd>）會等手中這張寫完就乾淨停下，不留半殘檔。複製 1–3 張小量檔案時則直接秒完成，不閃跳多餘視窗。</li>\n"
@@ -776,11 +776,11 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<p>挑片最關鍵的按鍵一個不少：按住 <kbd>0</kbd> 在滑鼠游標處放大到 100% 檢查對焦；按 <kbd>1</kbd> 到 <kbd>5</kbd> 評星、<kbd>P</kbd> 標記保留；按 <kbd>C</kbd> 兩張並排或 <kbd>⇧C</kbd> 四張並排，縮放與拖曳完全同步。免費的「清理模式」還會在 Mac 本機自動將相似連拍、完全重複、閉眼與模糊照片分組，最後由你確認刪除。看圖、評星、標記、並排比對與清理模式全部免費。</p>\n"
                 f'<figure><img class="shot" src="{SHOTS}filmstrip.webp" alt="Flipic Lens 底部縮圖底片條與方向鍵翻頁介面" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Flipic Lens：打開一張照片，就能用方向鍵翻完整個資料夾。</figcaption></figure>\n'
                 "<h2>兩者最關鍵的差別</h2>\n"
-                f"<p>當工作需要自動化讀卡匯入、繁複的中繼資料編寫、關鍵字結構化與遠端交稿時，Photo Mechanic 明顯勝出。當你只想立刻打開資料夾——哪怕是 exFAT 外接硬碟裡 5 萬到 17 萬張照片——免建庫逐張判斷畫面時，Flipic Lens 更輕快直接。從 1.0.83–1.0.86 起，Flipic Lens 進一步補齊了依格式精選匯出 RAW／JPG（獨立勾選 CR3、ARW 或 JPG 並決定是否帶上 <code>.xmp</code> 附屬檔）、附取消鈕的即時批次匯出進度條、工作台檔案類型與日期區間（<kbd>⇧D</kbd>）篩選、支援數字鍵盤的 6–9 色彩標籤、統一時間軸 <kbd>⌘Z</kbd> 還原／<kbd>⇧⌘Z</kbd> 重做，以及防止連按同星等鍵歸零的設定開關。它可以檢視並翻譯檔案既有的 IPTC 標題與圖說，但不提供中繼資料編輯。Flipic Lens 僅支援 macOS（13 或更新版本），採 MIT 授權開源，安裝檔僅約 {SIZE}。</p>\n"
+                f"<p>當工作需要自動化讀卡匯入、繁複的中繼資料編寫、關鍵字結構化與遠端交稿時，Photo Mechanic 明顯勝出。當你只想立刻打開資料夾——哪怕是 exFAT 外接硬碟裡 5 萬到 17 萬張照片——免建庫逐張判斷畫面時，Flipic Lens 更輕快直接。從 1.0.83–1.0.87 起，Flipic Lens 進一步補齊了依格式精選匯出 RAW／JPG（獨立勾選 CR3、ARW 或 JPG 並決定是否帶上 <code>.xmp</code> 附屬檔）、附取消鈕的即時批次匯出進度條、工作台檔案類型與日期區間（<kbd>⇧D</kbd>）篩選、支援數字鍵盤的 6–9 色彩標籤、統一時間軸 <kbd>⌘Z</kbd> 還原／<kbd>⇧⌘Z</kbd> 重做，以及防止連按同星等鍵歸零的設定開關。它可以檢視並翻譯檔案既有的 IPTC 標題與圖說，但不提供中繼資料編輯。Flipic Lens 僅支援 macOS（13 或更新版本），採 MIT 授權開源，安裝檔僅約 {SIZE}。</p>\n"
                 '<p>Flipic Lens 並不是要全面取代 Photo Mechanic。如果你已經重度依賴 Photo Mechanic 的多卡匯入、IPTC 範本與 FTP 傳檔，請安心繼續用它；如果你想在 Mac 上多準備一套免費、極速、免建庫的輕量挑片器，可以試試 Flipic Lens，並延伸閱讀<a href="/zh-hant/guides/cull-large-photo-folders-exfat-mac/">10 萬張以上照片與 exFAT 外接硬碟評比</a>以及<a href="/zh-hant/guides/multi-camera-raw-jpg-culling-export-mac/">多機位 RAW+JPG 挑片與指定格式匯出評比</a>。</p>\n'
                 "<h2>兩套可以搭配使用嗎？</h2>\n"
                 "<p>完全可以。你可以保留專業工作流程軟體負責讀卡匯入與中繼資料編寫，平常快速翻看篩選時改用輕量的 Flipic Lens 開啟同一個資料夾。Flipic Lens 不會匯入、搬動或建立編目；只要你不做旋轉或裁切，它只會將你的星等與色彩標籤以標準 XMP 寫入（標記則存為 Finder 標籤），其他軟體全部讀得到，隨時切換完全零遷移成本。</p>\n"
-                '<p>更多選擇請參考<a href="/en/guides/open-source-image-viewers-mac/" hreflang="en">Mac 開源看圖軟體列表（英文）</a>與<a href="/en/guides/cull-photos-on-mac/" hreflang="en">Mac 活動照片快速挑片教學（英文）</a>。十款工具完整總表請見<a href="/zh-hant/compare/">Mac 看圖與挑片軟體比較總覽</a>。</p>'
+                '<p>更多選擇請參考<a href="/zh-hant/guides/open-source-image-viewers-mac/">Mac 開源看圖軟體列表</a>與<a href="/zh-hant/guides/cull-photos-on-mac/">Mac 活動照片快速挑片教學</a>。十款工具完整總表請見<a href="/zh-hant/compare/">Mac 看圖與挑片軟體比較總覽</a>。</p>'
             ),
             "howto": None,
             "faq": [
