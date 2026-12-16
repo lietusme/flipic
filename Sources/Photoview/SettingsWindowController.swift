@@ -172,18 +172,16 @@ enum DefaultViewer {
             "public.jpeg", "public.png", "public.heic", "public.heif", "public.tiff", "com.compuserve.gif",
             "org.webmproject.webp", "com.microsoft.bmp", "public.avif", "public.jpeg-xl",
             "public.jpeg-2000", "com.microsoft.ico", "com.truevision.tga-image", "com.ilm.openexr-image", "public.radiance",
-            // 相机 RAW（按 macOS 真实 UTType 全覆盖：DNG / Sony / Canon / Nikon / Fuji / Panasonic / Olympus / Pentax / Leica / Hasselblad / Phase One / Samsung / Epson / Kodak / Minolta / Leaf）
-            "public.camera-raw-image", "com.adobe.raw-image",
-            "com.sony.arw-raw-image", "com.sony.sr2-raw-image", "com.sony.raw-image",
-            "com.canon.cr2-raw-image", "com.canon.cr3-raw-image", "com.canon.crw-raw-image",
+            // 主流相机 RAW（避开 public.camera-raw-image 泛父类及 .srf/.raw/.fff/.erf/.dcr 等易与音频/3D/预置文件撞后缀的早期老格式）
+            "com.adobe.raw-image",
+            "com.sony.arw-raw-image",
+            "com.canon.cr2-raw-image", "com.canon.cr3-raw-image",
             "com.nikon.raw-image", "com.nikon.nrw-raw-image",
             "com.fuji.raw-image", "com.panasonic.rw2-raw-image",
             "com.olympus.raw-image", "com.olympus.or-raw-image",
             "com.pentax.raw-image", "com.leica.rwl-raw-image",
-            "com.hasselblad.3fr-raw-image", "com.hasselblad.fff-raw-image",
+            "com.hasselblad.3fr-raw-image",
             "com.phaseone.raw-image", "com.samsung.raw-image",
-            "com.epson.raw-image", "com.kodak.raw-image",
-            "com.konicaminolta.raw-image", "com.leafamerica.raw-image",
         ]
         var seen = Set<String>()
         return ids.compactMap { id -> UTType? in

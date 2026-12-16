@@ -3099,6 +3099,10 @@ def render_changelog(lang):
     desc = ("Flipic Lens 各版本更新记录：摄影质检、EXIF 参数相框、外接盘 SSD 缓存、跟随访达排序、胶片滤镜与水印导出。" if is_zh
             else "Flipic Lens release history: photographer inspection tools, EXIF photo frame, external drive SSD cache, Same as Finder sort, film looks and watermarks.")
     entries_zh = [
+        ("1.0.89", "2026-12-16", [
+            "访达按格式分色文件图标与 App 内格式彩色角标扩充至全套 18 种格式：新增 ICNS、ICO、BMP、AVIF、JXL、JP2、TGA、EXR（OpenEXR）、HDR（Radiance HDR）独立图标与专属语义配色，覆盖 Flipic Lens 支持的全部常见与小众图像格式。",
+            "修复：精简 Info.plist 与「设为默认看图软件」中的相机 RAW 关联清单，移除易与音频预置/字幕/插件文件撞后缀的泛父类 public.camera-raw-image 及 .srf / .raw / .fff / .erf / .dcr 等早期老格式，保留全部现代主流相机 RAW（ARW / CR3 / CR2 / NEF / RAF / DNG / RW2 / ORF / PEF / RWL / 3FR / IIQ / SRW），彻底避免误伤非图片文件图标（软件内浏览文件夹仍照常支持打开老 RAW）。",
+        ]),
         ("1.0.88", "2026-12-16", [
             "新增「设置 › 看图 › 格式角标」可选开关（默认关闭）：开启后，看图大图角落、底部胶片条以及工作台缩略图会按格式显示固定语义底色的彩色角标（蓝 JPG、绿 PNG、紫 HEIC、琥珀 RAW、青 WebP、靛蓝 PSD、粉 GIF、灰 TIFF、红视频），并支持自定义角标位置（左下 / 右上 / 右下，自动避让已标记、颜色标签和胶片滤镜标）以及选择 RAW 显示具体后缀（ARW / CR3）或统一显示 RAW。",
             "新增 macOS 访达（Finder）按格式分色的 9 套原生文档图标（JPG / PNG / HEIC / RAW / WebP / PSD / GIF / TIFF / 通用图片）：将 Flipic Lens 设为默认看图软件后，隐私文件夹关闭「显示图标预览」（⌘J）或切到列表视图时，每种格式自动展示对应的彩色底部色带文件图标，一眼分辨格式且不暴露照片内容。",
@@ -3250,6 +3254,10 @@ def render_changelog(lang):
         ]),
     ]
     entries_en = [
+        ("1.0.89", "2026-12-16", [
+            "Expanded macOS Finder per-format document icons and matching in-app format corner badges to a complete 18-icon suite: added dedicated icons and colors for ICNS, ICO, BMP, AVIF, JXL, JP2, TGA, EXR (OpenEXR) and HDR (Radiance HDR).",
+            "Fixed an issue where broad legacy RAW UTType associations (public.camera-raw-image and legacy extensions like .srf / .raw / .fff / .erf / .dcr) could inadvertently match audio preset or non-photo files in Finder. Finder associations and Set as Default now target modern camera RAW types (ARW, CR3, CR2, NEF, RAF, DNG, RW2, ORF, PEF, RWL, 3FR, IIQ, SRW), while folder browsing inside Flipic Lens continues to open all 26 RAW formats.",
+        ]),
         ("1.0.88", "2026-12-16", [
             "Added an optional Color-Coded Format Badge toggle in Settings › Viewing › Format badge (off by default): displays a crisp format badge with a dedicated semantic background color (blue JPG, green PNG, purple HEIC, amber RAW, teal WebP, indigo PSD, magenta GIF, slate TIFF, crimson video) on the viewer preview corner, filmstrip and Workbench thumbnails, with configurable corner placement (Bottom Left / Top Right / Bottom Right, auto-stacking cleanly around Marks, Color Tags and Film Badges) and RAW label mode (specific extension like ARW/CR3 or unified RAW).",
             "Added 9 native macOS Finder per-format document icons (JPG, PNG, HEIC, RAW, WebP, PSD, GIF, TIFF and generic image) sharing the same color palette: when Flipic Lens is set as the default viewer and Finder icon previews are turned off (⌘J, ideal for private folders) or in List View, every file automatically displays its matching color-coded format icon.",

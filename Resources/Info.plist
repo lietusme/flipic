@@ -62,14 +62,10 @@
 			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>public.camera-raw-image</string>
 				<string>com.adobe.raw-image</string>
 				<string>com.sony.arw-raw-image</string>
-				<string>com.sony.sr2-raw-image</string>
-				<string>com.sony.raw-image</string>
 				<string>com.canon.cr2-raw-image</string>
 				<string>com.canon.cr3-raw-image</string>
-				<string>com.canon.crw-raw-image</string>
 				<string>com.nikon.raw-image</string>
 				<string>com.nikon.nrw-raw-image</string>
 				<string>com.fuji.raw-image</string>
@@ -79,20 +75,15 @@
 				<string>com.pentax.raw-image</string>
 				<string>com.leica.rwl-raw-image</string>
 				<string>com.hasselblad.3fr-raw-image</string>
-				<string>com.hasselblad.fff-raw-image</string>
 				<string>com.phaseone.raw-image</string>
 				<string>com.samsung.raw-image</string>
-				<string>com.epson.raw-image</string>
-				<string>com.kodak.raw-image</string>
-				<string>com.konicaminolta.raw-image</string>
-				<string>com.leafamerica.raw-image</string>
 			</array>
 		</dict>
 		<dict>
 			<key>CFBundleTypeIconFile</key>
 			<string>Doc-WEBP</string>
 			<key>CFBundleTypeName</key>
-			<string>WebP / AVIF / JXL 图像</string>
+			<string>WebP 图像</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -100,7 +91,33 @@
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>org.webmproject.webp</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeIconFile</key>
+			<string>Doc-AVIF</string>
+			<key>CFBundleTypeName</key>
+			<string>AVIF 图像</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
 				<string>public.avif</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeIconFile</key>
+			<string>Doc-JXL</string>
+			<key>CFBundleTypeName</key>
+			<string>JPEG XL 图像</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
 				<string>public.jpeg-xl</string>
 			</array>
 		</dict>
@@ -148,6 +165,104 @@
 		</dict>
 		<dict>
 			<key>CFBundleTypeIconFile</key>
+			<string>Doc-ICNS</string>
+			<key>CFBundleTypeName</key>
+			<string>macOS 图标 (ICNS)</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.apple.icns</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeIconFile</key>
+			<string>Doc-ICO</string>
+			<key>CFBundleTypeName</key>
+			<string>ICO 图标</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.microsoft.ico</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeIconFile</key>
+			<string>Doc-BMP</string>
+			<key>CFBundleTypeName</key>
+			<string>BMP 图像</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.microsoft.bmp</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeIconFile</key>
+			<string>Doc-JP2</string>
+			<key>CFBundleTypeName</key>
+			<string>JPEG 2000 图像</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.jpeg-2000</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeIconFile</key>
+			<string>Doc-TGA</string>
+			<key>CFBundleTypeName</key>
+			<string>TGA 图像</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.truevision.tga-image</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeIconFile</key>
+			<string>Doc-EXR</string>
+			<key>CFBundleTypeName</key>
+			<string>OpenEXR 图像</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.ilm.openexr-image</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeIconFile</key>
+			<string>Doc-HDR</string>
+			<key>CFBundleTypeName</key>
+			<string>Radiance HDR 图像</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.radiance</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeIconFile</key>
 			<string>Doc-IMG</string>
 			<key>CFBundleTypeName</key>
 			<string>图片</string>
@@ -172,7 +287,7 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0.88</string>
+	<string>1.0.89</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -185,7 +300,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>129</string>
+	<string>130</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.photography</string>
 	<key>LSMinimumSystemVersion</key>

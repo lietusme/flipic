@@ -23,9 +23,18 @@ SPECS = [
     ("Doc-HEIC", "HEIC", (126, 76, 202), "heic"),
     ("Doc-RAW",  "RAW",  (204, 112, 12), "raw"),
     ("Doc-WEBP", "WEBP", (14, 138, 156), "webp"),
+    ("Doc-AVIF", "AVIF", (18, 152, 142), "webp"),
+    ("Doc-JXL",  "JXL",  (12, 116, 146), "webp"),
     ("Doc-PSD",  "PSD",  (38, 66, 172),  "psd"),
     ("Doc-GIF",  "GIF",  (206, 66, 108), "gif"),
     ("Doc-TIFF", "TIFF", (88, 98, 114),  "tiff"),
+    ("Doc-BMP",  "BMP",  (75, 110, 140), "bmp"),
+    ("Doc-JP2",  "JP2",  (61, 90, 153),  "photo"),
+    ("Doc-TGA",  "TGA",  (91, 138, 60),  "bmp"),
+    ("Doc-EXR",  "EXR",  (168, 114, 30), "hdr"),
+    ("Doc-HDR",  "HDR",  (196, 99, 28),  "hdr"),
+    ("Doc-ICNS", "ICNS", (154, 68, 158), "icns"),
+    ("Doc-ICO",  "ICO",  (184, 86, 52),  "ico"),
     ("Doc-IMG",  "IMG",  (88, 98, 114),  "photo"),
 ]
 
@@ -131,6 +140,66 @@ def draw_motif(d: ImageDraw.ImageDraw, cx: float, cy: float, r: float, kind: str
                 bx = x0 + r * 0.22 + i * bw + pad_b
                 bh = max(2.0, ((y1 - y0) - r * 0.40) * h_frac)
                 d.rounded_rectangle((bx, y1 - r * 0.20 - bh, bx + bw - pad_b * 2, y1 - r * 0.20), radius=max(1, int(bw * 0.15)), fill=tint + (210,))
+
+    elif kind == "icns":
+        # macOS App Icon squircle silhouette with subtle 4-point icon sparkle
+        s = r * 0.76
+        d.rounded_rectangle((cx - s, cy - s, cx + s, cy + s), radius=max(3, int(s * 0.44)), fill=soft + (255,), outline=tint + (235,), width=sw)
+        inner = s * 0.56
+        d.rounded_rectangle((cx - inner, cy - inner, cx + inner, cy + inner), radius=max(2, int(inner * 0.36)), outline=tint + (135,), width=max(1, sw - 1))
+        # Crisp 4-point star / app badge glyph in center
+        st = s * 0.34
+        k = st * 0.34
+        pts = [
+            (cx, cy - st), (cx + k, cy - k),
+            (cx + st, cy), (cx + k, cy + k),
+            (cx, cy + st), (cx - k, cy + k),
+            (cx - st, cy), (cx - k, cy - k),
+        ]
+        d.polygon(pts, fill=tint + (235,))
+
+    elif kind == "ico":
+        # Multi-resolution icon container: 2x2 crisp rounded tiles (representing multi-size ICO set)
+        s = r * 0.78
+        gap = max(2.0, r * 0.14)
+        tile = (s * 2 - gap) / 2.0
+        rad_t = max(2, int(tile * 0.24))
+        for rr in range(2):
+            for cc in range(2):
+                tx0 = cx - s + cc * (tile + gap)
+                ty0 = cy - s + rr * (tile + gap)
+                fill_c = tint + (225,) if (rr == 0 and cc == 0) else soft + (255,)
+                d.rounded_rectangle((tx0, ty0, tx0 + tile, ty0 + tile), radius=rad_t, fill=fill_c, outline=tint + (225,), width=max(1, sw - 1))
+
+    elif kind == "bmp":
+        # Crisp bitmap pixel matrix (3x3 rounded pixels inside frame)
+        x0, y0, x1, y1 = cx - r * 0.84, cy - r * 0.72, cx + r * 0.84, cy + r * 0.72
+        d.rounded_rectangle((x0, y0, x1, y1), radius=max(2, int(r * 0.14)), fill=soft + (255,), outline=tint + (225,), width=sw)
+        pad = r * 0.22
+        gx0, gy0 = x0 + pad, y0 + pad * 0.85
+        gw, gh = (x1 - x0) - pad * 2, (y1 - y0) - pad * 1.7
+        cw, ch = gw / 3.0, gh / 3.0
+        gap = max(1.5, r * 0.07)
+        if cw - gap > 1 and ch - gap > 1:
+            lit = {(0, 0), (0, 2), (1, 1), (2, 0), (2, 1)}
+            for rr in range(3):
+                for cc in range(3):
+                    px0 = gx0 + cc * cw + gap / 2
+                    py0 = gy0 + rr * ch + gap / 2
+                    fc = tint + (220 if (rr, cc) in lit else 95,)
+                    d.rounded_rectangle((px0, py0, px0 + cw - gap, py0 + ch - gap), radius=max(1, int(cw * 0.18)), fill=fc)
+
+    elif kind == "hdr":
+        # High dynamic range sun / radiance burst
+        sr = r * 0.36
+        d.ellipse((cx - sr, cy - sr, cx + sr, cy + sr), fill=tint + (225,))
+        for k in range(8):
+            ang = math.radians(k * 45)
+            r1 = r * 0.50
+            r2 = r * (0.82 if k % 2 == 0 else 0.70)
+            p1 = (cx + math.cos(ang) * r1, cy + math.sin(ang) * r1)
+            p2 = (cx + math.cos(ang) * r2, cy + math.sin(ang) * r2)
+            d.line([p1, p2], fill=tint + (220,), width=max(2, sw))
 
 
 def render_doc_icon(size: int, label: str, rgb: tuple[int, int, int], motif: str) -> Image.Image:
@@ -255,7 +324,7 @@ def main():
             sz = os.path.getsize(out_icns)
             total_bytes += sz
             print(f"  {name}.icns  ({sz / 1024:.1f} KB)")
-    print(f"Total 9 .icns files: {total_bytes / 1024:.1f} KB ({total_bytes / 1024 / 1024:.2f} MB)")
+    print(f"Total {len(SPECS)} .icns files: {total_bytes / 1024:.1f} KB ({total_bytes / 1024 / 1024:.2f} MB)")
 
 
 if __name__ == "__main__":

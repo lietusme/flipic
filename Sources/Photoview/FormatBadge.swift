@@ -47,9 +47,18 @@ enum FormatBadgeStyle {
     static let pngColor  = NSColor(calibratedRed: 24.0 / 255.0,  green: 142.0 / 255.0, blue: 92.0 / 255.0,  alpha: 1)
     static let heicColor = NSColor(calibratedRed: 126.0 / 255.0, green: 76.0 / 255.0,  blue: 202.0 / 255.0, alpha: 1)
     static let webpColor = NSColor(calibratedRed: 14.0 / 255.0,  green: 138.0 / 255.0, blue: 156.0 / 255.0, alpha: 1)
+    static let avifColor = NSColor(calibratedRed: 18.0 / 255.0,  green: 152.0 / 255.0, blue: 142.0 / 255.0, alpha: 1)
+    static let jxlColor  = NSColor(calibratedRed: 12.0 / 255.0,  green: 116.0 / 255.0, blue: 146.0 / 255.0, alpha: 1)
     static let rawColor  = NSColor(calibratedRed: 204.0 / 255.0, green: 112.0 / 255.0, blue: 12.0 / 255.0,  alpha: 1)
     static let psdColor  = NSColor(calibratedRed: 38.0 / 255.0,  green: 66.0 / 255.0,  blue: 172.0 / 255.0, alpha: 1)
     static let gifColor  = NSColor(calibratedRed: 206.0 / 255.0, green: 66.0 / 255.0,  blue: 108.0 / 255.0, alpha: 1)
+    static let icnsColor = NSColor(calibratedRed: 154.0 / 255.0, green: 68.0 / 255.0,  blue: 158.0 / 255.0, alpha: 1)
+    static let icoColor  = NSColor(calibratedRed: 184.0 / 255.0, green: 86.0 / 255.0,  blue: 52.0 / 255.0,  alpha: 1)
+    static let bmpColor  = NSColor(calibratedRed: 75.0 / 255.0,  green: 110.0 / 255.0, blue: 140.0 / 255.0, alpha: 1)
+    static let jp2Color  = NSColor(calibratedRed: 61.0 / 255.0,  green: 90.0 / 255.0,  blue: 153.0 / 255.0, alpha: 1)
+    static let tgaColor  = NSColor(calibratedRed: 91.0 / 255.0,  green: 138.0 / 255.0, blue: 60.0 / 255.0,  alpha: 1)
+    static let exrColor  = NSColor(calibratedRed: 168.0 / 255.0, green: 114.0 / 255.0, blue: 30.0 / 255.0,  alpha: 1)
+    static let hdrColor  = NSColor(calibratedRed: 196.0 / 255.0, green: 99.0 / 255.0,  blue: 28.0 / 255.0,  alpha: 1)
     static let movColor  = NSColor(calibratedRed: 186.0 / 255.0, green: 56.0 / 255.0,  blue: 56.0 / 255.0,  alpha: 1)
     static let miscColor = NSColor(calibratedRed: 88.0 / 255.0,  green: 98.0 / 255.0,  blue: 114.0 / 255.0, alpha: 1)
 
@@ -80,13 +89,27 @@ enum FormatBadgeStyle {
         case "webp":
             return Spec(text: "WEBP", color: webpColor, tooltip: "WebP")
         case "avif":
-            return Spec(text: "AVIF", color: webpColor, tooltip: "AVIF")
+            return Spec(text: "AVIF", color: avifColor, tooltip: "AVIF")
         case "jxl":
-            return Spec(text: "JXL", color: webpColor, tooltip: "JPEG XL")
+            return Spec(text: "JXL", color: jxlColor, tooltip: "JPEG XL")
         case "psd":
             return Spec(text: "PSD", color: psdColor, tooltip: "Photoshop PSD")
         case "gif":
             return Spec(text: "GIF", color: gifColor, tooltip: "GIF")
+        case "icns":
+            return Spec(text: "ICNS", color: icnsColor, tooltip: "Apple Icon (ICNS)")
+        case "ico":
+            return Spec(text: "ICO", color: icoColor, tooltip: "Icon (ICO)")
+        case "bmp":
+            return Spec(text: "BMP", color: bmpColor, tooltip: "BMP")
+        case "jp2":
+            return Spec(text: "JP2", color: jp2Color, tooltip: "JPEG 2000")
+        case "tga":
+            return Spec(text: "TGA", color: tgaColor, tooltip: "TGA")
+        case "exr":
+            return Spec(text: "EXR", color: exrColor, tooltip: "OpenEXR")
+        case "hdr":
+            return Spec(text: "HDR", color: hdrColor, tooltip: "Radiance HDR")
         case "mp4", "mov", "m4v":
             return Spec(text: up, color: movColor, tooltip: up)
         case "tif", "tiff":
