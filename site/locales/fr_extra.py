@@ -8,7 +8,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
             "lang_aria": "Choisir la langue",
             "guides_hub_path": "/fr/guides/",
             "changelog_path": "/fr/changelog/",
-            "all_guides_link": "Voir les 20 guides →",
+            "all_guides_link": "Voir les 24 guides →",
         },
         "guides_hub": {
             "title": "Guides visionneuse photo Mac & tri RAW",
@@ -24,10 +24,11 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
             ),
             "categories": [
                 (
-                    "Navigation, RAW & vitesse sur Mac",
+                    "Navigation, RAW, formats & vitesse sur Mac",
                     [
                         "mac-preview-next-image",
                         "view-raw-files-mac",
+                        "mac-image-viewer-psd-ico-icns-webp-avif-finder-icons",
                         "fast-photo-viewer-external-hard-drive-mac",
                         "cull-large-photo-folders-exfat-mac",
                         "mac-photo-viewer-benchmark",
@@ -48,13 +49,16 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     ],
                 ),
                 (
-                    "Tri photo, netteté, métadonnées & export",
+                    "Tri photo, collage, EXIF, impression & export",
                     [
                         "cull-photos-on-mac",
                         "cull-before-lightroom",
                         "multi-camera-raw-jpg-culling-export-mac",
                         "check-focus-histogram-zebra-mac",
                         "compare-photos-side-by-side-mac",
+                        "mac-photo-collage-maker-grid-freeform",
+                        "check-shutter-count-serial-copyright-proof-mac",
+                        "print-multiple-photos-one-page-contact-sheet-mac",
                         "batch-convert-heic-to-jpg-mac",
                         "read-iptc-caption-mac",
                     ],
@@ -1407,6 +1411,246 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     (
                         "Pourquoi un seul panneau s’est-il déplacé ?",
                         "Maintenir Option (⌥) permet de recadrer un seul panneau indépendamment ; ⇧L désactive puis réactive la synchronisation.",
+                    ),
+                ],
+            },
+            # 16. mac-photo-collage-maker-grid-freeform
+            {
+                "path": "/fr/guides/mac-photo-collage-maker-grid-freeform/",
+                "short": "Studio Collage : grilles et canevas libre",
+                "title": "Logiciel de collage photo sur Mac : grilles, bandes longues et canevas libre",
+                "title_suffix": False,
+                "desc": (
+                    "Créez gratuitement des grilles photo nettes et des bandes horizontales ou verticales sur Mac, "
+                    "ou composez des sous-grilles locales (2×2, 3×3) sur un canevas libre avec fonds personnalisés, "
+                    "groupes et brouillons sauvegardés automatiquement dans Flipic Lens."
+                ),
+                "summary": "Grilles standard, bandes longues, canevas libre Pro et brouillons auto",
+                "published": "2026-12-17",
+                "updated": UPDATED,
+                "body": (
+                    "<p>La plupart des apps grand public enferment vos fichiers d’appareil photo dans des modèles rigides "
+                    "ou compressent des clichés de 40 Mo en qualité web — tandis que des suites comme InDesign ou "
+                    "Photoshop demandent des dizaines de manipulations juste pour aligner quatre photos sur une page "
+                    "d’album.</p>\n"
+                    '<p><strong><a href="/fr/">Flipic Lens</a></strong> intègre <strong>Studio Collage</strong> '
+                    "(Outils › Studio Collage, avec récupération automatique des brouillons locaux dans "
+                    "<em>Collages récents</em> depuis la version 1.0.94), pensé directement pour la façon dont les "
+                    "photographes sélectionnent et livrent leurs séries sur Mac.</p>\n"
+                    f'<figure><img class="shot" src="{SHOTS}collage-studio-en.webp" alt="Studio Collage de Flipic Lens affichant un fond papier, un groupe grille locale 2×2, les réglages d’espacement et bordures en pixels et le bac de sorties réutilisable" width="1600" height="1018" loading="lazy" decoding="async"><figcaption>Le canevas libre permet de sélectionner quatre photos au lasso, d’appliquer une sous-grille 2×2 sans déplacer les autres calques, de grouper avec ⌘G, de régler l’espacement/bordure au pixel et d’enregistrer des groupes réutilisables dans le bac de sorties.</figcaption></figure>\n'
+                    "<h2>Trois modes pour trois vrais usages photo</h2>\n"
+                    "<table><thead><tr><th>Mode</th><th>Idéal pour</th><th>Atouts clés</th><th>Gratuit / Pro</th></tr></thead><tbody>\n"
+                    "<tr><td>Grilles standard</td><td>Carrousels Instagram, planches 4 ou 9 vues, mises en page équilibrées</td><td>Marges et espacements exacts en pixels, filets fins noir/blanc, coins arrondis, ombre douce</td><td>Gratuit (export pleine définition inclus)</td></tr>\n"
+                    "<tr><td>Bande longue</td><td>Récits photo verticaux, séquences panoramiques, frises horizontales</td><td>Assemblage vertical ou horizontal, marges et gouttières unifiées, résolution d’export sans perte</td><td>Gratuit</td></tr>\n"
+                    '<tr><td>Canevas libre</td><td>Doubles pages d’album mariage, affiches sur fond personnalisé, pages multi-grilles</td><td>Sélection multiple au lasso, grille locale <code>2×2</code> / <code>3×2</code> / <code>3×3</code> ou sur mesure sans déplacer le reste, groupes <code>⌘G</code>, double-clic pour recadrer ou remplacer depuis la boîte à photos, bac de sorties réutilisable, bibliothèque de fonds locale</td><td><a href="/fr/pro/">Pro</a> (essai 7 jours inclus)</td></tr>\n'
+                    "</tbody></table>\n"
+                    "<h2>Pourquoi le canevas libre reste fluide sans vous freiner</h2>\n"
+                    "<ol>\n"
+                    "<li><strong>Appliquer une grille à quelques photos seulement :</strong> vous avez déjà un fond et dix images sur la page ? Tracez un lasso autour de quatre d’entre elles et cliquez sur <code>2×2</code> (ou une disposition suggérée comme <em>1 principale + 3 détails</em>). Seules ces quatre photos s’alignent dans un groupe grille modifiable, sans toucher au fond ni aux autres clichés.</li>\n"
+                    "<li><strong>Double-cliquer pour recadrer, zoomer ou remplacer dans le cadre :</strong> les cadres et le cadrage interne restent indépendants — faites défiler pour zoomer, glissez pour recadrer ou déposez une autre photo depuis la boîte à photos en conservant bordure, rayon et proportions du cadre.</li>\n"
+                    "<li><strong>Groupes, magnétisme et répartition inspirés d’InDesign :</strong> groupez et dissociez avec <kbd>⌘G</kbd> / <kbd>⇧⌘G</kbd>, sélectionnez tout avec <kbd>⌘A</kbd>, déplacez la vue avec <kbd>Espace+glisser</kbd>, réinitialisez le zoom avec <kbd>⌘0</kbd> et alignez à intervalles égaux grâce aux repères dynamiques.</li>\n"
+                    "<li><strong>Bac de sorties réutilisable et sauvegarde auto des brouillons :</strong> enregistrez n’importe quelle composition ou groupe multi-photos dans le bac de sorties et faites-le glisser plus tard en tant que groupe modifiable — jamais aplati. Depuis la v1.0.94, vos brouillons ouverts s’enregistrent automatiquement sur votre Mac dans <em>Collages récents</em>, et vider le bac de sorties ne casse aucun export existant.</li>\n"
+                    "</ol>\n"
+                    "<p>Besoin d’un tirage simple avec bordure et données EXIF boîtier/objectif ? Utilisez les cadres photo EXIF gratuits (<kbd>⇧B</kbd>), ou envoyez directement vos photos retenues vers une planche multi-vues avec "
+                    '<a href="/fr/guides/print-multiple-photos-one-page-contact-sheet-mac/">l’impression multiple et planche-contact PDF (<kbd>⌘P</kbd>)</a>.</p>'
+                ),
+                "howto": [
+                    "Sélectionnez vos photos dans la visionneuse ou le Mode tri de Flipic Lens et ouvrez Outils › Studio Collage",
+                    "Choisissez Grilles standard ou Bande longue pour créer gratuitement des grilles et montages verticaux ou horizontaux en pleine définition",
+                    "Passez au Canevas libre (Pro / essai gratuit de 7 jours) pour ajouter des fonds papier ou dossiers locaux, grouper des sélections au lasso en 2×2 ou 3×3 avec ⌘G et exporter en haute résolution",
+                ],
+                "faq": [
+                    (
+                        "Quelle est la différence entre la version gratuite et Pro dans Studio Collage ?",
+                        "Les grilles standard, les bandes longues horizontales et verticales, l’espacement/bordure au pixel et l’export en haute résolution sont gratuits. Pro débloque le canevas libre, les sous-grilles locales sur une sélection, les groupes modifiables ⌘G, la bibliothèque de fonds locale et le bac de sorties réutilisable — avec 7 jours d’essai gratuit dès le téléchargement.",
+                    ),
+                    (
+                        "Mes collages en cours sont-ils conservés si je ferme la fenêtre ou quitte Flipic Lens ?",
+                        "Oui. Depuis la version 1.0.94, Studio Collage sauvegarde automatiquement chaque composition localement dans Collages récents afin de retrouver exactement vos positions, recadrages, groupes et fonds.",
+                    ),
+                    (
+                        "Puis-je ajouter mon propre dossier de textures ou fonds studio dans la bibliothèque de fonds ?",
+                        "Oui. Cliquez sur + Ajouter un dossier ou + Ajouter une image dans l’onglet Bibliothèque de fonds ; Flipic Lens enregistre un signet persistant pour éviter à macOS de redemander l’autorisation à chaque session.",
+                    ),
+                ],
+            },
+            # 17. check-shutter-count-serial-copyright-proof-mac
+            {
+                "path": "/fr/guides/check-shutter-count-serial-copyright-proof-mac/",
+                "short": "Déclenchements, série & preuve d’auteur",
+                "title": "Vérifier le nombre de déclenchements, numéros de série et preuve d’auteur sur Mac",
+                "title_suffix": False,
+                "desc": (
+                    "Consultez hors ligne le compteur de déclenchements, les numéros de série boîtier et objectif et les "
+                    "MakerNotes avec ⌘I, épinglez ces champs dans la barre latérale et exportez une attestation d’auteur "
+                    "avec empreinte SHA-256 en PDF ou PNG."
+                ),
+                "summary": "Inspecteur EXIF Pro ⌘I, déclenchements, numéros de série et attestation hors ligne",
+                "published": "2026-12-17",
+                "updated": UPDATED,
+                "body": (
+                    "<p>Que vous contrôliez le nombre de déclenchements d’un boîtier d’occasion, distinguiez deux "
+                    "appareils identiques utilisés sur un même mariage ou montiez un dossier de réclamation lorsqu’une "
+                    "de vos photos est republiée sans crédit, envoyer des fichiers RAW pleine définition sur des sites "
+                    "inconnus est lent et risqué.</p>\n"
+                    "<p>En complément du panneau d’informations de base gratuit (<kbd>I</kbd>), "
+                    '<strong><a href="/fr/pro/">Flipic Lens Pro</a></strong> ajoute un inspecteur dédié '
+                    "<kbd>⌘I</kbd> <strong>EXIF Pro et matériel</strong> ainsi que la génération hors ligne en un clic "
+                    "d’une <strong>Attestation d’auteur et de métadonnées</strong> (inclus dans les 7 jours d’essai gratuit).</p>\n"
+                    f'<figure><img class="shot" src="{SHOTS}pro-exif-en.webp" alt="Inspecteur EXIF Pro de Flipic Lens affichant le numéro de série du Nikon Z 8, 42 857 déclenchements et le numéro de série de l’objectif NIKKOR épinglés dans la barre latérale" width="1680" height="1338" loading="lazy" decoding="async"><figcaption>Appuyez sur ⌘I pour rechercher n’importe quelle balise ou valeur EXIF (shutter, serial, AF, ISO), filtrer parmi 6 catégories matériel/MakerNotes et épingler les champs clés à votre barre latérale.</figcaption></figure>\n'
+                    "<h2>Inspecteur EXIF Pro (⌘I) : déclenchements, numéros de série et barre latérale</h2>\n"
+                    "<ul>\n"
+                    "<li><strong>Recherche instantanée dans les MakerNotes et balises brutes :</strong> filtrez par nom de champ, nom technique EXIF ou valeur (par exemple <em>shutter</em>, <em>serial</em>, <em>AF</em> ou <em>ISO</em>) dans Champs clés, Boîtier et obturateur, Exposition et mise au point, Image et couleur, Droits et lieu, MakerNotes et Toutes les balises brutes.</li>\n"
+                    "<li><strong>Épingler des champs Pro à votre panneau quotidien :</strong> cliquez sur l’icône d’épingle à côté du numéro de série du boîtier, du numéro de série de l’objectif, du nombre de déclenchements ou du mode AF. En parcourant le dossier aux flèches (<kbd>←</kbd> <kbd>→</kbd>), ces mesures matérielles s’actualisent en direct pour chaque cliché.</li>\n"
+                    "</ul>\n"
+                    "<h2>Exporter une attestation d’auteur et de métadonnées 100 % hors ligne</h2>\n"
+                    f'<figure><img class="shot" src="{SHOTS}copyright-proof-en.webp" alt="Générateur d’Attestation d’auteur et de métadonnées de Flipic Lens avec modes Complet et Masqué, empreinte matérielle, vues adjacentes et export PDF/PNG" width="1920" height="1458" loading="lazy" decoding="async"><figcaption>Cliquez sur Générer une attestation de droits… dans EXIF Pro pour associer les vues adjacentes du même boîtier et exporter une fiche justificative en PDF ou PNG sans rien téléverser.</figcaption></figure>\n'
+                    "<p>Cliquez sur <strong>Générer une attestation de droits…</strong> en haut à droite de la fenêtre EXIF Pro pour produire une fiche justificative directement sur votre Mac :</p>\n"
+                    "<ol>\n"
+                    "<li><strong>Mode Complet (réclamation) vs Masqué (public) :</strong> utilisez le mode <em>Complet</em> pour les demandes DMCA, plateformes ou dossiers juridiques (numéros de série boîtier/objectif complets et coordonnées GPS inclus) ; passez en mode <em>Masqué</em> avant de publier sur les réseaux sociaux afin de masquer automatiquement le milieu des numéros de série (ex. <code>608****34</code>) et d’omettre les coordonnées GPS.</li>\n"
+                    "<li><strong>Preuve par séquence continue du même boîtier :</strong> Flipic Lens repère automatiquement dans le dossier les vues adjacentes non publiées capturées avec le même boîtier quelques secondes avant et après l’image cible (par exemple déclenchement <code>#42 856</code>, cible <code>#42 857</code> et <code>#42 858</code>).</li>\n"
+                    "<li><strong>Empreinte SHA-256 du fichier original et export immédiat :</strong> intègre les dimensions exactes en pixels, la chronologie de prise de vue et la somme SHA-256 du fichier — prête pour Copier l’image, Exporter en PDF… ou Enregistrer la preuve (PNG)….</li>\n"
+                    "</ol>\n"
+                    "<p>Vous souhaitez plutôt retirer les numéros de série ou le GPS <em>avant</em> d’envoyer vos fichiers clients ? Flipic Lens propose aussi gratuitement les cases dédiées dans Exporter (<kbd>⌘S</kbd>) et Conversion par lot. Pour lire les légendes IPTC standard, appuyez sur <kbd>I</kbd> ou consultez "
+                    '<a href="/fr/guides/read-iptc-caption-mac/">comment lire une légende IPTC sur Mac</a>.</p>'
+                ),
+                "howto": [
+                    "Ouvrez un JPEG original ou un RAW d’appareil dans Flipic Lens et appuyez sur ⌘I pour ouvrir l’inspecteur EXIF Pro",
+                    "Recherchez shutter ou serial (ou ouvrez Boîtier et obturateur), puis cliquez sur l’icône d’épingle pour afficher ces données dans votre barre latérale",
+                    "Cliquez sur Générer une attestation de droits…, choisissez le mode Complet (réclamation) ou Masqué (public), vérifiez les vues adjacentes et l’empreinte SHA-256, puis exportez en PDF ou PNG",
+                ],
+                "faq": [
+                    (
+                        "Tous les fichiers photo contiennent-ils le nombre de déclenchements et le numéro de série de l’objectif ?",
+                        "Uniquement les fichiers conservant les métadonnées MakerNotes du fabricant — généralement les originaux non réenregistrés (JPG ou RAW Nikon, Sony, Canon, Fujifilm, etc.). Les messageries et réseaux sociaux suppriment ces données lors de la recompression.",
+                    ),
+                    (
+                        "Mes RAW inédits ou mes numéros de série sont-ils envoyés en ligne lors de la génération de l’attestation ?",
+                        "Jamais. L’analyse des métadonnées, la recherche des images adjacentes du même boîtier, le calcul de l’empreinte SHA-256 et le rendu PDF/PNG s’exécutent 100 % en local sur votre Mac.",
+                    ),
+                    (
+                        "Le mode Masqué (public) protège-t-il mon numéro de série et mon GPS domicile si je publie la preuve en ligne ?",
+                        "Oui. Le mode Masqué remplace automatiquement les chiffres centraux des numéros de série boîtier/objectif et retire les coordonnées GPS tout en conservant la chronologie et la preuve de séquence.",
+                    ),
+                ],
+            },
+            # 18. print-multiple-photos-one-page-contact-sheet-mac
+            {
+                "path": "/fr/guides/print-multiple-photos-one-page-contact-sheet-mac/",
+                "short": "Impression multiple & planche-contact PDF",
+                "title": "Imprimer plusieurs photos sur une page et créer une planche-contact PDF sur Mac",
+                "title_suffix": False,
+                "desc": (
+                    "Sélectionnez 1 ou 100 photos dans Flipic Lens et appuyez sur ⌘P pour imprimer 1, 2, 4, 6, 9 ou 16 "
+                    "images par page avec Ajuster ou Remplir et recadrer, rotation automatique, nom de fichier sous la photo "
+                    "et enregistrement direct en PDF — entièrement gratuit."
+                ),
+                "summary": "⌘P gratuit : 1 à 16 photos par page, noms de fichiers et planche-contact PDF",
+                "published": "2026-12-17",
+                "updated": UPDATED,
+                "body": (
+                    "<p>Aperçu sur macOS imprime proprement une photo par page, mais placer 4, 9 ou 16 clichés choisis sur "
+                    "une même planche-contact — avec le nom de fichier sous chaque vignette ou un export PDF multipage — "
+                    "demande des manipulations fastidieuses à moins de passer par le module Impression de Lightroom.</p>\n"
+                    '<p>Dans <strong><a href="/fr/">Flipic Lens</a></strong> (gratuit dans la visionneuse principale comme '
+                    "dans le Mode tri / Worktable Pro), sélectionnez n’importe quelle série d’images et appuyez sur "
+                    "<kbd>⌘P</kbd> pour ouvrir la fenêtre d’impression native macOS adaptée à l’impression multiple et aux "
+                    "planches-contacts PDF.</p>\n"
+                    f'<figure><img class="shot" src="{SHOTS}multi-print-en.webp" alt="Fenêtre d’impression macOS native de Flipic Lens configurée sur 4 photos par page A4, option Ajuster ou Remplir et recadrer, noms de fichiers et menu PDF" width="2040" height="1340" loading="lazy" decoding="async"><figcaption>Appuyez sur ⌘P après avoir sélectionné vos photos pour choisir 1, 2, 4, 6, 9 ou 16 photos par page, les marges, Ajuster ou Remplir et recadrer, la rotation automatique et le nom de fichier sous chaque image — ou cliquez sur PDF en bas à gauche.</figcaption></figure>\n'
+                    "<h2>Imprimer une planche-contact ou un PDF multipage en 4 étapes</h2>\n"
+                    "<ol>\n"
+                    "<li><strong>Sélectionnez les photos à imprimer :</strong> maintenez <kbd>⌘</kbd> ou <kbd>⇧</kbd> dans la bande de vignettes (ou appuyez sur <kbd>⌘A</kbd> après avoir filtré vos favoris par étoiles).</li>\n"
+                    "<li><strong>Appuyez sur <kbd>⌘P</kbd> pour ouvrir le panneau d’impression natif :</strong> le chargement asynchrone des miniatures à la taille d’impression évite tout blocage de l’interface, même sur de grands lots.</li>\n"
+                    "<li><strong>Réglez la mise en page dans le volet Flipic Lens :</strong>\n"
+                    "<ul>\n"
+                    "<li><strong>Photos par page :</strong> choisissez <code>1</code>, <code>2</code>, <code>4</code>, <code>6</code>, <code>9</code> ou <code>16 par page</code>.</li>\n"
+                    "<li><strong>Mise à l’échelle :</strong> optez pour <code>Ajuster</code> (image entière sans rognage) ou <code>Remplir et recadrer</code> (cases uniformes bord à bord).</li>\n"
+                    "<li><strong>Marges et orientation :</strong> marges standard, étroites ou sans bordure, avec <em>Rotation automatique de chaque photo selon le papier</em> pour mélanger portraits et paysages.</li>\n"
+                    "<li><strong>Nom de fichier sous chaque photo :</strong> cochez l’option pour envoyer une planche de sélection client ou archiver des tirages de contrôle.</li>\n"
+                    "</ul></li>\n"
+                    "<li><strong>Lancez l’impression ou cliquez sur <code>PDF</code> › <code>Enregistrer au format PDF…</code> :</strong> aucune imprimante physique n’est requise pour générer des planches-contacts PDF multipages.</li>\n"
+                    "</ol>\n"
+                    "<p>Pour encadrer une photo individuelle avec ses réglages EXIF avant partage, utilisez aussi les cadres photo EXIF gratuits (<kbd>⇧B</kbd>), ou composez des mises en page sur mesure dans "
+                    '<a href="/fr/guides/mac-photo-collage-maker-grid-freeform/">Studio Collage</a>.</p>'
+                ),
+                "howto": [
+                    "Sélectionnez une ou plusieurs photos dans la bande de vignettes ou le panneau de tri de Flipic Lens (⌘A compatible après filtrage)",
+                    "Appuyez sur ⌘P et choisissez 1 à 16 photos par page, Ajuster ou Remplir et recadrer, les marges, la rotation automatique et l’affichage du nom de fichier",
+                    "Cliquez sur Imprimer ou utilisez le menu PDF › Enregistrer au format PDF… en bas à gauche pour exporter une planche-contact sans imprimante",
+                ],
+                "faq": [
+                    (
+                        "Faut-il une imprimante configurée pour enregistrer une planche-contact en PDF ?",
+                        "Non. macOS propose nativement le menu PDF › Enregistrer au format PDF… en bas à gauche de la boîte de dialogue ⌘P, même sans aucune imprimante installée.",
+                    ),
+                    (
+                        "Appuyer sur ⌘P avec des dizaines de gros fichiers RAW fige-t-il l’application ?",
+                        "Non : les aperçus d’impression sont générés de façon asynchrone à la résolution exacte d’impression avec un indicateur discret afin de garder l’interface fluide.",
+                    ),
+                    (
+                        "L’impression multiple est-elle réservée à la version Pro ?",
+                        "Non. L’impression de 1 à 16 photos par page, les noms de fichiers sous chaque cliché et l’export en planche-contact PDF via ⌘P sont entièrement gratuits.",
+                    ),
+                ],
+            },
+            # 19. mac-image-viewer-psd-ico-icns-webp-avif-finder-icons
+            {
+                "path": "/fr/guides/mac-image-viewer-psd-ico-icns-webp-avif-finder-icons/",
+                "short": "46+ formats & icônes Finder",
+                "title": "Ouvrir PSD, ICO, ICNS, WebP, AVIF et RAW sur Mac avec icônes Finder couleur",
+                "title_suffix": False,
+                "desc": (
+                    "Flipic Lens ouvre plus de 46 formats d’image et RAW sur macOS 12+ — dont PSD, ICO, ICNS, WebP, AVIF, "
+                    "JPEG XL, EXR, TGA et GIF animés — avec 18 icônes de fichiers Finder en couleur et des pastilles de "
+                    "format optionnelles."
+                ),
+                "summary": "46+ formats, pastilles de format optionnelles et 18 icônes Finder en couleur",
+                "published": "2026-12-17",
+                "updated": UPDATED,
+                "body": (
+                    "<p>Un dossier de designer ou de photographe sur Mac mélange souvent maquettes <code>.psd</code>, exports "
+                    "web <code>.webp</code> et <code>.avif</code>, icônes <code>.ico</code> ou <code>.icns</code>, GIF "
+                    "animés, Live Photos et fichiers RAW d’appareil. Dans le Finder ou Aperçu, les icônes génériques se "
+                    "ressemblent toutes et changer de type de fichier au milieu d’un dossier casse le rythme.</p>\n"
+                    '<p><strong><a href="/fr/">Flipic Lens</a></strong> permet de double-cliquer sur n’importe quel fichier '
+                    "pour parcourir aux flèches <strong>plus de 46 formats d’image et RAW</strong> — et inclut "
+                    "<strong>18 icônes de documents Finder en couleur</strong> assorties à des pastilles de format "
+                    "optionnelles dans l’application.</p>\n"
+                    f'<figure><img class="shot" src="{SHOTS}format-badges-en.webp" alt="Flipic Lens affichant des pastilles de format en couleur sur des vignettes JPG, PNG, HEIC, ARW, WEBP, TIFF, GIF, BMP, JP2, PSD, AVIF, EXR et TGA" width="2880" height="1800" loading="lazy" decoding="async"><figcaption>Activez les pastilles de format dans Réglages › Affichage lorsque vous voulez distinguer chaque format d’un coup d’œil ; leurs couleurs correspondent aux 18 icônes Finder dédiées.</figcaption></figure>\n'
+                    "<h2>Liste des formats pris en charge sur macOS 12+</h2>\n"
+                    "<table><thead><tr><th>Catégorie</th><th>Extensions intégrées</th><th>Remarques</th></tr></thead><tbody>\n"
+                    "<tr><td>Formats photo et web courants</td><td><code>JPG</code> / <code>JPEG</code> / <code>JPE</code>, <code>PNG</code>, <code>HEIC</code> / <code>HEIF</code>, <code>WebP</code>, <code>AVIF</code>, <code>JPEG XL (.jxl)</code></td><td>Rendu HDR fidèle pour les photos HDR d’iPhone (JPEG XL dès macOS 14)</td></tr>\n"
+                    "<tr><td>Design, icônes et VFX</td><td><code>PSD</code>, <code>TIFF</code> / <code>TIF</code>, <code>ICO</code>, <code>ICNS</code>, <code>BMP</code>, <code>JP2</code>, <code>TGA</code>, <code>OpenEXR (.exr)</code>, <code>Radiance HDR (.hdr)</code></td><td>Préserve l’orientation et la transparence, avec repli UTType pour les autres types lisibles par macOS</td></tr>\n"
+                    "<tr><td>26 formats RAW d’appareils</td><td><code>ARW</code>, <code>CR3</code>, <code>CR2</code>, <code>NEF</code>, <code>RAF</code>, <code>DNG</code>, <code>ORF</code>, <code>RW2</code>, <code>PEF</code>, <code>SRW</code>, <code>NRW</code>, <code>CRW</code>, <code>SR2</code>, <code>SRF</code>, <code>3FR</code>, <code>FFF</code>, <code>IIQ</code>, <code>ERF</code>, <code>RWL</code>, <code>MRW</code>, <code>KDC</code>, <code>DCR</code>, <code>MEF</code>, <code>MOS</code>, <code>GPR</code>, <code>X3F</code></td><td>Lecture rapide de l’aperçu intégré sur les 4 premiers Mo sur disque externe + zoom 100 % en maintenant 0</td></tr>\n"
+                    "<tr><td>Animations et vidéos compagnon</td><td><code>GIF animés</code>, <code>Live Photos</code>, <code>MP4</code> / <code>MOV</code> / <code>M4V</code></td><td>Inclut le renommage, déplacement et suppression synchronisés des <code>.MOV</code> Live Photo et fichiers vidéo DJI / GoPro / Sony</td></tr>\n"
+                    "</tbody></table>\n"
+                    "<h2>18 icônes de fichiers Finder et pastilles de format personnalisables</h2>\n"
+                    "<ul>\n"
+                    "<li><strong>Jeu de 18 icônes Finder en un clic :</strong> ouvrez Réglages (<kbd>⌘,</kbd>) › Général et cliquez sur <em>Définir par défaut</em>. Le Finder attribue automatiquement 18 icônes en couleur distinctes aux fichiers JPG, PNG, HEIC, RAW, WebP, AVIF, JXL, GIF, PSD, TIFF, BMP, JP2, ICO, ICNS, TGA, EXR, HDR et images génériques.</li>\n"
+                    "<li><strong>Épuré par défaut, activable à la demande :</strong> les pastilles de format sont désactivées par défaut afin de ne pas encombrer vos photos. Ouvrez <em>Réglages › Affichage</em> à tout moment pour activer les badges RAW sur les vignettes ou la pastille couleur dans la grande vue (Bas gauche, Haut droit ou Bas droit), avec libellé exact (<code>CR3</code>, <code>ARW</code>) ou <code>RAW</code> générique.</li>\n"
+                    "<li><strong>Détection des fausses extensions <code>.jpg</code> :</strong> une image WebP ou PNG enregistrée en <code>.jpg</code> ? Flipic Lens repère automatiquement les incohérences d’en-tête pour éviter les erreurs à l’ouverture ou à la conversion (<a href=\"/fr/guides/batch-convert-heic-to-jpg-mac/\">convertir HEIC, WebP ou PNG en JPG</a>).</li>\n"
+                    "</ul>\n"
+                    "<p>Vous travaillez sur des RAW depuis un Mac plus ancien ou un disque externe ? Consultez "
+                    '<a href="/fr/guides/view-raw-files-mac/">comment visualiser rapidement des fichiers RAW sur Mac</a> '
+                    'et <a href="/fr/guides/fast-photo-viewer-external-hard-drive-mac/">pourquoi un disque externe ralentit les photos sur Mac</a>.</p>'
+                ),
+                "howto": [
+                    "Ouvrez Réglages (⌘,) › Général dans Flipic Lens et cliquez sur Définir par défaut pour associer les formats et appliquer les 18 icônes Finder en couleur",
+                    "Optionnel : dans Réglages › Affichage, activez les pastilles de format et choisissez leur coin ou l’affichage exact de l’extension RAW",
+                    "Appuyez sur ← → pour parcourir sans coupure des dossiers mêlant PSD, ICO, ICNS, WebP, AVIF, GIF et 26 formats RAW sur macOS 12+ (Apple Silicon et Intel)",
+                ],
+                "faq": [
+                    (
+                        "Pourquoi les pastilles de format colorées ne s’affichent-elles pas juste après l’installation ?",
+                        "Les pastilles d’angle et les badges RAW sur la bande de vignettes sont désactivés par défaut pour garder la vue photo épurée. Vous pouvez les activer à tout moment dans Réglages › Affichage.",
+                    ),
+                    (
+                        "Flipic Lens peut-il afficher des fichiers Windows .ico, Apple .icns et Photoshop .psd sans Photoshop ?",
+                        "Oui. Un double-clic sur un fichier ICO, ICNS, PSD, TGA, OpenEXR, Radiance HDR, WebP ou AVIF l’ouvre immédiatement et permet de passer aux fichiers suivants du dossier aux flèches.",
+                    ),
+                    (
+                        "Est-ce compatible avec macOS 12 Monterey et les Mac Intel ?",
+                        "Oui. Flipic Lens est une application universelle Apple Silicon + Intel compatible macOS 12 et ultérieur (seul le décodage JPEG XL nécessite macOS 14 ou plus récent).",
                     ),
                 ],
             },

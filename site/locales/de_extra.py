@@ -1,4 +1,4 @@
-"""Extended German (de) locale pack for Flipic Lens (guides hub, changelog, 15 guides)."""
+"""Extended German (de) locale pack for Flipic Lens (guides hub, changelog, 19 guides)."""
 
 
 def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict:
@@ -8,14 +8,14 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         "lang_aria": "Sprache wählen",
         "guides_hub_path": "/de/guides/",
         "changelog_path": "/de/changelog/",
-        "all_guides_link": "Alle 20 Ratgeber ansehen →",
+        "all_guides_link": "Alle 24 Ratgeber ansehen →",
     }
 
     guides_hub = {
         "title": "Mac Bildbetrachter & RAW-Auswahl: Alle Ratgeber",
         "desc": (
-            "Alle 20 Praxis-Ratgeber zu Mac-Bildbetrachtern, RAW-Culling, Pfeiltasten in "
-            "macOS Vorschau, exFAT-Platten, Benchmarks und Alternativen wie IrfanView."
+            "Alle 24 Praxis-Ratgeber zu Mac-Bildbetrachtern, RAW-Culling, Pfeiltasten in "
+            "macOS Vorschau, exFAT-Platten, Collage, EXIF-Nachweis und Stapeldruck."
         ),
         "h1": "Mac-Bildbetrachter & RAW-Auswahl: Alle Ratgeber",
         "lede": (
@@ -26,10 +26,11 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         ),
         "categories": [
             (
-                "Schnelles Blättern, RAW & externe Festplatten",
+                "Schnelles Blättern, RAW, Formate & externe Festplatten",
                 [
                     "mac-preview-next-image",
                     "view-raw-files-mac",
+                    "mac-image-viewer-psd-ico-icns-webp-avif-finder-icons",
                     "fast-photo-viewer-external-hard-drive-mac",
                     "cull-large-photo-folders-exfat-mac",
                     "mac-photo-viewer-benchmark",
@@ -50,13 +51,16 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 ],
             ),
             (
-                "Culling-Workflows, Schärfeprüfung & Stapelverarbeitung",
+                "Culling-Workflows, Collage, EXIF & Stapeldruck",
                 [
                     "cull-photos-on-mac",
                     "cull-before-lightroom",
                     "multi-camera-raw-jpg-culling-export-mac",
                     "check-focus-histogram-zebra-mac",
                     "compare-photos-side-by-side-mac",
+                    "mac-photo-collage-maker-grid-freeform",
+                    "check-shutter-count-serial-copyright-proof-mac",
+                    "print-multiple-photos-one-page-contact-sheet-mac",
                     "batch-convert-heic-to-jpg-mac",
                     "read-iptc-caption-mac",
                 ],
@@ -1319,6 +1323,248 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 (
                     "Warum hat sich beim Ziehen nur ein einzelnes Bild bewegt?",
                     "Mit gedrückter Wahltaste (⌥) verschiebst du gezielt nur ein einzelnes Feld; mit ⇧L schaltest du die Zoom- und Verschiebe-Synchronisation aus oder wieder ein.",
+                ),
+            ],
+        },
+        # 16. mac-photo-collage-maker-grid-freeform
+        {
+            "path": "/de/guides/mac-photo-collage-maker-grid-freeform/",
+            "short": "Mac-Fotocollage & freie Leinwand",
+            "title": "Mac-Fotocollage für Fotografen: Raster, Streifen & freie Leinwand",
+            "title_suffix": False,
+            "desc": (
+                "Scharfe Fotoraster und horizontale/vertikale Streifen kostenlos erstellen – oder "
+                "auf der freien Pro-Leinwand Teil-Auswahlen (2×2, 3×3) mit eigenen Hintergründen, "
+                "⌘G-Gruppen und automatischer Entwurfssicherung anordnen."
+            ),
+            "summary": "Raster, lange Streifen, lokale Teil-Raster auf freier Leinwand & Entwurfssicherung",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>Die meisten einfachen Collage-Apps pressen Kameradateien in starre Vorlagen oder "
+                "komprimieren 40-MB-Fotos auf Web-Auflösung herunter – während klassische Layout-Suiten "
+                "wie InDesign oder Photoshop dutzende Schritte brauchen, nur um vier Favoriten sauber "
+                "auf einer Albumseite anzuordnen.</p>\n"
+                '<p><strong><a href="/de/">Flipic Lens</a></strong> bringt das <strong>Collage-Studio</strong> '
+                "(<strong>Werkzeuge › Collage-Studio</strong>, seit Version 1.0.94 mit automatischer "
+                "lokaler Entwurfssicherung unter <em>Letzte Collagen</em>) direkt dorthin, wo Fotografen "
+                "ihre Serien am Mac sichten und ausliefern.</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}collage-studio-en.webp" alt="Flipic Lens Collage-Studio mit Papier-Hintergrund, lokalem 2×2-Raster, Pixelabstand, Rahmen-Steuerung und wiederverwendbarem Eintrag in der Ausgabebox" width="1600" height="1018" loading="lazy" decoding="async"><figcaption>Auf der freien Leinwand markierst du vier Fotos per Auswahlrahmen, wendest ein 2×2-Teilraster an ohne andere Ebenen zu verschieben, gruppierst mit ⌘G, stellst Pixelabstände und Ränder ein und sicherst wiederverwendbare Gruppen in der Ausgabebox.</figcaption></figure>\n'
+                "<h2>Drei Modi für drei echte Praxis-Workflows</h2>\n"
+                "<table><thead><tr><th>Modus</th><th>Ideal für</th><th>Wichtige Funktionen</th><th>Kostenlos / Pro</th></tr></thead><tbody>\n"
+                "<tr><td>Standardraster</td><td>Instagram-Karussells, 4er-/9er-Übersichten, ruhige Kontaktlayouts</td><td>Exakte Pixel-Ränder &amp; Abstände, dünne schwarze/weiße Rahmen, abgerundete Ecken, weicher Schatten</td><td>Kostenlos (inkl. Export in voller Auflösung)</td></tr>\n"
+                "<tr><td>Langer Streifen</td><td>Vertikale Bildstrecken, Panorama-Sequenzen, horizontale Streifen</td><td>Horizontale oder vertikale Aneinanderreihung, einheitliche Abstände und Ränder, volle Ausgabeauflösung</td><td>Kostenlos</td></tr>\n"
+                '<tr><td>Freie Leinwand</td><td>Hochzeitsalbum-Doppelseiten, Poster mit eigenem Hintergrund, gemischte Seiten</td><td>Auswahlrahmen für Teil-Auswahlen, lokales <code>2×2</code> / <code>3×2</code> / <code>3×3</code> oder eigenes Raster, <code>⌘G</code>-Gruppen, Doppelklick-Ausschnitt/Tausch aus Fotobox, wiederverwendbare Ausgabebox, eigene lokale Hintergrund-Bibliothek</td><td><a href="/de/pro/">Pro</a> (inkl. 7-Tage-Testphase)</td></tr>\n'
+                "</tbody></table>\n"
+                "<h2>Warum die freie Leinwand schnell bleibt, ohne dich auszubremsen</h2>\n"
+                "<ol>\n"
+                "<li><strong>Raster nur auf ausgewählte Fotos anwenden:</strong> Du hast bereits einen eigenen Hintergrund und zehn Fotos auf der Seite? Ziehe einen Auswahlrahmen über vier davon und klicke auf <code>2×2</code> (oder einen Layout-Vorschlag wie <em>1 Hauptbild + 3 Details</em>). Nur diese vier Bilder rasten in einer editierbaren Gruppe ein – Hintergrund und alle übrigen Fotos bleiben exakt an ihrem Platz.</li>\n"
+                "<li><strong>Doppelklick für Zoom, Ausschnitt oder Bildtausch im Rahmen:</strong> Rahmen und Bildausschnitt arbeiten unabhängig voneinander. Scrolle zum Zoomen, ziehe den Ausschnitt zurecht oder ziehe ein Ersatzfoto direkt aus der Fotobox in den Rahmen, ohne Abstände, Eckenradius oder Rahmengröße neu anzufassen.</li>\n"
+                "<li><strong>Gruppieren, Einrasten &amp; Ausrichten nach InDesign-Vorbild:</strong> Gruppiere und löse Gruppen mit <kbd>⌘G</kbd> / <kbd>⇧⌘G</kbd>, markiere alles mit <kbd>⌘A</kbd>, verschiebe die Ansicht per <kbd>Leertaste+Ziehen</kbd>, setze den Zoom mit <kbd>⌘0</kbd> zurück und verteile Elemente mit Live-Hilfslinien für identische Abstände.</li>\n"
+                "<li><strong>Wiederverwendbare Ausgabebox &amp; automatische Entwurfssicherung:</strong> Speichere jede fertige Doppelseite oder Mehrfach-Gruppe in der Ausgabebox und ziehe sie später als weiterhin bearbeitbare Gruppe zurück – nicht als flache Pixelgrafik. Offene Entwürfe werden lokal zwischen Sitzungen automatisch gesichert, und das Leeren der Ausgabebox beeinträchtigt bestehende Exporte nicht.</li>\n"
+                "</ol>\n"
+                "<p>Du möchtest einzelne Aufnahmen mit weißem Rand sowie Kamera- und Objektivdaten? Probiere die kostenlosen "
+                "EXIF-Fotorahmen (<kbd>⇧B</kbd>) oder gib ausgewählte Serien direkt über "
+                '<a href="/de/guides/print-multiple-photos-one-page-contact-sheet-mac/">Stapeldruck &amp; PDF-Kontaktabzug (⌘P)</a> aus.</p>'
+            ),
+            "howto": [
+                "Fotos im Flipic Lens Betrachter oder Arbeitsbereich auswählen und Werkzeuge › Collage-Studio öffnen",
+                "Standardraster oder Langer Streifen für kostenlose Fotoraster und horizontale/vertikale Streifen in voller Auflösung wählen",
+                "Auf Freie Leinwand (Pro / 7-Tage-Test) wechseln, eigene lokale Hintergründe hinzufügen, Teil-Auswahlen in 2×2- oder 3×3-Gruppen ordnen und in voller Druckauflösung exportieren",
+            ],
+            "faq": [
+                (
+                    "Was ist im Collage-Studio kostenlos und was gehört zu Pro?",
+                    "Standardraster, horizontale und vertikale Streifen, Pixelabstände/Rahmen und der Export in voller Auflösung sind kostenlos. Pro schaltet die freie Leinwand, lokale Teil-Raster (2×2/3×2/3×3), bearbeitbare ⌘G-Gruppen, die eigene lokale Hintergrund-Bibliothek sowie wiederverwendbare Gruppen in der Ausgabebox frei – jeder Download startet zudem mit einer kostenlosen 7-tägigen Testphase.",
+                ),
+                (
+                    "Bleiben unfertige Collagen erhalten, wenn ich das Fenster oder Flipic Lens schließe?",
+                    "Ja. Seit Version 1.0.94 sichert das Collage-Studio jeden Entwurf automatisch lokal unter „Letzte Collagen“, sodass Positionen, Ausschnitte, Gruppen und Hintergründe erhalten bleiben.",
+                ),
+                (
+                    "Kann ich meinen eigenen Studio-Ordner zur Hintergrund-Bibliothek hinzufügen?",
+                    "Ja. Klicke im Tab Hintergrund-Bibliothek auf + Ordner hinzufügen oder + Bild hinzufügen; Flipic Lens speichert ein dauerhaftes macOS-Lesezeichen, sodass das System nicht ständig erneut nach Ordnerrechten fragt.",
+                ),
+            ],
+        },
+        # 17. check-shutter-count-serial-copyright-proof-mac
+        {
+            "path": "/de/guides/check-shutter-count-serial-copyright-proof-mac/",
+            "short": "Auslösungen, Seriennummer & Urhebernachweis",
+            "title": "Auslösungen, Seriennummern & Offline-Urhebernachweis am Mac prüfen",
+            "title_suffix": False,
+            "desc": (
+                "Auslösungen, Gehäuse- und Objektivseriennummern sowie MakerNotes per ⌘I offline prüfen, "
+                "wichtige Felder an die Seitenleiste anheften und einen SHA-256 Urheberschafts- & "
+                "Metadaten-Nachweis als PDF oder PNG exportieren."
+            ),
+            "summary": "⌘I Pro-EXIF-Inspektor, angeheftete Hardware-Daten & 100 % offline Urhebernachweis",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>Ob du vor dem Gebrauchtkauf die Auslösungen einer Kamera prüfst, bei einer Hochzeit zwei "
+                "identische Gehäuse auseinanderhalten willst oder bei einem Bilderklau-Einspruch Belege "
+                "brauchst: Hochauflösende RAW-Dateien auf fremde Websites hochzuladen ist umständlich und riskant.</p>\n"
+                "<p>Zusätzlich zum kostenlosen Basis-Infofenster (<kbd>I</kbd>) bietet "
+                '<strong><a href="/de/">Flipic Lens Pro</a></strong> den eigenen <kbd>⌘I</kbd> '
+                "<strong>Pro-EXIF- &amp; Kamera-Inspektor</strong> sowie einen 100 % offline erzeugten "
+                "<strong>Urheberschafts- &amp; Metadaten-Nachweis</strong> (in jeder 7-tägigen Testphase enthalten).</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}pro-exif-en.webp" alt="Flipic Lens Pro-EXIF-Inspektor mit NIKON Z 8 Gehäuseseriennummer, 42.857 Auslösungen und an die Seitenleiste angehefteter Objektivseriennummer" width="1680" height="1338" loading="lazy" decoding="async"><figcaption>Mit ⌘I durchsuchst du jedes EXIF-Feld und jeden Wert (Auslösungen, Seriennummer, AF, ISO), filterst nach Kategorien inklusive MakerNotes und heftest wichtige Felder dauerhaft an deine Seitenleiste.</figcaption></figure>\n'
+                "<h2>Pro-EXIF-Inspektor (⌘I): Auslösungen, Seriennummern &amp; eigene Seitenleiste</h2>\n"
+                "<ul>\n"
+                "<li><strong>Sofortsuche über MakerNotes &amp; Roh-Tags:</strong> Suche nach Feldnamen, englischem Roh-Tag oder Wert (z. B. <em>shutter</em>, <em>serial</em>, <em>AF</em> oder <em>ISO</em>) über Kernfelder, Kamera &amp; Auslösungen, Belichtung &amp; Fokus, Bild &amp; Farbe, Urheberrecht &amp; Ort, MakerNotes sowie alle Roh-Tags.</li>\n"
+                "<li><strong>Pro-Felder an die normale Seitenleiste anheften:</strong> Klicke auf das Pin-Symbol neben Gehäuseseriennummer, Objektivseriennummer, Auslösungen oder Fokusmodus. Wenn du anschließend mit <kbd>←</kbd> <kbd>→</kbd> durch den Ordner blätterst, aktualisieren sich diese angehefteten Werte live für jedes Bild.</li>\n"
+                "</ul>\n"
+                "<h2>Urheberschafts- &amp; Metadaten-Nachweis 100 % offline exportieren</h2>\n"
+                f'<figure><img class="shot" src="{SHOTS}copyright-proof-en.webp" alt="Flipic Lens Nachweis-Generator mit Vollständiger und Maskierter Ansicht, Hardware-Fingerabdruck, Nachbarbild-Belegen und PDF-/PNG-Export" width="1920" height="1458" loading="lazy" decoding="async"><figcaption>Klicke im Pro-EXIF-Fenster auf „Urhebernachweis erstellen…“, um Nachbarbilder derselben Kamera zu bündeln und ohne Upload eines einzigen Bytes als PDF oder PNG auszugeben.</figcaption></figure>\n'
+                "<p>Ein Klick auf <strong>Urhebernachweis erstellen…</strong> oben rechts im Pro-EXIF-Fenster "
+                "stellt direkt auf deinem Mac ein prüfbares Belegblatt zusammen:</p>\n"
+                "<ol>\n"
+                "<li><strong>Vollständig (Einspruch) vs. Maskiert (Öffentlich):</strong> Wähle die <em>vollständige Ansicht</em> für DMCA-Meldungen, Plattform-Einsprüche oder Rechtsberatung (inklusive kompletter Kamera-/Objektivseriennummern und GPS); nutze die <em>maskierte öffentliche Ansicht</em> für Social Media, um die Mitte von Seriennummern automatisch unkenntlich zu machen (z. B. <code>608****34</code>) und GPS-Koordinaten wegzulassen.</li>\n"
+                "<li><strong>Beleg durch Nachbarbilder derselben Kamera:</strong> Flipic Lens erkennt im Ordner automatisch unveröffentlichte Nachbaraufnahmen derselben Kamera kurz vor und nach dem Motiv (etwa Auslösung <code>#42.856</code>, Zielbild <code>#42.857</code> und <code>#42.858</code>).</li>\n"
+                "<li><strong>SHA-256-Original-Hash &amp; direkter Export:</strong> Dokumentiert exakte Pixelmaße, Aufnahmezeitreihe und den SHA-256-Hash der Originaldatei – bereit zum Kopieren oder Exportieren als PDF bzw. PNG.</li>\n"
+                "</ol>\n"
+                "<p>Du willst GPS oder Seriennummern schon <em>vor</em> der Kundenweitergabe entfernen? Dafür bietet "
+                "Flipic Lens bereits kostenlos getrennte Häkchen im Export (<kbd>⌘S</kbd>) und bei der Stapelkonvertierung. "
+                'Für normale IPTC-Titel und Bildbeschreibungen drücke <kbd>I</kbd> oder lies <a href="/de/guides/read-iptc-caption-mac/">IPTC-Bildbeschreibungen am Mac auslesen</a>.</p>'
+            ),
+            "howto": [
+                "Beliebiges Original-JPEG oder Kamera-RAW in Flipic Lens öffnen und ⌘I für den Pro-EXIF-Inspektor drücken",
+                "Nach Auslösungen oder Seriennummer suchen (bzw. MakerNotes durchstöbern) und gewünschte Felder per Pin-Symbol an die Seitenleiste heften",
+                "Auf „Urhebernachweis erstellen…“ klicken, Vollständig oder Maskiert (Öffentlich) wählen, erkannte Nachbarbilder und SHA-256-Hash prüfen und als PDF oder PNG exportieren",
+            ],
+            "faq": [
+                (
+                    "Enthält jede Bilddatei Auslösungen und Objektivseriennummern?",
+                    "Nur Dateien, deren Kamera-MakerNotes erhalten geblieben sind – typischerweise unveränderte Kameraoriginale (JPG oder RAW von Nikon, Sony, Canon, Fujifilm usw.). Messenger und soziale Netzwerke entfernen MakerNotes beim erneuten Komprimieren meist.",
+                ),
+                (
+                    "Werden meine unveröffentlichten RAWs oder Seriennummern für den Urhebernachweis hochgeladen?",
+                    "Nein, niemals. Metadaten-Auswertung, Abgleich der Nachbarbilder, SHA-256-Berechnung und der PDF-/PNG-Export laufen zu 100 % lokal auf deinem Mac.",
+                ),
+                (
+                    "Schützt die maskierte öffentliche Ansicht meine Seriennummer und Privatadresse (GPS)?",
+                    "Ja. In der maskierten Ansicht werden der mittlere Teil von Kamera- und Objektivseriennummern geschwärzt und GPS-Koordinaten komplett weggelassen, während Zeitreihe und Nachbarbild-Beleg erhalten bleiben.",
+                ),
+            ],
+        },
+        # 18. print-multiple-photos-one-page-contact-sheet-mac
+        {
+            "path": "/de/guides/print-multiple-photos-one-page-contact-sheet-mac/",
+            "short": "Stapeldruck & Kontaktabzug-PDF",
+            "title": "Mehrere Fotos auf einer Seite drucken & Kontaktabzug als PDF am Mac (⌘P)",
+            "title_suffix": False,
+            "desc": (
+                "1 oder 100 Fotos in Flipic Lens markieren und per ⌘P kostenlos 1, 2, 4, 6, 9 oder 16 "
+                "Bilder pro Seite drucken oder als mehrseitigen Kontaktabzug als PDF sichern – mit "
+                "Dateinamen darunter, Einpassen/Füllen und Auto-Drehung."
+            ),
+            "summary": "⌘P Stapeldruck mit 1–16 Fotos pro Seite, Dateinamen & Kontaktabzug-PDF",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>macOS Vorschau druckt ein einzelnes Foto sauber auf eine Seite – doch sobald du 4, 9 "
+                "oder 16 ausgewählte Fotos inklusive Dateinamen darunter auf einen Kontaktabzug bringen "
+                "oder als mehrseitiges PDF sichern willst, landet man schnell bei umständlichen Umwegen "
+                "oder muss erst Lightroom starten.</p>\n"
+                '<p>In <strong><a href="/de/">Flipic Lens</a></strong> (kostenlos sowohl im normalen Betrachter '
+                "als auch im Arbeitsbereich) markierst du einfach beliebig viele Fotos und drückst "
+                "<kbd>⌘P</kbd>, um den nativen macOS-Druckdialog für Mehrfachseiten und Kontaktabzüge zu öffnen.</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}multi-print-en.webp" alt="Nativer macOS-Druckdialog von Flipic Lens mit 4 Fotos pro A4-Seite, Umschalter Einpassen vs. Füllen &amp; Zuschneiden, Dateinamen und PDF-Exportmenü" width="2040" height="1340" loading="lazy" decoding="async"><figcaption>Nach der Auswahl ⌘P drücken und 1, 2, 4, 6, 9 oder 16 Fotos pro Seite, Ränder, Einpassen vs. Füllen &amp; Zuschneiden, automatische Papierdrehung und Dateinamen wählen – oder unten links direkt auf PDF klicken.</figcaption></figure>\n'
+                "<h2>Kontaktabzug oder Mehrfach-PDF in 4 Schritten erstellen</h2>\n"
+                "<ol>\n"
+                "<li><strong>Gewünschte Fotos auswählen:</strong> Markiere Bilder im unteren Filmstreifen mit <kbd>⌘</kbd> oder <kbd>⇧</kbd> (oder drücke <kbd>⌘A</kbd>, nachdem du im Arbeitsbereich nach Sternen gefiltert hast).</li>\n"
+                "<li><strong><kbd>⌘P</kbd> für den nativen Druckdialog drücken:</strong> Das asynchrone Vorschauladen rendert Miniaturen passend zur Druckgröße im Hintergrund, sodass der Dialog auch bei großen RAW-Auswahlen flüssig öffnet.</li>\n"
+                "<li><strong>Raster und Layout in den Flipic-Lens-Optionen festlegen:</strong>\n"
+                "<ul>\n"
+                "<li><strong>Fotos pro Seite:</strong> Wähle <code>1</code>, <code>2</code>, <code>4</code>, <code>6</code>, <code>9</code> oder <code>16 pro Seite</code>.</li>\n"
+                "<li><strong>Skalierung:</strong> Entscheide zwischen <code>Ganzes Bild einpassen</code> (ohne Beschnitt) und <code>Füllen &amp; Zuschneiden</code> (gleichmäßige Kacheln).</li>\n"
+                "<li><strong>Ränder &amp; Ausrichtung:</strong> Standard-, schmale oder randlose Abstände plus <em>Jedes Foto automatisch passend zum Papier drehen</em> für gemischte Hoch- und Querformate.</li>\n"
+                "<li><strong>Dateiname unter jedem Foto drucken:</strong> Ideal für Kunden-Auswahlbögen oder archivierte Kontaktabzüge.</li>\n"
+                "</ul></li>\n"
+                "<li><strong>Drucken oder unten links <code>PDF</code> › <code>Als PDF sichern…</code> wählen:</strong> Für einen sauberen mehrseitigen PDF-Kontaktabzug muss kein physischer Drucker angeschlossen sein.</li>\n"
+                "</ol>\n"
+                "<p>Du brauchst stattdessen dekorative Einzelbilder mit weißem Rahmen und Kameradaten? Nutze die "
+                "kostenlosen EXIF-Fotorahmen (<kbd>⇧B</kbd>) oder gestalte freie Mehrfachseiten im "
+                '<a href="/de/guides/mac-photo-collage-maker-grid-freeform/">Collage-Studio</a>.</p>'
+            ),
+            "howto": [
+                "Ein oder mehrere Fotos im Filmstreifen von Flipic Lens oder im Arbeitsbereich auswählen (inklusive ⌘A nach Stern-Filterung)",
+                "⌘P drücken und im Flipic-Lens-Bereich 1–16 Fotos pro Seite, Einpassen vs. Füllen & Zuschneiden, Ränder, Auto-Drehung und Dateinamen einstellen",
+                "Auf Drucken klicken oder unten links über das Menü PDF › Als PDF sichern… einen mehrseitigen Kontaktabzug exportieren",
+            ],
+            "faq": [
+                (
+                    "Muss ein echter Drucker eingerichtet sein, um ein Kontaktabzug-PDF zu speichern?",
+                    "Nein. macOS stellt unten links im ⌘P-Druckdialog jederzeit die Option PDF › Als PDF sichern… bereit – auch komplett ohne angeschlossenen Drucker.",
+                ),
+                (
+                    "Friert die App ein, wenn ich ⌘P für dutzende große Kamera-RAWs drücke?",
+                    "Nein. Flipic Lens lädt die Druckvorschauen asynchron im Hintergrund in exakt benötigter Druckauflösung und zeigt bei Bedarf einen unaufdringlichen Ladehinweis, sodass große Auswahlen reaktionsschnell bleiben.",
+                ),
+                (
+                    "Ist der Stapeldruck eine kostenpflichtige Pro-Funktion?",
+                    "Nein. Der native ⌘P-Stapeldruck (1–16 Fotos pro Seite), Dateinamen unter den Bildern und der Export als Kontaktabzug-PDF sind komplett kostenlos.",
+                ),
+            ],
+        },
+        # 19. mac-image-viewer-psd-ico-icns-webp-avif-finder-icons
+        {
+            "path": "/de/guides/mac-image-viewer-psd-ico-icns-webp-avif-finder-icons/",
+            "short": "46+ Formate & 18 Finder-Symbole",
+            "title": "Mac-Bildbetrachter für PSD, ICO, ICNS, WebP, AVIF & RAW + 18 Finder-Symbole",
+            "title_suffix": False,
+            "desc": (
+                "Flipic Lens öffnet über 46 Bild- und Kamera-RAW-Formate ab macOS 12 (Apple Silicon & Intel) "
+                "– darunter PSD, ICO, ICNS, WebP, AVIF, JXL, EXR, TGA und animierte GIFs – mit 18 "
+                "farbkodierten Finder-Symbolen und optionalen Format-Badges."
+            ),
+            "summary": "46+ Formate ab macOS 12, 18 farbkodierte Finder-Dateisymbole & optionale Format-Badges",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>Ein typischer Projektordner am Mac mischt <code>.psd</code>-Entwürfe, Web-Exporte in "
+                "<code>.webp</code> oder <code>.avif</code>, Windows-<code>.ico</code>- und macOS-<code>.icns</code>-Icons, "
+                "animierte GIFs, Live Photos und Kamera-RAWs. Im Finder sehen viele Dateisymbole gleich aus, "
+                "und zwischen verschiedenen Programmen hin- und herzuspringen kostet Zeit.</p>\n"
+                '<p>Mit <strong><a href="/de/">Flipic Lens</a></strong> öffnest du jede Datei per Doppelklick '
+                "und blätterst nahtlos durch <strong>über 46 Bild- und Kamera-RAW-Formate</strong> – inklusive "
+                "<strong>18 farbkodierter Finder-Dateisymbole</strong>, deren Farben auf Wunsch exakt zu den "
+                "optionalen Eck-Badges in der App passen.</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}format-badges-en.webp" alt="Flipic Lens mit farbkodierten Format-Badges über JPG, PNG, HEIC, ARW, WEBP, TIFF, GIF, BMP, JP2, PSD, AVIF, EXR und TGA" width="2880" height="1800" loading="lazy" decoding="async"><figcaption>Aktiviere Format-Badges unter Einstellungen › Anzeige, wenn du Formate sofort farblich unterscheiden willst – die Farben entsprechen exakt den 18 eigenen Finder-Symbolen.</figcaption></figure>\n'
+                "<h2>Alle unterstützten Formate ab macOS 12 (Apple Silicon &amp; Intel)</h2>\n"
+                "<table><thead><tr><th>Kategorie</th><th>Integrierte Endungen</th><th>Hinweise</th></tr></thead><tbody>\n"
+                "<tr><td>Alltag &amp; moderne Web-Formate</td><td><code>JPG</code> / <code>JPEG</code> / <code>JPE</code>, <code>PNG</code>, <code>HEIC</code> / <code>HEIF</code>, <code>WebP</code>, <code>AVIF</code>, <code>JPEG XL (.jxl)</code></td><td>Echte HDR-Wiedergabe für iPhone-HDR-Fotos (JPEG XL ab macOS 14)</td></tr>\n"
+                "<tr><td>Design-, Icon- &amp; VFX-Formate</td><td><code>PSD</code>, <code>TIFF</code> / <code>TIF</code>, <code>ICO</code>, <code>ICNS</code>, <code>BMP</code>, <code>JP2</code>, <code>TGA</code>, <code>OpenEXR (.exr)</code>, <code>Radiance HDR (.hdr)</code></td><td>Erhält Ausrichtung und Transparenz; plus System-Fallback für weitere lesbare Bildtypen</td></tr>\n"
+                "<tr><td>26 Kamera-RAW-Formate</td><td><code>ARW</code>, <code>CR3</code>, <code>CR2</code>, <code>NEF</code>, <code>RAF</code>, <code>DNG</code>, <code>ORF</code>, <code>RW2</code>, <code>PEF</code>, <code>SRW</code>, <code>NRW</code>, <code>CRW</code>, <code>SR2</code>, <code>SRF</code>, <code>3FR</code>, <code>FFF</code>, <code>IIQ</code>, <code>ERF</code>, <code>RWL</code>, <code>MRW</code>, <code>KDC</code>, <code>DCR</code>, <code>MEF</code>, <code>MOS</code>, <code>GPR</code>, <code>X3F</code></td><td>Schneller 4-MB-Vorschau-Scan auf externen Laufwerken plus Vollauflösungs-Zoom beim Halten von 0</td></tr>\n"
+                "<tr><td>Animation &amp; Begleitvideos</td><td><code>Animierte GIFs</code>, <code>Live Photos</code>, <code>MP4</code> / <code>MOV</code> / <code>M4V</code></td><td>Inklusive gekoppeltem Umbenennen/Verschieben/Löschen für Live-Photo-<code>.MOV</code> und DJI-/GoPro-/Sony-Sidecars</td></tr>\n"
+                "</tbody></table>\n"
+                "<h2>18 Finder-Dateisymbole &amp; optionale Format-Badges</h2>\n"
+                "<ul>\n"
+                "<li><strong>Ein Klick für alle 18 Finder-Symbole:</strong> Öffne die Einstellungen (<kbd>⌘,</kbd>) › Allgemein und klicke auf <em>Als Standard festlegen</em>. Der Finder übernimmt automatisch 18 farblich getrennte Dateisymbole für JPG, PNG, HEIC, RAW, WebP, AVIF, JXL, GIF, PSD, TIFF, BMP, JP2, ICO, ICNS, TGA, EXR, HDR und allgemeine Bilder.</li>\n"
+                "<li><strong>Standardmäßig aufgeräumt, bei Bedarf sichtbar:</strong> Format-Badges sind ab Werk ausgeschaltet, damit nichts vom Bild ablenkt. Unter <em>Einstellungen › Anzeige</em> schaltest du sie jederzeit für den Filmstreifen oder als farbiges Eck-Badge im Hauptbetrachter ein (unten links, oben rechts oder unten rechts) – wahlweise mit exakter RAW-Endung (<code>CR3</code>, <code>ARW</code>) oder einheitlichem <code>RAW</code>.</li>\n"
+                "<li><strong>Falsch benannte Dateien erkennen:</strong> Wurde ein WebP oder PNG versehentlich als <code>.jpg</code> gespeichert, erkennt Flipic Lens die Abweichung im Dateiheader automatisch und bietet eine Korrektur an.</li>\n"
+                "</ul>\n"
+                '<p>Du arbeitest mit Kamera-RAWs auf älteren Macs oder USB-Platten? Lies auch <a href="/de/guides/view-raw-files-mac/">RAW-Dateien am Mac schnell ansehen</a> '
+                'und <a href="/de/guides/fast-photo-viewer-external-hard-drive-mac/">Schneller Bildbetrachter für externe Festplatten am Mac</a>.</p>'
+            ),
+            "howto": [
+                "In Flipic Lens die Einstellungen (⌘,) › Allgemein öffnen und auf „Als Standard festlegen“ klicken, um alle Formate und 18 farbkodierte Finder-Symbole zu aktivieren",
+                "Optional unter Einstellungen › Anzeige die Format-Badges einschalten sowie Position und RAW-Beschriftung festlegen",
+                "Mit ← → nahtlos durch gemischte Ordner mit PSD, ICO, ICNS, WebP, AVIF, animierten GIFs und 26 Kamera-RAW-Formaten blättern",
+            ],
+            "faq": [
+                (
+                    "Warum sehe ich nach der Installation keine farbigen Format-Badges in der Ecke?",
+                    "Format-Badges im Betrachter und Miniatur-Badges sind standardmäßig deaktiviert, damit deine Fotos ruhig und ablenkungsfrei wirken. Du kannst sie jederzeit unter Einstellungen › Anzeige aktivieren.",
+                ),
+                (
+                    "Kann Flipic Lens Windows-.ico-, Apple-.icns- und Photoshop-.psd-Dateien ohne Photoshop öffnen?",
+                    "Ja. Ein Doppelklick öffnet ICO, ICNS, PSD, TGA, OpenEXR, Radiance HDR, WebP oder AVIF sofort und lässt dich direkt per Pfeiltaste durch den übrigen Ordner blättern.",
+                ),
+                (
+                    "Läuft Flipic Lens auch auf macOS 12 Monterey und Intel-Macs?",
+                    "Ja. Flipic Lens ist eine universelle App für Apple Silicon und Intel ab macOS 12 (lediglich JPEG XL setzt macOS 14 oder neuer voraus).",
                 ),
             ],
         },

@@ -6,12 +6,12 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         "lang_aria": "切換語言",
         "guides_hub_path": "/zh-hant/guides/",
         "changelog_path": "/zh-hant/changelog/",
-        "all_guides_link": "查看全部 20 篇指南 →",
+        "all_guides_link": "查看全部 24 篇指南 →",
     }
 
     guides_hub = {
         "title": "Mac 看圖軟體與 RAW 挑片指南總覽",
-        "desc": "完整彙整 20 篇 Mac 看圖軟體、相機 RAW 挑片、外接硬碟加速、速度實測與各大挑片工具評比指南，協助攝影師建立免建庫的高速選片流程。",
+        "desc": "完整彙整 24 篇 Mac 看圖軟體、相機 RAW 挑片、外接硬碟加速、速度實測與各大挑片工具評比指南，協助攝影師建立免建庫的高速選片流程。",
         "h1": "Mac 看圖與 RAW 挑片指南",
         "lede": (
             "從解決 macOS「預覽程式」無法按方向鍵看下一張開始，涵蓋相機 RAW 檢視、"
@@ -23,6 +23,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 [
                     "mac-preview-next-image",
                     "view-raw-files-mac",
+                    "mac-image-viewer-psd-ico-icns-webp-avif-finder-icons",
                     "fast-photo-viewer-external-hard-drive-mac",
                     "cull-large-photo-folders-exfat-mac",
                     "mac-photo-viewer-benchmark",
@@ -50,6 +51,9 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     "multi-camera-raw-jpg-culling-export-mac",
                     "check-focus-histogram-zebra-mac",
                     "compare-photos-side-by-side-mac",
+                    "mac-photo-collage-maker-grid-freeform",
+                    "check-shutter-count-serial-copyright-proof-mac",
+                    "print-multiple-photos-one-page-contact-sheet-mac",
                     "batch-convert-heic-to-jpg-mac",
                     "read-iptc-caption-mac",
                 ],
@@ -983,6 +987,202 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 (
                     "為什麼拖曳時只有其中一個窗格在動、其他張沒跟著動？",
                     "按住 Option（⌥）拖曳會只微調單一窗格的位置；另外按 ⇧L 可以切換開啟或關閉多窗格同步連動。",
+                ),
+            ],
+        },
+        # 16. mac-photo-collage-maker-grid-freeform
+        {
+            "path": "/zh-hant/guides/mac-photo-collage-maker-grid-freeform/",
+            "short": "Mac 攝影拼貼、長圖與自由畫布",
+            "title": "Mac 拼貼軟體實戰：九宮格、長圖拼接與自由畫布局部排版指南（2026）",
+            "title_suffix": False,
+            "desc": "想在 Mac 上製作高解析九宮格、橫向／直向長圖拼接，或在自由畫布框選幾張照片局部套用 2×2／3×3 版型、保留原底圖並自動存草稿？這篇完整解析 Flipic Lens 拼貼工作室的免費與 Pro 用法。",
+            "summary": "一般網格與長圖免費拼貼、自由畫布局部成組與自動儲存草稿",
+            "published": "2026-12-17",
+            "updated": UPDATED,
+            "body": (
+                "<p>多數手機 App 或線上拼貼網站只提供固定死板的版型，上傳幾張數十 MB 的相機大圖就會被壓縮到畫質模糊，想在同一張背景畫布上混排多組照片更是無從下手；若為了一套婚禮或客片排版打開重型設計軟體，步驟又太繁瑣。</p>\n"
+                '<p><strong><a href="/zh-hant/">Flipic Lens</a></strong> 內建的<strong>拼貼工作室</strong>（「工具 › 拼貼工作室」，並支援從「最近在拼」隨時續接草稿）將常用模板與專業畫冊排版分成清楚的路線，全程在本機離線完成、直接匯出高清大圖。</p>\n'
+                f'<figure><img class="shot" src="{SHOTS}collage-studio.webp" alt="Flipic Lens 拼貼工作室：紙紋底圖上自由排版、局部套用 2×2 四宮格、右側統一調整間距邊框與對齊、底部輸出箱一鍵重複使用群組" width="1600" height="1018" loading="lazy" decoding="async"><figcaption>自由畫布支援局部套用 2×2 / 3×2 / 3×3、⌘G 群組與雙擊框內換圖，右側可即時調整像素間距、邊框、圓角與對齊分佈。</figcaption></figure>\n'
+                "<h2>三種模式怎麼選：一般網格、長圖拼接與自由畫布</h2>\n"
+                "<table><thead><tr><th>模式</th><th>適用情境</th><th>核心功能</th><th>免費 / Pro</th></tr></thead><tbody>\n"
+                "<tr><td>一般網格</td><td>IG 輪播圖、社群九宮格、四宮格作品集</td><td>上下／左右邊距與像素間距微調、黑／白等細邊框、圓角與柔和陰影</td><td>免費（含常用網格與高畫質匯出）</td></tr>\n"
+                "<tr><td>長圖拼接</td><td>多張橫幅風景接成直向長圖、電影台詞截圖連拼</td><td>橫向與直向兩種拼接方向、統一邊距與間隙、不降解析度直接輸出</td><td>免費</td></tr>\n"
+                '<tr><td>自由畫布</td><td>婚禮紀錄相冊頁、作品集封面、自由海報排版</td><td>空白處框選多圖、局部套用 <code>2×2</code>／<code>3×2</code>／<code>3×3</code> 或自訂行列、<code>⌘G</code> 群組、雙擊框內調構圖或換圖、輸出箱群組重複使用、本地底圖庫書籤</td><td><a href="/zh-hant/pro/">Pro</a>（下載即享 7 天完整試用）</td></tr>\n'
+                "</tbody></table>\n"
+                "<h2>在自由畫布做好一頁相冊排版的 4 個核心操作</h2>\n"
+                "<ol>\n"
+                "<li><strong>自由框選 + 局部套用版型：</strong>畫布上已經放了背景底圖和十幾張相片時，用滑鼠從空白處拖曳框選其中 4 張，在右側點選 <code>2×2</code>（或 <code>3×2</code>／<code>3×3</code> 等版型），只有這 4 張會自動規整成獨立可編輯群組，背景與旁邊其餘相片留在原地不動。</li>\n"
+                "<li><strong>雙擊進入框內調構圖或直接換圖：</strong>雙擊單張相片或群組內部，畫框與相片裁切各自獨立運作——滾輪縮放、拖曳微調構圖；從底部「相片箱」拖曳相片到某個畫框放開，即可原地替換圖片，同時保留原有的圓角、邊框與位置參數。</li>\n"
+                "<li><strong>比照 InDesign 的群組與對齊分佈：</strong>支援 <kbd>⌘G</kbd> 群組／<kbd>⇧⌘G</kbd> 解散群組、<kbd>⌘A</kbd> 全選、<kbd>空白鍵+拖曳</kbd> 平移畫布、<kbd>⌘0</kbd> 符合視窗，以及對齊與水平／垂直等距分佈，拖曳時自動出現等間距磁吸參考線。</li>\n"
+                "<li><strong>輸出箱重複使用與自動草稿保護：</strong>做好的四宮格群組可點選存入「輸出箱」，之後拖曳回任何畫布依然是可以雙擊微調的可編輯群組，而非壓扁的點陣圖；自 v1.0.94 起所有拼貼草稿皆會自動儲存在本機，關閉重開從「最近在拼」無縫接續編輯，清空輸出箱也不會影響畫布上正在使用的素材。</li>\n"
+                "</ol>\n"
+                '<p>如果平時還需要印出客戶挑片聯繫表，可搭配免費的 <a href="/zh-hant/guides/print-multiple-photos-one-page-contact-sheet-mac/">Mac 批次列印與 PDF 聯繫表（⌘P）</a> 一起使用。</p>'
+            ),
+            "howto": [
+                "在 Flipic Lens 看圖視窗或工作台選取相片，開啟「工具 › 拼貼工作室」",
+                "製作一般九宮格或橫向／直向長圖直接選擇免費「一般網格」或「長圖拼接」，調好間距與邊框後匯出",
+                "需要自由排版時切換至「自由畫布」：選擇紙紋或掛載本地底圖庫書籤，框選多張相片套用 2×2／3×2／3×3 局部成組，完成後匯出高畫質大圖或存入輸出箱重複使用",
+            ],
+            "faq": [
+                (
+                    "Flipic Lens 拼貼工作室的免費版和 Pro 有什麼差別？",
+                    "一般網格、橫向／直向長圖拼接與高解析度匯出完全免費；Pro 解鎖「自由畫布」局部套用版型、⌘G 群組與框內二次編輯、本地底圖庫書籤與可重複使用的輸出箱群組，且每次下載皆附帶 7 天全功能試用。",
+                ),
+                (
+                    "關閉拼貼視窗後，還沒匯出完成的排版會不見嗎？",
+                    "不會。自 v1.0.94 起拼貼工作室會自動將目前的排版儲存在本機「最近在拼」草稿箱，下次開啟即可完整接續所有相片位置、群組與底圖設定。",
+                ),
+                (
+                    "掛載自己的本地底圖資料夾後，每次開啟都會反覆跳出權限視窗嗎？",
+                    "不會。掛載後的本地底圖庫資料夾會記錄安全作用域書籤，重新開啟底圖庫就能直接取用，不需重複授權。",
+                ),
+            ],
+        },
+        # 17. check-shutter-count-serial-copyright-proof-mac
+        {
+            "path": "/zh-hant/guides/check-shutter-count-serial-copyright-proof-mac/",
+            "short": "Mac 查快門、序號與版權證明",
+            "title": "Mac 查詢相機快門次數、機身鏡頭序號與離線產生原創版權證明",
+            "title_suffix": False,
+            "desc": "免上傳原圖到陌生網頁！在 Mac 本機按 ⌘I 用專業 EXIF 檢視器搜尋快門次數、機身序號、鏡頭序號、AF 與 ISO 並釘選至資訊側邊欄，還能 100% 離線產生含連續相鄰底片與 SHA-256 指紋的原創版權證明。",
+            "summary": "⌘I 專業 EXIF 搜尋與側邊欄釘選、100% 離線原創版權證明產生器",
+            "published": "2026-12-17",
+            "updated": UPDATED,
+            "body": (
+                "<p>買二手相機想確認快門次數、雙機混拍婚禮需要分辨哪張由哪台機身拍攝，或是作品被社群帳號搬運盜圖時，大多數線上 EXIF 網站不是要求你把數十 MB 的未壓縮原圖上傳到外部伺服器，就是只顯示寥寥幾項基本光圈與快門數據。</p>\n"
+                '<p><strong><a href="/zh-hant/">Flipic Lens Pro</a></strong> 在免費按 <kbd>I</kbd> 檢視基本參數與 IPTC 圖說之外，加入了按 <kbd>⌘I</kbd> 開啟的<strong>專業 EXIF 檢視器</strong>，以及 100% 離線運作的<strong>「產生原創版權證明」</strong>功能（下載即享 7 天完整試用）。</p>\n'
+                f'<figure><img class="shot" src="{SHOTS}pro-exif.webp" alt="Flipic Lens 專業 EXIF 檢視器：依分類檢視 NIKON Z 8 機身序號、42,857 快門次數與 NIKKOR 鏡頭序號並以圖釘固定至側邊欄" width="1680" height="1338" loading="lazy" decoding="async"><figcaption>按 ⌘I 開啟專業 EXIF 檢視器：支援搜尋關鍵字與原始 Tag、切換 6 大分類，點擊圖釘即可將關鍵欄位固定到看圖資訊側邊欄。</figcaption></figure>\n'
+                "<h2>⌘I 專業 EXIF 檢視器：搜快門次數、序號並固定到資訊側邊欄</h2>\n"
+                "<ul>\n"
+                "<li><strong>即時搜尋 + 6 大分類檢視：</strong>直接搜尋中英文關鍵字或原始標籤（如「快門」「序號」「AF」「ISO」「Shutter」「Serial」），在 6 大分類與全部原始欄位（含廠商 MakerNotes）之間快速篩選。</li>\n"
+                "<li><strong>把常用欄位釘選至看圖資訊側邊欄：</strong>在機身序號、快門次數、鏡頭序號或對焦模式旁點擊圖釘，這些欄位就會常駐在右側資訊側邊欄——之後用 <kbd>←</kbd> <kbd>→</kbd> 翻看整個資料夾時，每張相片的快門次數與序號都會即時更新。</li>\n"
+                "</ul>\n"
+                "<h2>100% 離線「產生原創版權證明」：平台申訴與公開維權雙模式</h2>\n"
+                f'<figure><img class="shot" src="{SHOTS}copyright-proof.webp" alt="Flipic Lens 產生原創版權證明介面：顯示平台申訴完整版與公開維權脫敏切換、硬體原始指紋、同機身連續相鄰底片佐證與 SHA-256 原圖指紋" width="1920" height="1458" loading="lazy" decoding="async"><figcaption>在專業 EXIF 右上角點擊「產生原創版權證明…」，自動比對同資料夾內同機身連續相鄰底片，離線匯出 PDF、PNG 或直接複製證明圖。</figcaption></figure>\n'
+                "<p>遇上盜圖侵權或需要交付原創佐證時，點擊專業 EXIF 視窗右上角的<strong>「產生原創版權證明…」</strong>，所有運算皆在你的 Mac 本機離線完成，原圖與序號絕不外傳：</p>\n"
+                "<ol>\n"
+                "<li><strong>平台申訴完整版 vs 公開維權模式：</strong>提交平台版權申訴、公證或法務審查時選擇<strong>「平台申訴（完整）」</strong>（保留完整機身／鏡頭序號與 GPS）；在社群公開貼文維權時切換為<strong>「公開維權（自動遮蔽）」</strong>，系統會自動遮蔽序號中段（如 <code>608****34</code>）並隱藏 GPS 座標。</li>\n"
+                "<li><strong>同機身連續相鄰底片佐證：</strong>自動掃描同一資料夾中由同一台相機在前後秒數拍下的未公開連續底片（例如快門 <code>#42,856</code>、作品本身 <code>#42,857</code>、<code>#42,858</code>），建立極具說服力的拍攝時間軸證據鏈。</li>\n"
+                "<li><strong>SHA-256 原圖指紋與一鍵輸出：</strong>同步記錄像素尺寸、原始 EXIF 時間軸與原檔案 SHA-256 雜湊指紋，支援一鍵「複製證明圖」、「匯出 PDF…」或「儲存證明圖（PNG）…」。</li>\n"
+                "</ol>\n"
+                '<p>若只是平時瀏覽基本曝光參數與新聞 IPTC 圖說，直接按 <kbd>I</kbd> 即可免費使用，詳細說明請見 <a href="/zh-hant/guides/read-iptc-caption-mac/">Mac 讀取照片 IPTC 圖說與關鍵字指南</a>。</p>'
+            ),
+            "howto": [
+                "在 Flipic Lens 開啟原始 JPG 或相機 RAW 檔，按 ⌘I 開啟專業 EXIF 檢視器",
+                "搜尋快門次數、機身序號、鏡頭序號、AF 或 ISO（或依 6 大分類篩選），並點擊圖釘將常用欄位固定至資訊側邊欄",
+                "點擊右上角「產生原創版權證明…」，依用途選擇「平台申訴完整版」或「公開維權（自動遮蔽序號與 GPS）」，確認同機身連續相鄰底片與 SHA-256 指紋後匯出 PDF、PNG 或複製證明圖",
+            ],
+            "faq": [
+                (
+                    "所有照片都讀得出快門次數與機身／鏡頭序號嗎？",
+                    "這取決於原始檔案是否保留了相機廠商的 MakerNotes 中繼資料。未經社群通訊軟體壓縮的相機原檔（JPG 或 RAW）通常完整記錄快門次數與序號；經由通訊軟體傳送或部分平台壓縮後的圖片，廠商欄位往往已被移除。",
+                ),
+                (
+                    "產生原創版權證明時，會把未公開的原圖或序號上傳到網路嗎？",
+                    "完全不會。所有 EXIF 解析、同機身連續相鄰底片比對、SHA-256 原圖指紋計算與 PDF／PNG 輸出都在你的 Mac 本機 100% 離線執行。",
+                ),
+                (
+                    "公開貼出維權證明圖會不會外洩相機序號或拍攝地點？",
+                    "不會。只要切換至「公開維權」模式，系統就會自動遮蔽機身與鏡頭序號中段並隱藏 GPS 座標，兼顧舉證力與個人隱私安全。",
+                ),
+            ],
+        },
+        # 18. print-multiple-photos-one-page-contact-sheet-mac
+        {
+            "path": "/zh-hant/guides/print-multiple-photos-one-page-contact-sheet-mac/",
+            "short": "Mac 批次列印與 PDF 聯繫表",
+            "title": "Mac 批次列印多張照片：一頁多圖聯繫表排版與儲存為 PDF 教學",
+            "title_suffix": False,
+            "desc": "macOS 預覽程式一次印多張很難排成一頁多格？在免費的 Flipic Lens 選取多張照片按 ⌘P，即可設定每頁 1、2、4、6、9 或 16 張、完整顯示或填滿裁切、相片下方列印檔名，並直接儲存為 PDF 聯繫表。",
+            "summary": "免費原生 ⌘P 批次列印與聯繫表，支援每頁 1–16 張與儲存為 PDF",
+            "published": "2026-12-17",
+            "updated": UPDATED,
+            "body": (
+                "<p>想把活動挑出來的照片印成客戶選片聯繫表（Contact Sheet），或在單張紙上一次排版 4 張、9 張生活照送印，使用 macOS 內建「預覽程式」往往很難快速排好格線、加上檔名並整批儲存成多頁 PDF。</p>\n"
+                '<p>在 <strong><a href="/zh-hant/">Flipic Lens</a></strong> 中（免費看圖視窗與 Pro 工作台皆可使用），只要選取 1 張或上百張相片並按下 <kbd>⌘P</kbd>，就會開啟專為相片聯繫表打造的 macOS 原生批次列印面板。</p>\n'
+                f'<figure><img class="shot" src="{SHOTS}multi-print.webp" alt="Flipic Lens 原生列印面板：每頁 4 張 A4 聯繫表排版、完整顯示與填滿裁切切換、相片下方列印檔名以及左下角儲存為 PDF 選單" width="2040" height="1340" loading="lazy" decoding="async"><figcaption>選取多張照片後按 ⌘P：右側可設定每頁 1/2/4/6/9/16 張、縮放方式、邊距、自動旋轉適配紙張與相片下方列印檔名，左下角可直接儲存為 PDF。</figcaption></figure>\n'
+                "<h2>用 ⌘P 批次列印或產生 PDF 聯繫表的 4 個步驟</h2>\n"
+                "<ol>\n"
+                "<li><strong>在底部縮圖列或工作台多選相片：</strong>按住 <kbd>⌘</kbd>／<kbd>⇧</kbd> 點選，或先依星等篩選保留片再按 <kbd>⌘A</kbd> 全選。</li>\n"
+                "<li><strong>按 <kbd>⌘P</kbd> 開啟原生列印面板：</strong>大量選圖時採背景非同步載入與按列印尺寸解碼，開啟面板與切換頁數依舊流暢不卡頓。</li>\n"
+                "<li><strong>在 Flipic Lens 面板設定聯繫表排版：</strong>\n"
+                "<ul>\n"
+                "<li><strong>每頁張數：</strong>可選每頁 <code>1</code>、<code>2</code>、<code>4</code>、<code>6</code>、<code>9</code> 或 <code>16</code> 張。</li>\n"
+                "<li><strong>縮放方式：</strong>可切換<code>完整顯示</code>（保留整張構圖不裁切）或<code>填滿裁切</code>（整齊填滿每一格版面）。</li>\n"
+                "<li><strong>邊距與方向適配：</strong>支援調整頁面邊距，並可勾選「自動旋轉照片以適配紙張方向」，橫直混排也能妥善利用紙面空間。</li>\n"
+                "<li><strong>相片下方列印檔名：</strong>勾選後會在每張縮圖下方自動印出檔名，方便客戶對照挑片編號或實體建檔留存。</li>\n"
+                "</ul></li>\n"
+                "<li><strong>直接列印或點擊左下角「儲存為 PDF」：</strong>就算身邊沒有接印表機，也能直接透過面板左下角輸出乾淨的多頁 PDF 聯繫表。</li>\n"
+                "</ol>\n"
+                '<p>挑片流程可搭配 <a href="/zh-hant/guides/cull-photos-on-mac/">Mac 活動照片快速挑片教學</a>；如果需要製作社群九宮格、長圖或自由畫布相冊頁，請見 <a href="/zh-hant/guides/mac-photo-collage-maker-grid-freeform/">Mac 拼貼工作室指南</a>。</p>'
+            ),
+            "howto": [
+                "在 Flipic Lens 底部縮圖底片條或工作台多選相片（可搭配星等篩選與 ⌘A 全選）",
+                "按 ⌘P 開啟原生列印面板，選擇每頁 1、2、4、6、9 或 16 張、完整顯示或填滿裁切、邊距、自動旋轉與是否列印檔名",
+                "檢查預覽頁數後直接列印，或點左下角 PDF 選單「儲存為 PDF」輸出多頁聯繫表",
+            ],
+            "faq": [
+                (
+                    "電腦沒有連接實體印表機，也能用 ⌘P 匯出多圖排版的 PDF 聯繫表嗎？",
+                    "可以。macOS 原生列印視窗左下角內建「PDF › 儲存為 PDF…」，即使未設定任何印表機，也能直接產生每頁 1 至 16 張的多頁 PDF 聯繫表。",
+                ),
+                (
+                    "一次選取幾十張或上百張 RAW 大圖按 ⌘P 會卡住嗎？",
+                    "不會。Flipic Lens 在背景非同步載入與依列印尺寸解碼縮圖，切換每頁張數與翻閱列印預覽時都能保持流暢回應。",
+                ),
+                (
+                    "批次列印與輸出 PDF 聯繫表需要購買 Pro 版嗎？",
+                    "不需要。在看圖視窗與工作台按 ⌘P 批次列印（1–16 張／頁）、顯示檔名與儲存為 PDF 皆完全免費。",
+                ),
+            ],
+        },
+        # 19. mac-image-viewer-psd-ico-icns-webp-avif-finder-icons
+        {
+            "path": "/zh-hant/guides/mac-image-viewer-psd-ico-icns-webp-avif-finder-icons/",
+            "short": "46+ 支援格式與 18 套 Finder 圖示",
+            "title": "Mac 看圖支援格式總覽：PSD、ICO、ICNS、WebP、AVIF 與 18 套 Finder 彩色文件圖示",
+            "title_suffix": False,
+            "desc": "想在 Mac 用方向鍵直接翻看 PSD、ICO、ICNS、WebP、AVIF、JPEG XL (macOS 14+)、EXR、HDR 與 26 種相機 RAW？Flipic Lens 原生支援 46+ 格式，設為預設看圖軟體立即套用 18 套 Finder 彩色文件圖示，還可選開格式彩色角標。",
+            "summary": "46+ 影像與 RAW 格式、18 套 Finder 彩色圖示、可選開啟格式彩色角標",
+            "published": "2026-12-17",
+            "updated": UPDATED,
+            "body": (
+                "<p>設計師與攝影師的 Mac 資料夾裡，經常同時混放 <code>.psd</code> 設計稿、<code>.webp</code> 與 <code>.avif</code> 網頁圖、Windows <code>.ico</code> 或 macOS <code>.icns</code> 圖示檔、動態 GIF、原況照片，以及成對的相機 RAW 與 JPG。在 Finder 裡檔案圖示長得幾乎一樣，用系統預設工具開冷門或專業格式也常受限。</p>\n"
+                '<p><strong><a href="/zh-hant/">Flipic Lens</a></strong> 原生支援 <strong>46+ 種影像與相機 RAW 格式</strong>及常見伴隨影片，只要點兩下任一張就能用方向鍵連貫翻完整個資料夾；設為預設看圖軟體後，還會自動套用 <strong>18 套高辨識度的 Finder 彩色文件圖示</strong>，並與 App 內可選開啟的格式彩色角標色系完全對應。</p>\n'
+                f'<figure><img class="shot" src="{SHOTS}format-badges.webp" alt="Flipic Lens 看圖視窗與縮圖底片條顯示格式彩色角標：JPG、PNG、HEIC、ARW、WEBP、TIFF、GIF、BMP、JP2、PSD、AVIF、EXR 與 TGA 依顏色清楚區分" width="2880" height="1800" loading="lazy" decoding="async"><figcaption>於「設定 › 看圖」可自由開啟格式彩色角標（預設關閉），色系與 18 套 Finder 彩色文件圖示一一對應。</figcaption></figure>\n'
+                "<h2>Flipic Lens 支援的 46+ 種格式一覽</h2>\n"
+                "<table><thead><tr><th>分類</th><th>支援副檔名</th><th>說明</th></tr></thead><tbody>\n"
+                "<tr><td>日常與現代網頁格式</td><td><code>JPG</code>／<code>JPEG</code>／<code>JPE</code>、<code>PNG</code>、<code>HEIC</code>／<code>HEIF</code>、<code>WebP</code>、<code>AVIF</code>、<code>JPEG XL (.jxl)</code></td><td>支援 iPhone HDR 實況顯示與 HDR 螢幕對應（JXL 需 macOS 14 或以上版本）</td></tr>\n"
+                "<tr><td>設計、圖示與專業格式</td><td><code>PSD</code>、<code>TIFF</code>／<code>TIF</code>、<code>ICO</code>、<code>ICNS</code>、<code>BMP</code>、<code>JP2</code>、<code>TGA</code>、<code>OpenEXR (.exr)</code>、<code>Radiance HDR (.hdr)</code></td><td>保留透明背景與正確方向，可與其他照片混在同資料夾直接連翻</td></tr>\n"
+                "<tr><td>26 種相機 RAW 原檔</td><td><code>ARW</code>、<code>CR3</code>、<code>CR2</code>、<code>NEF</code>、<code>RAF</code>、<code>DNG</code>、<code>ORF</code>、<code>RW2</code>、<code>PEF</code>、<code>SRW</code>、<code>NRW</code>、<code>CRW</code>、<code>SR2</code>、<code>SRF</code>、<code>3FR</code>、<code>FFF</code>、<code>IIQ</code>、<code>ERF</code>、<code>RWL</code>、<code>MRW</code>、<code>KDC</code>、<code>DCR</code>、<code>MEF</code>、<code>MOS</code>、<code>GPR</code>、<code>X3F</code></td><td>支援外接硬碟 4 MB 內嵌預覽極速掃描，以及按住 <kbd>0</kbd> 讀取 100% 細節</td></tr>\n"
+                "<tr><td>動態影像與伴隨影片</td><td><code>動態 GIF</code>、<code>原況照片（Live Photo）</code>、<code>MP4</code>／<code>MOV</code>／<code>M4V</code></td><td>開啟資料夾即可順暢播放，並對原況 <code>.MOV</code> 及相機／空拍機伴隨檔同步處理</td></tr>\n"
+                "</tbody></table>\n"
+                "<h2>18 套 Finder 彩色文件圖示與可選格式彩色角標</h2>\n"
+                "<ul>\n"
+                "<li><strong>設為預設看圖軟體，18 套 Finder 圖示自動生效：</strong>開啟設定（<kbd>⌘,</kbd>）› 一般，點擊「設為預設看圖軟體」，Finder 就會替 JPG、PNG、HEIC、RAW、WebP、AVIF、JXL、PSD、TIFF、GIF、ICO、ICNS、BMP、JP2、TGA、EXR、HDR 等格式套上 18 套不同配色的專屬文件圖示，不用看副檔名就能一眼分辨。</li>\n"
+                "<li><strong>看圖格式彩色角標（預設關閉，按需開啟）：</strong>為了保持極簡純淨的賞圖畫面，角標預設關閉。需要即時區分檔案格式時，前往「設定 › 看圖」開啟格式彩色角標，還能自訂角標位置（左下角、右上角或右下角）以及 RAW 的顯示方式（顯示具體副檔名如 <code>ARW</code>／<code>CR3</code>，或統一顯示為 <code>RAW</code>）。</li>\n"
+                "<li><strong>完整相容 macOS 12+ Apple 晶片與 Intel Mac：</strong>原生 Universal App 架構，Apple Silicon（M1–M4）與 Intel 機型皆可流暢執行（僅 JPEG XL 解碼需 macOS 14 或更新系統）。</li>\n"
+                "</ul>\n"
+                '<p>想進一步了解相機 RAW 解碼表現與外接硬碟大資料夾速度，歡迎延伸閱讀 <a href="/zh-hant/guides/view-raw-files-mac/">如何在 Mac 上快速檢視相機 RAW 檔</a>、<a href="/zh-hant/guides/fast-photo-viewer-external-hard-drive-mac/">外接硬碟高速看圖指南</a> 與 <a href="/zh-hant/guides/mac-photo-viewer-benchmark/">Mac 看圖軟體速度與記憶體實測</a>。</p>'
+            ),
+            "howto": [
+                "打開 Flipic Lens 設定（⌘,）› 一般，點擊「設為預設看圖軟體」，在 Finder 一次啟用 46+ 格式關聯與 18 套彩色文件圖示",
+                "需要快速辨識混雜格式時，開啟「設定 › 看圖」勾選顯示格式彩色角標，並依習慣選擇角落位置與 RAW 顯示方式",
+                "直接在 Finder 點兩下 PSD、ICO、ICNS、WebP、AVIF 或相機 RAW 檔，即可用方向鍵翻閱整夾並播放動態 GIF、原況照片與 MP4/MOV/M4V",
+            ],
+            "faq": [
+                (
+                    "為什麼安裝 Flipic Lens 後，看圖角落預設沒有顯示格式彩色角標？",
+                    "為了提供無文字干擾的極簡看圖介面，格式彩色角標預設為關閉。只要打開「設定 › 看圖」即可隨時勾選開啟，並可自選角落位置與 RAW 顯示方式。",
+                ),
+                (
+                    "不用開啟 Photoshop，就能直接用 Flipic Lens 看 PSD、ICO、ICNS 和 EXR 嗎？",
+                    "可以。Flipic Lens 原生支援 PSD、ICO、ICNS、WebP、AVIF、TIFF、BMP、JP2、TGA、OpenEXR (.exr)、Radiance HDR (.hdr)、動態 GIF 與 26 種相機 RAW，點兩下就能直接用方向鍵快速翻閱。",
+                ),
+                (
+                    "舊款 Intel Mac 或 macOS 12 Monterey 系統相容嗎？",
+                    "相容。Flipic Lens 支援 macOS 12 及以上版本的 Apple 晶片與 Intel Mac；僅 JPEG XL (.jxl) 格式受系統解碼器限制，需 macOS 14 或更新版本。",
                 ),
             ],
         },

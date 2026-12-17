@@ -6,14 +6,14 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         "lang_aria": "言語を選択",
         "guides_hub_path": "/ja/guides/",
         "changelog_path": "/ja/changelog/",
-        "all_guides_link": "全20本のガイドを見る →",
+        "all_guides_link": "全24本のガイドを見る →",
     }
 
     guides_hub = {
         "title": "Mac 写真ビューア＆RAW セレクトガイド一覧",
         "desc": (
             "Mac で写真を矢印キーでめくる方法、カメラ RAW 高速表示、外付け HDD / exFAT 大規模フォルダ対策、"
-            "他社セレクトソフト比較、撮影後の実戦ワークフローまで全20本のガイドをまとめました。"
+            "他社セレクトソフト比較、撮影後の実戦ワークフローまで全24本のガイドをまとめました。"
         ),
         "h1": "Mac 写真ビューア＆RAW セレクトガイド",
         "lede": (
@@ -27,6 +27,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 [
                     "mac-preview-next-image",
                     "view-raw-files-mac",
+                    "mac-image-viewer-psd-ico-icns-webp-avif-finder-icons",
                     "fast-photo-viewer-external-hard-drive-mac",
                     "cull-large-photo-folders-exfat-mac",
                     "mac-photo-viewer-benchmark",
@@ -54,6 +55,9 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     "multi-camera-raw-jpg-culling-export-mac",
                     "check-focus-histogram-zebra-mac",
                     "compare-photos-side-by-side-mac",
+                    "mac-photo-collage-maker-grid-freeform",
+                    "check-shutter-count-serial-copyright-proof-mac",
+                    "print-multiple-photos-one-page-contact-sheet-mac",
                     "batch-convert-heic-to-jpg-mac",
                     "read-iptc-caption-mac",
                 ],
@@ -1193,6 +1197,231 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 (
                     "1 枚だけ表示位置がずれて動いてしまったときはどうすればいいですか？",
                     "Option（⌥）キーを押しながらドラッグするとその 1 枠だけ位置を微調整できます。同期自体を切り替えたいときは ⇧L キーでオン／オフできます。",
+                ),
+            ],
+        },
+        # 16. /ja/guides/mac-photo-collage-maker-grid-freeform/
+        {
+            "path": "/ja/guides/mac-photo-collage-maker-grid-freeform/",
+            "short": "写真コラージュ・自由配置",
+            "title": "Mac 写真コラージュ＆レイアウト作成ガイド：分割グリッド・ロングストリップ・自由配置キャンバス",
+            "title_suffix": False,
+            "desc": (
+                "Flipic Lens のコラージュスタジオで高画質分割グリッドや縦・横ロングストリップを無料作成。"
+                "Pro 版のフリーフォームキャンバスでは背景を変えずに 2×2 / 3×3 部分グリッドや ⌘G グループ化、下書き自動保存も使えます。"
+            ),
+            "summary": "テンプレートグリッド・ロングストリップ・部分グリッド対応のフリーフォームキャンバス",
+            "published": "2026-12-17",
+            "updated": UPDATED,
+            "body": (
+                "<p>一般的なコラージュアプリはカメラのオリジナル写真を Web 画質へ圧縮したり、決め打ちの枠に押し込めたりしがちです。"
+                "かといって数枚のベストショットをアルバム見開きに並べるためだけに InDesign や Photoshop を立ち上げるのは大げさです。</p>\n"
+                '<p><strong><a href="/ja/">Flipic Lens</a></strong> に組み込まれた <strong>コラージュスタジオ</strong>'
+                "（ツール › コラージュスタジオ、v1.0.94 以降は「最近のコラージュ」にローカル下書きを自動保存）は、"
+                "Mac で写真をセレクトした流れのまま高解像度で組版・書き出しできるよう設計されています。</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}collage-studio-en.webp" alt="和紙風背景、2×2 部分グリッドグループ、ピクセル単位の間隔・枠線・整列コントロール、再利用可能な出力ボックスを表示した Flipic Lens コラージュスタジオ" width="1600" height="1018" loading="lazy" decoding="async">'
+                "<figcaption>フリーフォームキャンバスでは 4 枚の写真を範囲選択して背景や他の写真を動かさずに 2×2 部分グリッドへ整列し、⌘G でグループ化、ピクセル間隔や枠線を調整して出力ボックスに再利用グループとして保存できます。</figcaption></figure>\n"
+                "<h2>撮影後ワークフローに合う 3 つの作成モード</h2>\n"
+                "<table><thead><tr><th>モード</th><th>向いている用途</th><th>主な機能</th><th>無料 / Pro</th></tr></thead><tbody>\n"
+                "<tr><td>テンプレートグリッド</td><td>Instagram カルーセル、4 面・9 面セレクト確認、均等グリッド</td><td>ピクセル単位の余白・間隔指定、白黒の細枠、角丸、ドロップシャドウ</td><td>無料（フル解像度書き出し対応）</td></tr>\n"
+                "<tr><td>ロングストリップ</td><td>縦スクロールの写真エッセイ、パノラマ連作、横長ストリップ</td><td>縦方向・横方向の連結、余白・間隔の統一、オリジナル解像度を落とさず出力</td><td>無料</td></tr>\n"
+                '<tr><td>フリーフォームキャンバス</td><td>ウェディングアルバム見開き、カスタム背景ポスター、大小混在レイアウト</td><td>範囲選択からの <code>2×2</code> / <code>3×2</code> / <code>3×3</code> 部分グリッド化、<code>⌘G</code> グループ、枠内ダブルクリックでトリミング／差し替え、再利用できる出力ボックス、ローカル背景ライブラリ</td><td><a href="/ja/pro/">Pro</a>（7日間無料トライアル付き）</td></tr>\n'
+                "</tbody></table>\n"
+                "<h2>フリーフォームキャンバスで思い通りに素早く組める 4 つの理由</h2>\n"
+                "<ol>\n"
+                "<li><strong>キャンバス上の一部の写真だけを部分グリッド化：</strong>カスタム背景と 10 枚の写真を配置した状態から、4 枚だけをドラッグで囲んで <code>2×2</code>（または「メイン 1 枚 + サブ 3 枚」などのスマート提案）をクリック。背景や周囲の写真を一切動かさず、選んだ 4 枚だけが編集可能なグリッドグループに揃います。</li>\n"
+                "<li><strong>ダブルクリックで枠内の拡大移動・写真差し替え：</strong>フレーム枠と写真トリミングは独立して動作します。スクロールで拡大縮小、ドラッグで構図調整、写真ボックスから別の写真をドロップすれば枠サイズ・角丸・枠線を保ったまま差し替えられます。</li>\n"
+                "<li><strong>InDesign 風のグループ化・スナップ・等間隔整列：</strong><kbd>⌘G</kbd> / <kbd>⇧⌘G</kbd> でグループ化・解除、<kbd>⌘A</kbd> で全選択、<kbd>Space+ドラッグ</kbd> でキャンバス移動、<kbd>⌘0</kbd> で全体表示へリセット。ドラッグ中は等間隔スナップガイドでピタッと揃います。</li>\n"
+                "<li><strong>再利用できる出力ボックス＆ローカル下書き自動保存：</strong>完成した見開きや複数写真グループを出力ボックスへ保存しておけば、あとからラスター画像ではなく編集可能なグループのまま引き出して再利用できます。開いている下書きはセッションをまたいで Mac に自動保存され、出力ボックスを整理しても保存済みレイアウトの書き出しには影響しません。</li>\n"
+                "</ol>\n"
+                '<p>写真を選んでそのまま紙面や PDF コンタクトシートに出力したい場合は、無料の <a href="/ja/guides/print-multiple-photos-one-page-contact-sheet-mac/">一括印刷＆PDF コンタクトシート（⌘P）</a> もあわせてご活用ください。</p>'
+            ),
+            "howto": [
+                "Flipic Lens のビューアまたはワークベンチで写真を選び、「ツール › コラージュスタジオ」を開く",
+                "標準グリッドや縦・横ロングストリップを作る場合はテンプレートグリッドまたはロングストリップを選択してフル解像度で書き出す",
+                "Pro のフリーフォームキャンバス（7日間無料トライアル対象）へ切り替え、背景ライブラリからローカルフォルダ／画像を追加する",
+                "複数枚を範囲選択して 2×2 や 3×3 の部分グリッドを適用し、⌘G でグループ化・出力ボックス保存して高画質出力する",
+            ],
+            "faq": [
+                (
+                    "コラージュスタジオの無料機能と Pro 版の違いは何ですか？",
+                    "標準テンプレートグリッド、縦・横ロングストリップ、ピクセル単位の余白・枠線調整、フル解像度書き出しは無料で使えます。Pro 版ではフリーフォームキャンバス、選択範囲だけの部分グリッド、⌘G 編集グループ、ローカル背景ライブラリ、再利用可能な出力ボックスが解放され、初回は 7 日間の無料トライアルで試せます。",
+                ),
+                (
+                    "作業途中でウインドウやアプリを閉じてもコラージュの下書きは消えませんか？",
+                    "はい、消えません。v1.0.94 以降はレイアウト状態がローカルに自動保存されるため、「最近のコラージュ」から配置・トリミング・グループ・背景そのままですぐに作業を再開できます。",
+                ),
+                (
+                    "自分のスタジオで使っている背景素材フォルダを背景ライブラリに登録できますか？",
+                    "はい。背景ライブラリタブの「+ フォルダを追加」または「+ 画像を追加」から登録できます。macOS のアクセス権ブックマークを永続保存するため、起動し直すたびにフォルダ許可を求められることはありません。",
+                ),
+            ],
+        },
+        # 17. /ja/guides/check-shutter-count-serial-copyright-proof-mac/
+        {
+            "path": "/ja/guides/check-shutter-count-serial-copyright-proof-mac/",
+            "short": "シャッター回数・シリアル・著作権証明",
+            "title": "Mac でシャッター回数・カメラ／レンズのシリアル番号を確認し、オフラインで著作権証明（PDF/PNG）を作る方法",
+            "title_suffix": False,
+            "desc": (
+                "⌘I の Pro EXIF インスペクターでシャッター回数、ボディ・レンズのシリアル番号、MakerNotes をオフライン検索・サイドバー固定。"
+                "完全版／マスク版を選べる原本著作権証明（SHA-256・前後連写フレーム付き）も PDF/PNG で書き出せます。"
+            ),
+            "summary": "⌘I でシャッター回数・シリアル番号を調査し、完全オフラインで著作権証明を書き出す手順",
+            "published": "2026-12-17",
+            "updated": UPDATED,
+            "body": (
+                "<p>中古カメラボディのシャッター回数を確かめたいとき、同じカメラ 2 台で撮った結婚式のデータを仕分けたいとき、"
+                "あるいは無断転載に対して権利申し立てを行うとき——何十 MB もある未編集 RAW を得体の知れない外部サイトへアップロードするのは手間もリスクもかかります。</p>\n"
+                '<p>無料の <kbd>I</kbd> 基本情報パネルに加え、<strong><a href="/ja/pro/">Flipic Lens Pro</a></strong>（7日間無料トライアル対象）では '
+                "<kbd>⌘I</kbd> の専用 <strong>Pro EXIF・機材インスペクター</strong> と、ワンクリックで完全オフライン生成できる <strong>オリジナル撮影証明・メタデータ証明書</strong> を利用できます。</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}pro-exif-en.webp" alt="NIKON Z 8 のボディシリアル番号、シャッター回数 42,857、NIKKOR レンズシリアル番号を検索・サイドバー固定した Flipic Lens Pro EXIF インスペクター" width="1680" height="1338" loading="lazy" decoding="async">'
+                "<figcaption>⌘I を押すと shutter・serial・AF・ISO などのタグや値を即座に検索し、6 つの機材・MakerNotes カテゴリで絞り込んで必要な項目を閲覧サイドバーへ固定表示できます。</figcaption></figure>\n"
+                "<h2>Pro EXIF インスペクター（⌘I）：シャッター回数・シリアル検索＆サイドバー固定</h2>\n"
+                "<ul>\n"
+                "<li><strong>MakerNotes・生タグまで横断検索：</strong>主要項目、機材・シャッター、露出・フォーカス、画像・カラー、著作権・位置情報、MakerNotes（および全生タグ）の 6 カテゴリから、項目名・英語 EXIF タグ名・値（<em>shutter</em>、<em>serial</em>、<em>AF</em>、<em>ISO</em> など）で瞬時にフィルタリングできます。</li>\n"
+                "<li><strong>普段使う機材項目を情報サイドバーにピン留め：</strong>「ボディシリアル番号」「レンズシリアル番号」「シャッター回数」「フォーカスモード」横のピンアイコンをクリックすると、通常の <kbd>←</kbd> <kbd>→</kbd> 閲覧中もサイドバーに固定表示され、フレームごとにリアルタイム更新されます。</li>\n"
+                "</ul>\n"
+                "<h2>100% オフラインでオリジナル撮影証明・著作権証拠を書き出す</h2>\n"
+                f'<figure><img class="shot" src="{SHOTS}copyright-proof-en.webp" alt="完全版（異議申し立て用）とマスク版（公開用）、機材フィンガープリント、同一カメラの前後連写フレーム、PDF/PNG 書き出しを備えた Flipic Lens 著作権証明画面" width="1920" height="1458" loading="lazy" decoding="async">'
+                "<figcaption>Pro EXIF ウインドウ右上の「著作権証明を作成…」をクリックすると、外部サーバーへ 1 バイトも送信せず同一カメラの前後連写フレームと SHA-256 指紋をまとめた証拠シートを PDF / PNG で出力できます。</figcaption></figure>\n"
+                "<p>Pro EXIF ウインドウ右上の <strong>著作権証明を作成…</strong> をクリックすると、Mac ローカルだけで完結する証拠資料を作成できます。</p>\n"
+                "<ol>\n"
+                "<li><strong>完全版（申し立て用）とマスク版（公開用）の切り替え：</strong>DMCA 申し立てやプラットフォーム・法務提出にはカメラ／レンズのシリアル番号全文や GPS を含む <em>完全版（異議申し立て用）</em> を使用。SNS やブログで公開証明を出すときは <em>マスク版（公開用）</em> に切り替えるだけでシリアル番号の中央桁を自動伏せ字（例：<code>608****34</code>）にし、GPS 位置情報も非表示にします。</li>\n"
+                "<li><strong>同一カメラの連続シャッター前後フレームを自動照合：</strong>対象写真の前後に同じカメラボディで数秒差で撮られた未公開オリジナルフレーム（例：シャッター <code>#42,856</code> → 対象カット <code>#42,857</code> → <code>#42,858</code>）をフォルダ内から自動ペアリングして連番性を証明します。</li>\n"
+                "<li><strong>SHA-256 原本ファイル指紋＋即座に出力：</strong>正確なピクセル解像度・撮影タイムライン・元ファイルの SHA-256 ハッシュ値を埋め込み、「画像をコピー」「PDF を書き出す…」「証明画像を保存 (PNG)…」からすぐに出力できます。</li>\n"
+                "</ol>\n"
+                "<p>クライアント納品や SNS 投稿の<em>前</em>にシリアル番号や位置情報を消したい場合は、<kbd>⌘S</kbd>「フォルダに書き出す」や「形式を一括変換」にある無料の GPS 削除・カメラ／レンズシリアル削除チェックボックスも利用できます。"
+                'IPTC キャプションや見出しの読み取り手順は <a href="/ja/guides/read-iptc-caption-mac/">Mac で写真の IPTC キャプションと撮影情報を確認する方法</a> をご覧ください。</p>'
+            ),
+            "howto": [
+                "Flipic Lens でカメラ原本の JPEG または RAW を開き、⌘I を押して Pro EXIF インスペクターを起動する",
+                "shutter や serial で検索（または「機材・シャッター」を選択）し、情報サイドバーに常時表示したい項目をピン留めする",
+                "「著作権証明を作成…」をクリックし、完全版（申し立て用）またはマスク版（公開用）を選んで前後フレームと SHA-256 ハッシュを確認し、PDF・PNG・画像コピーで出力する",
+            ],
+            "faq": [
+                (
+                    "どの写真ファイルでもシャッター回数やレンズシリアル番号を確認できますか？",
+                    "Nikon・Sony・Canon・Fujifilm などのカメラ原本（JPG / RAW）のように MakerNotes メタデータが残っているファイルで確認できます。SNS やメッセージアプリ経由で再圧縮された画像は MakerNotes が削除されているため読み取れません。",
+                ),
+                (
+                    "著作権証明を作るときに未公開の RAW やシリアル番号が外部サーバーへ送信されませんか？",
+                    "一切送信されません。メタデータ解析、前後フレーム照合、SHA-256 ハッシュ計算、PDF/PNG 生成まですべてお使いの Mac 内で 100% オフライン実行されます。",
+                ),
+                (
+                    "マスク版（公開用）を使えば、SNS に証明画像を載せてもシリアル番号や自宅の GPS は守られますか？",
+                    "はい。マスク版を選ぶと撮影タイムラインや前後連番の証拠性を保ったまま、カメラ・レンズのシリアル番号中央部分を伏せ字化し、GPS 座標を出力から除外します。",
+                ),
+            ],
+        },
+        # 18. /ja/guides/print-multiple-photos-one-page-contact-sheet-mac/
+        {
+            "path": "/ja/guides/print-multiple-photos-one-page-contact-sheet-mac/",
+            "short": "複数枚を1ページ印刷＆PDF保存",
+            "title": "Mac で複数の写真を 1 ページに並べて印刷＆PDF コンタクトシートを無料作成する方法（⌘P）",
+            "title_suffix": False,
+            "desc": (
+                "Flipic Lens で写真を選んで ⌘P を押すだけ。1 ページあたり 1・2・4・6・9・16 枚配置、全体収め／トリミング埋め、"
+                "自動回転、ファイル名印字、プリンター不要の「PDF として保存…」まで完全無料で使えます。"
+            ),
+            "summary": "⌘P で 1〜16 枚/ページの印刷と PDF コンタクトシート書き出しを行う無料手順",
+            "published": "2026-12-17",
+            "updated": UPDATED,
+            "body": (
+                "<p>macOS 標準の「プレビュー」は 1 枚ずつ印刷するのには十分ですが、選んだ 4 枚・9 枚・16 枚をファイル名付きで 1 ページに並べたり、"
+                "複数ページの PDF コンタクトシート（インデックスプリント）として保存したりするには Lightroom のプリントモジュールに頼るなど手間がかかります。</p>\n"
+                '<p><strong><a href="/ja/">Flipic Lens</a></strong>（単体ビューア・Pro ワークベンチともに完全無料）なら、必要な写真を選んで <kbd>⌘P</kbd> を押すだけで、'
+                "複数枚配置と PDF コンタクトシート出力に最適化された macOS ネイティブのプリント画面が開きます。</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}multi-print-en.webp" alt="A4 1 ページに 4 枚の写真を並べ、全体収め／トリミング埋め、ファイル名表示、左下の PDF 保存メニューを備えた Flipic Lens の macOS ネイティブ印刷シート" width="2040" height="1340" loading="lazy" decoding="async">'
+                "<figcaption>写真を選んで ⌘P を押すと、1 ページあたり 1・2・4・6・9・16 枚の配置、余白、全体収め／枠いっぱい埋め、用紙に合わせた自動回転、ファイル名印字を選び、左下の PDF メニューから直接保存できます。</figcaption></figure>\n"
+                "<h2>4 ステップでコンタクトシート印刷・複数ページ PDF を作成</h2>\n"
+                "<ol>\n"
+                "<li><strong>印刷したい写真を選択する：</strong>下部フィルムストリップで <kbd>⌘</kbd> または <kbd>⇧</kbd> を押しながら複数選択します（ワークベンチで星評価絞り込み後に <kbd>⌘A</kbd> で全選択するのもスムーズです）。</li>\n"
+                "<li><strong><kbd>⌘P</kbd> を押してネイティブ印刷パネルを開く：</strong>非同期バックグラウンドプレビュー読み込みにより、大量の写真や RAW を選んでも画面が固まらず軽快に開きます。</li>\n"
+                "<li><strong>Flipic Lens 専用パネルでレイアウトを指定する：</strong>\n"
+                "<ul>\n"
+                "<li><strong>1 ページあたりの枚数：</strong><code>1</code>・<code>2</code>・<code>4</code>・<code>6</code>・<code>9</code>・<code>16 枚</code> から選択。</li>\n"
+                "<li><strong>拡大縮小：</strong>トリミングなしの <code>画像全体を収める</code>、または枠サイズを均一に揃える <code>枠いっぱいにトリミング</code> を選択。</li>\n"
+                "<li><strong>余白と向き：</strong>標準・狭い・フチなしの 3 段階余白に加え、縦位置・横位置混在でも無駄なく並べる<em>用紙に合わせて自動回転</em>をオン／オフできます。</li>\n"
+                "<li><strong>写真の下にファイル名を印字：</strong>クライアントのセレクト確認シートや紙台帳のインデックス用にファイル名を表示できます。</li>\n"
+                "</ul></li>\n"
+                "<li><strong>プリンターへ送信、または左下の <code>PDF</code> › <code>PDF として保存…</code> をクリック：</strong>物理プリンターが接続されていなくても、そのまま複数ページのきれいな PDF コンタクトシートを生成できます。</li>\n"
+                "</ol>\n"
+                '<p>背景や余白を自由にデザインしてアルバム見開きや SNS 用グリッドを組みたい場合は、<a href="/ja/guides/mac-photo-collage-maker-grid-freeform/">Mac 写真コラージュ＆レイアウト作成ガイド</a> もご覧ください。</p>'
+            ),
+            "howto": [
+                "Flipic Lens のフィルムストリップまたはワークベンチで 1 枚〜複数枚の写真を選択する（星絞り込み後の ⌘A にも対応）",
+                "⌘P を押し、Flipic Lens 印刷オプションで 1〜16 枚/ページ・全体収め/埋め・余白・ファイル名印字を設定する",
+                "「プリント」で印刷するか、左下「PDF › PDF として保存…」で複数ページの PDF コンタクトシートを書き出す",
+            ],
+            "faq": [
+                (
+                    "PDF コンタクトシートを保存するのに実物のプリンターを登録しておく必要はありますか？",
+                    "いいえ。プリンターが 1 台も設定されていなくても、⌘P の印刷ダイアログ左下にある「PDF › PDF として保存…」から直接 PDF を作成できます。",
+                ),
+                (
+                    "数十枚もの重いカメラ RAW ファイルを選んで ⌘P を押すとフリーズしませんか？",
+                    "v1.0.91 以降は印刷サイズに合わせたプレビューを非同期読み込みし、読み込み中インジケーターを表示するため、大量の選択でもアプリが固まらずスムーズに開きます。",
+                ),
+                (
+                    "複数枚の一括印刷や PDF コンタクトシート書き出しは有料の Pro 機能ですか？",
+                    "いいえ。⌘P による 1〜16 枚/ページ印刷、ファイル名印字、PDF コンタクトシート保存はすべて無料版に含まれています。",
+                ),
+            ],
+        },
+        # 19. /ja/guides/mac-image-viewer-psd-ico-icns-webp-avif-finder-icons/
+        {
+            "path": "/ja/guides/mac-image-viewer-psd-ico-icns-webp-avif-finder-icons/",
+            "short": "46種以上の対応形式＆Finderアイコン",
+            "title": "Mac で PSD・ICO・ICNS・WebP・AVIF・カメラ RAW など 46 種以上を開き、18 色の Finder アイコン＆形式バッジで識別する方法",
+            "title_suffix": False,
+            "desc": (
+                "Flipic Lens は macOS 12 以降（Apple Silicon / Intel）で JPG・PNG・HEIC・WebP・AVIF・JXL・PSD・ICO・ICNS・EXR・26 種のカメラ RAW を瞬時に表示。"
+                "18 色の専用 Finder アイコンと、デフォルトオフで切り替えられる角の形式カラーバッジも備えています。"
+            ),
+            "summary": "46 種以上の画像・RAW 対応一覧、18 色の Finder アイコン、任意の形式バッジ設定ガイド",
+            "published": "2026-12-17",
+            "updated": UPDATED,
+            "body": (
+                "<p>デザイナーやカメラマンの Mac フォルダには、<code>.psd</code> モックアップ、<code>.webp</code> や <code>.avif</code> の Web 書き出し画像、"
+                "Windows 用 <code>.ico</code> や macOS 用 <code>.icns</code> アイコン、アニメーション GIF、Live Photos、そしてカメラの RAW ファイルが混在しがちです。"
+                "Finder では似たアイコンが並び、プレビューでは形式をまたいで矢印キーでめくるのが途切れることも少なくありません。</p>\n"
+                '<p><strong><a href="/ja/">Flipic Lens</a></strong> は任意の 1 枚をダブルクリックするだけで <strong>46 種類以上の画像・カメラ RAW 形式</strong> をシームレスに矢印キー閲覧でき、'
+                "さらにアプリ内の任意表示バッジと色味を揃えた <strong>18 種類のカラー別 Finder ドキュメントアイコン</strong> を搭載しています。</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}format-badges-en.webp" alt="JPG、PNG、HEIC、ARW、WEBP、TIFF、GIF、BMP、JP2、PSD、AVIF、EXR、TGA の各ファイルに色分けされた角の形式バッジを表示している Flipic Lens" width="2880" height="1800" loading="lazy" decoding="async">'
+                "<figcaption>さまざまな拡張子が混在するフォルダを一目で見分けたいときは「設定 › 表示」で形式バッジをオンにできます。配色は 18 種類の Finder アイコンと共通です。</figcaption></figure>\n"
+                "<h2>macOS 12 以降で対応している画像・RAW・動画形式一覧</h2>\n"
+                "<table><thead><tr><th>カテゴリ</th><th>標準対応拡張子</th><th>特徴・補足</th></tr></thead><tbody>\n"
+                "<tr><td>日常写真・モダン Web 形式</td><td><code>JPG</code> / <code>JPEG</code> / <code>JPE</code>、<code>PNG</code>、<code>HEIC</code> / <code>HEIF</code>、<code>WebP</code>、<code>AVIF</code>、<code>JPEG XL (.jxl)</code></td><td>iPhone HDR 写真の真の HDR 表示に対応（JPEG XL は macOS 14 以降が必要）</td></tr>\n"
+                "<tr><td>デザイン・アイコン・VFX 形式</td><td><code>PSD</code>、<code>TIFF</code> / <code>TIF</code>、<code>ICO</code>、<code>ICNS</code>、<code>BMP</code>、<code>JP2</code>、<code>TGA</code>、<code>OpenEXR (.exr)</code>、<code>Radiance HDR (.hdr)</code></td><td>向きや透過チャンネルを保持。システムが読めるその他形式の UTType フォールバックにも対応</td></tr>\n"
+                "<tr><td>26 種類のカメラ RAW 形式</td><td><code>ARW</code>、<code>CR3</code>、<code>CR2</code>、<code>NEF</code>、<code>RAF</code>、<code>DNG</code>、<code>ORF</code>、<code>RW2</code>、<code>PEF</code>、<code>SRW</code>、<code>NRW</code>、<code>CRW</code>、<code>SR2</code>、<code>SRF</code>、<code>3FR</code>、<code>FFF</code>、<code>IIQ</code>、<code>ERF</code>、<code>RWL</code>、<code>MRW</code>、<code>KDC</code>、<code>DCR</code>、<code>MEF</code>、<code>MOS</code>、<code>GPR</code>、<code>X3F</code></td><td>外付けドライブでも高速な先頭 4 MB 内蔵プレビュー読み込み＋<code>0</code> キー長押しでフル解像度確認</td></tr>\n"
+                "<tr><td>アニメーション＆同梱動画</td><td><code>アニメーション GIF</code>、<code>Live Photos</code>、<code>MP4</code> / <code>MOV</code> / <code>M4V</code></td><td>Live Photos の <code>.MOV</code> や DJI / GoPro / Sony の連動動画リネーム・移動・削除にも対応</td></tr>\n"
+                "</tbody></table>\n"
+                "<h2>18 色の Finder ドキュメントアイコン＆選べるコーナー形式バッジ</h2>\n"
+                "<ul>\n"
+                "<li><strong>ワンクリックで Finder アイコンを一括適用：</strong>設定（<kbd>⌘,</kbd>）› 一般 から <em>デフォルトビューアに設定</em>（Make Default Viewer）をクリックすると、JPG・PNG・HEIC・RAW・WebP・AVIF・JXL・GIF・PSD・TIFF・BMP・JP2・ICO・ICNS・TGA・EXR・HDR・その他画像の 18 種類に色分けされた Finder アイコンが登録されます。</li>\n"
+                "<li><strong>初期状態はスッキリ、必要なときだけ表示：</strong>写真鑑賞の邪魔にならないよう、コーナーの形式バッジはデフォルトでオフになっています。<em>設定 › 表示</em> を開けば、サムネイル／グリッドの RAW バッジや大画面ビューアのカラーバッジ（左下・右上・右下から選択）をいつでもオンにでき、表記も具体的な RAW 拡張子（<code>CR3</code>、<code>ARW</code> 等）か汎用 <code>RAW</code> かを選べます。</li>\n"
+                "</ul>\n"
+                '<p>旧機種や外付け HDD での RAW 高速表示や他社アプリとの実測比較については、<a href="/ja/guides/view-raw-files-mac/">Mac でカメラ RAW ファイルを高速表示する方法</a>、'
+                '<a href="/ja/guides/mac-photo-viewer-benchmark/">Mac 写真ビューア 5 製品の起動・切替速度ベンチマーク</a>、および <a href="/ja/">Flipic Lens トップページ</a>・<a href="/ja/pro/">Pro 版のご案内</a> をご覧ください。</p>'
+            ),
+            "howto": [
+                "Flipic Lens の設定（⌘,）› 一般 を開き、「デフォルトビューアに設定」をクリックして全対応形式と 18 色の Finder アイコンを登録する",
+                "必要に応じて「設定 › 表示 › 形式バッジ」をオンにし、表示位置（左下・右上・右下）と RAW 表記（個別拡張子 / RAW）を選ぶ",
+                "PSD・ICO・ICNS・WebP・AVIF・GIF・26 種のカメラ RAW が混在するフォルダを ← → キーでシームレスにめくって閲覧する",
+            ],
+            "faq": [
+                (
+                    "インストールした直後に右や左下のカラー形式バッジが表示されないのはなぜですか？",
+                    "写真の見た目や余白を損なわないよう、画面コーナーの形式バッジおよびサムネイルの RAW バッジはデフォルトでオフに設定されています。「設定 › 表示」からいつでもオンに切り替えられます。",
+                ),
+                (
+                    "Photoshop が入っていない Mac でも .psd や Windows の .ico・Apple の .icns をそのまま開けますか？",
+                    "はい。ICO・ICNS・PSD・TGA・OpenEXR・Radiance HDR・WebP・AVIF いずれもダブルクリックですぐにプレビューでき、そのまま矢印キーでフォルダ内の別形式ファイルへ進めます。",
+                ),
+                (
+                    "macOS 12 Monterey や Intel 搭載の Mac でも動作しますか？",
+                    "はい。Flipic Lens は Apple Silicon と Intel 両対応のユニバーサルアプリで、macOS 12 以降で動作します（JPEG XL のデコードのみ macOS 14 以降が必要です）。",
                 ),
             ],
         },

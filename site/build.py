@@ -92,6 +92,10 @@ MULTI_LOCALE_EN_PATHS = {
     "/en/guides/batch-convert-heic-to-jpg-mac/",
     "/en/guides/check-focus-histogram-zebra-mac/",
     "/en/guides/compare-photos-side-by-side-mac/",
+    "/en/guides/mac-photo-collage-maker-grid-freeform/",
+    "/en/guides/check-shutter-count-serial-copyright-proof-mac/",
+    "/en/guides/print-multiple-photos-one-page-contact-sheet-mac/",
+    "/en/guides/mac-image-viewer-psd-ico-icns-webp-avif-finder-icons/",
 }
 GLOBE_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
               'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -125,6 +129,10 @@ PAIRS = {
     "/guides/fix-wrong-image-extension-mac/": "/en/guides/fix-wrong-image-extension-mac/",
     "/guides/mac-large-photo-folder-exfat-compare/": "/en/guides/cull-large-photo-folders-exfat-mac/",
     "/guides/mac-raw-jpg-culling-export-compare/": "/en/guides/multi-camera-raw-jpg-culling-export-mac/",
+    "/guides/mac-photo-collage-grid-freeform/": "/en/guides/mac-photo-collage-maker-grid-freeform/",
+    "/guides/mac-check-shutter-count-exif-copyright-proof/": "/en/guides/check-shutter-count-serial-copyright-proof-mac/",
+    "/guides/mac-batch-print-photos-contact-sheet-pdf/": "/en/guides/print-multiple-photos-one-page-contact-sheet-mac/",
+    "/guides/mac-view-psd-ico-icns-webp-avif-finder-icons/": "/en/guides/mac-image-viewer-psd-ico-icns-webp-avif-finder-icons/",
     "/guides/": "/en/guides/",
     "/changelog/": "/en/changelog/",
 }
@@ -513,7 +521,9 @@ HOME = {
             ("缩略图上点右键", "在底部缩略图上选一张或几张，点右键就能送去后期软件，设好了软件时菜单第一项直接写软件名和张数。「打开方式」里能临时换别的软件，评分、标签、标记、复制、分享、移到废纸篓在这里也能用。"),
             ("裁剪记住上次的比例", "下次进入裁剪，默认用上次完成裁剪时的比例，横图裁 3:2，换到竖图会自动变成 2:3。"),
             ("导出预设（Pro）", "把常用的导出方式存成预设，一步导出一批照片：格式、质量、尺寸上限、保存位置、文件名模板、胶片/LUT、水印和参数相框都记在里面，快捷键是 ⌥⌘1 到 ⌥⌘9。"),
-            ("界面语言", "支持 14 种语言，跟随系统设置。"),
+            ("批量打印与一页多图 PDF（⌘P，免费）", "选中一张或多张照片直接按 ⌘P，可选每页 1、2、4、6、9 或 16 张排版，支持完整显示 / 铺满裁切、页面边距、自动旋转适配纸张与下方打印文件名，还能直接存储为多页 PDF 联系表。"),
+            ("格式彩色角标与 18 套访达文件图标（免费）", "覆盖 JPG、PNG、HEIC、WebP、AVIF、JXL、PSD、ICO、ICNS、EXR、TGA、GIF 动图、实况照片与 26 种相机 RAW 等 46+ 格式，Mac 访达里自带 18 套按颜色区分的文件图标；大图与缩略图也可在「设置 › 看图」开启格式彩色角标。"),
+            ("语言", "支持 14 种语言，跟随系统设置。"),
         ],
         "vs_title": "和「预览」的区别",
         "vs_head": ("", "预览", "Flipic Lens"),
@@ -528,7 +538,7 @@ HOME = {
         "keys_title": "常用快捷键",
         "keys": [("← →", "上一张 / 下一张"), ("空格", "窗口贴合照片比例"), ("0", "按住时在鼠标处放大到 100%，松手恢复"),
                  ("I / ⇧I", "照片信息（常用 / 全部）"), ("H / J / K / A", "直方图 / 过曝警示 / 焦点峰值 / 相机对焦框"),
-                 ("⇧R / ⇧B", "裁剪与拉直 / EXIF 参数相框"), ("1–5", "打 1 到 5 星，再按一次取消"), ("6–9", "红、黄、绿、蓝颜色标签（XMP + 访达）"),
+                 ("⇧R / ⇧B", "裁剪与拉直 / EXIF 参数相框"), ("I / ⌘I", "基础参数 / Pro 专业 EXIF 与版权证明"), ("⌘P", "批量打印多张照片 / 存 PDF"), ("1–5", "打 1 到 5 星，再按一次取消"), ("6–9", "红、黄、绿、蓝颜色标签（XMP + 访达）"),
                  ("C / ⇧C", "并排对比 2 张 / 4 张"), ("⌘E", "在后期软件中编辑"),
                  ("⇧⌘K", "清理模式"), ("⇧F", "胶片滤镜与 .cube LUT"), ("⌘⌫", "移到废纸篓"), ("⌘,", "设置，快捷键都能改")],
         "guides_title": "指南",
@@ -545,7 +555,7 @@ HOME = {
             ("怎么设为默认看图软件？", "打开 Flipic Lens 的设置（⌘,），在「通用」里点「设为默认看图软件」，常见图片格式和相机 RAW 一次设好。"),
             ("能不能一次看很多张，像宫格那样？", "免费版翻片时，底部有胶片缩略图栏（支持滚轮与触控板自由横滑浏览），单图窗口也免费自带直方图（H）、过曝警示（J）、焦点峰值（K）、相机对焦框（A）与快捷排序（⇅）。Pro 的工作台（⌥⌘B）把每场拍摄当一个项目，提供宫格、宫格+大图、胶片条（T）、单张和 2–9 张多图对比 5 种视图，侧栏可折叠（⌃⌘S），顶部实时显示 1★–5★ 数量角标，最右侧可一键展开一屏照片信息卡片（I），下载后可先免费试用 7 天。"),
             ("外接硬盘上看图和 RAW 会不会很慢？", "针对外接机械硬盘、存储卡和网络盘，Flipic Lens 会把屏幕级预览图与缩略图缓存到 Mac 内置 SSD（上限 500 MB，最久未访问自动清理，可在「设置 › 看图 › 外接盘加速」开关或清空），同时对 RAW 做前 4 MB 内嵌预览快扫并切单通道顺序读。再次打开或拔盘重插同一块硬盘时翻图接近本地速度，放大到 100% 仍读原图。详见 <a href=\"/guides/external-drive-slow-photos-mac/\">Mac 外接硬盘打开照片慢的原因与提速办法</a>。"),
-            ("支持哪些格式？", "JPEG、PNG、HEIC、WebP、GIF 动图、TIFF、AVIF、JPEG XL（macOS 14 起），以及索尼、佳能、尼康、富士等相机 RAW。"),
+            ("支持哪些格式？", "内置支持 JPEG、PNG、HEIC、WebP、GIF 动图、实况照片、TIFF、BMP、JP2、AVIF、JPEG XL、PSD、ICO、ICNS、TGA、OpenEXR、Radiance HDR、索尼/佳能/尼康/富士等 26 种相机 RAW，以及 MP4/MOV/M4V 视频，并在访达自带 18 套彩色识别图标。详细清单见 <a href=\"/guides/mac-view-psd-ico-icns-webp-avif-finder-icons/\">Mac 看图支持格式与访达图标指南</a>。"),
             ("Intel 芯片的 Mac 能用吗？", "能。Flipic Lens 同时支持 Apple 芯片和 Intel 芯片，需要 macOS 12 或更新版本。"),
             ("以前装过 PixDeck 怎么办？", "Flipic Lens 就是改名后的 PixDeck。把「应用程序」里的 PixDeck 拖进废纸篓，再装 Flipic Lens，原来的设置都会保留。"),
         ],
@@ -618,6 +628,8 @@ HOME = {
             ("Right-click on thumbnails", "Select one or several photos in the thumbnail strip and right-click to send them to your editor; when one is set, the first item names it and the count. Open With lets you pick another app for this time, and rating, tags, marks, copy, share and Move to Trash work here too."),
             ("Crop remembers the ratio", "The next crop starts with the ratio you last finished with. 3:2 on a landscape photo becomes 2:3 on a portrait one."),
             ("Export presets (Pro)", "Save the ways you usually export and deliver a batch in one step: format, quality, size limits, destination, file name template, film/LUT, watermark and EXIF frame are all remembered. Shortcuts are ⌥⌘1 to ⌥⌘9."),
+            ("Native batch print & PDF contact sheets (⌘P, free)", "Select one or many photos and press ⌘P to print 1, 2, 4, 6, 9 or 16 photos per page with Fit / Fill & Crop, margins, auto-rotate to match paper, optional filenames underneath, and Save as PDF."),
+            ("Format color badges & 18 Finder file icons (free)", "Opens 46+ image & camera RAW formats including PSD, ICO, ICNS, WebP, AVIF, JPEG XL, EXR, TGA, animated GIF, Live Photos and 26 camera RAW formats—with 18 color-coded Finder file icons and an optional corner format pill in Settings › Viewing."),
             ("Languages", "14 interface languages, following your system setting."),
         ],
         "vs_title": "How it differs from Preview",
@@ -633,7 +645,7 @@ HOME = {
         "keys_title": "Keyboard shortcuts",
         "keys": [("← →", "Previous / next photo"), ("Space", "Wrap the window to the photo"), ("0", "Zoom to 100% at the pointer; hold to peek"),
                  ("I / ⇧I", "Photo info (Essentials / All)"), ("H / J / K / A", "Histogram / clipping / peaking / AF point"),
-                 ("⇧R / ⇧B", "Crop & Straighten / EXIF photo frame"), ("1–5", "Rate one to five stars; again to clear"), ("6–9", "Red, yellow, green, blue tags (XMP + Finder)"),
+                 ("⇧R / ⇧B", "Crop & Straighten / EXIF photo frame"), ("I / ⌘I", "Photo info / Pro EXIF & Copyright Proof"), ("⌘P", "Batch print photos / Save as PDF"), ("1–5", "Rate one to five stars; again to clear"), ("6–9", "Red, yellow, green, blue tags (XMP + Finder)"),
                  ("C / ⇧C", "Compare 2 or 4 photos side by side"), ("⌘E", "Edit in your photo editor"),
                  ("⇧⌘K", "Cleanup Mode"), ("⇧F", "Film Looks & .cube LUTs"), ("⌘⌫", "Move to Trash"), ("⌘,", "Settings; change any shortcut")],
         "guides_title": "Guides",
@@ -650,7 +662,7 @@ HOME = {
             ("How do I make it my default viewer?", "Open Settings (⌘,) and click Make Default Viewer under General; common image formats and camera RAW are set in one go."),
             ("Can I see many photos at once, in a grid?", "The free version includes a free-scrolling bottom filmstrip, single-viewer histogram (H), clipping zebras (J), focus peaking (K), camera AF point (A) and quick sort (⇅). Pro adds the Workbench (⌥⌘B): one project per shoot with a collapsible sidebar (⌃⌘S), live per-star counts, five view modes including Filmstrip (T) and 2–9 photo multi-compare, and a one-screen Photo Info card on the right (I), with a 7-day trial in every download."),
             ("Is it fast with photos on an external hard drive?", "For external hard drives, SD cards and network shares, Flipic Lens caches screen-sized previews and thumbnails on your Mac’s internal SSD (up to 500 MB with automatic LRU cleanup; toggle or clear in Settings › Viewing › External drives), scans only the first 4 MB of RAW files for embedded previews, and switches to single-lane sequential I/O on slow storage. Reopening or reconnecting the same drive browses at near-local speed, while 100% zoom always reads the original. See <a href=\"/en/guides/fast-photo-viewer-external-hard-drive-mac/\">why photos open slowly from an external hard drive on Mac</a>."),
-            ("Which formats are supported?", "JPEG, PNG, HEIC, WebP, animated GIF, TIFF, AVIF, JPEG XL (macOS 14 or later) and camera RAW from Sony, Canon, Nikon, Fujifilm and others."),
+            ("Which formats are supported?", "JPEG, PNG, HEIC, WebP, animated GIF, Live Photos, TIFF, BMP, JP2, AVIF, JPEG XL, Photoshop PSD, ICO, ICNS, TGA, OpenEXR, Radiance HDR, 26 camera RAW formats (Sony, Canon, Nikon, Fujifilm and more), plus MP4/MOV/M4V video—with 18 color-coded Finder document icons. See the full list in our <a href=\"/en/guides/mac-image-viewer-psd-ico-icns-webp-avif-finder-icons/\">supported Mac image formats &amp; Finder icons guide</a>."),
             ("Does it run on Intel Macs?", "Yes. Flipic Lens is universal for Apple silicon and Intel and needs macOS 12 or later."),
         ],
         "wm_faq": [("Can I add a watermark to exported photos?", "Yes, and it is free. Choose a watermark in Export (⌘S) or Batch Convert Format, or use File › Export with Watermark…. It can be text or your own picture, tiled or placed in one of nine positions, with size, opacity, color and angle adjustable. Originals are never changed, and videos and animated images are skipped. A watermark makes reuse harder but cannot prevent it.")],
@@ -2346,7 +2358,287 @@ guide("zh", "/guides/mac-raw-jpg-culling-export-compare/", "多机位 RAW+JPG �
            "打开「设置 › 看图 › 评分」，取消勾选「再按一次相同星级键时取消评分」。关闭后再按相同星级键会保持原星级不变，需要取消时按「0 星」快捷键（可在「快捷键」里自定义）或按 ⌘Z 撤销。"),
       ], title_suffix=False, updated="2026-12-13", published="2026-12-13")
 
+guide("zh", "/guides/mac-photo-collage-grid-freeform/", "Mac 拼图软件实测：九宫格、长图拼接与自由画布局部排版指南（2026）",
+      "Mac 摄影拼图、长图与自由画布",
+      "想在 Mac 上做摄影九宫格、横竖长图拼接，或像 InDesign 一样框选几张照片局部套用四宫格、保留原底图并反复编辑草稿？这篇讲清 Flipic Lens 拼图工作台的免费与 Pro 用法。",
+      "九宫格与长图免费拼、底图自由拼局部成组、自动存草稿",
+      f"""<p>多数手机 App 或在线拼图站只提供套死版式的模板，传几张几十 MB 的相机大图就压缩糊图，想在一张背景画布上混排几组照片更是无从下手。打开重型设计软件做一套婚礼或客片排版，又太过繁琐。</p>
+<p><strong><a href="/">Flipic Lens</a></strong> 内置的<strong>拼图工作台</strong>（「工具 › 拼图工作台」，支持从「最近在拼」随时续接草稿）把常用模板与专业画册排版拆成两条清晰路线，全部在本机完成、直接导出高清大图。</p>
+<figure>{shot('collage-studio.webp', 'Flipic Lens 拼图工作台：纸纹底图上自由排版、局部套用 2×2 四宫格、右侧统一调间距描边与对齐、底部成品盒一键复用组合', 1600, 1018)}<figcaption>底图自由拼支持局部套用 2×2 / 3×2 / 3×3、⌘G 编组与双击组内换图，右侧可实时调像素间距、描边、圆角和对齐分布。</figcaption></figure>
+<h2>三种模式怎么选：模板网格、长图拼接与底图自由拼</h2>
+<table><thead><tr><th>模式</th><th>适合场景</th><th>核心能力</th><th>免费 / Pro</th></tr></thead><tbody>
+<tr><td>模板网格</td><td>小红书九宫格、朋友圈四宫格、横竖混排</td><td>上下/左右边距与像素间距微调、黑/白等细描边、圆角与柔和投影</td><td>免费（含常用网格与高清导出）</td></tr>
+<tr><td>长图拼接</td><td>多张横幅风光接成竖向长图、电影字幕连拼</td><td>横向与竖向两种拼接方向、统一边距与间隙、不降分辨率拼接输出</td><td>免费</td></tr>
+<tr><td>底图自由拼</td><td>婚礼跟拍相册页、作品集封面、自由海报排版</td><td>空白处框选多图、局部套用 <code>2×2</code> / <code>3×2</code> / <code>3×3</code> / 自定义行列、<code>⌘G</code> 编组、双击进组调构图或换图、成品盒组合复用、本地底图库</td><td><a href="/pro/">Pro</a>（下载带 7 天试用）</td></tr>
+</tbody></table>
+<h2>在自由画布上做好一页相册排版的 4 个核心交互</h2>
+<ol>
+<li><strong>自由框选 + 局部套用模板：</strong>画布上已经放了一组散排照片和背景时，用鼠标在空白处拖出选框选中其中 4 张，在右侧点 <code>2×2</code>（或「1 主图 + 3 细节」等智能推荐），这 4 张自动规整成独立可编辑组合，背景和旁边其余照片留在原位不动。</li>
+<li><strong>双击进入框内调构图或直接换图：</strong>双击单张照片或组合内部，框与图分离操作——滚轮缩放、拖拽构图；从底部「照片盒」拖照片到某个画框松手，直接替换原位图片，保留原有圆角、描边和位置参数。</li>
+<li><strong>参考 InDesign 的编组与对齐分布：</strong>支持 <code>⌘G</code> 编组 / <code>⇧⌘G</code> 取消编组、<code>⌘A</code> 全选、<code>空格+拖动</code> 平移画布、<code>⌘0</code> 适合窗口、对齐与水平/垂直等距分布，拖动时带等间距磁吸参考线。</li>
+<li><strong>成品盒复用与自动草稿保护：</strong>做好的四宫格组合可点「存入成品盒（可复用组合）」，之后拖拽回任意画布仍是完整可双击修改的组合而非死位图；所有拼图自动保存在本机草稿箱，关掉重开从「最近在拼」无缝接着改，且清空成品盒不会破坏画布上正在用的画面。</li>
+</ol>
+<p>如果你平时也会打印客片选片联系表或导出带相机参数边框的单图，可以搭配 <a href="/guides/exif-photo-frame-mac/">EXIF 参数相框</a> 与 <a href="/guides/mac-batch-print-photos-contact-sheet-pdf/">Mac 批量打印与 PDF 联系表</a> 一起用。</p>""",
+      howto=[
+          "在 Flipic Lens 看图窗口或工作台选中照片，打开「工具 › 拼图工作台」",
+          "做常规九宫格或横竖长图直接选免费「模板网格」或「长图拼接」，调好间距与描边后导出",
+          "需要自由排版时切到「底图自由拼」：选纸纹或挂载本地底图库，框选多张照片点 2×2 局部成组，完成后直接导出高清大图或存入成品盒复用",
+      ],
+      faq=[
+          ("Flipic Lens 拼图工作台的免费版和 Pro 有什么区别？",
+           "常规模板网格、横竖长图拼接和高清导出全部免费；Pro 解锁「底图自由拼」局部套用模板、⌘G 编组与组内二次编辑、自定义底图库、可复用组合存入成品盒与更多高级版式。下载即带 7 天全功能试用。"),
+          ("关闭拼图窗口后，没导出完的排版会丢吗？",
+           "不会。v1.0.94 起拼图工作台会自动把当前排版保存到本机的「最近在拼」草稿箱，下次打开直接续接所有照片位置、组合与底图设置。"),
+          ("挂载自己的本地底图文件夹以后会反复弹权限授权吗？",
+           "不会。挂载后的本地底图目录会记录安全作用域书签，重新打开底图库就能直接选用，默认输出保底 ≥2160px 清晰度。"),
+      ], title_suffix=False)
 
+guide("zh", "/guides/mac-check-shutter-count-exif-copyright-proof/", "Mac 查看相机快门次数、机身镜头序列号与生成原创版权证明",
+      "Mac 查快门、序列号与版权证明",
+      "不用上传原图到网页工具，在 Mac 本机按 ⌘I 搜索佳能/尼康/索尼机身的快门次数、机身序列号、镜头序列号并固定到常用侧栏，一键离线生成包含连续底片和 SHA-256 指纹的原创版权证明。",
+      "⌘I 查快门次数与序列号、图钉固定常用字段、离线版权举证",
+      f"""<p>买二手相机想看快门次数、两台同款机身混拍需要区分哪张是哪台拍的，或者发到小红书、抖音、公众号的作品被搬运盗图时，大多数在线 EXIF 网站要么需要把几十 MB 的原图上传到陌生服务器，要么只显示寥寥几项基础光圈快门。</p>
+<p><strong><a href="/">Flipic Lens Pro</a></strong> 在 <kbd>I</kbd> 免费基础参数之外，新增了按 <kbd>⌘I</kbd> 打开的<strong>专业照片信息与器材检视器</strong>，以及一键离线生成的<strong>原创作品权属与元数据证明</strong>（下载即享 7 天完整试用）。</p>
+<figure>{shot('pro-exif.webp', 'Flipic Lens 专业 EXIF 窗口：按类别查看 NIKON Z 8 机身序列号、42,857 快门次数与 NIKKOR 镜头序列号并图钉固定', 1680, 1338)}<figcaption>按 ⌘I 打开专业 EXIF 检视器：支持关键词与英文 Tag 实时搜索、按 6 大分类过滤，点击蓝色图钉即可把关键字段固定到看图信息侧栏。</figcaption></figure>
+<h2>⌘I 专业 EXIF：查快门次数、序列号，并固定常用侧栏</h2>
+<ul>
+<li><strong>关键词 + 原生 Tag 瞬时搜索：</strong>直接搜中文或英文标签（如「快门」「序列号」「AF」「Shutter」「Serial」「ISO」），在全部关键项、器材与快门、拍摄与对焦、图像与色彩、版权与地点、厂商信息（MakerNotes）以及全部原始字段之间切换。</li>
+<li><strong>把常用专业字段钉回看图侧栏：</strong>在机身序列号、快门次数、镜头序列号或对焦模式旁点一下图钉，这些字段就会自动常驻右侧信息侧栏——之后用 <kbd>←</kbd> <kbd>→</kbd> 翻看同文件夹照片时，数字和序列号跟着实时切换。</li>
+</ul>
+<h2>一键离线「生成版权证明…」：无需上传原图直接举证</h2>
+<figure>{shot('copyright-proof.webp', 'Flipic Lens 生成原创版权证明界面：显示完整/脱敏模式切换、01 硬件原始指纹、02 同机身连续相邻底片佐证与 03 SHA-256 指纹', 1920, 1458)}<figcaption>从专业 EXIF 右上角点「生成版权证明…」，自动配对同一文件夹下同机身相邻快门底片，直接输出 PNG 长图或 PDF 举证文件。</figcaption></figure>
+<p>被盗图或需要交付原创证明时，点击专业 EXIF 窗口右上角的<strong>「生成版权证明…」</strong>，全部计算在你的 Mac 本地完成，原图与序列号绝不经过第三方服务器：</p>
+<ol>
+<li><strong>两种使用场景一键切换：</strong>提交平台侵权投诉、公证或律师审核选<strong>「平台申诉（完整）」</strong>（保留完整机身/镜头序列号与 GPS）；发朋友圈或小红书公开挂图维权选<strong>「公开维权（脱敏）」</strong>（序列号自动中间打码并隐藏 GPS）。</li>
+<li><strong>自动匹配同机身相邻未公开底片：</strong>扫描当前文件夹里同一台相机在前后秒数拍摄的连续底片（如快门 <code>#42,856</code>、本作品 <code>#42,857</code>、<code>#42,858</code>），构成最有说服力的连续底片证据链。</li>
+<li><strong>原图 SHA-256 数字指纹 + 一键输出：</strong>同时记录像素尺寸、原始 EXIF 时间线与原文件 SHA-256 哈希，支持一键「复制证明图」「导出 PDF…」或「保存证明图（PNG）…」。</li>
+</ol>
+<p>如果是公开发图前想主动保护隐私、抹掉序列号或 GPS，Flipic Lens 导出面板也免费自带独立的<a href="/">「抹掉拍摄地点」与「抹掉相机/镜头序列号」开关</a>；平时单图看基础参数与 IPTC 图说则按 <kbd>I</kbd> 免费使用，详情见 <a href="/guides/read-iptc-caption-mac/">Mac 查看照片文字与 IPTC 说明</a>。</p>""",
+      howto=[
+          "在 Flipic Lens 打开原图或导出原片文件夹里的任意照片，按 ⌘I 打开「专业照片信息」",
+          "在顶部搜索栏输入「快门」或「序列号」，或点击左侧「器材与快门」，点图钉将常用字段固定到右侧信息栏",
+          "点击右上角「生成版权证明…」，按需要选择「平台申诉（完整）」或「公开维权（脱敏）」，勾选同机身相邻底片与 SHA-256 指纹后导出 PDF 或 PNG",
+      ],
+      faq=[
+          ("所有照片都能读取快门次数和序列号吗？",
+           "这取决于相机和后期导出是否保留了厂商 MakerNotes 元数据。未精简的相机原片（JPG 或 RAW，尤其是尼康、索尼、佳能等原始文件）通常包含完整机身/镜头序列号及快门计数；如果经过微信传输或某些平台二次压缩，原文件里的厂商标记会被剥离。"),
+          ("生成原创版权证明会把原图上传到服务器吗？",
+           "不会。全部 EXIF 读取、相邻底片匹配、SHA-256 计算与 PNG/PDF 排版都在你自己的 Mac 离线完成，适合放心地处理未公开原底片。"),
+          ("公开维权模式会泄露相机序列号和家里地址吗？",
+           "切换到「公开维权（脱敏）」后，机身和镜头序列号会自动脱敏打码（例如 608****34），并默认隐藏 GPS 拍摄坐标，既能展示真实举证时间线又避免敏感隐私外露。"),
+      ], title_suffix=False)
+
+guide("zh", "/guides/mac-batch-print-photos-contact-sheet-pdf/", "Mac 批量打印多张照片：一页多图排版、联系表与导出 PDF 教程",
+      "Mac 批量打印多张照片与存 PDF",
+      "Mac 系统的「预览」打印多张照片不好排成一页多图网格。用 Flipic Lens 选中多张照片按 ⌘P，免费设置每页 1 到 16 张、铺满裁切或完整显示、下方打印文件名，直接打印或存为多页 PDF。",
+      "⌘P 原生批量打印、每页 1–16 张联系表、存为 PDF",
+      f"""<p>要把一整场活动选出来的照片印成客户选片联系表（Contact Sheet），或者在 A4/相纸上一页拼 4 张、9 张生活照直接打印，在 macOS 自带的「预览」里往往得手动调整甚至一张张存成 PDF 再拼接。</p>
+<p>在 <strong><a href="/">Flipic Lens</a></strong> 中（免费版和 Pro 工作台均可用），只要选中 1 张或几十张照片直接按 <kbd>⌘P</kbd>，就会打开为照片排版定制的 macOS 原生打印面板。</p>
+<figure>{shot('multi-print.webp', 'Flipic Lens 原生打印面板：每页 4 张 A4 排版、完整显示/铺满裁切切换、下方打印文件名与底部存储为 PDF 按钮', 2040, 1340)}<figcaption>选中多张照片按 ⌘P：右侧可直接选每页 1/2/4/6/9/16 张、缩放方式、页边距、自动旋转适配纸张以及照片下方打印文件名。</figcaption></figure>
+<h2>批量打印与生成 PDF 联系表的详细设置</h2>
+<ol>
+<li><strong>在缩略图栏或工作台多选照片：</strong>看图窗口底部缩略图栏按住 <kbd>⌘</kbd> / <kbd>⇧</kbd> 点选或 <kbd>⌘A</kbd> 全选，也可以在工作台先按 5 星筛选后按 <kbd>⌘A</kbd> 全选。</li>
+<li><strong>按下 <kbd>⌘P</kbd> 打开打印排版面板：</strong>选中多张照片后（1.0.91 起已做高速异步缩略图加载，大批量也不会主线程卡顿）弹出带有 Flipic Lens 专属选项的原生打印窗口。</li>
+<li><strong>按需要设定联系表或拼页参数：</strong>
+<ul>
+<li><strong>每页张数：</strong>支持 <code>每页 1 张</code>、<code>2 张</code>、<code>4 张</code>、<code>6 张</code>、<code>9 张</code> 或 <code>16 张</code>。</li>
+<li><strong>缩放方式：</strong><code>完整显示</code>（保留完整构图、不裁边）或 <code>铺满裁切</code>（撑满格位、边缘对齐更整齐）。</li>
+<li><strong>页面边距与方向适配：</strong>可选标准、窄边距或无边距，并支持「自动旋转照片以适配纸张方向」，横图竖图混排也能充分利用纸面。</li>
+<li><strong>在照片下方打印文件名：</strong>发给客户挑片联系表或核对底片编号时非常实用。</li>
+</ul></li>
+<li><strong>直接出纸或点左下角「存储为 PDF」：</strong>无需实体打印机，点窗口底部的 <code>存储为 PDF</code> 即可立刻输出高精度多页 PDF 文件。</li>
+</ol>
+<p>如果想在单张图外围加带相机、镜头和曝光参数的白边相框再输出或发朋友圈，可以用 <a href="/guides/exif-photo-frame-mac/">EXIF 参数相框（⇧B）</a>；需要自由画布相册排版和九宫格拼图则见 <a href="/guides/mac-photo-collage-grid-freeform/">Mac 拼图工作台指南</a>。</p>""",
+      howto=[
+          "在 Flipic Lens 看图底部缩略图栏或 Pro 工作台多选要打印的照片（支持 ⌘A 全选或按星级筛选后全选）",
+          "按 ⌘P 打开打印面板，在 Flipic Lens 折叠项下选择每页 1/2/4/6/9/16 张、完整显示/铺满裁切与是否打印文件名",
+          "检查左侧预览页数，直接点「打印」送往打印机，或点左下角「存储为 PDF」保存成联系表",
+      ],
+      faq=[
+          ("没有连接打印机时，也能用 ⌘P 导出多图排版的 PDF 吗？",
+           "可以。macOS 原生打印面板左下角自带「存储为 PDF」下拉菜单，即使没有配置实体打印机也能直接输出每页 1 到 16 张的多页 PDF 联系表。"),
+          ("按 ⌘P 选择上百张 RAW 大图时会卡顿很久吗？",
+           "1.0.91 起已经优化为后台并发按打印尺寸解码 + 即时显示加载提示，几十张到上百张切换每页张数和预览翻页都很跟手。"),
+          ("批打功能需要付费购买 Pro 吗？",
+           "不需要。在看图窗口或工作台按 ⌘P 批量打印和导出 PDF 联系表都免费包含。"),
+      ], title_suffix=False)
+
+guide("zh", "/guides/mac-view-psd-ico-icns-webp-avif-finder-icons/", "Mac 看图支持格式大全：PSD、ICO、ICNS、WebP、AVIF 与访达文件图标",
+      "Mac 支持格式与 18 套访达文件图标",
+      "Mac 预览打不开 ICO、旧软件不认 WebP / AVIF / JPEG XL、在访达里分不清文件夹里混着的 JPG/PNG/RAW/PSD？Flipic Lens 原生支持 46+ 图片与相机 RAW 格式，提供 18 套彩色访达文件图标和可开关的格式角标。",
+      "46+ 格式与动图支持、彩色格式角标、18 套访达图标",
+      f"""<p>设计师文件夹里经常混着 <code>.psd</code>、<code>.webp</code>、<code>.avif</code>、<code>.ico</code>、<code>.icns</code> 和常规的 JPG、PNG；摄影师卡里则有 <code>.cr3</code>、<code>.arw</code>、<code>.nef</code>、<code>.raf</code> 与成对的 JPG。在 macOS 访达或默认「预览」里翻这类杂图文件夹，经常遇到扩展名图标长得一模一样、某些图标文件或冷门格式不顺手的问题。</p>
+<p><strong><a href="/">Flipic Lens</a></strong> 安装后不仅能用方向键直接翻看全部 46+ 种图片和 26 种相机 RAW 格式，还随 App 自带了一整套与软件内角标色板统一的 <strong>18 套访达文件格式图标</strong>，让你在访达和看图窗口一眼分清每种文件。</p>
+<figure>{shot('format-badges.webp', 'Flipic Lens 看图窗口与底部缩略图栏启用格式彩色角标：JPG、PNG、HEIC、ARW、WEBP、TIFF、GIF、BMP、JP2、PSD、AVIF、EXR、TGA 按不同语义颜色直观区分', 2880, 1800)}<figcaption>在「设置 › 看图」按需开启格式彩色角标（默认关闭），底层颜色与 18 套访达文件图标完全一一对应。</figcaption></figure>
+<h2>一张表看全：Flipic Lens 原生支持的图片、RAW 与动图格式</h2>
+<table><thead><tr><th>类别</th><th>已纳入支持的扩展名</th><th>说明</th></tr></thead><tbody>
+<tr><td>常见与网页现代格式</td><td><code>JPG</code> / <code>JPEG</code> / <code>JPE</code>、<code>PNG</code>、<code>HEIC</code> / <code>HEIF</code>、<code>WebP</code>、<code>AVIF</code>、<code>JPEG XL (.jxl)</code></td><td>含 iPhone HDR 实况画面显示与 HDR 屏幕适配（JXL 需 macOS 14+）</td></tr>
+<tr><td>设计、图标与专业通道格式</td><td><code>PSD</code>、<code>TIFF</code> / <code>TIF</code>、<code>ICO</code>、<code>ICNS</code>、<code>BMP</code>、<code>JP2</code>、<code>TGA</code>、<code>OpenEXR (.exr)</code>、<code>Radiance HDR (.hdr)</code></td><td>自动保留方向与透明通道；并支持任何系统可解码图片格式的扩展识别</td></tr>
+<tr><td>相机 RAW 原片（26 种）</td><td><code>ARW</code>、<code>CR3</code>、<code>CR2</code>、<code>NEF</code>、<code>RAF</code>、<code>DNG</code>、<code>ORF</code>、<code>RW2</code>、<code>PEF</code>、<code>SRW</code>、<code>NRW</code>、<code>CRW</code>、<code>SR2</code>、<code>SRF</code>、<code>3FR</code>、<code>FFF</code>、<code>IIQ</code>、<code>ERF</code>、<code>RWL</code>、<code>MRW</code>、<code>KDC</code>、<code>DCR</code>、<code>MEF</code>、<code>MOS</code>、<code>GPR</code>、<code>X3F</code></td><td>支持外接盘 4 MB 内嵌预览快扫与按住 0 读取真 100% 细节；兼容全系主流单反、微单及中画幅</td></tr>
+<tr><td>动图与视频伴随</td><td><code>GIF 动图</code>、<code>Live Photo 实况</code>、<code>MP4</code> / <code>MOV</code> / <code>M4V</code></td><td>打开文件夹可顺手一起播，且对实况 <code>.MOV</code> 及无人机/相机伴随文件保持同步处理</td></tr>
+</tbody></table>
+<h2>18 套访达文件图标与可自定义格式角标</h2>
+<ul>
+<li><strong>设成默认看图软件，访达文件图标自动就位：</strong>在设置（<kbd>⌘,</kbd>）点「设为默认看图软件」，一次绑定全部常见图片与 RAW 后，JPG（蓝）、PNG（绿）、HEIC（紫）、RAW（琥珀）、WebP（青）、AVIF（青绿）、PSD（深蓝）、GIF（玫红）、ICO/ICNS、EXR/HDR/TGA 等 18 套高辨识度专属文件图标立刻在访达生效。</li>
+<li><strong>按需开启看图角标：</strong>平时为了无干扰欣赏照片，角标默认关闭；需要对照文件格式时，打开「设置 › 看图 › 格式角标」，即可分别勾选「显示缩略图与网格 RAW 角标」与「显示大图格式彩色角标」，还能选放在左下角、右上角或右下角，以及设置 RAW 显示具体扩展名（如 <code>ARW</code> / <code>CR3</code>）还是统一写 <code>RAW</code>。</li>
+<li><strong>自动抓出「披着 .jpg 外壳的 PNG / WebP」：</strong>从网页或 AI 工具保存下来的图片常挂错后缀导致 PS 报错、访达没缩略图。详见 <a href="/guides/fix-wrong-image-extension-mac/">Mac 一键检测并修复错误图片后缀教程</a>。</li>
+</ul>
+<p>如果你平时主要拍索尼、佳能或富士相机，想确认硬件 RAW 解码速度或 17 万张大文件夹表现，也可以继续看 <a href="/guides/mac-view-raw/">Mac 怎么打开 RAW 照片</a> 与 <a href="/guides/mac-photo-viewer-benchmark/">Flipic Lens 实测耗时与内存数据</a>。</p>""",
+      howto=[
+          "安装后在访达双击任意图片，或打开 Flipic Lens 设置（⌘,）› 通用，点击「设为默认看图软件」启用全部格式与 18 套访达文件图标",
+          "需要按格式快速区分图片时，进入「设置 › 看图」开启大图格式彩色角标并自选角落位置",
+          "遇到网页保存后缀错误打不开的 PNG/WebP，用菜单「工具 › 修复错误的图片后缀…」一键扫全目录无损修正",
+      ],
+      faq=[
+          ("为什么安装后默认没看到图片角落的格式彩色角标？",
+           "为了保持极简、无文字干扰的看图体验，格式角标和缩略图 RAW 角标默认关闭。随时在「设置 › 看图」勾选开启即可。"),
+          ("Flipic Lens 能直接看多图层 PSD 和 Mac/Windows 的 ICNS、ICO 图标吗？",
+           "可以。PSD、ICO、ICNS、TGA、OpenEXR (.exr)、Radiance HDR (.hdr)、WebP、AVIF 与 26 种相机 RAW 都支持直接用方向键快速浏览、放大和对比。"),
+          ("macOS 12 老系统能运行并看这些格式吗？",
+           "可以。Flipic Lens 兼容 macOS 12 或更新版本的 Apple 芯片与 Intel Mac（其中 JPEG XL 需要系统版本 macOS 14 或更新）。"),
+      ], title_suffix=False)
+
+# ---- English new SEO guides ----
+
+guide("en", "/en/guides/mac-photo-collage-maker-grid-freeform/", "Mac Photo Collage Maker for Photographers: Grids, Long Strips & Freeform Canvas",
+      "Mac photo collage & freeform canvas",
+      "Create crisp photo grids, horizontal or vertical long strips for free, or arrange local sub-grids (2×2, 3×3) on a freeform canvas with custom backdrops, groups, and auto-saved drafts in Flipic Lens.",
+      "Grids, long strips, freeform local grids & saved drafts",
+      f"""<p>Most consumer collage apps force your camera files into rigid templates or compress 40 MB photos down to web quality—while full layout suites like InDesign or Photoshop take dozens of steps just to arrange four keepers on an album page.</p>
+<p><strong><a href="/en/">Flipic Lens</a></strong> includes <strong>Collage Studio</strong> (Tools › Collage Studio, with automatic local draft recovery under Recent Collages) built directly around how photographers curate and deliver sets on Mac.</p>
+<figure>{shot('collage-studio-en.webp', 'Flipic Lens Collage Studio showing a paper backdrop, 2×2 local grid group, pixel spacing, border and alignment controls, and reusable Output Box entry', 1600, 1018)}<figcaption>Freeform Canvas lets you marquee-select four photos, apply a 2×2 sub-grid locally without moving other layers, group with ⌘G, adjust pixel spacing/borders and save reusable groups in the Output Box.</figcaption></figure>
+<h2>Three modes for three real workflows</h2>
+<table><thead><tr><th>Mode</th><th>Best for</th><th>Key capabilities</th><th>Free / Pro</th></tr></thead><tbody>
+<tr><td>Template Grids</td><td>Instagram carousels, 4-up / 9-up proofs, balanced contact layouts</td><td>Exact pixel margins &amp; spacing, thin black/white borders, corner radius, soft shadow</td><td>Free (full-res export included)</td></tr>
+<tr><td>Long Strip</td><td>Vertical photo essays, panoramic sequences, horizontal strips</td><td>Vertical or horizontal stitching, unified margins and gaps, zero-compromise output resolution</td><td>Free</td></tr>
+<tr><td>Freeform Canvas</td><td>Wedding album spreads, custom background posters, mixed multi-grid pages</td><td>Marquee multi-select, local <code>2×2</code> / <code>3×2</code> / <code>3×3</code> or custom grid on a subset, <code>⌘G</code> groups, double-click crop/swap inside frames, reusable Output Box, custom local backdrop folders</td><td><a href="/en/pro/">Pro</a> (7-day trial included)</td></tr>
+</tbody></table>
+<h2>How the Freeform Canvas stays fast without fighting you</h2>
+<ol>
+<li><strong>Apply a grid to just a few photos on the canvas:</strong> Already have a custom backdrop and ten photos on the page? Drag a marquee across four of them and click <code>2×2</code> (or a smart suggestion like <em>1 Hero + 3 Details</em>). Only those four snap into an editable grid group while the backdrop and surrounding photos stay untouched.</li>
+<li><strong>Double-click to pan, zoom or swap inside any frame:</strong> Frames and photo crops act independently—scroll to zoom, drag to reframe, or drop a replacement photo straight from the Photo Box while preserving border, radius and frame geometry.</li>
+<li><strong>InDesign-inspired grouping, snapping &amp; distribution:</strong> Group and ungroup with <kbd>⌘G</kbd> / <kbd>⇧⌘G</kbd>, select all with <kbd>⌘A</kbd>, pan with <kbd>Space+Drag</kbd>, reset view with <kbd>⌘0</kbd>, and align or distribute evenly with live equal-gap snapping guides.</li>
+<li><strong>Reusable Output Box &amp; automatic draft saving:</strong> Save any finished spread or multi-photo group into the Output Box and drag it back later as a live editable group—not a flattened bitmap. Open drafts save automatically on your Mac between sessions, and clearing the Output Box never breaks exports using those assets.</li>
+</ol>
+<p>Want bordered single shots with camera and lens captions too? Try free <a href="/en/guides/exif-photo-frame-mac/">EXIF Photo Frames (⇧B)</a>, or send selected photos straight to a multi-up sheet with <a href="/en/guides/print-multiple-photos-one-page-contact-sheet-mac/">Batch Print &amp; PDF Contact Sheets (⌘P)</a>.</p>""",
+      howto=[
+          "Select photos in the Flipic Lens Viewer or Workbench and open Tools › Collage Studio",
+          "Pick Template Grids or Long Strip for free full-resolution grids and vertical/horizontal strips",
+          "Switch to Freeform Canvas (Pro / 7-day trial) to add paper or custom local backdrops, marquee-select subsets into 2×2 or 3×3 groups, and export at full print resolution",
+      ],
+      faq=[
+          ("What is included in Collage Studio for free vs Pro?",
+           "Standard template grids, horizontal and vertical long strips, pixel spacing/borders and high-resolution export are free. Pro unlocks the Freeform Canvas, local subset grids, ⌘G editable groups, custom local backdrop libraries and reusable Output Box groups—and every download starts with a 7-day free trial."),
+          ("Do unfinished collages survive closing the window or quitting Flipic Lens?",
+           "Yes. Since v1.0.94, Collage Studio autosaves every layout locally so you can pick up right where you left off from Recent Collages with positions, crops, groups and backdrops intact."),
+          ("Can I add my own studio backdrop folder to the Background Library?",
+           "Yes. Click + Add Folder or + Add Image in the Background Library tab; Flipic Lens stores a persistent bookmark so macOS never keeps re-prompting for folder permission."),
+      ], title_suffix=False)
+
+guide("en", "/en/guides/check-shutter-count-serial-copyright-proof-mac/", "Check Shutter Count, Body & Lens Serial Numbers and Export Copyright Proof on Mac",
+      "Shutter count, serials & copyright proof",
+      "Look up camera shutter count, body serial number, lens serial number and MakerNotes offline with ⌘I—pin key tags to your sidebar and export an original authorship & SHA-256 copyright proof PDF.",
+      "⌘I shutter count, serial lookup & offline copyright proof",
+      f"""<p>Whether you are checking the shutter count on a used camera body, separating two identical bodies shot at the same wedding, or filing a DMCA takedown when someone reposts your photography without credit, uploading full-resolution RAW files to random websites is slow and risky.</p>
+<p>In addition to the free <kbd>I</kbd> basic info panel, <strong><a href="/en/">Flipic Lens Pro</a></strong> adds a dedicated <kbd>⌘I</kbd> <strong>Pro EXIF &amp; Gear Inspector</strong> and one-click offline <strong>Original Authorship &amp; Metadata Proof</strong> generation (included in every 7-day free trial).</p>
+<figure>{shot('pro-exif-en.webp', 'Flipic Lens Pro EXIF Inspector showing NIKON Z 8 body serial number, 42,857 shutter count and NIKKOR lens serial number pinned to the sidebar', 1680, 1338)}<figcaption>Press ⌘I to search every EXIF tag or value (shutter, serial, AF, ISO), filter across 6 hardware/MakerNote categories and pin essential fields back to your browsing sidebar.</figcaption></figure>
+<h2>Pro EXIF Inspector (⌘I): shutter count, serials &amp; custom sidebar</h2>
+<ul>
+<li><strong>Instant search across MakerNotes &amp; raw tags:</strong> Filter by field name, raw English EXIF tag or value (such as <em>shutter</em>, <em>serial</em>, <em>AF</em>, or <em>ISO</em>) across Key Fields, Gear &amp; Shutter, Exposure &amp; Focus, Image &amp; Color, Copyright &amp; Location, MakerNotes and All Raw Tags.</li>
+<li><strong>Pin Pro tags to your daily info sidebar:</strong> Click the pin icon beside Body Serial Number, Lens Serial Number, Shutter Count or Focus Mode. As you arrow through a shoot folder (<kbd>←</kbd> <kbd>→</kbd>), those pinned hardware metrics update live for every frame.</li>
+</ul>
+<h2>Export Original Authorship &amp; Copyright Proof 100% offline</h2>
+<figure>{shot('copyright-proof-en.webp', 'Flipic Lens Original Authorship & Metadata Proof builder with Full vs Masked modes, hardware fingerprint, adjacent frame evidence and PDF/PNG export', 1920, 1458)}<figcaption>Click Generate Copyright Proof… in Pro EXIF to pair adjacent frames from the same camera body and export an evidence sheet as PDF or PNG without uploading a single byte.</figcaption></figure>
+<p>Click <strong>Generate Copyright Proof…</strong> in the top-right corner of the Pro EXIF window to compile an evidentiary sheet directly on your Mac:</p>
+<ol>
+<li><strong>Full (Appeal) vs Masked (Public) modes:</strong> Use <em>Full (Appeal)</em> for official DMCA claims, platforms or legal review (full camera/lens serial numbers and GPS included); switch to <em>Masked (Public)</em> when posting publicly on social media to automatically mask middle serial digits (e.g. <code>608****34</code>) and omit GPS coordinates.</li>
+<li><strong>Same-camera continuous sequence proof:</strong> Flipic Lens automatically matches unpublished adjacent frames captured on the same camera body seconds before and after the target work in the folder (for example shutter <code>#42,856</code>, target <code>#42,857</code>, and <code>#42,858</code>).</li>
+<li><strong>SHA-256 original file fingerprint + instant export:</strong> Embeds exact pixel dimensions, original capture timeline and file SHA-256 hash—ready to Copy Image, Export PDF… or Save Proof (PNG)….</li>
+</ol>
+<p>Want to strip serial numbers or GPS <em>before</em> sharing client exports instead? Flipic Lens also offers free independent GPS and camera/lens serial-number stripping checkboxes in <kbd>⌘S</kbd> Export and Batch Convert. For reading standard IPTC headlines and captions, press <kbd>I</kbd> or see <a href="/en/guides/read-iptc-caption-mac/">How to read IPTC captions on Mac</a>.</p>""",
+      howto=[
+          "Open any original JPEG or camera RAW in Flipic Lens and press ⌘I to launch the Pro EXIF Inspector",
+          "Search for shutter or serial (or select Gear & Shutter), then click the pin icon on fields you want docked in your info sidebar",
+          "Click Generate Copyright Proof…, choose Full (Appeal) or Masked (Public), verify adjacent camera frames and SHA-256 hash, and export as PDF or PNG",
+      ],
+      faq=[
+          ("Does every photo file contain shutter count and lens serial numbers?",
+           "Only files that retain camera MakerNotes metadata—typically unstripped camera originals (JPG or RAW from Nikon, Sony, Canon, Fujifilm, etc.). Messaging apps and social platforms usually strip MakerNotes when re-compressing uploads."),
+          ("Are my unpublished RAWs or serial numbers uploaded when generating copyright proof?",
+           "Never. Metadata parsing, adjacent-frame matching, SHA-256 hashing and PDF/PNG rendering run 100% locally on your Mac."),
+          ("Will Masked (Public) mode protect my serial number and home GPS if I post the proof online?",
+           "Yes. Masked mode automatically redacts the middle of camera/lens serial numbers and omits GPS coordinates while preserving the evidence timeline and adjacent sequence proof."),
+      ], title_suffix=False)
+
+guide("en", "/en/guides/print-multiple-photos-one-page-contact-sheet-mac/", "How to Print Multiple Photos on One Page & Save a PDF Contact Sheet on Mac",
+      "Batch print & PDF contact sheet",
+      "Select 1 or 100 photos in Flipic Lens and press ⌘P to print 1, 2, 4, 6, 9 or 16 photos per page with Fit or Fill & Crop, auto-rotation, filenames underneath and direct Save as PDF—completely free.",
+      "⌘P 1–16 photos per page, filenames & PDF contact sheets",
+      f"""<p>macOS Preview prints one photo per page cleanly, but putting 4, 9 or 16 selected photos onto a single contact sheet—complete with filenames underneath or multi-page Save as PDF—takes clunky workarounds unless you fire up Lightroom’s Print module.</p>
+<p>In <strong><a href="/en/">Flipic Lens</a></strong> (free in both the main Viewer and Pro Workbench), select any batch of photos and press <kbd>⌘P</kbd> to open a native macOS print dialog purpose-built for multi-photo pages and PDF contact sheets.</p>
+<figure>{shot('multi-print-en.webp', 'Flipic Lens native macOS Print sheet showing 4 photos per A4 page, Fit Entire Image / Fill & Crop toggle, filename captions and PDF export menu', 2040, 1340)}<figcaption>Press ⌘P after selecting photos to choose 1, 2, 4, 6, 9 or 16 photos per page, margins, Fit vs Fill & Crop, paper auto-rotation and filename captions—or click PDF at bottom left.</figcaption></figure>
+<h2>Print a contact sheet or multi-up PDF in 4 steps</h2>
+<ol>
+<li><strong>Select the photos you want to print:</strong> Hold <kbd>⌘</kbd> or <kbd>⇧</kbd> in the bottom filmstrip (or press <kbd>⌘A</kbd> after filtering keepers by star rating in the Workbench).</li>
+<li><strong>Press <kbd>⌘P</kbd> to open the native Print panel:</strong> Asynchronous background thumbnail rendering keeps large batches responsive right as the dialog opens.</li>
+<li><strong>Customize the grid layout inside the Flipic Lens panel:</strong>
+<ul>
+<li><strong>Photos per Page:</strong> Pick <code>1</code>, <code>2</code>, <code>4</code>, <code>6</code>, <code>9</code> or <code>16 per page</code>.</li>
+<li><strong>Scaling:</strong> Choose <code>Fit Entire Image</code> (zero cropping) or <code>Fill &amp; Crop</code> (uniform edge-aligned tiles).</li>
+<li><strong>Margins &amp; orientation:</strong> Standard, narrow or borderless margins plus <em>Auto-rotate each photo to fit paper</em> for mixed portrait/landscape batches.</li>
+<li><strong>Print filename below each photo:</strong> Toggle filenames on when sharing client selection sheets or filing physical proof prints.</li>
+</ul></li>
+<li><strong>Send to a printer or click <code>PDF</code> › <code>Save as PDF…</code>:</strong> No physical printer needs to be connected to generate clean multi-page PDF contact sheets.</li>
+</ol>
+<p>Need decorative single-image EXIF captions for Instagram instead? See free <a href="/en/guides/exif-photo-frame-mac/">EXIF Photo Frames (⇧B)</a>, or build custom mixed grids with <a href="/en/guides/mac-photo-collage-maker-grid-freeform/">Collage Studio</a>.</p>""",
+      howto=[
+          "Select one or many photos in the Flipic Lens Viewer filmstrip or Pro Workbench (supports ⌘A after filtering by stars)",
+          "Press ⌘P and expand the Flipic Lens print options to choose 1–16 photos per page, Fit vs Fill & Crop, margins and filename labels",
+          "Click Print for physical copies or use the bottom-left PDF menu to save a multi-page contact sheet PDF",
+      ],
+      faq=[
+          ("Do I need a physical printer configured to export a PDF contact sheet?",
+           "No. macOS provides a built-in PDF › Save as PDF… button at the bottom left of the ⌘P Print dialog even with no printer connected."),
+          ("Will pressing ⌘P on dozens of large camera RAW files freeze the app?",
+           "Since v1.0.91, print previews load asynchronously at exact print sizing with a non-blocking loading indicator so large selections open smoothly."),
+          ("Is batch printing a paid Pro feature?",
+           "No. Multi-photo printing (1–16 per page), filename labels and PDF contact sheet export via ⌘P are completely free."),
+      ], title_suffix=False)
+
+guide("en", "/en/guides/mac-image-viewer-psd-ico-icns-webp-avif-finder-icons/", "Open PSD, ICO, ICNS, WebP, AVIF & Camera RAW on Mac with Format Color Badges",
+      "46+ image formats & Finder icons",
+      "Flipic Lens opens 46+ image and camera RAW formats on macOS 12+—including PSD, ICO, ICNS, WebP, AVIF, JPEG XL, EXR, TGA and animated GIF—with 18 color-coded Finder icons and optional corner format pills.",
+      "46+ formats, optional color format pills & 18 Finder icons",
+      f"""<p>A typical designer or photographer folder on Mac mixes <code>.psd</code> mockups, <code>.webp</code> and <code>.avif</code> web exports, Windows <code>.ico</code> or macOS <code>.icns</code> app icons, animated GIFs, Live Photos and camera RAWs. In Finder or macOS Preview, generic icons look identical and switching formats mid-folder can feel disjointed.</p>
+<p><strong><a href="/en/">Flipic Lens</a></strong> lets you double-click any file and arrow through <strong>46+ image and camera RAW formats</strong>—and ships with <strong>18 custom color-coded Finder document icons</strong> matched directly to an optional corner format badge inside the app.</p>
+<figure>{shot('format-badges-en.webp', 'Flipic Lens showing color-coded corner format badges across JPG, PNG, HEIC, ARW, WEBP, TIFF, GIF, BMP, JP2, PSD, AVIF, EXR and TGA thumbnails', 2880, 1800)}<figcaption>Turn on Format Badges in Settings › Viewing when you need instant visual distinction across formats; colors match all 18 custom Finder file icons.</figcaption></figure>
+<h2>Complete list of supported formats on macOS 12+</h2>
+<table><thead><tr><th>Category</th><th>Built-in extensions</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Everyday &amp; modern web formats</td><td><code>JPG</code> / <code>JPEG</code> / <code>JPE</code>, <code>PNG</code>, <code>HEIC</code> / <code>HEIF</code>, <code>WebP</code>, <code>AVIF</code>, <code>JPEG XL (.jxl)</code></td><td>True HDR playback for iPhone HDR photos (JPEG XL requires macOS 14+)</td></tr>
+<tr><td>Design, icon &amp; VFX formats</td><td><code>PSD</code>, <code>TIFF</code> / <code>TIF</code>, <code>ICO</code>, <code>ICNS</code>, <code>BMP</code>, <code>JP2</code>, <code>TGA</code>, <code>OpenEXR (.exr)</code>, <code>Radiance HDR (.hdr)</code></td><td>Preserves orientation and transparency; plus fallback UTType decoding for other system-readable image types</td></tr>
+<tr><td>26 Camera RAW formats</td><td><code>ARW</code>, <code>CR3</code>, <code>CR2</code>, <code>NEF</code>, <code>RAF</code>, <code>DNG</code>, <code>ORF</code>, <code>RW2</code>, <code>PEF</code>, <code>SRW</code>, <code>NRW</code>, <code>CRW</code>, <code>SR2</code>, <code>SRF</code>, <code>3FR</code>, <code>FFF</code>, <code>IIQ</code>, <code>ERF</code>, <code>RWL</code>, <code>MRW</code>, <code>KDC</code>, <code>DCR</code>, <code>MEF</code>, <code>MOS</code>, <code>GPR</code>, <code>X3F</code></td><td>Fast 4 MB embedded-preview scan on external drives + full-resolution zoom on hold-0</td></tr>
+<tr><td>Animation &amp; companion video</td><td><code>Animated GIF</code>, <code>Live Photos</code>, <code>MP4</code> / <code>MOV</code> / <code>M4V</code></td><td>Includes synced rename/move/delete for Live Photo <code>.MOV</code> and DJI / GoPro / Sony video sidecars</td></tr>
+</tbody></table>
+<h2>18 Finder document icons &amp; customizable format corner pills</h2>
+<ul>
+<li><strong>One-click Finder icon suite:</strong> Open Settings (<kbd>⌘,</kbd>) › General and click <em>Make Default Viewer</em>. Finder automatically applies 18 distinct color-coded document icons across JPG, PNG, HEIC, RAW, WebP, AVIF, JXL, GIF, PSD, TIFF, BMP, JP2, ICO, ICNS, TGA, EXR, HDR and generic images.</li>
+<li><strong>Clean by default, visible when you want it:</strong> Corner format badges are off by default so photos stay distraction-free. Open <em>Settings › Viewing</em> anytime to enable filmstrip/grid RAW badges or large viewer color pills (Bottom Left, Top Right or Bottom Right), and choose exact RAW extension labels (<code>CR3</code>, <code>ARW</code>) or generic <code>RAW</code>.</li>
+<li><strong>Fix mislabeled <code>.jpg</code> files in one click:</strong> Saved a WebP or PNG as <code>.jpg</code>? Flipic Lens detects header mismatches automatically—read <a href="/en/guides/fix-wrong-image-extension-mac/">How to fix wrong image file extensions on Mac</a>.</li>
+</ul>
+<p>Shooting camera RAW on an older Mac or external drive? Check <a href="/en/guides/view-raw-files-mac/">How to open RAW files on Mac</a> and <a href="/en/guides/fast-photo-viewer-external-hard-drive-mac/">Fast photo viewer for external hard drives</a>.</p>""",
+      howto=[
+          "Open Flipic Lens Settings (⌘,) › General and click Make Default Viewer to register all formats and apply 18 color-coded Finder icons",
+          "Optional: open Settings › Viewing › Format badge to show corner color pills in the viewer and pick corner placement or RAW extension display",
+          "Press ← → to browse mixed folders containing PSD, ICO, ICNS, WebP, AVIF, GIF and 26 camera RAW formats seamlessly",
+      ],
+      faq=[
+          ("Why don’t I see colored corner format badges right after installing?",
+           "Format corner badges and thumbnail RAW badges default to Off to keep photo viewing uncluttered. You can turn either one on anytime under Settings › Viewing."),
+          ("Can Flipic Lens preview Windows .ico, Apple .icns and Photoshop .psd files without Photoshop?",
+           "Yes. Double-clicking any ICO, ICNS, PSD, TGA, OpenEXR, Radiance HDR, WebP or AVIF file opens it immediately and lets you arrow through the rest of the folder."),
+          ("Does it still work on macOS 12 Monterey and Intel Macs?",
+           "Yes. Flipic Lens is a universal Apple silicon + Intel app supporting macOS 12 and later (only JPEG XL decoding requires macOS 14 or newer)."),
+      ], title_suffix=False)
 
 # ---------------------------------------------------------------- 渲染
 
@@ -2606,9 +2898,9 @@ GUIDES_HUB = {
         "h1": "Mac 看图与挑片指南",
         "lede": "面向 Mac 摄影师的实测指南、软件横评与提速方法：从「预览」不能方向键翻图，到外接 exFAT 硬盘十几万张照片挑片与多机位 RAW 交付。",
         "categories": [
-            ("看图提速与外接硬盘", ["mac-next-image", "mac-view-raw", "external-drive-slow-photos-mac", "mac-large-photo-folder-exfat-compare", "mac-photo-viewer-benchmark", "windows-image-viewer-for-mac"]),
+            ("看图提速、全格式与外接硬盘", ["mac-next-image", "mac-view-raw", "mac-view-psd-ico-icns-webp-avif-finder-icons", "external-drive-slow-photos-mac", "mac-large-photo-folder-exfat-compare", "mac-photo-viewer-benchmark", "windows-image-viewer-for-mac"]),
             ("Mac 看图与挑片软件横评", ["compare", "photo-mechanic-mac", "fastrawviewer-mac", "adobe-bridge-mac", "xnview-mp-mac", "flowvision-mac", "mac-image-viewer-recommend"]),
-            ("RAW 挑片、质检与实用工具", ["cull-event-photos", "mac-raw-jpg-culling-export-compare", "star-rating-lightroom", "burst-closed-eyes-cleanup", "check-focus-histogram-zebra-mac", "heic-to-jpg-mac", "exif-photo-frame-mac", "exif-batch-rename-photos-mac", "cube-lut-preview-photos-mac", "match-client-photo-list-mac", "read-iptc-caption-mac", "fix-wrong-image-extension-mac"]),
+            ("RAW 挑片、拼图、举证与导出", ["cull-event-photos", "mac-raw-jpg-culling-export-compare", "star-rating-lightroom", "burst-closed-eyes-cleanup", "check-focus-histogram-zebra-mac", "mac-photo-collage-grid-freeform", "mac-check-shutter-count-exif-copyright-proof", "mac-batch-print-photos-contact-sheet-pdf", "heic-to-jpg-mac", "exif-photo-frame-mac", "exif-batch-rename-photos-mac", "cube-lut-preview-photos-mac", "match-client-photo-list-mac", "read-iptc-caption-mac", "fix-wrong-image-extension-mac"]),
         ],
     },
     "en": {
@@ -2617,9 +2909,9 @@ GUIDES_HUB = {
         "h1": "Mac Photo Viewing & Culling Guides",
         "lede": "Practical workflows, reproducible benchmarks, and honest comparisons for photographers moving between Finder, Preview, Lightroom Classic, Photo Mechanic, FastRawViewer, and Adobe Bridge.",
         "categories": [
-            ("Fast Browsing & External Drives", ["mac-preview-next-image", "view-raw-files-mac", "fast-photo-viewer-external-hard-drive-mac", "cull-large-photo-folders-exfat-mac", "mac-photo-viewer-benchmark", "irfanview-for-mac", "mac-photo-viewer-like-windows"]),
+            ("Fast Browsing, All Formats & External Drives", ["mac-preview-next-image", "view-raw-files-mac", "mac-image-viewer-psd-ico-icns-webp-avif-finder-icons", "fast-photo-viewer-external-hard-drive-mac", "cull-large-photo-folders-exfat-mac", "mac-photo-viewer-benchmark", "irfanview-for-mac", "mac-photo-viewer-like-windows"]),
             ("Mac Photo Viewer Comparisons", ["compare", "photo-mechanic-alternative-mac", "fastrawviewer-alternative-mac", "adobe-bridge-alternative-mac", "xnview-mp-alternative-mac", "apolloone-alternative", "flowvision-alternative", "open-source-image-viewers-mac"]),
-            ("RAW Culling, Inspection & Export", ["cull-photos-on-mac", "cull-before-lightroom", "multi-camera-raw-jpg-culling-export-mac", "check-focus-histogram-zebra-mac", "compare-photos-side-by-side-mac", "batch-convert-heic-to-jpg-mac", "exif-photo-frame-mac", "exif-batch-rename-photos-mac", "cube-lut-preview-photos-mac", "match-client-photo-list-mac", "read-iptc-caption-mac", "fix-wrong-image-extension-mac"]),
+            ("RAW Culling, Collage, EXIF & Print", ["cull-photos-on-mac", "cull-before-lightroom", "multi-camera-raw-jpg-culling-export-mac", "check-focus-histogram-zebra-mac", "compare-photos-side-by-side-mac", "mac-photo-collage-maker-grid-freeform", "check-shutter-count-serial-copyright-proof-mac", "print-multiple-photos-one-page-contact-sheet-mac", "batch-convert-heic-to-jpg-mac", "exif-photo-frame-mac", "exif-batch-rename-photos-mac", "cube-lut-preview-photos-mac", "match-client-photo-list-mac", "read-iptc-caption-mac", "fix-wrong-image-extension-mac"]),
         ],
     },
 }
@@ -2759,6 +3051,7 @@ PRO = {
             ("删除没挑中的照片", "标记或打星挑完以后，可以把其余的照片一次移到废纸篓，删错了能马上放回来。"),
             ("一次在后期软件里打开多张", "把筛出来的照片一次在 Lightroom、Photoshop 或 Capture One 里打开，有 RAW 的打开 RAW。"),
             ("自定义同名文件", "复制、移动、删除照片时，同名的 xmp、dop、pp3 这类附属文件，或者 JPG 和 RAW，可以设置成跟着一起处理。"),
+            ("原生批量打印与联系表 PDF（免费）", "选中多张照片按 ⌘P，免费设置每页 1 到 16 张、完整显示或铺满裁切、下方打印文件名，并可直接存储为多页 PDF。"),
         ],
         "buy": "购买 Pro",
         "price_note": "一次买断，之后的更新都能用。付款后马上拿到激活码，不用注册账号。激活码只限本人使用，最多激活你自己的 2 台 Mac。",
@@ -2774,7 +3067,7 @@ PRO = {
                       ("按客户文件名清单挑图", "", "有"), ("修图前后对比", "", "有"), ("JPG 和 RAW 合并显示", "", "有"),
                       ("按星级分到子文件夹", "", "有"), ("常用文件夹 ⌥1–⌥9", "", "有"), ("删除没挑中的照片", "", "有"),
                       ("批量送进后期软件", "", "有"), ("自定义同名关联", "", "有"),
-                      ("胶片滤镜：暖调人像、经典黑白", "有", "有"), ("胶片滤镜：另外八款 + 自定义 .cube 3D LUT", "", "有"), ("导出预设", "", "有")],
+                      ("胶片滤镜：暖调人像、经典黑白", "有", "有"), ("胶片滤镜：另外八款 + 自定义 .cube 3D LUT", "", "有"), ("导出预设", "", "有"), ("生成原创版权证明（序列号/快门 + 相邻底片 + SHA-256 PDF）", "", "有")],
         "faq": [
             ("激活码怎么用？", "付款成功的页面上有激活码和「在 Flipic Lens 中激活」按钮，点一下就激活了。也可以复制激活码，粘贴到 Flipic Lens「设置 › Pro」里。"),
             ("要联网验证吗？", "第一次激活需要联网，把激活码绑定到这台 Mac，只发订单号和设备号的哈希。之后离线也能用，每隔一段时间联网核对一次；长时间（60 天）没联上网，联网一次就恢复。"),
@@ -2861,6 +3154,7 @@ PRO = {
             ("Delete the photos you didn’t pick", "After marking or rating, move all the others to the Trash at once, and put them back right away if you made a mistake."),
             ("Open several photos in your editor", "Open the photos you filtered in Lightroom, Photoshop or Capture One at once, using the RAW file when there is one."),
             ("Same-name files", "Choose which files with the same name go along when you copy, move or delete a photo, such as xmp, dop and pp3 sidecars, or JPG and RAW."),
+            ("Batch Print & PDF Contact Sheets (Free)", "Select multiple photos and press ⌘P to lay out 1–16 photos per page with Fit/Fill, filename captions and direct Save as PDF."),
         ],
         "buy": "Buy Pro",
         "price_note": "One-time purchase with future updates included. You get your key right after paying. No account. The key is for your own use on up to 2 of your own Macs.",
@@ -2876,7 +3170,7 @@ PRO = {
                       ("Match from a client’s filename list", "", "Yes"), ("Before & after", "", "Yes"), ("Merge JPG and RAW", "", "Yes"),
                       ("Sort into folders by rating", "", "Yes"), ("Favorite folders ⌥1–⌥9", "", "Yes"), ("Delete what you didn’t pick", "", "Yes"),
                       ("Send a batch to your editor", "", "Yes"), ("Custom linked files", "", "Yes"),
-                      ("Film looks: Warm Portrait, Classic B&W", "Yes", "Yes"), ("Film looks: other eight + custom .cube 3D LUTs", "", "Yes"), ("Export presets", "", "Yes")],
+                      ("Film looks: Warm Portrait, Classic B&W", "Yes", "Yes"), ("Film looks: other eight + custom .cube 3D LUTs", "", "Yes"), ("Export presets", "", "Yes"), ("Original Copyright Proof (Serial/Shutter + Adjacent Frames PDF)", "", "Yes")],
         "faq": [
             ("How do I activate?", "The payment confirmation page shows your key and an Activate in Flipic Lens button. Or copy the key and paste it into Flipic Lens › Settings › Pro."),
             ("Does it need to go online?", "The first activation goes online to bind the key to this Mac, sending only hashes of the order number and device ID. After that it works offline and checks in now and then; if it has been offline for a long time (60 days), going online once restores it."),
@@ -3641,8 +3935,9 @@ Key facts:
 - Viewer & Workbench polish (1.0.87): persistent centered filename pill with clickable RAW / RAW+JPG pair badge (+ CR3 / + ARW), compact RAW / R+J filmstrip & grid badges, decoupled top shortcut buttons (hiding bottom toolbar never hides top bar, 2.5 s launch peek, optional Always Show), symmetric Viewer ↗ / Workbench switching, and single-photo Back to Grid header.
 - Star ratings 1–5, color labels 6–9 & chronological Undo/Redo (1.0.83–1.0.87): standard XMP (xmp:Rating and xmp:Label embedded for JPEG/HEIC/TIFF/DNG, .xmp sidecar for proprietary RAW), readable by Lightroom, Bridge and Capture One; 6–9 color tags work in both Viewer and Workbench including numeric keypad and batch coloring; optional setting to keep current rating when repeating the same star key; unified chronological ⌘Z Undo / ⇧⌘Z Redo across ratings, color tags, marks, rotations and Trash.
 - Selective multi-camera export & progress (1.0.83–1.0.85): Export to Folder lets you check individual RAW formats (CR3, ARW, NEF, RAF, etc. with counts) + toggle .xmp sidecars, or pick JPG/HEIC/PNG only; Workbench adds File Type filtering combinable with stars & marks; instant Date Range filter (⇧D) even on 100k+ folders; live progress sheet (count, %, current filename, Cancel/Esc) on Export to Folder, Split by Star Rating and Batch Convert.
-- [Collage Studio]({BASE}/en/#collage-studio) offers free grid layouts and horizontal or vertical strips. Pro adds a freeform canvas, premium templates and editable groups that can be reused from the Output Box.
-- [Pro EXIF Inspector]({BASE}/en/#pro-exif) searches metadata, including serial numbers and shutter counts when present. Pin fields to the sidebar with Pro. Basic photo info (I) is free.
+- [Collage Studio]({BASE}/en/guides/mac-photo-collage-maker-grid-freeform/) offers free grid layouts, horizontal/vertical strips, and automatic local draft saving ("Recent Collages"). Pro adds a freeform canvas, local 2×2/3×3 subset grids, ⌘G editable groups, custom backdrop library and reusable Output Box entries.
+- [Pro EXIF Inspector]({BASE}/en/guides/check-shutter-count-serial-copyright-proof-mac/) (⌘I) searches all camera metadata including body/lens serial numbers and shutter counts, pins fields to the sidebar, and includes 100% offline Original Copyright Proof PDF/PNG generation (Full appeal vs Masked public mode, adjacent shutter sequence frames, SHA-256 fingerprint). Basic photo info (I) is free.
+- [Native Batch Print & PDF Contact Sheets]({BASE}/en/guides/print-multiple-photos-one-page-contact-sheet-mac/) (free, ⌘P): lay out 1, 2, 4, 6, 9 or 16 photos per page with Fit/Fill, margins, auto-rotate, filename captions and Save as PDF.
 - Cleanup Mode (free): finds similar bursts, exact duplicates, closed eyes and blurry photos on-device using Apple Vision.
 - EXIF photo frame (free, ⇧B): adds camera, lens, focal length, aperture, shutter and ISO caption along the bottom border with auto light/dark ink contrast; works in Export, Batch Convert and presets.
 - EXIF template batch rename (free): {{date}}, {{time}}, {{camera}}, {{focal}}, {{name}}, {{seq}} tokens, 5 presets, live preview, companion .xmp/.MOV rename.
@@ -3653,7 +3948,7 @@ Key facts:
 - Pro culling additions (optional one-time purchase, 7-day trial in every download): Workbench project grid (⌥⌘B), zoom to eyes (E), on-device content & OCR text search (⌘F), match photos from a client's filename list (cross-extension & RAW+JPG pair aware), before & after comparison, RAW+JPG pair merging (V), export presets (⌥⌘1–9).
 - Location map in the info panel (loads on request); photos taken in mainland China are converted from WGS-84 to GCJ-02 for Apple Maps alignment.
 {WM_LLMS}- Optional HDR display, customizable shortcuts, global show/hide shortcut, ⌘E hand-off to Photoshop/Lightroom/Capture One.
-- Formats: JPEG, PNG, HEIC, WebP, GIF, TIFF, AVIF, JPEG XL, camera RAW (Sony, Canon, Nikon, Fujifilm, more), MP4/MOV/M4V video.
+- Formats: 46+ image & RAW extensions including JPEG, PNG, HEIC, WebP, animated GIF, Live Photos, TIFF, BMP, JP2, AVIF, JPEG XL (macOS 14+), Photoshop PSD, ICO, ICNS, TGA, OpenEXR, Radiance HDR, 26 camera RAW formats (Sony, Canon, Nikon, Fujifilm, more), plus MP4/MOV/M4V video—with 18 color-coded Finder icons and optional corner format pills ([formats guide]({BASE}/en/guides/mac-image-viewer-psd-ico-icns-webp-avif-finder-icons/)).
 - Reproducible performance: built-in `--bench <folder>` CLI flag; baseline on Apple M5 Pro with 50×24 MP JPEGs: 50 ms first open, 1 ms median rapid paging, 17 ms max 1:1 zoom stall.
 - Download: {BASE}/download/Flipic.dmg · Source: {GITHUB} · Current version: {VERSION} · Changelog: {BASE}/en/changelog/
 

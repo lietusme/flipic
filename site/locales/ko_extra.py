@@ -7,7 +7,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         "lang_aria": "언어 선택",
         "guides_hub_path": "/ko/guides/",
         "changelog_path": "/ko/changelog/",
-        "all_guides_link": "전체 20개 가이드 보기 →",
+        "all_guides_link": "전체 24개 가이드 보기 →",
     }
 
     guides_hub = {
@@ -20,7 +20,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         "lede": (
             "맥 미리보기에서 방향키로 다음 사진을 넘기는 방법부터 외장하드·exFAT 대용량 RAW 폴더 셀렉, "
             "꿀뷰·Photo Mechanic·FastRawViewer 등 주요 Mac 사진 뷰어 비교, 100% 초점·히스토그램 점검까지 "
-            "실제 촬영 워크플로에 바로 쓸 수 있는 20개의 가이드를 모았습니다."
+            "실제 촬영 워크플로에 바로 쓸 수 있는 24개의 가이드를 모았습니다."
         ),
         "categories": [
             (
@@ -28,6 +28,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 [
                     "mac-preview-next-image",
                     "view-raw-files-mac",
+                    "mac-image-viewer-psd-ico-icns-webp-avif-finder-icons",
                     "fast-photo-viewer-external-hard-drive-mac",
                     "cull-large-photo-folders-exfat-mac",
                     "mac-photo-viewer-benchmark",
@@ -55,6 +56,9 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     "multi-camera-raw-jpg-culling-export-mac",
                     "check-focus-histogram-zebra-mac",
                     "compare-photos-side-by-side-mac",
+                    "mac-photo-collage-maker-grid-freeform",
+                    "check-shutter-count-serial-copyright-proof-mac",
+                    "print-multiple-photos-one-page-contact-sheet-mac",
                     "batch-convert-heic-to-jpg-mac",
                     "read-iptc-caption-mac",
                 ],
@@ -1192,6 +1196,251 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 (
                     "창 하나만 따로 움직였거나 동기화를 끄고 싶을 때는 어떻게 하나요?",
                     "Option(⌥) 키를 누른 채 드래그하면 해당 창만 단독으로 미세 조정할 수 있으며, ⇧L 키로 확대·이동 동기화를 끄고 켤 수 있습니다.",
+                ),
+            ],
+        },
+        # 16. mac-photo-collage-maker-grid-freeform
+        {
+            "path": "/ko/guides/mac-photo-collage-maker-grid-freeform/",
+            "short": "Mac 콜라주 · 자유 캔버스",
+            "title": "Mac 사진 콜라주 & 자유 캔버스 가이드: 기본 격자, 긴 스트립, 부분 그리드",
+            "title_suffix": False,
+            "desc": (
+                "Flipic Lens 콜라주 스튜디오에서 무료 기본 격자와 가로·세로 긴 스트립을 만들고, "
+                "Pro 자유 캔버스에서 부분 2×2·3×3 격자, ⌘G 그룹화, 사용자 배경 라이브러리 및 자동 초안 저장을 활용하는 방법을 안내합니다."
+            ),
+            "summary": "무료 격자·긴 스트립과 Pro 자유 캔버스(부분 2×2/3×3 격자 · ⌘G 그룹화 · 자동 초안 저장)",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>대부분의 일반 콜라주 앱은 원본 사진을 꽉 막힌 틀에 억지로 끼워 맞추거나 40MB 카메라 파일을 웹용 저화질로 압축해 버립니다. "
+                "반대로 InDesign이나 Photoshop 같은 전문 레이아웃 도구는 앨범 한 페이지에 베스트 컷 네 장을 배치하는 데만 수십 번의 클릭이 필요합니다.</p>\n"
+                '<p><strong><a href="/ko/">Flipic Lens</a></strong>의 <strong>콜라주 스튜디오</strong>(도구 › 콜라주 스튜디오, '
+                "v1.0.94부터 '최근 콜라주' 자동 초안 저장 지원)는 사진작가가 Mac에서 셀렉한 컷을 바로 조합해 납품하는 흐름에 맞춰 설계되었습니다.</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}collage-studio-en.webp" alt="종이 질감 배경 위에 2×2 부분 격자 그룹, 픽셀 간격·테두리·정렬 제어, 재사용 가능한 출력 보관함 항목을 띄운 Flipic Lens 콜라주 스튜디오 화면" width="1600" height="1018" loading="lazy" decoding="async">'
+                "<figcaption>자유 캔버스에서 사진 4장만 드래그로 선택해 다른 레이어는 그대로 둔 채 부분 2×2 격자를 적용하고, ⌘G로 그룹화해 여백·테두리를 조절한 뒤 출력 보관함에 저장해 재사용할 수 있습니다.</figcaption></figure>\n"
+                "<h2>작업 목적에 따라 고르는 3가지 콜라주 모드</h2>\n"
+                "<table><thead><tr><th>모드</th><th>추천 용도</th><th>핵심 기능</th><th>무료 / Pro</th></tr></thead><tbody>\n"
+                "<tr><td>기본 격자 (Template Grids)</td><td>인스타그램 캐러셀, 4분할·9분할 시안, 균형 잡힌 분할 컷</td><td>정확한 픽셀 여백 및 간격, 얇은 흑백 테두리, 모서리 둥글기, 부드러운 그림자</td><td>무료 (원본 해상도 내보내기 포함)</td></tr>\n"
+                "<tr><td>긴 스트립 (Long Strip)</td><td>세로 스토리텔링 포토 에세이, 파노라마·가로 연결 스트립</td><td>세로·가로 이어 붙이기, 통일된 외곽 여백 및 컷 간격, 화질 손실 없는 출력</td><td>무료</td></tr>\n"
+                '<tr><td>자유 캔버스 (Freeform Canvas)</td><td>웨딩 앨범 펼침면, 커스텀 배경 포스터, 혼합 다중 그리드 페이지</td><td>드래그 영역 선택, 배경·다른 사진 유지한 채 부분 <code>2×2</code> / <code>3×2</code> / <code>3×3</code>·사용자 지정 격자 적용, <code>⌘G</code> 그룹화, 이중 클릭 구도 조절·교체, 출력 보관함 재사용, 사용자 배경 라이브러리</td><td><a href="/ko/pro/">Pro</a> (7일 무료 체험 포함)</td></tr>\n'
+                "</tbody></table>\n"
+                "<h2>자유 캔버스로 빠르고 깔끔하게 레이아웃을 잡는 4단계</h2>\n"
+                "<ol>\n"
+                "<li><strong>배경과 다른 사진은 그대로 둔 채 일부만 부분 격자 적용:</strong> 캔버스에 커스텀 배경과 사진 10장이 이미 놓여 있어도 "
+                "원하는 4장만 마우스로 드래그 선택해 <code>2×2</code>(또는 <em>대표 1장 + 디테일 3장</em> 추천 프리셋)를 누르면 "
+                "선택한 4장만 편집 가능한 격자 그룹으로 정렬되고 배경과 나머지 사진은 움직이지 않습니다.</li>\n"
+                "<li><strong>이중 클릭으로 프레임 안에서 구도 조절 및 사진 교체:</strong> 프레임 크기와 내부 사진 크롭이 독립적으로 동작합니다. "
+                "프레임을 이중 클릭해 스크롤로 확대·축소하거나 드래그로 위치를 맞추고, 사진 보관함에서 다른 컷을 끌어다 놓으면 테두리·모서리 둥글기·프레임 비율을 유지한 채 사진만 바뀝니다.</li>\n"
+                "<li><strong>단축키 기반 그룹화(<kbd>⌘G</kbd>)와 정밀 정렬:</strong> <kbd>⌘G</kbd> / <kbd>⇧⌘G</kbd>로 그룹 묶기·해제, "
+                "<kbd>⌘A</kbd>로 전체 선택, <kbd>Space+드래그</kbd>로 캔버스 이동, <kbd>⌘0</kbd>으로 화면 맞춤을 지원하며 등간격 스냅 가이드로 손쉽게 줄을 맞출 수 있습니다.</li>\n"
+                "<li><strong>출력 보관함 그룹 재사용 &amp; '최근 콜라주' 자동 초안 저장:</strong> 완성한 펼침면이나 다중 사진 그룹을 출력 보관함에 저장해 두면 "
+                "나중에 납작한 이미지가 아닌 편집 가능한 그룹 그대로 다시 꺼내 쓸 수 있습니다. 또한 v1.0.94부터 작업 중인 초안이 로컬에 자동 저장되어 창을 닫았다가 다시 열어도 '최근 콜라주'에서 이어서 편집할 수 있습니다.</li>\n"
+                "</ol>\n"
+                '<p>여러 장의 사진을 한 페이지에 담아 인쇄하거나 PDF 밀착 인화지로 내보내려면 무료 <a href="/ko/guides/print-multiple-photos-one-page-contact-sheet-mac/">Mac 여러 장 한 페이지 인쇄 및 PDF 밀착 인화지(⌘P)</a> 가이드를, '
+                '파일 형식 변환이 필요하다면 <a href="/ko/guides/batch-convert-heic-to-jpg-mac/">HEIC → JPG 일괄 변환</a> 가이드를 참고하세요.</p>'
+            ),
+            "howto": [
+                "Flipic Lens 뷰어 또는 Pro 워크벤치에서 사진을 고른 뒤 도구 › 콜라주 스튜디오를 엽니다.",
+                "무료 기본 격자 또는 가로·세로 긴 스트립을 선택해 픽셀 여백과 테두리를 맞추고 고해상도로 내보냅니다.",
+                "자유 캔버스(Pro / 7일 체험)로 전환해 사용자 배경 라이브러리를 추가하고, 일부 사진만 드래그 선택해 2×2·3×2·3×3 부분 격자와 ⌘G 그룹을 구성합니다.",
+                "완성된 그룹을 출력 보관함에 저장해 재사용하고, 미완성 작업은 '최근 콜라주' 자동 저장 초안에서 이어서 편집합니다.",
+            ],
+            "faq": [
+                (
+                    "콜라주 스튜디오에서 무료 기능과 Pro 기능의 차이는 무엇인가요?",
+                    "기본 격자 레이아웃, 가로·세로 긴 스트립, 픽셀 단위 간격·테두리 설정, 고해상도 내보내기는 모두 무료입니다. Pro는 자유 캔버스, 부분 2×2/3×2/3×3 격자 적용, ⌘G 편집 가능 그룹, 사용자 배경 라이브러리, 출력 보관함 그룹 재사용을 제공하며 모든 다운로드에 7일 무료 체험이 포함됩니다.",
+                ),
+                (
+                    "창을 닫거나 앱을 종료하면 작업 중이던 콜라주가 사라지나요?",
+                    "아니요. v1.0.94부터 콜라주 스튜디오가 작업 중인 레이아웃을 로컬에 자동 저장하므로 '최근 콜라주'에서 위치, 크롭, 그룹, 배경 상태 그대로 다시 이어서 작업할 수 있습니다.",
+                ),
+                (
+                    "내가 가진 텍스처나 스튜디오 배경 폴더를 배경 라이브러리에 추가할 수 있나요?",
+                    "네. 배경 라이브러리 탭에서 + 폴더 추가 또는 + 이미지 추가를 누르면 되며, 영구 접근 북마크를 저장해 macOS가 폴더 권한을 매번 다시 묻지 않습니다.",
+                ),
+            ],
+        },
+        # 17. check-shutter-count-serial-copyright-proof-mac
+        {
+            "path": "/ko/guides/check-shutter-count-serial-copyright-proof-mac/",
+            "short": "셔터 횟수 · 일련번호 · 저작권 증명",
+            "title": "Mac에서 카메라 셔터 횟수, 바디·렌즈 일련번호 확인 및 오프라인 저작권 증명서 생성",
+            "title_suffix": False,
+            "desc": (
+                "⌘I 프로 EXIF 검사기로 카메라 셔터 횟수, 바디·렌즈 일련번호, AF, ISO를 오프라인 검색·사이드바 고정하고, "
+                "연속 인접 컷과 SHA-256 해시가 담긴 원본 저작권 증명서를 PDF/PNG로 내보내는 방법을 안내합니다."
+            ),
+            "summary": "⌘I 프로 EXIF 검사기(셔터 횟수·일련번호 검색/고정) 및 100% 오프라인 원본 저작권 증명서",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>중고 카메라 바디를 구매하기 전 실제 셔터 횟수(셔터 카운트)를 확인하거나, 같은 기종 두 대의 바디로 찍은 웨딩 촬영본을 구분하거나, "
+                "무단 도용 신고(DMCA·플랫폼 이의 제기)를 위해 원본 촬영 증빙을 제출해야 할 때 낯선 웹사이트에 고해상도 RAW 파일을 올리는 것은 느리고 보안상 불안합니다.</p>\n"
+                '<p><a href="/ko/">Flipic Lens</a>는 무료 <kbd>I</kbd> 기본 정보 패널에 더해, '
+                '<a href="/ko/pro/">Pro</a> 업그레이드(7일 무료 체험 포함)에서 <kbd>⌘I</kbd> <strong>프로 EXIF 검사기</strong>와 '
+                "클릭 한 번으로 생성하는 100% 오프라인 <strong>원본 저작권 증명서</strong>를 제공합니다.</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}pro-exif-en.webp" alt="NIKON Z 8 바디 일련번호, 셔터 횟수 42,857회, NIKKOR 렌즈 일련번호를 검색해 사이드바에 고정한 Flipic Lens 프로 EXIF 검사기 화면" width="1680" height="1338" loading="lazy" decoding="async">'
+                "<figcaption>⌘I를 눌러 셔터 횟수, 일련번호, AF, ISO 등 모든 EXIF·MakerNotes 태그를 실시간 검색하고, 자주 확인하는 항목은 기본 정보 사이드바에 고정할 수 있습니다.</figcaption></figure>\n"
+                "<h2>⌘I 프로 EXIF 검사기: 셔터 횟수·일련번호 검색 및 사이드바 고정</h2>\n"
+                "<ul>\n"
+                "<li><strong>MakerNotes 및 모든 원시 태그 실시간 검색:</strong> <em>셔터(shutter)</em>, <em>일련번호(serial)</em>, <em>AF</em>, <em>ISO</em> 같은 키워드로 "
+                "핵심 항목, 장비 및 셔터, 노출 및 초점, 이미지 및 색상, 저작권 및 위치, MakerNotes, 전체 원시 태그 등 6개 분류를 즉시 필터링합니다.</li>\n"
+                "<li><strong>무료 <kbd>I</kbd> 기본 정보 패널에 Pro 항목 고정:</strong> 바디 일련번호, 렌즈 일련번호, 셔터 횟수, 초점 모드 옆의 핀 아이콘을 누르면 "
+                "일상 셀렉 중 여는 <kbd>I</kbd> 기본 정보 사이드바에 해당 값이 고정되어 <kbd>←</kbd> <kbd>→</kbd> 방향키로 넘길 때마다 실시간으로 갱신됩니다.</li>\n"
+                "</ul>\n"
+                "<h2>100% 오프라인 원본 저작권 증명서 생성</h2>\n"
+                f'<figure><img class="shot" src="{SHOTS}copyright-proof-en.webp" alt="전체 증빙 모드와 공개용 마스킹 모드, 장비 지문, 동일 바디 연속 인접 컷 매칭 및 PDF·PNG 내보내기를 제공하는 Flipic Lens 원본 저작권 증명서 생성 화면" width="1920" height="1458" loading="lazy" decoding="async">'
+                "<figcaption>프로 EXIF 창 우측 상단의 '저작권 증명서 생성…'을 누르면 동일 바디의 연속 인접 컷과 SHA-256 해시를 묶어 서버 전송 없이 PDF·PNG 증빙 시트로 내보냅니다.</figcaption></figure>\n"
+                "<p>프로 EXIF 창 오른쪽 위의 <strong>저작권 증명서 생성…</strong>을 클릭하면 Mac 안에서 곧바로 증빙 문서를 작성할 수 있습니다.</p>\n"
+                "<ol>\n"
+                "<li><strong>전체 증빙 모드 vs 공개용 마스킹 모드:</strong> 플랫폼 저작권 분쟁·법적 소명용 <em>전체 증빙(Full)</em> 모드에서는 바디·렌즈 일련번호와 GPS 좌표를 온전히 포함하고, "
+                "SNS·커뮤니티 공개 게시용 <em>공개용 마스킹(Masked)</em> 모드를 고르면 일련번호 가운데 자릿수(예: <code>608****34</code>)를 가리고 GPS 좌표를 자동 제외합니다.</li>\n"
+                "<li><strong>동일 바디 연속 인접 컷 자동 매칭:</strong> 같은 폴더 안에서 해당 작업물 직전·직후에 동일한 카메라 바디로 촬영한 미공개 인접 컷을 자동으로 짝지어 "
+                "연속 셔터 번호 흐름(예: <code>#42,856</code> → 대상 컷 <code>#42,857</code> → <code>#42,858</code>)을 함께 제시합니다.</li>\n"
+                "<li><strong>SHA-256 원본 해시 &amp; 즉시 내보내기:</strong> 원본 해상도, 촬영 타임라인, 파일 SHA-256 지문을 문서에 담아 이미지 복사, PDF 내보내기, PNG 저장으로 바로 출력합니다.</li>\n"
+                "</ol>\n"
+                "<p>반대로 고객에게 완성본을 전달하기 전 GPS나 바디·렌즈 일련번호를 지우고 싶다면 무료 <kbd>⌘S</kbd> 내보내기 및 형식 일괄 변환에서 독립 체크박스로 제거할 수 있습니다. "
+                'IPTC 제목·캡션을 확인하려면 <kbd>I</kbd>를 누르거나 <a href="/ko/guides/read-iptc-caption-mac/">Mac에서 IPTC 캡션 읽기</a> 가이드를 참고하세요.</p>'
+            ),
+            "howto": [
+                "Flipic Lens에서 카메라 원본 JPEG 또는 RAW 파일을 열고 ⌘I를 눌러 프로 EXIF 검사기를 실행합니다.",
+                "shutter, serial, AF, ISO 등으로 검색해 셔터 횟수와 바디·렌즈 일련번호를 확인하고 필요한 항목은 핀 아이콘으로 사이드바에 고정합니다.",
+                "'저작권 증명서 생성…'을 클릭해 전체 증빙 또는 공개용 마스킹 모드를 선택하고, 동일 바디 연속 인접 컷과 SHA-256 해시를 확인한 뒤 PDF·PNG·복사로 내보냅니다.",
+            ],
+            "faq": [
+                (
+                    "모든 사진 파일에서 셔터 횟수와 렌즈 일련번호를 볼 수 있나요?",
+                    "카메라 MakerNotes 메타데이터가 살아 있는 원본 파일(Nikon, Sony, Canon, Fujifilm 등의 무손실 RAW 또는 카메라 원본 JPEG)에서만 확인할 수 있습니다. 메신저나 SNS를 거쳐 재압축된 파일은 MakerNotes가 삭제되어 있을 수 있습니다.",
+                ),
+                (
+                    "저작권 증명서를 만들 때 미공개 RAW 파일이나 일련번호가 외부 서버로 전송되나요?",
+                    "절대 전송되지 않습니다. 메타데이터 파싱, 동일 바디 연속 인접 컷 매칭, SHA-256 해시 계산, PDF/PNG 생성까지 모두 Mac 로컬에서 100% 오프라인으로 처리됩니다.",
+                ),
+                (
+                    "공개용 마스킹 모드로 내보내면 일련번호와 집 위치 GPS가 안전하게 가려지나요?",
+                    "네. 공개용 마스킹 모드는 바디·렌즈 일련번호 중간 자리를 자동으로 마스킹 처리하고 GPS 좌표를 문서에서 완전히 빼면서 촬영 타임라인과 연속 인접 컷 증빙은 그대로 유지합니다.",
+                ),
+            ],
+        },
+        # 18. print-multiple-photos-one-page-contact-sheet-mac
+        {
+            "path": "/ko/guides/print-multiple-photos-one-page-contact-sheet-mac/",
+            "short": "여러 장 인쇄 · PDF 밀착 인화지",
+            "title": "Mac에서 한 페이지에 사진 여러 장 인쇄 & PDF 밀착 인화지 저장하는 법 (무료)",
+            "title_suffix": False,
+            "desc": (
+                "Flipic Lens에서 사진 여러 장을 선택하고 ⌘P를 눌러 페이지당 1·2·4·6·9·16장 배치, 전체 맞춤/채워 자르기, "
+                "여백, 자동 회전, 사진 아래 파일명 인쇄 및 PDF로 직접 저장까지 모두 무료로 활용하는 방법을 정리했습니다."
+            ),
+            "summary": "무료 네이티브 ⌘P 일괄 인쇄 및 밀착 인화지(페이지당 1~16장 · 파일명 · PDF 저장)",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>macOS 기본 미리보기(Preview)는 한 페이지에 사진 한 장씩 출력하기는 깔끔하지만, 선택한 4장·9장·16장을 한 장의 밀착 인화지(Contact Sheet)로 묶고 "
+                "각 사진 아래에 파일명을 넣어 인쇄하거나 여러 페이지 PDF로 저장하려면 Lightroom 인쇄 모듈을 켜거나 번거로운 우회 방법을 써야 합니다.</p>\n"
+                '<p><a href="/ko/">Flipic Lens</a>에서는(기본 뷰어와 Pro 워크벤치 모두 무료) 원하는 사진들을 고른 뒤 <kbd>⌘P</kbd>를 누르면 '
+                "다중 사진 인쇄와 PDF 밀착 인화지에 맞춘 네이티브 macOS 인쇄 대화상자가 바로 열립니다.</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}multi-print-en.webp" alt="A4 한 페이지에 4장 배치, 전체 맞춤 및 채워 자르기 전환, 파일명 인쇄 옵션, 좌측 하단 PDF 저장 메뉴가 표시된 Flipic Lens 네이티브 macOS 인쇄 창" width="2040" height="1340" loading="lazy" decoding="async">'
+                "<figcaption>사진을 선택한 뒤 ⌘P를 누르면 페이지당 1/2/4/6/9/16장, 여백, 전체 맞춤 vs 채워 자르기, 자동 회전, 사진 아래 파일명 인쇄를 고르거나 왼쪽 아래 PDF 메뉴로 바로 저장할 수 있습니다.</figcaption></figure>\n"
+                "<h2>4단계로 밀착 인화지 인쇄 및 PDF 저장하기</h2>\n"
+                "<ol>\n"
+                "<li><strong>인쇄할 사진 선택:</strong> 하단 필름스트립에서 <kbd>⌘</kbd> 또는 <kbd>⇧</kbd> 키를 누른 채 원하는 사진을 고르거나, "
+                "별점으로 채택 컷만 필터링한 뒤 <kbd>⌘A</kbd>로 한꺼번에 선택합니다.</li>\n"
+                "<li><strong><kbd>⌘P</kbd>로 네이티브 인쇄 패널 열기:</strong> 대용량 RAW 파일 여러 장을 선택해도 비동기 백그라운드 미리보기 렌더링 덕분에 "
+                "인쇄 창이 멈추지 않고 곧바로 열립니다.</li>\n"
+                "<li><strong>Flipic Lens 인쇄 옵션에서 레이아웃 세부 조정:</strong>\n"
+                "<ul>\n"
+                "<li><strong>페이지당 사진 수:</strong> <code>1</code>, <code>2</code>, <code>4</code>, <code>6</code>, <code>9</code>, <code>16장</code> 중 선택합니다.</li>\n"
+                "<li><strong>크기 조절:</strong> 잘림 없이 전부 넣는 <code>전체 맞춤(Fit Entire Image)</code> 또는 칸에 꽉 채우는 <code>채워 자르기(Fill &amp; Crop)</code>를 고릅니다.</li>\n"
+                "<li><strong>여백 및 방향:</strong> 기본·좁게·여백 없음 옵션과 세로·가로 사진이 섞여 있을 때 용지에 맞춰 돌리는 <em>용지에 맞게 각 사진 자동 회전</em>을 제공합니다.</li>\n"
+                "<li><strong>사진 아래 파일명 인쇄:</strong> 클라이언트 시안 확인표나 촬영 보관용 인화지를 만들 때 파일명을 각 컷 하단에 깔끔하게 표시합니다.</li>\n"
+                "</ul></li>\n"
+                "<li><strong>프린터로 출력하거나 <code>PDF</code> › <code>PDF로 저장…</code> 클릭:</strong> 물리적 프린터가 연결되어 있지 않아도 "
+                "여러 페이지로 나뉜 고해상도 PDF 밀착 인화지를 즉시 만들 수 있습니다.</li>\n"
+                "</ol>\n"
+                '<p>사진 한 장 아래에 카메라·렌즈·노출 값을 넣은 장식용 프레임이 필요하다면 무료 EXIF 프레임(<kbd>⇧B</kbd>)을, '
+                '자유로운 다중 그리드와 앨범 레이아웃을 원한다면 <a href="/ko/guides/mac-photo-collage-maker-grid-freeform/">Mac 콜라주 스튜디오 가이드</a>를, '
+                '먼저 베스트 컷을 고르는 방법은 <a href="/ko/guides/cull-photos-on-mac/">Mac에서 수백 장 행사 사진 셀렉하기</a>를 참고하세요.</p>'
+            ),
+            "howto": [
+                "Flipic Lens 필름스트립이나 워크벤치에서 인쇄할 사진을 1장 이상 선택합니다(별점 필터링 후 ⌘A 전체 선택 지원).",
+                "⌘P를 눌러 네이티브 인쇄 패널을 열고 페이지당 1/2/4/6/9/16장, 전체 맞춤/채워 자르기, 여백, 자동 회전, 사진 아래 파일명 인쇄를 설정합니다.",
+                "프린터로 바로 인쇄하거나 인쇄 창 왼쪽 아래의 PDF › PDF로 저장…을 눌러 다중 페이지 PDF 밀착 인화지로 저장합니다.",
+            ],
+            "faq": [
+                (
+                    "프린터가 연결되어 있지 않아도 PDF 밀착 인화지를 저장할 수 있나요?",
+                    "네. macOS의 ⌘P 인쇄 대화상자 왼쪽 아래에 기본 포함된 PDF › PDF로 저장… 메뉴는 프린터 연결 여부와 무관하게 바로 사용할 수 있습니다.",
+                ),
+                (
+                    "고용량 카메라 RAW 파일을 수십 장 선택하고 ⌘P를 누르면 앱이 멈추지 않나요?",
+                    "v1.0.91부터 인쇄 크기에 맞춘 비동기 미리보기를 백그라운드에서 불러오므로 대용량 사진 묶음에서도 창이 끊김 없이 부드럽게 열립니다.",
+                ),
+                (
+                    "여러 장 일괄 인쇄와 PDF 밀착 인화지는 유료 Pro 기능인가요?",
+                    "아니요. ⌘P로 페이지당 1~16장을 배치해 인쇄하거나 파일명을 넣어 PDF 밀착 인화지로 저장하는 기능은 모두 완전 무료입니다.",
+                ),
+            ],
+        },
+        # 19. mac-image-viewer-psd-ico-icns-webp-avif-finder-icons
+        {
+            "path": "/ko/guides/mac-image-viewer-psd-ico-icns-webp-avif-finder-icons/",
+            "short": "46종+ 포맷 · Finder 아이콘",
+            "title": "Mac에서 PSD, ICO, ICNS, WebP, AVIF & 26종 카메라 RAW 한 번에 열기 (18종 Finder 컬러 아이콘)",
+            "title_suffix": False,
+            "desc": (
+                "JPG, PNG, HEIC, WebP, AVIF, JXL(macOS 14+), PSD, TIFF, ICO, ICNS, EXR, TGA, 26종 카메라 RAW 등 46종 이상의 포맷을 지원하고, "
+                "기본 뷰어 설정 시 18종 Finder 컬러 문서 아이콘과 선택형 포맷 배지를 제공하는 Mac 유니버설 앱 안내입니다."
+            ),
+            "summary": "46종+ 이미지·RAW 포맷, 18종 Finder 컬러 아이콘, 선택형 포맷 배지, macOS 12+ 지원",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>디자이너나 사진작가의 Mac 폴더에는 <code>.psd</code> 시안, 웹용 <code>.webp</code>·<code>.avif</code>, Windows <code>.ico</code>와 Apple <code>.icns</code> 아이콘, "
+                "움직이는 GIF, 라이브 포토, 그리고 카메라 RAW 파일이 한데 섞여 있는 경우가 많습니다. Finder에서는 아이콘이 비슷비슷해 보이고 "
+                "기본 미리보기에서는 형식이 바뀔 때마다 흐름이 끊기기 쉽습니다.</p>\n"
+                '<p><a href="/ko/">Flipic Lens</a>는 아무 파일이나 한 번 더블클릭해 방향키로 <strong>46종 이상의 이미지 및 카메라 RAW 포맷</strong>을 끊김 없이 넘겨 볼 수 있으며, '
+                "기본 뷰어로 지정하면 <strong>18종 Finder 컬러 문서 아이콘</strong>과 앱 내부의 선택형 포맷 컬러 배지가 색상을 맞춰 깔끔하게 구분해 줍니다.</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}format-badges-en.webp" alt="JPG, PNG, HEIC, ARW, WEBP, TIFF, GIF, BMP, JP2, PSD, AVIF, EXR, TGA 썸네일 모서리에 포맷별 컬러 배지가 표시된 Flipic Lens 화면" width="2880" height="1800" loading="lazy" decoding="async">'
+                "<figcaption>설정 › 보기에서 포맷 배지를 켜면 각 포맷을 색상으로 즉시 구분할 수 있으며, 이 배지 색상은 18종의 Finder 문서 아이콘과 동일하게 맞춰져 있습니다.</figcaption></figure>\n"
+                "<h2>macOS 12+에서 기본 지원하는 46종 이상 포맷</h2>\n"
+                "<table><thead><tr><th>분류</th><th>지원 확장자</th><th>특징</th></tr></thead><tbody>\n"
+                "<tr><td>일상 · 최신 웹 포맷</td><td><code>JPG</code> / <code>JPEG</code> / <code>JPE</code>, <code>PNG</code>, <code>HEIC</code> / <code>HEIF</code>, <code>WebP</code>, <code>AVIF</code>, <code>JPEG XL (.jxl)</code></td><td>iPhone HDR 사진 트루 HDR 재생 지원 (<code>JXL</code>은 macOS 14 이상 필요)</td></tr>\n"
+                "<tr><td>디자인 · 아이콘 · VFX 포맷</td><td><code>PSD</code>, <code>TIFF</code> / <code>TIF</code>, <code>ICO</code>, <code>ICNS</code>, <code>BMP</code>, <code>JP2</code>, <code>TGA</code>, <code>OpenEXR (.exr)</code>, <code>Radiance HDR (.hdr)</code></td><td>방향 및 투명 채널 유지 + 시스템이 읽을 수 있는 기타 이미지 타입 폴백 디코딩</td></tr>\n"
+                "<tr><td>26종 카메라 RAW 포맷</td><td><code>ARW</code>, <code>CR3</code>, <code>CR2</code>, <code>NEF</code>, <code>RAF</code>, <code>DNG</code>, <code>ORF</code>, <code>RW2</code>, <code>PEF</code>, <code>SRW</code>, <code>NRW</code>, <code>CRW</code>, <code>SR2</code>, <code>SRF</code>, <code>3FR</code>, <code>FFF</code>, <code>IIQ</code>, <code>ERF</code>, <code>RWL</code>, <code>MRW</code>, <code>KDC</code>, <code>DCR</code>, <code>MEF</code>, <code>MOS</code>, <code>GPR</code>, <code>X3F</code></td><td>외장하드에서도 빠른 4MB 내장 미리보기 스캔 + <code>0</code> 키로 원본 100% 확대</td></tr>\n"
+                "<tr><td>애니메이션 · 동반 동영상</td><td><code>움직이는 GIF</code>, <code>라이브 포토</code>, <code>MP4</code> / <code>MOV</code> / <code>M4V</code></td><td>라이브 포토 <code>.MOV</code> 및 DJI·GoPro·Sony 동반 영상 파일 이름 변경/이동/삭제 연동</td></tr>\n"
+                "</tbody></table>\n"
+                "<h2>18종 Finder 컬러 아이콘 &amp; 선택 가능한 포맷 배지</h2>\n"
+                "<ul>\n"
+                "<li><strong>기본 뷰어 설정 시 18종 Finder 컬러 아이콘 자동 적용:</strong> 설정(<kbd>⌘,</kbd>) › 일반에서 <em>기본 뷰어로 설정</em>을 클릭하면 "
+                "JPG, PNG, HEIC, RAW, WebP, AVIF, JXL, GIF, PSD, TIFF, BMP, JP2, ICO, ICNS, TGA, EXR, HDR 및 기타 이미지에 18가지 고유 컬러 문서 아이콘이 적용됩니다.</li>\n"
+                "<li><strong>기본값은 깔끔하게 꺼짐, 필요할 때만 켜는 포맷 배지:</strong> 사진 감상을 방해하지 않도록 뷰어 모서리 포맷 컬러 배지와 썸네일 RAW 배지는 기본 꺼짐 상태입니다. "
+                "원할 때 언제든 <em>설정 › 보기</em>에서 켜고 위치(왼쪽 아래·오른쪽 위·오른쪽 아래)와 RAW 표기 방식(<code>CR3</code>·<code>ARW</code> 또는 <code>RAW</code>)을 바꿀 수 있습니다.</li>\n"
+                "<li><strong>macOS 12+ Apple silicon / Intel 유니버설 지원 &amp; 확장자 불일치 감지:</strong> M1~M4 Apple silicon과 Intel Mac(macOS 12 Monterey 이상, JXL은 macOS 14+) 모두에서 동작하며, "
+                "실제는 WebP나 PNG인데 <code>.jpg</code>로 잘못 저장된 파일도 헤더를 읽어 자동으로 감지합니다.</li>\n"
+                "</ul>\n"
+                '<p>카메라 RAW 열람 속도와 외장하드 최적화 팁은 <a href="/ko/guides/view-raw-files-mac/">Mac에서 RAW 파일 빠르게 보는 방법</a> 및 '
+                '<a href="/ko/guides/fast-photo-viewer-external-hard-drive-mac/">Mac 외장하드 사진 고속 열람 가이드</a>에서, '
+                '다른 뷰어와의 비교는 <a href="/ko/compare/">Mac 사진 뷰어 전체 비교표</a>에서 확인하세요.</p>'
+            ),
+            "howto": [
+                "Flipic Lens 설정(⌘,) › 일반에서 '기본 뷰어로 설정'을 눌러 46종 이상의 포맷 연결과 18종 Finder 컬러 문서 아이콘을 적용합니다.",
+                "필요한 경우 설정 › 보기에서 포맷 컬러 배지(기본 꺼짐)를 켜고 모서리 위치 및 RAW 확장자 표시 방식을 선택합니다.",
+                "PSD, ICO, ICNS, WebP, AVIF, GIF, 26종 카메라 RAW, MP4/MOV가 섞인 폴더에서 아무 파일이나 열고 ← → 방향키로 한꺼번에 탐색합니다.",
+            ],
+            "faq": [
+                (
+                    "앱을 설치했는데 사진 모서리에 컬러 포맷 배지가 바로 보이지 않는 이유는 무엇인가요?",
+                    "사진 감상 시 시선을 분산시키지 않기 위해 모서리 포맷 컬러 배지와 필름스트립 RAW 배지는 기본값으로 꺼져 있습니다. 설정 › 보기에서 언제든 원하는 위치로 켤 수 있습니다.",
+                ),
+                (
+                    "Photoshop이 없어도 Windows .ico, Apple .icns, .psd 파일을 바로 열 수 있나요?",
+                    "네. 별도의 무거운 편집기 없이도 ICO, ICNS, PSD, TGA, OpenEXR, Radiance HDR, WebP, AVIF 파일을 더블클릭 즉시 열어 보고 폴더 내 다른 이미지와 함께 넘길 수 있습니다.",
+                ),
+                (
+                    "구형 Intel Mac이나 macOS 12 Monterey에서도 사용할 수 있나요?",
+                    "네. Flipic Lens는 Apple silicon(M 시리즈)과 Intel Mac을 모두 지원하는 유니버설 앱으로 macOS 12 이상에서 동작합니다(JPEG XL 포맷 디코딩만 macOS 14 이상 필요).",
                 ),
             ],
         },
