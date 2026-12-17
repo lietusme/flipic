@@ -217,7 +217,7 @@ enum CollageRenderer {
         if state.mode == .strip {
             return stripLayout(for: state, highResScale: highResScale).canvasSize
         }
-        var bgAR: CGFloat? = nil
+        var bgAR = state.retainedBackgroundAspect
         if case .image(let url) = state.background {
             bgAR = imageAspect(for: url)
         }
@@ -244,8 +244,9 @@ enum CollageRenderer {
             var y = mv
             for (idx, item) in state.stripItems.enumerated() {
                 let ar = max(0.2, min(5.0, item.imageAspect > 0.05 ? item.imageAspect : imageAspect(for: item.url)))
-                let h = (contentW / ar).rounded()
-                rects.append(CGRect(x: mh, y: y, width: contentW, height: h))
+                let w = contentW * item.stripSize
+                let h = (w / ar).rounded()
+                rects.append(CGRect(x: (base-w)/2, y: y, width: w, height: h))
                 y += h + (idx + 1 < state.stripItems.count ? gap : 0)
             }
             let totalH = max(200, (y + mv).rounded())
@@ -255,8 +256,9 @@ enum CollageRenderer {
             var x = mh
             for (idx, item) in state.stripItems.enumerated() {
                 let ar = max(0.2, min(5.0, item.imageAspect > 0.05 ? item.imageAspect : imageAspect(for: item.url)))
-                let w = (contentH * ar).rounded()
-                rects.append(CGRect(x: x, y: mv, width: w, height: contentH))
+                let h = contentH * item.stripSize
+                let w = (h * ar).rounded()
+                rects.append(CGRect(x: x, y: (base-h)/2, width: w, height: h))
                 x += w + (idx + 1 < state.stripItems.count ? gap : 0)
             }
             let totalW = max(200, (x + mh).rounded())
@@ -320,8 +322,19 @@ enum CollageRenderer {
             }
 
         case .paper(let style):
-            let texSize = forExport ? rect.size : CGSize(width: min(960, rect.width * 2), height: min(960, rect.height * 2))
-            if let tex = CollageBackgrounds.paperTexture(style: style, size: texSize) {
+            if style.usesLayeredTexture {
+                let surface = forExport || !Thread.isMainThread
+                    ? CollagePaperSurface.load(style) : CollagePaperSurface.forPreview(style)
+                if let surface {
+                    surface.draw(in: ctx, rect: rect)
+                } else {
+                    ctx.setFillColor(CollageColorHex.color(style.baseHex).cgColor)
+                    ctx.fill(rect)
+                    if forExport { didFailDecode?.pointee = true }
+                }
+            } else if let tex = CollageBackgrounds.legacyPaperTexture(
+                style: style, size: forExport ? rect.size : CGSize(width: min(960, rect.width * 2), height: min(960, rect.height * 2))
+            ) {
                 ctx.interpolationQuality = .high
                 ctx.draw(tex, in: rect)
             } else {

@@ -899,6 +899,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             return
         }
+        #if DEBUG
+        if let i = CommandLine.arguments.firstIndex(of: "--filmstripratingtest"), i + 1 < CommandLine.arguments.count {
+            let out = URL(fileURLWithPath: CommandLine.arguments[i + 1], isDirectory: true)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in
+                guard let vc = self?.windowController?.contentViewController as? ViewerViewController else {
+                    print("STRIPSTARS FAIL no viewer"); NSApp.terminate(nil); return
+                }
+                Task { await vc.runFilmstripRatingTest(out: out) }
+            }
+            return
+        }
+        #endif
         if let i = CommandLine.arguments.firstIndex(of: "--xhs-shots"), i + 2 < CommandLine.arguments.count {
             let outDir = CommandLine.arguments[i + 1]
             let folder = CommandLine.arguments[i + 2]

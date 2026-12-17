@@ -179,7 +179,14 @@ final class ViewerViewController: NSViewController {
     var prefetchedURLs = Set<URL>()
     var lastNavDirection = 1
     private var fullRequested = false
-    private var folderGeneration = 0
+    private var folderGeneration = 0 {
+        didSet {
+            filmstripRatings.reset()
+            ratingCache.removeAll()
+            pendingRatingWrites.removeAll()
+            compareRatingPending.removeAll()
+        }
+    }
     /// 别的软件（Photoshop 等）存了文件夹里的照片，自动换成新的
     private lazy var folderWatcher: FolderWatcher = {
         let w = FolderWatcher { [weak self] in self?.folderDidChange() }
@@ -413,7 +420,11 @@ final class ViewerViewController: NSViewController {
             guard let self else { return }
             if delta > 0 { self.navigateForward(nil) } else { self.navigateBackward(nil) }
         }
-        filmstrip.onScrollSettled = { [weak self] in self?.loadVisibleFilmstripThumbs() }
+        filmstrip.onScrollSettled = { [weak self] in
+            self?.loadVisibleFilmstripThumbs()
+            self?.scheduleFilmstripRatings()
+        }
+        filmstrip.onVisibleRangeChanged = { [weak self] in self?.scheduleFilmstripRatings() }
         filmstrip.collectionView.onClick = { [weak self] i, mods in self?.filmstripClicked(i, mods) }
         filmstrip.collectionView.onBlankClick = { [weak self] in
             guard let self, self.filmstrip.collectionView.selectionIndexPaths.count > 1 else { return }
@@ -2268,7 +2279,7 @@ final class ViewerViewController: NSViewController {
                 self.lastBigSyncEnd = CFAbsoluteTimeGetCurrent()
                 Diag.log(String(format: "big folder sync done in %.1fs changed=%d added=%d missing=%d", self.lastBigSyncEnd - syncStart, stamps.count, scan?.added.count ?? -1, scan?.missing.count ?? -1))
                 guard self.folderGeneration == gen else { self.bigSyncAgain = nil; return }
-                let changed = self.folder.applyStamps(stamps)
+                let changed = self.folder.applyStamps(stamps) { self.pendingRatingWrites[$0] != nil }
                 self.handleChangedFiles(changed)
                 var again = self.bigSyncAgain
                 self.bigSyncAgain = nil
@@ -2325,7 +2336,12 @@ final class ViewerViewController: NSViewController {
 
     private func syncApplied(added: [URL], removed: Set<URL>, before: URL?, wasEmpty: Bool) {
         if !added.isEmpty { registerExtDiskCache() }
-        for u in removed { loader.evict(url: u); prefetchedURLs.remove(u) }
+        for u in removed {
+            loader.evict(url: u)
+            prefetchedURLs.remove(u)
+            ratingCache[u] = nil
+            filmstripRatings.invalidate(u)
+        }
         #if FLIPIC_PRO
         if !added.isEmpty { applyMergePairs(keep: folder.current?.url) }
         #endif
@@ -2350,12 +2366,17 @@ final class ViewerViewController: NSViewController {
     /// 文件夹里有照片被别的软件改过：清掉旧缓存、刷新缩略图；正在看的这张原地换成新的，缩放和位置不动
     private func reloadChangedFiles() {
         guard folder.count > 0 else { return }
-        handleChangedFiles(folder.takeModifiedOutside())
+        handleChangedFiles(folder.takeModifiedOutside { pendingRatingWrites[$0] != nil })
     }
 
     private func handleChangedFiles(_ changed: [URL]) {
         guard !changed.isEmpty else { return }
-        for u in changed { loader.evict(url: u) }
+        for u in changed {
+            loader.evict(url: u)
+            thumbOps.removeValue(forKey: u)?.cancel()
+            ratingCache[u] = nil
+            filmstripRatings.invalidate(u)
+        }
         #if FLIPIC_PRO
         for u in changed { FilmCache.shared.invalidate(path: u.cleanFileURL.path) }
         #endif
@@ -3275,7 +3296,7 @@ final class ViewerViewController: NSViewController {
         case .rate0, .rate1, .rate2, .rate3, .rate4, .rate5:
             // 开启「再按一次相同星级键时取消评分」时，再按一次相同星级变 0 星；关闭后保持原星级不变
             let stars = action.stars ?? 0
-            let same = Rating.toggleSameStarClears && stars > 0 && !actionURLs.isEmpty && actionURLs.allSatisfy { ratingCache[$0] == stars }
+            let same = Rating.toggleSameStarClears && stars > 0 && !actionURLs.isEmpty && actionURLs.allSatisfy { knownRating(for: $0) == stars }
             setRating(same ? 0 : stars)
         case .tagRed, .tagYellow, .tagGreen, .tagBlue:
             if let c = action.tagColor { toggleTagColor(c) }
@@ -4198,8 +4219,11 @@ final class ViewerViewController: NSViewController {
     /// 读过的评分；写入后同步更新，避免每次翻页都去读文件
     var ratingCache: [URL: Int] = [:]
     let ratingQueue = DispatchQueue(label: "flipic.rating", qos: .userInitiated)
+    lazy var filmstripRatings = FilmstripRatings(ratingQueue: ratingQueue)
+    private var pendingRatingWrites: [URL: UInt64] = [:]
+    private var ratingWriteID: UInt64 = 0
 
-    var currentRating: Int { folder.current.flatMap { ratingCache[$0.url] } ?? 0 }
+    var currentRating: Int { folder.current.flatMap { knownRating(for: $0.url) } ?? 0 }
 
     func loadRating(for url: URL) {
         if ratingCache[url] != nil { updateRatingLabel(); return }
@@ -4213,9 +4237,11 @@ final class ViewerViewController: NSViewController {
             }) else { return }
             let (r, label) = res
             DispatchQueue.main.async {
-                guard let self else { return }
+                guard let self, self.folderGeneration == gen, self.ratingCache[url] == nil else { return }
+                self.filmstripRatings.cancel(url)
                 self.ratingCache[url] = r
                 self.folder.setRating(r, url: url)
+                self.refreshFilmstripRatings()
                 if let label {
                     let cur = self.folder.tagColors(for: [url])[url] ?? TagColorSet()
                     if !cur.contains(label) {
@@ -4244,7 +4270,7 @@ final class ViewerViewController: NSViewController {
         var targets: [URL] = []
         for u in shown { for t in ratingTargets(for: u) where !targets.contains(t) { targets.append(t) } }
         let oldRatings: [URL: Int] = Dictionary(uniqueKeysWithValues: targets.map { t in
-            let prev = ratingCache[t] ?? folder.allItems.first(where: { $0.url == t })?.rating ?? 0
+            let prev = knownRating(for: t) ?? folder.allItems.first(where: { $0.url == t })?.rating ?? 0
             return (t, prev)
         })
         let changes = targets.compactMap { t -> ViewerUndoAction.RatingChange? in
@@ -4256,27 +4282,47 @@ final class ViewerViewController: NSViewController {
             flash(stars == 0 ? L10n.t("rating.cleared", "已取消评分") : Rating.stars(stars), seconds: 1.0)
             return
         }
-        for t in targets {
-            ratingCache[t] = stars
-            folder.setRating(stars, url: t)
-        }
         pushUndo(.rating(items: changes, count: shown.count, focus: shown.count == 1 ? shown.first : nil))
-        updateRatingLabel()
+        applyRatings(targets.map { ($0, stars) })
         flash(stars == 0 ? L10n.t("rating.cleared", "已取消评分") : Rating.stars(stars), seconds: 1.2)
+    }
+
+    /// 打星、清除、撤销和重做共用同一条更新路径。只有当前文件最后一次写入能回退界面。
+    func applyRatings(_ pairs: [(URL, Int)]) {
+        ratingWriteID &+= 1
+        let id = ratingWriteID
+        for (url, value) in pairs {
+            pendingRatingWrites[url] = id
+            filmstripRatings.invalidate(url)
+            ratingCache[url] = value
+            folder.setRating(value, url: url)
+        }
+        refreshFilmstripRatings()
+        updateRatingLabel()
         if !exifPanel.isHidden { updateExifPanel() }
         ratingQueue.async { [weak self] in
-            let failed = targets.filter { !Rating.write(stars, to: $0) }
-            guard !failed.isEmpty else { return }
-            DispatchQueue.main.async {
-                for t in failed {
-                    self?.ratingCache[t] = nil
-                    self?.folder.setRating(nil, url: t)
+            var failures: [URL: Int] = [:]
+            for (url, value) in pairs where !Rating.write(value, to: url) {
+                failures[url] = Rating.read(url)
+            }
+            DispatchQueue.main.async { [failures] in
+                guard let self else { return }
+                var failed: [URL] = []
+                for (url, _) in pairs where self.pendingRatingWrites[url] == id {
+                    self.pendingRatingWrites[url] = nil
+                    if let saved = failures[url] {
+                        self.ratingCache[url] = saved
+                        self.folder.setRating(saved, url: url)
+                        failed.append(url)
+                    }
                 }
-                self?.updateRatingLabel()
-                // 卡锁了写保护或是只读的盘：直说原因，不用笼统的「没能写入」
-                self?.flash(failed.contains { Volumes.info(for: $0)?.readOnly == true }
-                            ? L10n.t("rating.readOnly", "这张卡是只读的，评分没有写入")
-                            : L10n.f("rating.failed", "评分没能写入：%@", failed.map(\.lastPathComponent).joined(separator: "、")), seconds: 4)
+                guard !failed.isEmpty else { return }
+                self.refreshFilmstripRatings()
+                self.updateRatingLabel()
+                if !self.exifPanel.isHidden { self.updateExifPanel() }
+                self.flash(failed.contains { Volumes.info(for: $0)?.readOnly == true }
+                           ? L10n.t("rating.readOnly", "这张卡是只读的，评分没有写入")
+                           : L10n.f("rating.failed", "评分没能写入：%@", failed.map(\.lastPathComponent).joined(separator: "、")), seconds: 4)
             }
         }
     }
@@ -4635,7 +4681,7 @@ final class ViewerViewController: NSViewController {
         loadMissingRatings(finish)
     }
 
-    /// 星级只在翻到某张时才读，要按星级处理整个文件夹前先把没读过的都读一遍（只读元数据，很快）
+    /// 按星级处理整个文件夹前补齐列表里的星级与 XMP 颜色标签。
     func loadMissingRatings(_ then: @escaping () -> Void) {
         let missing = folder.urlsMissingRating
         guard !missing.isEmpty else { then(); return }
@@ -4658,7 +4704,8 @@ final class ViewerViewController: NSViewController {
             DispatchQueue.main.async {
                 guard let self, self.folderGeneration == gen else { return }
                 var tagChanged = false
-                for (u, (r, label)) in zip(missing, values) {
+                for (u, (readRating, label)) in zip(missing, values) {
+                    let r = self.ratingCache[u] ?? readRating
                     self.folder.setRating(r, url: u)
                     self.ratingCache[u] = r
                     if let label {
@@ -4669,6 +4716,7 @@ final class ViewerViewController: NSViewController {
                         }
                     }
                 }
+                self.refreshFilmstripRatings()
                 if tagChanged { self.refreshTags() }
                 then()
             }
@@ -5303,19 +5351,22 @@ final class ViewerViewController: NSViewController {
             let url = item.url
             if ratingCache[url] == nil, !compareRatingPending.contains(url) {
                 compareRatingPending.insert(url)
+                let gen = folderGeneration
                 ratingQueue.async { [weak self] in
                     let r = Rating.read(url)
                     DispatchQueue.main.async {
-                        self?.ratingCache[url] = r
-                        self?.compareRatingPending.remove(url)
-                        self?.refreshCompareInfo()
+                        guard let self, self.folderGeneration == gen else { return }
+                        self.compareRatingPending.remove(url)
+                        if self.ratingCache[url] == nil { self.ratingCache[url] = r }
+                        self.refreshFilmstripRatings()
+                        self.refreshCompareInfo()
                     }
                 }
             }
             let status = !compareSynced ? L10n.t("ui.compareUnsynced", "未同步")
                 : p.isAdjusted ? L10n.t("ui.compareAdjusted", "单独调过") : nil
             p.setInfo(position: p.photoIndex + 1, total: folder.count, name: url.lastPathComponent,
-                      rating: ratingCache[url] ?? 0, marked: item.marked, status: status)
+                      rating: knownRating(for: url) ?? 0, marked: item.marked, status: status)
         }
     }
 
@@ -9341,6 +9392,10 @@ extension ViewerViewController: NSCollectionViewDataSource, NSCollectionViewDele
         item.itemIndex = idx
         guard idx < folder.count else { return item }
         let url = folder.items[idx].url
+        item.itemURL = url
+        let rating = knownRating(for: url)
+        item.setRating(rating ?? 0)
+        if rating == nil { scheduleFilmstripRatings() }
         item.setMarked(folder.items[idx].marked)
         item.setTagColors(folder.items[idx].tagColors)
         let isVideo = Video.isVideo(url)
@@ -9351,16 +9406,18 @@ extension ViewerViewController: NSCollectionViewDataSource, NSCollectionViewDele
         } else {
             item.setThumbnail(nil)
             if !filmstrip.isFastScrolling {
-                requestFilmstripThumb(index: idx, url: url, isVideo: isVideo)
+                requestFilmstripThumb(url: url, isVideo: isVideo)
             }
         }
         return item
     }
 
     func collectionView(_ collectionView: NSCollectionView, didEndDisplaying item: NSCollectionViewItem, forRepresentedObjectAt indexPath: IndexPath) {
-        let idx = indexPath.item
-        guard folder.items.indices.contains(idx) else { return }
-        let url = folder.items[idx].url
+        guard let url = (item as? FilmstripItem)?.itemURL else { return }
+        // reloadItems 会先建立新格子，再通知旧格子退出。两者指向同一文件时保留新请求。
+        if let replacement = collectionView.item(at: indexPath) as? FilmstripItem,
+           replacement !== item, replacement.itemURL == url { return }
+        filmstripRatings.cancel(url)
         if let op = thumbOps.removeValue(forKey: url) { op.cancel() }
     }
 
@@ -9368,19 +9425,19 @@ extension ViewerViewController: NSCollectionViewDataSource, NSCollectionViewDele
     private func loadVisibleFilmstripThumbs() {
         for case let item as FilmstripItem in filmstrip.collectionView.visibleItems() {
             let idx = item.itemIndex
-            guard folder.items.indices.contains(idx) else { continue }
+            guard folder.items.indices.contains(idx), item.itemURL == folder.items[idx].url else { continue }
             let url = folder.items[idx].url
             let isVideo = Video.isVideo(url)
             if let cached = loader.cachedThumb(for: url) {
                 item.setThumbnail(cached)
                 if isVideo { item.setDuration(Video.cachedMeta(url)?.duration) }
             } else {
-                requestFilmstripThumb(index: idx, url: url, isVideo: isVideo)
+                requestFilmstripThumb(url: url, isVideo: isVideo)
             }
         }
     }
 
-    private func requestFilmstripThumb(index idx: Int, url: URL, isVideo: Bool) {
+    private func requestFilmstripThumb(url: URL, isVideo: Bool) {
         guard thumbOps[url] == nil else { return }
         let loader = self.loader
         let op = BlockOperation()
@@ -9402,7 +9459,7 @@ extension ViewerViewController: NSCollectionViewDataSource, NSCollectionViewDele
                 if let op, self.thumbOps[url] === op { self.thumbOps.removeValue(forKey: url) }
                 guard alive, let t else { return }
                 for case let visible as FilmstripItem in self.filmstrip.collectionView.visibleItems()
-                where visible.itemIndex == idx {
+                where visible.itemURL == url {
                     visible.setThumbnail(t)
                     if isVideo { visible.setDuration(d) }
                 }

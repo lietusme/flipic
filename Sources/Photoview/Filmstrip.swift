@@ -1,5 +1,39 @@
 import AppKit
 
+extension NSScrollView {
+    /// 悬停在底部缩略图栏上滚动：一律只自由横向滚动缩略图条，不切换上方大图，点到某张时再切。
+    /// 触控板左右滑走系统原生（带惯性与回弹）；上下滑与普通鼠标上下/左右滚轮换算为横向滚动，一甩就能滚到末尾跳过大量照片
+    /// 返回 false 时由调用方交给 NSScrollView 原生处理。
+    func scrollThumbnailStrip(with event: NSEvent, pitch: CGFloat) -> Bool {
+        let dx = event.scrollingDeltaX
+        let dy = event.scrollingDeltaY
+        let precise = event.hasPreciseScrollingDeltas
+        // 触控板 / 妙控鼠标左右滑：原生 1:1 横向滚动 + 惯性 + 橡皮筋
+        if precise && abs(dx) >= abs(dy) {
+            return false
+        }
+        let maxX = (documentView?.bounds.width ?? 0) - contentView.bounds.width
+        guard maxX > 0.5 else { return true }
+        let step: CGFloat
+        if precise {
+            // 触控板 / 妙控鼠标双指上下滑（含惯性帧）：1:1 转为横向滚动
+            step = -dy
+        } else {
+            // 普通鼠标上下滚轮或横向拇指滚轮：按每格缩略图宽度缩放，配合系统滚轮加速，轻滚看近处、快甩直接到底
+            let delta = abs(dx) > abs(dy) ? dx : dy
+            guard delta != 0 else { return true }
+            step = -delta * max(pitch * 0.9, 64)
+        }
+        guard abs(step) > 0.01 else { return true }
+        let nx = min(max(contentView.bounds.origin.x + step, 0), maxX)
+        if abs(nx - contentView.bounds.origin.x) > 0.01 {
+            contentView.scroll(to: NSPoint(x: nx, y: contentView.bounds.origin.y))
+            reflectScrolledClipView(contentView)
+        }
+        return true
+    }
+}
+
 /// 底部横向缩略图胶片条
 final class FilmstripView: NSScrollView {
     let collectionView = FilmstripCollectionView()
@@ -9,11 +43,13 @@ final class FilmstripView: NSScrollView {
     var onWheelNavigate: ((Int) -> Void)?
     /// 高速甩滚缩略图栏时暂缓未命中缓存的缩略图解码，慢下来或停住后触发，只解当前可见的格子（控内存、免排队）
     var onScrollSettled: (() -> Void)?
+    var onVisibleRangeChanged: (() -> Void)?
     private(set) var isFastScrolling = false
     private var lastScrollX: CGFloat = 0
     private var lastScrollTime: CFTimeInterval = 0
     private var scrollSettleWork: DispatchWorkItem?
     private var programmaticScroll = false
+    private var lastLayoutHeight: CGFloat = 0
 
     /// 缩略图大小（点），设置里可选；格子是正方形，缩略图栏高度 = 格子 + 上下各 6
     static let thumbSizes: [CGFloat] = [48, 64, 96, 128]
@@ -69,8 +105,19 @@ final class FilmstripView: NSScrollView {
             NotificationCenter.default.addObserver(forName: name, object: obj, queue: .main) { [weak self] _ in
                 self?.scrollBar.needsDisplay = true
                 if name == NSView.boundsDidChangeNotification { self?.noteScrollBoundsChanged() }
+                self?.onVisibleRangeChanged?()
             }
         }
+    }
+
+    override func viewDidHide() {
+        super.viewDidHide()
+        onVisibleRangeChanged?()
+    }
+
+    override func viewDidUnhide() {
+        super.viewDidUnhide()
+        onVisibleRangeChanged?()
     }
 
     /// 记录滚动速度：高速甩滚（> 3200 pt/s，约每秒划过 40+ 张）时跳过中间一闪而过的未缓存缩略图，
@@ -111,6 +158,13 @@ final class FilmstripView: NSScrollView {
     /// 滚动条放在缩略图下面留的那 6 点里，不压在缩略图上
     override func tile() {
         super.tile()
+        // 从小图切到大图或按 T 展开时，流式布局可能还记着上一档的可用高度。
+        let h = contentView.bounds.height
+        if h > 0, h != lastLayoutHeight {
+            lastLayoutHeight = h
+            collectionView.setFrameSize(NSSize(width: collectionView.frame.width, height: h))
+            collectionView.collectionViewLayout?.invalidateLayout()
+        }
         scrollBar.frame = NSRect(x: 10, y: isFlipped ? bounds.height - 6 : 0, width: max(bounds.width - 20, 0), height: 6)
         scrollBar.needsDisplay = true
     }
@@ -133,37 +187,10 @@ final class FilmstripView: NSScrollView {
                                      scrollPosition: .centeredHorizontally)
     }
 
-    /// 悬停在底部缩略图栏上滚动：一律只自由横向滚动缩略图条，不切换上方大图，点到某张时再切。
-    /// 触控板左右滑走系统原生（带惯性与回弹）；上下滑与普通鼠标上下/左右滚轮换算为横向滚动，一甩就能滚到末尾跳过大量照片
     override func scrollWheel(with event: NSEvent) {
-        let dx = event.scrollingDeltaX
-        let dy = event.scrollingDeltaY
-        let precise = event.hasPreciseScrollingDeltas
-        // 触控板 / 妙控鼠标左右滑：原生 1:1 横向滚动 + 惯性 + 橡皮筋
-        if precise && abs(dx) >= abs(dy) {
-            super.scrollWheel(with: event)
-            return
-        }
-        let maxX = debugMaxScrollX
-        guard maxX > 0.5 else { return }
-        let step: CGFloat
-        if precise {
-            // 触控板 / 妙控鼠标双指上下滑（含惯性帧）：1:1 转为横向滚动
-            step = -dy
-        } else {
-            // 普通鼠标上下滚轮或横向拇指滚轮：按每格缩略图宽度缩放，配合系统滚轮加速，轻滚看近处、快甩直接到底
-            let delta = abs(dx) > abs(dy) ? dx : dy
-            guard delta != 0 else { return }
-            let layout = collectionView.collectionViewLayout as? NSCollectionViewFlowLayout
-            let pitch = (layout?.itemSize.width ?? Self.thumbSize) + (layout?.minimumLineSpacing ?? 8)
-            step = -delta * max(pitch * 0.9, 64)
-        }
-        guard abs(step) > 0.01 else { return }
-        let nx = min(max(contentView.bounds.origin.x + step, 0), maxX)
-        if abs(nx - contentView.bounds.origin.x) > 0.01 {
-            contentView.scroll(to: NSPoint(x: nx, y: contentView.bounds.origin.y))
-            reflectScrolledClipView(contentView)
-        }
+        let layout = collectionView.collectionViewLayout as? NSCollectionViewFlowLayout
+        let pitch = (layout?.itemSize.width ?? Self.thumbSize) + (layout?.minimumLineSpacing ?? 8)
+        if !scrollThumbnailStrip(with: event, pitch: pitch) { super.scrollWheel(with: event) }
     }
 
     override func otherMouseDown(with event: NSEvent) {
@@ -251,12 +278,44 @@ private final class FileDragSource: NSObject, NSDraggingSource {
     }
 }
 
+/// 只在已评星的格子里创建。小图也画足五颗星，不用字体的行高和左右留白挤压图像。
+private final class FilmstripStars: NSView {
+    var count = 0 { didSet { needsDisplay = true; invalidateIntrinsicContentSize() } }
+    var pitch: CGFloat = 9
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    override var intrinsicContentSize: NSSize {
+        NSSize(width: CGFloat(count) * pitch + 4, height: pitch + 3)
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        NSColor.black.withAlphaComponent(0.72).setFill()
+        NSBezierPath(roundedRect: bounds, xRadius: 3, yRadius: 3).fill()
+        ViewerViewController.starColor.setFill()
+        let path = NSBezierPath()
+        for i in 0..<count {
+            let x = 2 + (CGFloat(i) + 0.5) * pitch
+            for point in 0..<10 {
+                let angle = CGFloat(point) * .pi / 5
+                let radius = pitch * (point.isMultiple(of: 2) ? 0.5 : 0.24)
+                let p = NSPoint(x: x + sin(angle) * radius, y: bounds.midY - pitch * 0.04 + cos(angle) * radius)
+                if point == 0 { path.move(to: p) } else { path.line(to: p) }
+            }
+            path.close()
+        }
+        path.fill()
+    }
+}
+
 final class FilmstripItem: NSCollectionViewItem {
     private let holder = NSView()
     /// 选中框里面再描一圈细的深色边：白底照片上靠外圈的强调色，深色照片上靠这圈深色和外圈分开
     private let innerRing = NSView()
     /// SDK 未提供 NSCollectionViewItem.indexPath，手动记录
     var itemIndex: Int = -1
+    var itemURL: URL?
+    private var stars: FilmstripStars?
+    private var formatBottom: NSLayoutConstraint?
+    private var durationBottom: NSLayoutConstraint?
 
     override func loadView() {
         let v = NSView(frame: NSRect(x: 0, y: 0, width: 64, height: 64))
@@ -294,6 +353,60 @@ final class FilmstripItem: NSCollectionViewItem {
     /// 测试用：这一格是否垫着棋盘格
     var debugChecker: Bool { holder.layer?.backgroundColor != nil }
 
+    func setRating(_ rating: Int) {
+        let count = min(max(rating, 0), 5)
+        guard count != (stars?.count ?? 0) else { return }
+        if stars == nil {
+            let badge = FilmstripStars()
+            badge.setAccessibilityElement(true)
+            badge.setAccessibilityRole(.staticText)
+            badge.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(badge)
+            NSLayoutConstraint.activate([
+                badge.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 4),
+                badge.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -4),
+            ])
+            stars = badge
+        }
+        let size = FilmstripView.thumbSize
+        stars?.pitch = size <= 48 ? 7 : (size <= 64 ? 10 : (size <= 96 ? 11 : 13))
+        stars?.count = count
+        stars?.setAccessibilityLabel(Rating.stars(count))
+        stars?.isHidden = count == 0
+        positionBottomBadges()
+    }
+
+    /// 星级固定在左下，格式角标往上让一行。视频时长只在放不下时才换行。
+    private func positionBottomBadges() {
+        guard hasDuration || hasRawBadge else { return }
+        let width = FilmstripView.thumbSize - 8
+        let star = stars.flatMap { $0.isHidden ? nil : $0.intrinsicContentSize } ?? .zero
+        let time = hasDuration && !durationLabel.isHidden ? durationLabel.intrinsicContentSize : .zero
+        let format = hasRawBadge && !rawBadge.isHidden ? rawBadge.intrinsicContentSize : .zero
+        let gap: CGFloat = width <= 40 ? 1 : 2
+        let aboveStars = star.width > 0 ? star.height + gap : 0
+        let timeY = star.width + time.width + gap > width ? aboveStars : 0
+        var formatY = aboveStars
+        if time.width > 0 && format.width + time.width + gap > width {
+            formatY = max(formatY, timeY + time.height + gap)
+        }
+        durationBottom?.constant = -4 - timeY
+        formatBottom?.constant = -4 - formatY
+    }
+
+    #if DEBUG
+    var debugRating: Int { stars?.count ?? 0 }
+    var debugBadgeFrames: [String: NSRect] {
+        var frames: [String: NSRect] = [:]
+        if let stars, !stars.isHidden { frames["stars"] = stars.frame }
+        if hasDuration && !durationLabel.isHidden { frames["duration"] = durationLabel.frame }
+        if hasRawBadge && !rawBadge.isHidden { frames["format"] = rawBadge.frame }
+        if hasTagDots && !tagDots.isHidden { frames["tags"] = tagDots.frame }
+        if hasMarkIcon && !markIcon.isHidden { frames["mark"] = markIcon.frame }
+        return frames
+    }
+    #endif
+
     /// 拖动时跟着鼠标走的小图
     var thumbnailImage: NSImage? {
         guard let c = holder.layer?.contents, CFGetTypeID(c as CFTypeRef) == CGImage.typeID else { return nil }
@@ -302,8 +415,7 @@ final class FilmstripItem: NSCollectionViewItem {
 
     /// 右上角的绿色勾：这张标记过
     private lazy var markIcon: NSImageView = {
-        let iv = NSImageView(image: NSImage(systemSymbolName: "checkmark.circle.fill", accessibilityDescription: nil)?
-            .withSymbolConfiguration(.init(pointSize: 13, weight: .bold)) ?? NSImage())
+        let iv = NSImageView()
         iv.contentTintColor = ViewerViewController.markColor
         iv.wantsLayer = true
         iv.layer?.shadowOpacity = 0.6
@@ -312,8 +424,8 @@ final class FilmstripItem: NSCollectionViewItem {
         iv.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(iv)
         NSLayoutConstraint.activate([
-            iv.topAnchor.constraint(equalTo: view.topAnchor, constant: 3),
-            iv.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -3),
+            iv.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
+            iv.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -4),
         ])
         return iv
     }()
@@ -340,7 +452,7 @@ final class FilmstripItem: NSCollectionViewItem {
         // 缩略图小的时候点也小，七个点叠在一起也放得进 48 点宽的格子
         let size = FilmstripView.thumbSize
         tagDots.diameter = size <= 48 ? 6 : (size <= 64 ? 7 : 9)
-        tagDots.step = tagDots.diameter * 0.62
+        tagDots.step = size <= 48 ? 3 : tagDots.diameter * 0.62
         tagDots.colors = set.colors
         tagDots.isHidden = set.isEmpty
     }
@@ -355,10 +467,9 @@ final class FilmstripItem: NSCollectionViewItem {
         l.layer?.cornerRadius = 3
         l.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(l)
-        NSLayoutConstraint.activate([
-            l.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -3),
-            l.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -3),
-        ])
+        durationBottom = l.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        durationBottom?.isActive = true
+        l.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -6).isActive = true
         return l
     }()
     private var hasDuration = false
@@ -367,7 +478,13 @@ final class FilmstripItem: NSCollectionViewItem {
         guard seconds != nil || hasDuration else { return }
         hasDuration = true
         durationLabel.isHidden = seconds == nil
-        if let seconds { durationLabel.stringValue = " " + Video.timeText(seconds) + " " }
+        if let seconds {
+            let small = FilmstripView.thumbSize <= 48
+            let text = Video.timeText(seconds)
+            durationLabel.stringValue = small && text.count > 7 ? text : " " + text + " "
+            durationLabel.font = .monospacedDigitSystemFont(ofSize: small ? 7 : 9, weight: .semibold)
+        }
+        positionBottomBadges()
     }
 
     /// RAW / RAW+JPG 左下角微角标；普通照片不创建，零额外内存开销
@@ -375,10 +492,9 @@ final class FilmstripItem: NSCollectionViewItem {
         let b = RawCornerBadge(fontSize: 8.5)
         b.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(b)
-        NSLayoutConstraint.activate([
-            b.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -3),
-            b.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 3),
-        ])
+        formatBottom = b.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        formatBottom?.isActive = true
+        b.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 4).isActive = true
         return b
     }()
     private var hasRawBadge = false
@@ -387,6 +503,7 @@ final class FilmstripItem: NSCollectionViewItem {
         guard kind.isVisible || hasRawBadge else { return }
         hasRawBadge = true
         rawBadge.kind = kind
+        positionBottomBadges()
     }
 
     /// 统一配置缩略图左下角格式角标：格式彩色角标关闭时仅 RAW/R+J（且开启缩略图 RAW 标记时）创建视图，零额外内存开销
@@ -395,18 +512,26 @@ final class FilmstripItem: NSCollectionViewItem {
             || (RawFormatKind.showThumbBadge && !Video.isVideo(url) && RawFormatKind.classify(url: url, hiddenPartners: hiddenPartners).isVisible)
         guard needsBadge || hasRawBadge else { return }
         hasRawBadge = true
-        rawBadge.configure(url: url, hiddenPartners: hiddenPartners)
+        // 48 点格子的格式行还要留出右上角勾选标记的位置。
+        rawBadge.configure(url: url, hiddenPartners: hiddenPartners, colorFontSize: FilmstripView.thumbSize <= 48 ? 7 : nil)
+        positionBottomBadges()
     }
 
     func setMarked(_ on: Bool) {
         guard on || hasMarkIcon else { return }
         hasMarkIcon = true
+        if on {
+            markIcon.image = NSImage(systemSymbolName: "checkmark.circle.fill", accessibilityDescription: nil)?
+                .withSymbolConfiguration(.init(pointSize: FilmstripView.thumbSize <= 48 ? 9 : 13, weight: .bold))
+        }
         markIcon.isHidden = !on
     }
 
     override func prepareForReuse() {
         super.prepareForReuse()
         itemIndex = -1
+        itemURL = nil
+        setRating(0)
         holder.layer?.contents = nil
         holder.layer?.backgroundColor = nil
         if hasMarkIcon { markIcon.isHidden = true }

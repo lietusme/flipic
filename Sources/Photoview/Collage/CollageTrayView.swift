@@ -270,6 +270,17 @@ final class CollageTrayItemView: NSView, NSDraggingSource {
     }
 }
 
+private final class CollageTrayScrollView: NSScrollView {
+    let inset: CGFloat = 12
+    let cardWidth: CGFloat = 78
+    let spacing: CGFloat = 8
+    var pitch: CGFloat { cardWidth + spacing }
+
+    override func scrollWheel(with event: NSEvent) {
+        if !scrollThumbnailStrip(with: event, pitch: pitch) { super.scrollWheel(with: event) }
+    }
+}
+
 /// 底部共享双标签素材坞：左侧「照片盒 / 成品盒」切换，右侧支持拖拽进画布与访达直接拖入
 final class CollageTrayDockView: NSView {
     enum Tab: Int {
@@ -301,7 +312,7 @@ final class CollageTrayDockView: NSView {
     private let revealBtn = NSButton()
     private let clearBtn = NSButton()
 
-    private let scrollView = NSScrollView()
+    private let scrollView = CollageTrayScrollView()
     private let content = NSView()
     private let counts = NSTextField(labelWithString: "")
     private let sourceBtn = NSPopUpButton(frame: .zero, pullsDown: true)
@@ -314,7 +325,7 @@ final class CollageTrayDockView: NSView {
     private(set) var canvasSelectionCount = 0
     private(set) var visibleCards = [Int: CollageTrayItemView]()
     private var adjustingStrip = false
-    private var strideWidth: CGFloat { 86 }
+    private var strideWidth: CGFloat { scrollView.pitch }
     var selectedURLs: [URL] { selectedIndices.map { photoURLs[$0] } }
     override var acceptsFirstResponder: Bool { activeTab == .photoBox }
     var hasPhotoFocus: Bool { activeTab == .photoBox && window?.firstResponder === self }
@@ -530,9 +541,11 @@ final class CollageTrayDockView: NSView {
         adjustingStrip = true
         defer { adjustingStrip = false }
         let n = activeTab == .photoBox ? photoURLs.count : outputs.count
-        let size = NSSize(width: max(clip.bounds.width, CGFloat(n) * strideWidth + 16), height: clip.bounds.height)
+        let edge = scrollView.inset
+        let width = CGFloat(n) * strideWidth - scrollView.spacing + 2 * edge
+        let size = NSSize(width: max(clip.bounds.width, width), height: clip.bounds.height)
         if content.frame.size != size { content.setFrameSize(size) }
-        let lo = max(0, min(n, Int((clip.bounds.minX - 12) / strideWidth) - 2))
+        let lo = max(0, min(n, Int((clip.bounds.minX - edge) / strideWidth) - 2))
         let hi = max(lo, min(n, Int(clip.bounds.maxX / strideWidth) + 3))
         let range = lo..<hi
         for i in visibleCards.keys where !range.contains(i) {
@@ -547,8 +560,8 @@ final class CollageTrayDockView: NSView {
                 visibleCards[i] = card
                 content.addSubview(card)
             }
-            let frame = NSRect(x: 12 + CGFloat(i) * strideWidth, y: floor((size.height - height) / 2),
-                               width: 78, height: height)
+            let frame = NSRect(x: edge + CGFloat(i) * strideWidth, y: floor((size.height - height) / 2),
+                               width: scrollView.cardWidth, height: height)
             if card.frame != frame { card.frame = frame }
             card.setState(selected: activeTab == .photoBox && selectedIndices.contains(i),
                           used: activeTab == .photoBox && usedURLs.contains(card.url))
@@ -601,8 +614,31 @@ final class CollageTrayDockView: NSView {
         updateVisibleCards()
     }
 
+    private func movePhotoSelection(right: Bool) {
+        guard !photoURLs.isEmpty else { return }
+        let index: Int
+        if let current = right ? selectedIndices.last : selectedIndices.first {
+            index = current + (right ? 1 : -1)
+        } else {
+            // Esc 清空选区后，从当前可见的照片开始，不跳回列表开头。
+            let visible = scrollView.contentView.bounds
+            let edge = right ? visible.minX : visible.maxX - scrollView.cardWidth
+            let position = (edge - scrollView.inset) / strideWidth
+            index = Int(right ? ceil(position) : floor(position))
+        }
+        let target = min(photoURLs.count - 1, max(0, index))
+        selectPhoto(target, modifiers: [])
+        // 目标可能在虚拟化范围外，用文档坐标滚动并给选中框留出间距。
+        let x = scrollView.inset + CGFloat(target) * strideWidth - scrollView.spacing / 2
+        content.scrollToVisible(NSRect(x: x, y: 0,
+                                       width: strideWidth, height: content.bounds.height))
+    }
+
     override func keyDown(with event: NSEvent) {
-        if event.keyCode == 53 {
+        if hasPhotoFocus, event.keyCode == 123 || event.keyCode == 124,
+           event.modifierFlags.intersection([.shift, .control, .option, .command]).isEmpty {
+            movePhotoSelection(right: event.keyCode == 124)
+        } else if event.keyCode == 53 {
             selectedIndices.removeAll()
             anchor = nil
             updateHeader()

@@ -250,8 +250,8 @@ final class FolderModel {
 
     /// 被别的软件改过的照片（修改时间或大小和记下的不一样）：更新记录，返回这些文件。
     /// Flipic 自己写星级、旋转造成的变化只更新记录，不算在内
-    func takeModifiedOutside() -> [URL] {
-        applyStamps(Self.scanStamps(allItems))
+    func takeModifiedOutside(isWriting: (URL) -> Bool = { _ in false }) -> [URL] {
+        applyStamps(Self.scanStamps(allItems), isWriting: isWriting)
     }
 
     /// 逐个读修改时间和大小，返回和记录不一样的；只读传进来的快照，后台线程可以调
@@ -266,20 +266,35 @@ final class FolderModel {
     }
 
     /// 套用 scanStamps 的结果；返回其中不是自己写造成的
-    func applyStamps(_ changes: [(url: URL, stamp: FolderWatcher.Stamp)]) -> [URL] {
+    func applyStamps(_ changes: [(url: URL, stamp: FolderWatcher.Stamp)], isWriting: (URL) -> Bool = { _ in false }) -> [URL] {
+        // 连续改星时，文件事件可能先于 replaceItem 的完成回调到达。此时照片像素和新的星级都要保留。
+        func isExternal(_ url: URL, _ stamp: FolderWatcher.Stamp) -> Bool {
+            !isWriting(url) && !FolderWatcher.isOwnWrite(url, stamp)
+        }
         var changed: [URL] = []
         if changes.count <= 32 {
             for (u, s) in changes {
-                update(u) { $0.modified = s.modified; $0.fileSize = s.size }
-                if !FolderWatcher.isOwnWrite(u, s) { changed.append(u) }
+                let external = isExternal(u, s)
+                update(u) {
+                    $0.modified = s.modified
+                    $0.fileSize = s.size
+                    if external { $0.rating = nil }
+                }
+                if external { changed.append(u) }
             }
             return changed
         }
         // 一下子改了很多：整个列表只扫一遍
         var map: [URL: FolderWatcher.Stamp] = [:]
-        for (u, s) in changes { map[u] = s; if !FolderWatcher.isOwnWrite(u, s) { changed.append(u) } }
+        for (u, s) in changes { map[u] = s; if isExternal(u, s) { changed.append(u) } }
+        let external = Set(changed)
         func apply(_ arr: inout [ImageItem]) {
-            for i in arr.indices { if let s = map[arr[i].url] { arr[i].modified = s.modified; arr[i].fileSize = s.size } }
+            for i in arr.indices {
+                guard let s = map[arr[i].url] else { continue }
+                arr[i].modified = s.modified
+                arr[i].fileSize = s.size
+                if external.contains(arr[i].url) { arr[i].rating = nil }
+            }
         }
         apply(&items)
         if var all = unfiltered { apply(&all); unfiltered = all }

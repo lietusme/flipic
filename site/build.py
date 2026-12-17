@@ -13,7 +13,7 @@ REPO = ROOT.parent
 DOCS = REPO / "docs"
 OUT = ROOT / "public"
 BASE = "https://flipic.app"
-UPDATED = "2026-12-17"
+UPDATED = "2026-12-18"
 # 水印功能 1.0.43 发布后改成 True；False 时站点里不出现任何水印文字和图片
 SHOW_WATERMARK = True
 # Windows 版候补名单：首页的留邮箱区块、首屏的「用 Windows？」链接、隐私政策里的说明。False 时三处都不生成（Worker 的 /api/waitlist 不受影响）
@@ -3433,6 +3433,13 @@ def render_changelog(lang):
     desc = ("查看 Flipic Lens 更新记录，了解拼图工作台、专业 EXIF、打印等新功能，下载 Mac 最新版或历史版本安装包。" if is_zh
             else "Read about Collage Studio, Pro EXIF, printing and other changes to Flipic Lens. Download current and previous Mac versions.")
     entries_zh = [
+        ("1.0.95", "2026-12-18", [
+            "基础看图窗口底部的缩略图现在可以显示星级。打星、清除或撤销评分时，缩略图会一起更新。",
+            "拼图照片盒支持滚轮横向浏览。点选照片后，可用左右方向键切换。模板网格可联动调整内间距、外边距或全部边距，双击数值可精确输入。长图支持逐张调整大小，双击照片可缩放和平移画面。",
+            "底图自由拼支持右键锁定、解锁、置顶和置底。框选会跳过锁定的图层。拖动照片或拉动边框时可吸附画布四边。要把一张照片当底图，右键选择「铺满画布并置底」。文字可在右侧直接修改，使用本机字体实时预览。",
+            "新增 14 款程序绘制的底图，包括 6 款福字、喜字和双喜主题。可取消已用底图、从底图库移除单张或卸载目录，保留磁盘原图。",
+            "成品盒现在保存在这台 Mac 上，重启后仍可使用，超过 40 张也会保留最早的成品。升级时会尝试找回旧缓存中仍可读取的图片。要继续编辑组合，请保留原素材。",
+        ]),
         ("1.0.94", "2026-12-17", [
             "新增「最近在拼」。拼图会自动保存到这台 Mac。下次从开始页或「文件 › 最近在拼」点开缩略图旁的「继续编辑」，就能接着调整照片、文字、布局、底图和裁剪。",
             "点草稿旁的「…」可以重命名、复制或删除草稿。想试另一种排版时，先复制一份。删除草稿会保留原照片和已导出的图片。",
@@ -3615,6 +3622,13 @@ def render_changelog(lang):
         ]),
     ]
     entries_en = [
+        ("1.0.95", "2026-12-18", [
+            "Thumbnails in the standard viewer now show star ratings and update as you rate a photo, clear a rating or undo a change.",
+            "In Collage Studio, scroll through the Photo Box with the mouse wheel or select a photo and use the left and right arrow keys. Link grid gaps, margins or both, and double-click a value to type an exact number. Resize individual photos in a strip and double-click to zoom or pan within a frame.",
+            "On the Freeform Canvas, right-click to lock, unlock or reorder layers. Drag selections skip locked items. Frames snap to the canvas edges as you move or resize them. Choose Fill Canvas and Send to Back to use a photo as a backdrop. Edit text in the sidebar and preview fonts installed on your Mac.",
+            "Choose from 14 new procedural textures, including six festive designs with Chinese symbols for good fortune and double happiness. Remove a backdrop or take photos and folders out of the library without deleting the originals.",
+            "Outputs are saved on this Mac across restarts, including items beyond the previous 40-image limit. Flipic Lens looks for readable images in the previous cache when you upgrade. Keep source photos available to edit saved groups.",
+        ]),
         ("1.0.94", "2026-12-17", [
             "Collages now save automatically on this Mac. On the start screen or under File › Recent Collages, click Continue Editing beside a thumbnail to pick up where you left off, including photos, text, layout, background and crops.",
             "Use the … menu to rename, duplicate or delete a draft. Duplicate one to try a different layout. Deleting a draft keeps the original photos and exported images.",

@@ -29,6 +29,13 @@ COPY = {
 # snapshot as the installer links. Existing translated entries take priority.
 RECENT = {
     "zh-hant": {
+        "1.0.95": [
+            "看圖視窗底部的縮圖會顯示星級，評分、清除及復原時同步更新。",
+            "照片盒支援滾輪與左右方向鍵。網格的內外間距可連動調整，按兩下數值即可輸入。長圖可逐張調整大小，按兩下照片可縮放或平移構圖。",
+            "自由畫布加入圖層鎖定、移至最上層或最下層、邊緣吸附及一鍵填滿畫布並置底。可在側欄即時編輯文字並使用本機字體。",
+            "新增 14 款底圖，包含 6 款喜慶紋理。可取消底圖或從底圖庫移除圖片與資料夾，保留原始檔案。",
+            "輸出箱會在重啟後保留成品，不再自動移除第 40 張以前的作品。更新時會嘗試找回舊快取中可讀取的圖片。請保留原始素材以便編輯群組。",
+        ],
         "1.0.94": [
             "新增「最近在拼」。拼貼會自動儲存在此 Mac 上。從開始頁或「檔案 › 最近在拼」按一下縮圖旁的「繼續編輯」，即可接著調整照片、文字、版面、底圖與裁切。",
             "按一下「…」即可重新命名、複製或刪除草稿。刪除草稿會保留原始照片與已輸出的圖片。",
@@ -54,6 +61,13 @@ RECENT = {
         "1.0.88": ["可在設定中啟用彩色格式標記，並調整顯示位置。Finder 也會依照片格式顯示不同的檔案圖像。"],
     },
     "ja": {
+        "1.0.95": [
+            "ビューア下部のサムネイルに星の評価が表示され、変更や取り消しも反映されます。",
+            "写真ボックスではホイールと左右キーで写真を移動できます。グリッドの余白と間隔を連動させ、数値をダブルクリックして直接入力できます。長い画像では写真ごとにサイズや構図を調整できます。",
+            "自由配置でレイヤーのロックや重なり順の変更、端への吸着、写真をキャンバスいっぱいに広げて最背面に移す操作に対応しました。サイドバーからMacのフォントで文字を編集できます。",
+            "福や双喜などお祝い用の6種類を含む14種類の背景を追加。元のファイルを残したまま、背景の解除やライブラリからの削除ができます。",
+            "出力ボックスの作品は再起動後も残り、40枚を超えても自動で削除されません。更新時に旧キャッシュから読み取れる画像を復元します。グループの再編集には元の写真が必要です。",
+        ],
         "1.0.94": [
             "コラージュはこのMacに自動保存されます。スタート画面または「ファイル › 最近のコラージュ」から、写真、文字、レイアウト、背景、トリミングを引き続き編集できます。",
             "「…」から下書きの名前変更、複製、削除ができます。削除しても元の写真や書き出した画像は残ります。",
@@ -79,6 +93,13 @@ RECENT = {
         "1.0.88": ["設定で形式別のカラーバッジを有効にし、位置を変更できます。Finder にも形式別のアイコンを追加しました。"],
     },
     "ko": {
+        "1.0.95": [
+            "기본 뷰어 하단의 썸네일에 별점이 표시됩니다. 별점 변경과 삭제, 실행 취소가 바로 반영됩니다.",
+            "사진 상자에서 마우스 휠과 좌우 방향키로 사진을 탐색하세요. 그리드 안팎의 여백을 함께 조절하거나 값을 이중 클릭해 직접 입력할 수 있습니다. 긴 사진에서는 각 사진의 크기와 구도를 따로 조정할 수 있습니다.",
+            "자유 캔버스에서 레이어를 잠그거나 순서를 바꾸고, 사진을 캔버스 가장자리에 맞추거나 화면 가득 채워 맨 뒤로 보낼 수 있습니다. 사이드바에서 Mac에 설치된 글꼴로 텍스트를 편집하세요.",
+            "복과 쌍희 등 축하 문양 6종을 포함해 배경 14종을 추가했습니다. 원본을 유지하면서 배경을 해제하거나 보관함에서 제거할 수 있습니다.",
+            "앱을 다시 열어도 완성된 이미지가 유지됩니다. 40장을 넘어도 자동으로 삭제되지 않으며 업데이트 시 이전 캐시에서 읽을 수 있는 이미지를 복구합니다. 그룹을 편집하려면 원본을 보관하세요.",
+        ],
         "1.0.94": [
             "콜라주가 이 Mac에 자동 저장됩니다. 시작 화면이나 파일 › 최근 콜라주에서 사진, 텍스트, 레이아웃, 배경, 자르기 설정을 이어서 편집하세요.",
             "‘…’ 메뉴에서 초안 이름을 바꾸거나 초안을 복제 또는 삭제할 수 있습니다. 삭제해도 원본과 내보낸 이미지는 유지됩니다.",
@@ -104,6 +125,13 @@ RECENT = {
         "1.0.88": ["설정에서 파일 형식별 색상 배지를 켜고 위치를 바꿀 수 있습니다. Finder에도 형식별 아이콘을 추가했습니다."],
     },
     "de": {
+        "1.0.95": [
+            "Die Miniaturen im Bildbetrachter zeigen jetzt Sterne an. Änderungen und rückgängig gemachte Bewertungen sind sofort sichtbar.",
+            "Mit Mausrad und Pfeiltasten durch die Fotos blättern, Rasterabstände und Ränder koppeln und Werte per Doppelklick eingeben. Im Bildstreifen lassen sich Größe und Ausschnitt pro Foto anpassen.",
+            "Auf der freien Leinwand lassen sich Ebenen sperren und neu anordnen. Fotos rasten an den Rändern ein und können die Leinwand im Hintergrund ausfüllen. Text und lokale Schriften lassen sich direkt in der Seitenleiste bearbeiten.",
+            "14 neue Hintergründe, darunter sechs festliche Muster. Beim Entfernen aus der Bibliothek bleiben die Originaldateien erhalten.",
+            "Gespeicherte Ergebnisse bleiben nach dem Neustart und über 40 Bilder hinaus erhalten. Beim Update werden lesbare Bilder aus dem alten Cache übernommen. Zum Bearbeiten von Gruppen werden die Originale benötigt.",
+        ],
         "1.0.94": [
             "Collagen werden automatisch auf diesem Mac gesichert. Über den Startbildschirm oder „Ablage › Letzte Collagen“ kannst du Fotos, Text, Layout, Hintergrund und Bildausschnitte weiterbearbeiten.",
             "Über „…“ kannst du Entwürfe umbenennen, duplizieren oder löschen. Originale und exportierte Bilder bleiben beim Löschen erhalten.",
@@ -129,6 +157,13 @@ RECENT = {
         "1.0.88": ["Farbige Formatkennzeichnungen können in den Einstellungen aktiviert und positioniert werden. Auch der Finder erhält formatspezifische Dateisymbole."],
     },
     "fr": {
+        "1.0.95": [
+            "Les vignettes de la visionneuse affichent les notes par étoiles et reflètent les modifications et annulations.",
+            "Parcourez les photos avec la molette ou les flèches. Liez les marges et les espacements de la grille et double-cliquez sur une valeur pour la saisir. Dans une bande, réglez la taille et le cadrage de chaque photo.",
+            "Sur la toile libre, verrouillez les calques, modifiez leur ordre ou alignez les photos sur les bords. Une photo peut remplir la toile à l’arrière-plan. Modifiez le texte en direct avec les polices du Mac dans la barre latérale.",
+            "14 nouveaux fonds, dont six motifs de fête. Retirez un fond ou des éléments de la bibliothèque sans supprimer les originaux.",
+            "Les créations enregistrées restent sur le Mac après redémarrage, même au-delà de 40 images. La mise à jour récupère les images encore lisibles dans l’ancien cache. Conservez les originaux pour modifier les groupes.",
+        ],
         "1.0.94": [
             "Vos collages sont enregistrés automatiquement sur ce Mac. Depuis l’écran d’accueil ou Fichier › Collages récents, continuez à modifier les photos, le texte, la mise en page, le fond et les recadrages.",
             "Le menu « … » permet de renommer, de dupliquer ou de supprimer un brouillon. La suppression conserve les originaux et les images exportées.",
@@ -154,6 +189,13 @@ RECENT = {
         "1.0.88": ["Les réglages permettent d’activer et de positionner les badges de couleur par format. Le Finder affiche aussi des icônes propres à chaque format."],
     },
     "es": {
+        "1.0.95": [
+            "Las miniaturas del visor muestran las estrellas y reflejan al instante los cambios de puntuación y las acciones deshechas.",
+            "Recorre las fotos con la rueda o las flechas. Vincula los márgenes y espacios de la cuadrícula y haz doble clic en un valor para escribirlo. En las tiras, ajusta por separado el tamaño y el encuadre de cada foto.",
+            "En el lienzo libre, bloquea capas, cambia su orden y ajusta fotos a los bordes. Puedes rellenar el lienzo con una foto y enviarla al fondo. Edita el texto en la barra lateral con las fuentes del Mac.",
+            "14 fondos nuevos, entre ellos seis diseños festivos. Puedes quitar el fondo y retirar imágenes o carpetas de la biblioteca sin borrar los originales.",
+            "Los resultados se conservan al reiniciar y al superar las 40 imágenes. La actualización recupera las imágenes legibles de la caché anterior. Conserva los originales para poder editar los grupos.",
+        ],
         "1.0.94": [
             "Los collages se guardan automáticamente en este Mac. Desde la pantalla de inicio o Archivo › Collages recientes puedes seguir editando las fotos, el texto, la distribución, el fondo y los recortes.",
             "Usa el menú «…» para cambiar el nombre de un borrador, duplicarlo o eliminarlo. Las fotos originales y las imágenes exportadas se conservan.",

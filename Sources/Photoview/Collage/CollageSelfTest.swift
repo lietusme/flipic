@@ -99,6 +99,11 @@ enum CollageSelfTest {
     }
 
     static func run(outDir: String, folder: String) {
+        guard QuietTest.on, Bundle.main.bundleIdentifier?.hasPrefix("com.xmasdong.photoview.") == true,
+              Bundle.main.object(forInfoDictionaryKey: "CFBundleDocumentTypes") == nil else {
+            NSLog("COLLAGETEST FAIL: use scripts/test_app.sh with an isolated test bundle")
+            exit(2)
+        }
         passCount = 0
         failCount = 0
 
@@ -228,6 +233,18 @@ enum CollageSelfTest {
         CollageOutputStore.shared.clearAll()
         let ctrl = CollageWindowController.shared
 
+        if QuietTest.on && CommandLine.arguments.contains("--precision-only") {
+            ctrl.present(photoURLs: ninePhotos)
+            verifyPrecision(ctrl, ninePhotos, out) {
+                ctrl.window?.close()
+                CollageOutputStore.finishTesting()
+                restoreTrial()
+                NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
+                NSApp.terminate(nil)
+            }
+            return
+        }
+
         // Step 1 & 2: 导入 9 张横竖比例不同的照片进入自由拼 + 导入自定义底图
         check(ninePhotos.count == 9 && bgURL != nil, "Step 1-2 fixture: 1 custom bg + 9 distinct photos ready")
         ctrl.present(photoURLs: ninePhotos, initialCanvasURLs: ninePhotos, from: nil)
@@ -257,6 +274,10 @@ enum CollageSelfTest {
         if let view = ctrl.window?.contentView {
             check(selectBackgroundTab(L10n.t("collage.bgTab.paper", "纸纹"), in: view),
                   "Background library: switch back to paper")
+            let before = ctrl.state
+            check(selectBackgroundTab(L10n.t("collage.paper.festive", "喜庆"), in: view) &&
+                  selectBackgroundTab(L10n.t("collage.paper.classic", "经典"), in: view) && ctrl.state == before,
+                  "Paper: browse both collections without changing local background")
         }
 
         // Bug 3 验证：再次点击「全部放入画布」绝不重复变成 15/18 张！
@@ -593,17 +614,19 @@ enum CollageSelfTest {
                                 runV3AuditRegressions(ctrl: ctrl, ninePhotos: ninePhotos, replacementURL: replacementURL, bgURL: bgURL, out: out)
                                 // 运行独立验收 v4 报告中的全部 3 大类（5 项）专项回归（全页模板不带回已移出/未选照片、缩扩模板保留构图、组内全选微调/缩放保留固定间距！）
                                 runV4AuditRegressions(ctrl: ctrl, ninePhotos: ninePhotos, bgURL: bgURL, out: out)
+                                if let bgURL { verifyPaperFeedback(ctrl, ninePhotos, bgURL, out) }
                                 verifyViewportFeedback(ctrl, ninePhotos, out)
                                 verifyTrayFeedback(ctrl, ninePhotos, out) {
                                     verifyLayoutFeedback(ctrl, ninePhotos, out)
-
-                                    verifyEditingFeedback(ctrl, ninePhotos, out) {
-                                        ctrl.window?.close()
-                                        CollageOutputStore.shared.clearAll()
-                                        restoreTrial()
-                                        NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
-                                        NSApp.terminate(nil)
-                                        exit(failCount == 0 ? 0 : 1)
+                                    verifyPrecision(ctrl, ninePhotos, out) {
+                                        verifyEditingFeedback(ctrl, ninePhotos, out) {
+                                            ctrl.window?.close()
+                                            CollageOutputStore.finishTesting()
+                                            restoreTrial()
+                                            NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
+                                            NSApp.terminate(nil)
+                                            exit(failCount == 0 ? 0 : 1)
+                                        }
                                     }
                                 }
                             }

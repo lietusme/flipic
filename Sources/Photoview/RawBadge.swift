@@ -118,7 +118,7 @@ final class RawCornerBadge: NSView {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     /// 按当前开关状态更新：开启格式彩色角标时显示全格式彩色胶囊，关闭时回退到原 RAW / R+J 微标
-    func configure(url: URL?, hiddenPartners: [URL]) {
+    func configure(url: URL?, hiddenPartners: [URL], colorFontSize: CGFloat? = nil) {
         guard let url else {
             showingColorFormat = false
             kind = .none
@@ -131,7 +131,7 @@ final class RawCornerBadge: NSView {
             showingColorFormat = true
             isHidden = false
             label.stringValue = spec.text
-            label.font = .systemFont(ofSize: fontSize, weight: .bold)
+            label.font = .systemFont(ofSize: colorFontSize ?? fontSize, weight: .bold)
             label.textColor = .white
             layer?.backgroundColor = spec.color.withAlphaComponent(0.93).cgColor
             layer?.borderWidth = 0.5

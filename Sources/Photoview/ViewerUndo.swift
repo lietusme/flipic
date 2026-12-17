@@ -99,13 +99,7 @@ extension ViewerViewController {
         case .rating(let items, let count, let focus):
             guard !items.isEmpty else { return false }
             let pairs = items.map { ($0.url, isRedo ? $0.new : $0.old) }
-            let rollback = items.map { ($0.url, isRedo ? $0.old : $0.new) }
-            for (u, v) in pairs {
-                ratingCache[u] = v
-                folder.setRating(v, url: u)
-            }
-            updateRatingLabel()
-            if !exifPanel.isHidden { updateExifPanel() }
+            applyRatings(pairs)
             if isRedo { undoStack.append(action) } else { redoStack.append(action) }
             let unique = Set(pairs.map(\.1))
             let valDesc: String? = unique.count == 1 ? unique.first.map { $0 == 0 ? L10n.t("rating.cleared", "已取消评分") : Rating.stars($0) } : nil
@@ -125,25 +119,6 @@ extension ViewerViewController {
                 flash("\(msg)（\(focus.lastPathComponent)）", seconds: 1.8)
             } else {
                 flash(msg, seconds: 1.4)
-            }
-            ratingQueue.async { [weak self] in
-                var failed: [URL] = []
-                for (u, v) in pairs {
-                    if !Rating.write(v, to: u) { failed.append(u) }
-                }
-                guard !failed.isEmpty else { return }
-                let failedSet = Set(failed)
-                DispatchQueue.main.async {
-                    guard let self else { return }
-                    for (u, prev) in rollback where failedSet.contains(u) {
-                        self.ratingCache[u] = prev
-                        self.folder.setRating(prev, url: u)
-                    }
-                    self.updateRatingLabel()
-                    self.flash(failed.contains { Volumes.info(for: $0)?.readOnly == true }
-                               ? L10n.t("rating.readOnly", "这张卡是只读的，评分没有写入")
-                               : L10n.f("rating.failed", "评分没能写入：%@", failed.map(\.lastPathComponent).joined(separator: "、")), seconds: 4)
-                }
             }
             return true
 

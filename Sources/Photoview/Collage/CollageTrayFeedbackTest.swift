@@ -58,10 +58,11 @@ extension CollageSelfTest {
                   "Tray: add filtered results, no auto-placement")
             choose(2) {
                 check(ctrl.photoBoxURLs == list, "Tray: add folder, deduplicated in order")
-                if ctrl.photoBoxURLs == list {
+                guard ctrl.photoBoxURLs == list else { finish(); return }
+                verifyTrayNavigation(ctrl, list, out, window) {
                     verifyTrayCards(ctrl, list, out, window)
+                    verifyTrayOpening(ctrl, list, out, completion: finish)
                 }
-                verifyTrayOpening(ctrl, list, out, completion: finish)
             }
         }
     }
@@ -110,14 +111,96 @@ extension CollageSelfTest {
         openNext()
     }
 
+    private static func trayEvent(_ dock: CollageTrayDockView, _ window: NSWindow, _ index: Int,
+                                  _ type: NSEvent.EventType, _ flags: NSEvent.ModifierFlags = []) -> NSEvent? {
+        guard let card = dock.visibleCards[index] else { return nil }
+        let point = card.convert(NSPoint(x: card.bounds.midX, y: card.bounds.midY), to: nil)
+        return NSEvent.mouseEvent(with: type, location: point, modifierFlags: flags,
+                                  timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                                  context: nil, eventNumber: 1, clickCount: 1, pressure: 1)
+    }
+
+    private static func verifyTrayNavigation(_ ctrl: CollageWindowController, _ list: [URL], _ out: URL,
+                                             _ window: NSWindow, completion: @escaping () -> Void) {
+        ctrl.switchMode(to: .freeform)
+        let before = ctrl.state
+        let dock = ctrl.trayDock
+        if let scroll = dock.subviews.compactMap({ $0 as? NSScrollView }).first {
+            func wheel(_ dy: Int32, _ dx: Int32 = 0, unit: CGScrollEventUnit = .line) {
+                guard let cg = CGEvent(scrollWheelEvent2Source: nil, units: unit, wheelCount: 2,
+                                       wheel1: dy, wheel2: dx, wheel3: 0) else { check(false, "Tray: wheel"); return }
+                if unit == .pixel { cg.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1) }
+                guard let event = NSEvent(cgEvent: cg) else { check(false, "Tray: create wheel event"); return }
+                // 事件从鼠标下方的缩略图开始传递，检验完整的响应链。
+                let point = NSPoint(x: scroll.frame.midX, y: scroll.frame.midY)
+                scroll.hitTest(point)?.scrollWheel(with: event)
+            }
+            func arrow(right: Bool) {
+                let key = String(UnicodeScalar(right ? NSRightArrowFunctionKey : NSLeftArrowFunctionKey)!)
+                if let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [.numericPad, .function],
+                                                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                                                context: nil, characters: key, charactersIgnoringModifiers: key,
+                                                isARepeat: false, keyCode: right ? 124 : 123) {
+                    window.sendEvent(event)
+                }
+            }
+            window.layoutIfNeeded()
+            if let down = trayEvent(dock, window, 0, .leftMouseDown), let up = trayEvent(dock, window, 0, .leftMouseUp) {
+                window.sendEvent(down)
+                window.sendEvent(up)
+            }
+            let zoom = ctrl.canvasView.canvasZoom
+            let undo = ctrl.undoCount
+            wheel(-2)
+            let offset = scroll.contentView.bounds.minX
+            check(offset > 50 && dock.selectedURLs == [list[0]], "Tray: mouse wheel scrolls without changing selection")
+            wheel(-40, unit: .pixel)
+            check(abs(scroll.contentView.bounds.minX - offset - 40) < 1, "Tray: vertical trackpad motion scrolls horizontally 1:1")
+            wheel(0, 100)
+            check(scroll.contentView.bounds.minX == 0 && ctrl.canvasView.canvasZoom == zoom, "Tray: reverse wheel stops at start without zoom")
+            arrow(right: false)
+            check(dock.selectedIndices == IndexSet(integer: 0), "Tray: left edge stays selected")
+            for _ in 0..<list.count { arrow(right: true) }
+            window.layoutIfNeeded()
+            let last = dock.visibleCards[list.count - 1]
+            check(dock.selectedURLs == [list.last!] && last?.selected == true && last?.visibleRect == last?.bounds &&
+                  dock.visibleCards[0] == nil && scroll.contentView.bounds.minX > 0,
+                  "Tray: right arrow follows selection through virtualized cards to last photo")
+            let deadline = Date().addingTimeInterval(4)
+            func afterLoading() {
+                // 让出主队列，缩略图的异步回调才有机会真正显示图像。
+                let ready = dock.visibleCards.values.allSatisfy { card in
+                    card.subviews.compactMap { $0 as? NSImageView }.first?.image != nil
+                }
+                if !ready && Date() < deadline {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.05, execute: afterLoading)
+                    return
+                }
+                check(ready && last?.selected == true, "Tray: thumbnails finish loading after rapid navigation")
+                snapshotWindow(window, to: out.appendingPathComponent("tray-arrows.png"))
+                arrow(right: false)
+                check(dock.selectedURLs == [list[list.count - 2]] && ctrl.state == before && ctrl.undoCount == undo,
+                      "Tray: left arrow changes selection only, no canvas or undo edits")
+                wheel(500)
+                if let photo = before.freeformItems.first {
+                    ctrl.selectFreeformItems(ids: [photo.id])
+                    window.makeFirstResponder(ctrl.canvasView)
+                    arrow(right: true)
+                    check(ctrl.state.freeformItems.first?.frame != photo.frame && dock.selectedURLs == [list[list.count - 2]],
+                          "Tray: canvas focus returns arrow keys to nudge")
+                    if ctrl.state != before { ctrl.performUndo() }
+                    ctrl.selectFreeformItems(ids: [])
+                }
+                completion()
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15, execute: afterLoading)
+        } else { check(false, "Tray: missing strip for navigation"); completion() }
+    }
+
     private static func verifyTrayCards(_ ctrl: CollageWindowController, _ list: [URL], _ out: URL, _ window: NSWindow) {
         let dock = ctrl.trayDock
         func event(_ index: Int, _ type: NSEvent.EventType, _ flags: NSEvent.ModifierFlags = []) -> NSEvent? {
-            guard let card = dock.visibleCards[index] else { return nil }
-            let point = card.convert(NSPoint(x: card.bounds.midX, y: card.bounds.midY), to: nil)
-            return NSEvent.mouseEvent(with: type, location: point, modifierFlags: flags,
-                                      timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
-                                      context: nil, eventNumber: 1, clickCount: 1, pressure: 1)
+            trayEvent(dock, window, index, type, flags)
         }
         func click(_ index: Int, _ flags: NSEvent.ModifierFlags = []) {
             guard let down = event(index, .leftMouseDown, flags),
@@ -153,7 +236,6 @@ extension CollageSelfTest {
             scroll.scrollerStyle = original
         } else { check(false, "Tray: no scroll view") }
 
-        ctrl.switchMode(to: .freeform)
         let before = ctrl.state
         click(3, [])
         click(6, [.shift])

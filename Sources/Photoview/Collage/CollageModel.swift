@@ -212,14 +212,35 @@ enum CollageBackground: Equatable, Codable {
         case .paper, .image:    return true
         }
     }
+
+    var canRemove: Bool {
+        if case .solid = self { return false }
+        return true
+    }
 }
 
-/// 程序化高清艺术纸纹风格（纯代码合成，0 体积、任意 6000px 分辨率绝不模糊）
+/// 纸纹样式的原始值同时用于草稿和程序纹理的固定种子。
 enum CollagePaperStyle: String, CaseIterable, Codable {
     case xuanWarm     // 暖白手抄宣纸
     case cottonWhite  // 细腻棉质画册纸
     case linenSand    // 浅沙亚麻织纹
     case darkroom     // 哑光暗房颗粒
+    case kraft, watercolor, bookcloth, emboss, plaster, marble, gilded, leather
+    case goldFu, brocadeXi, plumXi, jadeFu, roseXi, pearlXi
+
+    var isFestive: Bool {
+        switch self {
+        case .goldFu, .brocadeXi, .plumXi, .jadeFu, .roseXi, .pearlXi: return true
+        default: return false
+        }
+    }
+
+    var usesLayeredTexture: Bool {
+        switch self {
+        case .xuanWarm, .cottonWhite, .linenSand, .darkroom: return false
+        default: return true
+        }
+    }
 
     var title: String {
         switch self {
@@ -227,6 +248,20 @@ enum CollagePaperStyle: String, CaseIterable, Codable {
         case .cottonWhite: return L10n.t("collage.paper.cotton", "棉质画册")
         case .linenSand:   return L10n.t("collage.paper.linen", "浅沙亚麻")
         case .darkroom:    return L10n.t("collage.paper.darkroom", "暗房哑黑")
+        case .kraft:       return L10n.t("collage.paper.kraft", "原色牛皮纸")
+        case .watercolor:  return L10n.t("collage.paper.watercolor", "雾蓝水彩")
+        case .bookcloth:   return L10n.t("collage.paper.bookcloth", "青灰书布")
+        case .emboss:      return L10n.t("collage.paper.emboss", "象牙压纹")
+        case .plaster:     return L10n.t("collage.paper.plaster", "杏粉灰泥")
+        case .marble:      return L10n.t("collage.paper.marble", "云灰大理石")
+        case .gilded:      return L10n.t("collage.paper.gilded", "朱砂洒金")
+        case .leather:     return L10n.t("collage.paper.leather", "靛蓝皮纹")
+        case .goldFu:      return L10n.t("collage.paper.goldFu", "鎏金福纸")
+        case .brocadeXi:   return L10n.t("collage.paper.brocadeXi", "锦缎双喜")
+        case .plumXi:      return L10n.t("collage.paper.plumXi", "梅花报喜")
+        case .jadeFu:      return L10n.t("collage.paper.jadeFu", "碧玉团福")
+        case .roseXi:      return L10n.t("collage.paper.roseXi", "桃粉喜笺")
+        case .pearlXi:     return L10n.t("collage.paper.pearlXi", "珠光双喜")
         }
     }
 
@@ -236,6 +271,20 @@ enum CollagePaperStyle: String, CaseIterable, Codable {
         case .cottonWhite: return "#F8F7F4"
         case .linenSand:   return "#E9E1D2"
         case .darkroom:    return "#1A1A1D"
+        case .kraft:       return "#CBA678"
+        case .watercolor:  return "#D3E2E5"
+        case .bookcloth:   return "#788880"
+        case .emboss:      return "#EFE9DB"
+        case .plaster:     return "#E8C6B5"
+        case .marble:      return "#E9E8E4"
+        case .gilded:      return "#952F28"
+        case .leather:     return "#27364B"
+        case .goldFu:      return "#B5221B"
+        case .brocadeXi:   return "#821426"
+        case .plumXi:      return "#F6EBD7"
+        case .jadeFu:      return "#164F49"
+        case .roseXi:      return "#EAC0BA"
+        case .pearlXi:     return "#F0E6CF"
         }
     }
 }
@@ -300,6 +349,11 @@ struct CollageItem: Equatable, Codable, Identifiable {
     var id: UUID = UUID()
     /// 跨模式稳定的素材实例 ID（与自由拼图层叠放顺序解耦：自由拼重排 z 序、切到长图换图/删图再切回，精准对应原槽位不串图、不重复！）
     var sourceSlotID: UUID = UUID()
+    // 兼容旧草稿，未指定时允许编辑、长图铺满可用宽度或高度。
+    var locked: Bool?
+    var isLocked: Bool { locked == true }
+    var stripScale: CGFloat?
+    var stripSize: CGFloat { min(1, max(0.1, stripScale ?? 1)) }
     var url: URL
     /// 在 [0, 1] 归一化画布坐标系中的相框位置与尺寸（左上原点，便于跨分辨率无损导出）
     var frame: CGRect
@@ -1140,7 +1194,7 @@ enum CollageStripDirection: Int, CaseIterable, Codable {
 }
 
 /// 成品盒条目（同时携带渲染图 URL 与可选的非破坏性可复用组合载荷！）
-struct CollageOutputEntry: Equatable, Identifiable {
+struct CollageOutputEntry: Equatable, Identifiable, Codable {
     let id: UUID
     let url: URL
     let name: String
@@ -1148,6 +1202,13 @@ struct CollageOutputEntry: Equatable, Identifiable {
     let createdAt: Date
     /// 若是从选中照片 / 组合保存而来，拖回自由画布时可无损解包为可编辑组合！
     let reusableGroup: CollageReusableGroupPayload?
+    // 外接盘未挂载时仍能拖回完整的成品图，不以缺失的组员覆盖成品。
+    var availableGroup: CollageReusableGroupPayload? {
+        guard let reusableGroup, reusableGroup.items.allSatisfy({
+            $0.textLayer != nil || FileManager.default.isReadableFile(atPath: $0.url.path)
+        }) else { return nil }
+        return reusableGroup
+    }
 }
 
 /// 文档级权威素材槽位账本条目（独立于模板格数容量上限，随文档快照原子撤销/重做！）
@@ -1167,12 +1228,16 @@ struct CollageDocumentState: Equatable, Codable {
     var mode: CollageMode = .template
     var canvasPreset: CollageCanvasPreset = .r3x4
     var background: CollageBackground = .solid("#FFFFFF")
+    // 随文档撤销、存草稿。旧草稿没有这两项时，按白色和原有的默认比例处理。
+    var underlyingSolidHex: String?
+    var retainedBackgroundAspect: CGFloat?
 
     // ---- 模板网格模式（真实 1× 导出像素）----
     var templateID: String = "grid-2x2"
     var useCustomGrid: Bool = false
     var customCols: Int = 3
     var customRows: Int = 3
+    var templateLink: CollageSpacingLink?
     var templateMarginH: CGFloat = 48
     var templateMarginV: CGFloat = 48
     var templateSpacingH: CGFloat = 20

@@ -43,6 +43,55 @@ enum CollageDraftSelfTest {
         }
     }
 
+    /// 同一测试目录由启动、强制退出、重启三个隔离进程依次访问。
+    private static func verifyOutputs(phase: String, dir: URL, photo: URL) throws {
+        let root = dir.appendingPathComponent("persistent-outputs")
+        let legacy = dir.appendingPathComponent("old-cache")
+        let cache = legacy.appendingPathComponent("collage-1357ACDF.png")
+        let fm = FileManager.default
+        guard let cg = CollageRenderer.loadCGImage(url: photo, maxPixel: 80, useCache: false) else { throw Failure(reason: "output sample") }
+        if phase == "start" {
+            try fm.createDirectory(at: legacy, withIntermediateDirectories: true)
+            try check(CollageRenderer.write(cgImage: cg, to: cache, format: .png), "old cache fixture")
+            try Data().write(to: legacy.appendingPathComponent("collage-DEADBEEF.png"))
+            let box = CollageOutputStore(directory: root, legacy: legacy)
+            try check(box.entries.count == 1 && box.entries[0].url != cache && fm.fileExists(atPath: cache.path), "copy only valid legacy PNG, preserve cache")
+            var item = CollageItem(url: photo, frame: CGRect(x: 0, y: 0, width: 1, height: 1))
+            item.contentScale = 1.6
+            let payload = CollageReusableGroupPayload(groupName: "Editable", items: [item], aspectRatio: 1.4, layoutMeta: nil)
+            try check(box.save(cgImage: cg, preferredName: "Gallery", reusableGroup: payload) != nil, "persist output with group payload")
+            return
+        }
+        let box = CollageOutputStore(directory: root, legacy: legacy)
+        guard let group = box.entries.first(where: { $0.name == "Gallery" }) else { throw Failure(reason: "stored group") }
+        try check(group.availableGroup?.items.first?.contentScale == 1.6 && fm.fileExists(atPath: group.url.path),
+                  "reload editable group and rendered image")
+        if phase == "crash" {
+            try check(box.entries.count == 2, "migration is idempotent across processes")
+            for i in 1...41 {
+                guard box.save(cgImage: cg, preferredName: "Saved \(i)") != nil else { throw Failure(reason: "save outputs") }
+            }
+        } else {
+            try check(box.entries.count == 43 && box.entries.first?.name == "Saved 41", "forced quit preserves all 43 entries including oldest")
+            let orphan = root.appendingPathComponent("collage-FACEB00C.png")
+            try fm.copyItem(at: group.url, to: orphan)
+            let repaired = CollageOutputStore(directory: root, legacy: legacy)
+            try check(repaired.entries.count == 44 && repaired.entry(forURL: orphan) != nil,
+                      "PNG saved before index commit is restored")
+            try check(repaired.remove(id: group.id, keepingInUsePaths: [group.url.path]), "defer removal of active file")
+            let reopened = CollageOutputStore(directory: root, legacy: legacy)
+            try check(reopened.entries.count == 43 && reopened.entry(forURL: group.url) == nil && fm.fileExists(atPath: group.url.path),
+                      "reopening does not resurrect deferred removals")
+            try check(reopened.clearAll() && CollageOutputStore(directory: root, legacy: legacy).entries.isEmpty &&
+                      fm.fileExists(atPath: cache.path), "clear persists without reimport or deleting cache")
+            let restored = CollageOutputStore(directory: root, legacy: legacy)
+            guard let flat = restored.save(cgImage: cg, preferredName: "Fallback") else { throw Failure(reason: "fallback PNG") }
+            try Data([0,1,2]).write(to: root.appendingPathComponent("index.plist"))
+            let recovered = CollageOutputStore(directory: root)
+            try check(recovered.entries.map(\.url) == [flat.url], "missing or damaged index recovers rendered PNG")
+        }
+    }
+
     private static func exercise(_ phase: String, dir: URL, store: CollageDraftStore) throws {
         let editor = CollageWindowController.shared
         let browser = CollageDraftBrowser.shared
@@ -113,6 +162,7 @@ enum CollageDraftSelfTest {
                 throw Failure(reason: "render export")
             }
         }
+        try verifyOutputs(phase: phase, dir: dir, photo: files[0])
         switch phase {
         case "start":
             let start = ViewerWindowController()
@@ -138,6 +188,8 @@ enum CollageDraftSelfTest {
             strip.stripDirection = .horizontal
             strip.stripItems.reverse()
             strip.stripSpacing = 31
+            strip.stripItems[0].stripScale = 0.72
+            strip.stripItems[0].contentScale = 1.6
             editor.commitState(strip, actionName: "strip")
             let stripID = editor.draftInfo!.id
             editor.performUndo()
@@ -253,7 +305,23 @@ enum CollageDraftSelfTest {
         editor.canvasDidDropFiles([output.url], outputEntryID: output.id, at: nil, insertIndex: 1, canvasNormalizedPoint: nil)
         let id = editor.draftInfo!.id
         editor.present(photoURLs: [files[1]])
-        editor.clearOutputBoxSafely()
+        editor.trayDock.switchTab(.outputBox)
+        func clearOutputs(_ title: String) throws {
+            editor.trayDock.onClearCurrentTab?()
+            wait()
+            guard let view = editor.window?.attachedSheet?.contentView,
+                  let button = views(view).compactMap({ $0 as? NSButton }).first(where: { $0.title == title }) else {
+                throw Failure(reason: "clear output confirmation")
+            }
+            button.performClick(nil)
+            wait(0.36)
+        }
+        try clearOutputs(L10n.t("alert.cancel", "取消"))
+        try check(CollageOutputStore.shared.entry(forID: output.id) != nil && FileManager.default.fileExists(atPath: output.url.path),
+                  "cancel preserves saved output")
+        try clearOutputs(L10n.t("collage.tray.clear", "清空"))
+        try check(CollageOutputStore.shared.entries.isEmpty, "confirmed clear empties output box")
+        editor.trayDock.switchTab(.photoBox)
         let copy = try store.duplicate(id)
         try store.delete(id)
         try editor.resumeDraft(copy.id, from: nil)
@@ -308,6 +376,47 @@ enum CollageDraftSelfTest {
                   FileManager.default.isReadableFile(atPath: pastedURL.path), "pasted photo survives removal of import cache")
         try check(CollageDestinations.source([pastedURL]) == nil && CollageDestinations.source([pastedURL, files[6]])?.path ==
                   files[6].deletingLastPathComponent().path, "export skips private draft assets")
+        editor.window?.performClose(nil)
+
+        // 非默认比例来自本地底图。改成纸纹、关闭再打开后，移除纸纹也应保留该比例和原底色。
+        editor.present(photoURLs: [files[0]])
+        editor.switchMode(to: .freeform)
+        editor.setCanvasPreset(.followBackground)
+        editor.chooseSolid("#BDD4C0")
+        editor.trayDock.onUseAsBackground?(files[1])
+        let size = CollageRenderer.canvasPixelSize(for: editor.state)
+        guard let root = editor.window?.contentView,
+              CollageSelfTest.selectBackgroundTab(L10n.t("collage.bgTab.paper", "纸纹"), in: root),
+              let card = views(root).first(where: { $0.accessibilityLabel() == CollagePaperStyle.gilded.title }),
+              card.accessibilityPerformPress(), let paperID = editor.draftInfo?.id else { throw Failure(reason: "paper picker") }
+        let paper = editor.state
+        editor.window?.performClose(nil)
+        try editor.resumeDraft(paperID, from: nil)
+        try check(editor.state == paper && paper.background == .paper(.gilded) && paper.underlyingSolidHex == "#BDD4C0" &&
+                  paper.retainedBackgroundAspect != nil && CollageRenderer.canvasPixelSize(for: editor.state) == size,
+                  "resume paper with its previous solid color and custom size")
+        let remove = views(root).compactMap { $0 as? NSButton }.first { $0.title == L10n.t("collage.bg.remove", "移除底图") }
+        remove?.performClick(nil)
+        try check(editor.state.background == .solid("#BDD4C0") && editor.state.freeformItems == paper.freeformItems &&
+                  CollageRenderer.canvasPixelSize(for: editor.state) == size, "remove resumed paper without changing layout")
+        editor.window?.performClose(nil)
+        try check(try store.load(paperID).draft.state.background == .solid("#BDD4C0"), "removed paper stays removed on disk")
+
+        try editor.resumeDraft(paperID, from: nil)
+        guard CollageSelfTest.selectBackgroundTab(L10n.t("collage.paper.festive", "喜庆"), in: root),
+              let seal = views(root).first(where: { $0.accessibilityLabel() == CollagePaperStyle.brocadeXi.title }),
+              seal.accessibilityPerformPress() else { throw Failure(reason: "festive paper picker") }
+        let festive = editor.state
+        _ = CollageSelfTest.selectBackgroundTab(L10n.t("collage.paper.classic", "经典"), in: root)
+        _ = CollageSelfTest.selectBackgroundTab(L10n.t("collage.bgTab.solid", "纯色"), in: root)
+        editor.window?.performClose(nil)
+        try editor.resumeDraft(paperID, from: nil)
+        guard let restored = views(root).first(where: { $0.accessibilityLabel() == CollagePaperStyle.brocadeXi.title })
+        else { throw Failure(reason: "resume festive paper picker") }
+        try check(editor.state == festive && festive.background == .paper(.brocadeXi) &&
+                  CollageRenderer.canvasPixelSize(for: editor.state) == size, "resume festive paper, picker and canvas size")
+        try check(restored.accessibilityPerformPress() && editor.state.background == .solid("#BDD4C0")
+                  && editor.state.freeformItems == paper.freeformItems, "second press removes resumed festive paper")
         editor.window?.performClose(nil)
     }
 

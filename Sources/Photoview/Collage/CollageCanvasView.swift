@@ -460,19 +460,19 @@ final class CollageCanvasView: NSView {
         return whole
     }
 
-    private func hitTestItemIndex(atCanvasPt pt: CGPoint) -> Int? {
+    private func hitTestItemIndex(atCanvasPt pt: CGPoint, includeLocked: Bool = false) -> Int? {
         let rects = currentItemRectsInCanvas()
         if state.mode == .freeform {
             // 若在组合编辑态内，优先命中该组合内部成员
             if let egid = editingGroupID {
                 for i in stride(from: rects.count - 1, through: 0, by: -1) {
-                    if state.freeformItems[i].groupID == egid && rects[i].contains(pt) {
+                    if state.freeformItems[i].groupID == egid && (includeLocked || !state.freeformItems[i].isLocked) && rects[i].contains(pt) {
                         return i
                     }
                 }
             }
             for i in stride(from: rects.count - 1, through: 0, by: -1) {
-                if rects[i].contains(pt) { return i }
+                if (includeLocked || !state.freeformItems[i].isLocked) && rects[i].contains(pt) { return i }
             }
             return nil
         }
@@ -483,8 +483,9 @@ final class CollageCanvasView: NSView {
     private func expandedSelectionIDs(forIndex idx: Int) -> Set<UUID> {
         guard state.mode == .freeform, idx < state.freeformItems.count else { return [] }
         let item = state.freeformItems[idx]
+        guard !item.isLocked else { return [] }
         if let gid = item.groupID, editingGroupID != gid {
-            return Set(state.freeformItems.filter { $0.groupID == gid }.map(\.id))
+            return Set(state.freeformItems.filter { $0.groupID == gid && !$0.isLocked }.map(\.id))
         }
         return [item.id]
     }
@@ -658,6 +659,24 @@ final class CollageCanvasView: NSView {
             }
         }
 
+        if state.mode == .freeform {
+            for i in state.freeformItems.indices where state.freeformItems[i].isLocked {
+                let vr = canvasTopLeftToView(itemRects[i])
+                let badge = CGRect(x: vr.minX+4, y: vr.maxY-22, width: 18, height: 18)
+                ctx.setFillColor(NSColor.black.withAlphaComponent(0.65).cgColor)
+                ctx.fillEllipse(in: badge)
+                ctx.saveGState()
+                ctx.setStrokeColor(NSColor.white.cgColor)
+                ctx.setLineWidth(1.4)
+                ctx.strokeEllipse(in: CGRect(x: badge.midX-2.6, y: badge.midY-1.2, width: 5.2, height: 6.8))
+                ctx.setFillColor(NSColor.white.cgColor)
+                let body = CGRect(x: badge.midX-4.5, y: badge.midY-5, width: 9, height: 6.6)
+                ctx.addPath(CGPath(roundedRect: body, cornerWidth: 1.5, cornerHeight: 1.5, transform: nil))
+                ctx.fillPath()
+                ctx.restoreGState()
+            }
+        }
+
         // 绘制磁吸对齐参考线 + 间距数值标注线
         drawSnapGuides(in: ctx, canvasRect: cr)
         drawSpacingGuides(in: ctx, canvasRect: cr)
@@ -791,12 +810,14 @@ final class CollageCanvasView: NSView {
         let para = NSMutableParagraphStyle()
         para.alignment = .center
         let isDarkBg: Bool = {
-            if case .solid(let hex) = state.background {
-                let c = CollageColorHex.color(hex)
-                return (c.redComponent * 0.3 + c.greenComponent * 0.59 + c.blueComponent * 0.11) < 0.45
+            let hex: String
+            switch state.background {
+            case .solid(let color): hex = color
+            case .paper(let style): hex = style.baseHex
+            default: return false
             }
-            if case .paper(.darkroom) = state.background { return true }
-            return false
+            let c = CollageColorHex.color(hex)
+            return (c.redComponent * 0.3 + c.greenComponent * 0.59 + c.blueComponent * 0.11) < 0.45
         }()
         let attrs: [NSAttributedString.Key: Any] = [
             .font: NSFont.systemFont(ofSize: 13, weight: .medium),
@@ -1047,7 +1068,7 @@ final class CollageCanvasView: NSView {
         let rects = currentItemRectsInCanvas()
         if let sel = selectedIndex, sel < rects.count {
             let r = rects[sel]
-            let canCrop = state.mode == .template || (state.mode == .freeform && state.freeformItems[sel].textLayer == nil &&
+            let canCrop = state.mode == .template || (state.mode == .strip && isEditingContent) || (state.mode == .freeform && state.freeformItems[sel].textLayer == nil &&
                 (isEditingContent || isOnPaper(state.freeformItems[sel])))
             if canCrop, isEditingContent || isInsideContentGrabber(canvasPt: cpt, frameRect: r) {
                 NSCursor.openHand.set()
@@ -1149,6 +1170,10 @@ final class CollageCanvasView: NSView {
                 } else {
                     isEditingContent.toggle()
                 }
+            } else if state.mode == .strip {
+                selectedIndex = hit
+                isEditingContent.toggle()
+                notifySelection()
             } else if state.mode == .freeform {
                 let item = state.freeformItems[hit]
                 if let gid = item.groupID, editingGroupID != gid {
@@ -1249,7 +1274,14 @@ final class CollageCanvasView: NSView {
         case .strip:
             selectedIndex = hit
             notifySelection()
-            dragOp = .reorderStrip(fromIndex: hit, currentCanvasPt: cpt)
+            if isEditingContent || optDown {
+                let item = state.stripItems[hit]
+                let size = CGSize(width: max(1, item.imageAspect * 1000), height: 1000)
+                checkTightFitHintIfNeeded(imageSize: size, in: rects[hit], item: item)
+                dragOp = .panContent(index: hit, startCanvasPt: cpt, startOffset: item.contentOffset, frameRect: rects[hit], imageSize: size)
+            } else {
+                dragOp = .reorderStrip(fromIndex: hit, currentCanvasPt: cpt)
+            }
             NSCursor.closedHand.set()
         }
     }
@@ -1358,8 +1390,8 @@ final class CollageCanvasView: NSView {
             let stretch = next.freeformItems[idx].textLayer == nil && !event.modifierFlags.intersection([.shift, .control]).isEmpty
             let centered = event.modifierFlags.contains(.option)
             let lock = centered ? startFrame.width * canvasAR / max(0.001, startFrame.height) : lockedRatio
-            let nf = computeResizedFrame(start: startFrame, handle: handle, dx: dxNorm, dy: dyNorm,
-                                         lockedRatio: stretch ? nil : lock, canvasAspect: canvasAR, centered: centered)
+            let nf = resizeToPaper(start: startFrame, handle: handle, event: event, rect: computeResizedFrame(start: startFrame, handle: handle, dx: dxNorm, dy: dyNorm,
+                                         lockedRatio: stretch ? nil : lock, canvasAspect: canvasAR, centered: centered), proportional: !stretch && lock != nil)
             next.freeformItems[idx].frame = nf
             if stretch && nf != startFrame { next.freeformItems[idx].aspectLock = .free }
             if let egid = editingGroupID, let gIdx = next.freeformGroups.firstIndex(where: { $0.id == egid }) {
@@ -1376,9 +1408,9 @@ final class CollageCanvasView: NSView {
             let unionAR = (startUnion.width * canvasAR) / max(0.001, startUnion.height)
             let stretch = !event.modifierFlags.intersection([.shift, .control]).isEmpty
             let lock: CGFloat? = stretch ? nil : unionAR
-            let newUnion = computeResizedFrame(start: startUnion, handle: handle, dx: dxNorm, dy: dyNorm,
+            let newUnion = resizeToPaper(start: startUnion, handle: handle, event: event, rect: computeResizedFrame(start: startUnion, handle: handle, dx: dxNorm, dy: dyNorm,
                                                lockedRatio: lock, canvasAspect: canvasAR,
-                                               centered: event.modifierFlags.contains(.option))
+                                               centered: event.modifierFlags.contains(.option)), proportional: !stretch)
             let sx = newUnion.width / max(0.001, startUnion.width)
             let sy = newUnion.height / max(0.001, startUnion.height)
 
@@ -1455,6 +1487,10 @@ final class CollageCanvasView: NSView {
                     in: frameRect, fitMode: item.fitMode, contentScale: item.contentScale
                 )
                 next.templateItems[idx] = item
+            } else if state.mode == .strip, next.stripItems.indices.contains(idx) {
+                let item = next.stripItems[idx]
+                next.stripItems[idx].contentOffset = CollageCropMath.pannedOffset(
+                    current: startOffset, delta: delta, imageSize: imgSize, in: frameRect, fitMode: item.fitMode, contentScale: item.contentScale)
             } else if state.mode == .freeform, idx < next.freeformItems.count {
                 let item = next.freeformItems[idx]
                 next.freeformItems[idx].contentOffset = CollageCropMath.pannedOffset(
@@ -1553,7 +1589,7 @@ final class CollageCanvasView: NSView {
             return
         }
 
-        if state.mode == .strip {
+        if state.mode == .strip && !(isEditingContent && selectedIndex != nil) {
             let step: CGFloat = event.hasPreciseScrollingDeltas ? 1 : 32
             let useHorizontal = event.modifierFlags.contains(.shift)
                 || (state.stripDirection == .horizontal && (!event.hasPreciseScrollingDeltas || stripPanLimit.y < 1))
@@ -1589,6 +1625,8 @@ final class CollageCanvasView: NSView {
         if state.mode == .template, idx < next.templateItems.count, var item = next.templateItems[idx] {
             item.contentScale = CollageCropMath.clampScale(item.contentScale * factor)
             next.templateItems[idx] = item
+        } else if state.mode == .strip, next.stripItems.indices.contains(idx) {
+            next.stripItems[idx].contentScale = CollageCropMath.clampScale(next.stripItems[idx].contentScale * factor)
         } else if state.mode == .freeform, idx < next.freeformItems.count, next.freeformItems[idx].textLayer == nil {
             next.freeformItems[idx].contentScale = CollageCropMath.clampScale(next.freeformItems[idx].contentScale * factor)
         } else {
@@ -1655,7 +1693,7 @@ final class CollageCanvasView: NSView {
                 isEditingContent = false
             } else if let egid = editingGroupID {
                 editingGroupID = nil
-                selectedIDs = Set(state.freeformItems.filter { $0.groupID == egid }.map(\.id))
+                selectedIDs = Set(state.freeformItems.filter { $0.groupID == egid && !$0.isLocked }.map(\.id))
                 notifySelection()
             } else if !selectedIDs.isEmpty || selectedIndex != nil {
                 selectedIDs = []
@@ -1741,9 +1779,9 @@ final class CollageCanvasView: NSView {
     func selectAllFreeformItems() {
         guard state.mode == .freeform else { return }
         if let egid = editingGroupID {
-            selectedIDs = Set(state.freeformItems.filter { $0.groupID == egid }.map(\.id))
+            selectedIDs = Set(state.freeformItems.filter { $0.groupID == egid && !$0.isLocked }.map(\.id))
         } else {
-            selectedIDs = Set(state.freeformItems.map(\.id))
+            selectedIDs = Set(state.freeformItems.filter { !$0.isLocked }.map(\.id))
         }
         isEditingContent = false
         notifySelection()
@@ -1843,9 +1881,34 @@ final class CollageCanvasView: NSView {
         if state.mode == .freeform && event.type == .leftMouseDown && event.modifierFlags.contains(.control) { return nil }
         let pt = convert(event.locationInWindow, from: nil)
         let cpt = viewToCanvasTopLeft(pt)
-        guard let hit = hitTestItemIndex(atCanvasPt: cpt) else { return nil }
-
+        let m = NSMenu()
+        func add(_ title: String, _ action: Selector, id: UUID? = nil) {
+            let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
+            item.target = self
+            item.representedObject = id
+            m.addItem(item)
+        }
+        let locked = state.mode == .freeform && state.freeformItems.contains(where: { $0.isLocked })
+        func addUnlockAll() {
+            guard locked else { return }
+            add(L10n.t("collage.layers.unlockAll", "全部解锁"), #selector(unlockAll))
+            m.items.last?.keyEquivalent = "l"
+            m.items.last?.keyEquivalentModifierMask = [.command, .option]
+        }
+        guard let hit = hitTestItemIndex(atCanvasPt: cpt, includeLocked: true) else {
+            addUnlockAll()
+            return locked ? m : nil
+        }
         if state.mode == .freeform {
+            let target = state.freeformItems[hit]
+            if target.isLocked {
+                add(L10n.t("collage.layers.unlock", "解锁"), #selector(unlockItem(_:)), id: target.id)
+                addUnlockAll()
+                return m
+            }
+            if target.groupID != editingGroupID { editingGroupID = nil }
+            if !selectedIDs.contains(target.id) { isEditingContent = false }
+
             let item = state.freeformItems[hit]
             if !selectedIDs.contains(item.id) {
                 selectedIDs = expandedSelectionIDs(forIndex: hit)
@@ -1856,9 +1919,18 @@ final class CollageCanvasView: NSView {
             notifySelection()
         }
 
-        let m = NSMenu()
         if state.mode == .freeform {
             let sels = freeformSelectedIndices
+            add(L10n.t("collage.layers.front", "置于顶层"), #selector(bringToFront))
+            add(L10n.t("collage.layers.back", "置于底层"), #selector(sendToBack))
+            if sels.count == 1, state.freeformItems[hit].groupID == nil, state.freeformItems[hit].textLayer == nil {
+                add(L10n.t("collage.layers.fill", "铺满画布并置底"), #selector(fillAndSendToBack))
+            }
+            add(L10n.t("collage.layers.lock", "锁定"), #selector(lockSelection))
+            m.items.last?.keyEquivalent = "l"
+            m.items.last?.keyEquivalentModifierMask = .command
+            addUnlockAll()
+            m.addItem(.separator())
             if sels.count == 1, state.freeformItems[hit].textLayer != nil {
                 let edit = NSMenuItem(title: L10n.t("collage.edit.textEdit", "编辑文字…"), action: #selector(ctxEditText), keyEquivalent: "")
                 edit.target = self; m.addItem(edit)
@@ -1898,17 +1970,15 @@ final class CollageCanvasView: NSView {
         if hasPhoto {
             let rep = NSMenuItem(title: L10n.t("collage.ctx.replace", "更换照片…"), action: #selector(ctxReplace), keyEquivalent: "")
             rep.target = self; m.addItem(rep)
-            if state.mode == .freeform || state.mode == .template {
-                let pan = NSMenuItem(
-                    title: isEditingContent
-                        ? L10n.t("collage.ctx.exitContent", "退出框内构图")
-                        : L10n.t("collage.ctx.editContent", "调整框内构图"),
-                    action: #selector(ctxToggleContent), keyEquivalent: ""
-                )
-                pan.target = self; m.addItem(pan)
-                let rst = NSMenuItem(title: L10n.t("collage.ctx.resetCrop", "重置框内构图"), action: #selector(ctxResetCrop), keyEquivalent: "")
-                rst.target = self; m.addItem(rst)
-            }
+            let pan = NSMenuItem(
+                title: isEditingContent
+                    ? L10n.t("collage.ctx.exitContent", "退出框内构图")
+                    : L10n.t("collage.ctx.editContent", "调整框内构图"),
+                action: #selector(ctxToggleContent), keyEquivalent: ""
+            )
+            pan.target = self; m.addItem(pan)
+            let rst = NSMenuItem(title: L10n.t("collage.ctx.resetCrop", "重置框内构图"), action: #selector(ctxResetCrop), keyEquivalent: "")
+            rst.target = self; m.addItem(rst)
             m.addItem(.separator())
             let del = NSMenuItem(title: L10n.t("collage.ctx.delete", "删除照片"), action: #selector(ctxDelete), keyEquivalent: "")
             del.target = self; m.addItem(del)
@@ -1917,6 +1987,64 @@ final class CollageCanvasView: NSView {
             add.target = self; m.addItem(add)
         }
         return m
+    }
+
+    // 锁定按整组生效，避免选区变动或网格重排把已锁定的成员带走。
+    @objc func lockSelection() { changeLocks(selectedIDs, locked: true) }
+    @objc func unlockAll() { changeLocks(Set(state.freeformItems.filter(\.isLocked).map(\.id)), locked: false) }
+    @objc private func unlockItem(_ sender: NSMenuItem) {
+        if let id = sender.representedObject as? UUID { changeLocks([id], locked: false) }
+    }
+
+    private func changeLocks(_ ids: Set<UUID>, locked: Bool) {
+        guard state.mode == .freeform, !ids.isEmpty else { return }
+        let before = state
+        let groups = Set(before.freeformItems.filter { ids.contains($0.id) }.compactMap(\.groupID))
+        var next = before
+        for i in next.freeformItems.indices {
+            let it = next.freeformItems[i]
+            if ids.contains(it.id) || it.groupID.map(groups.contains) == true {
+                next.freeformItems[i].locked = locked ? true : nil
+            }
+        }
+        guard next != before else { return }
+        if locked {
+            isEditingContent = false
+            editingGroupID = nil
+            selectedIDs = []
+            selectedIndex = nil
+            notifySelection()
+        }
+        state = next
+        delegate?.canvasDidCommitState(from: before, to: next, actionName: locked
+            ? L10n.t("collage.layers.lock", "锁定") : L10n.t("collage.layers.unlock", "解锁"))
+    }
+
+    @objc func bringToFront() { orderLayers(front: true) }
+    @objc func sendToBack() { orderLayers(front: false) }
+    @objc func fillAndSendToBack() { orderLayers(front: false, fill: true) }
+
+    private func orderLayers(front: Bool, fill: Bool = false) {
+        guard state.mode == .freeform, !selectedIDs.isEmpty else { return }
+        let before = state
+        var next = before
+        var moved = before.freeformItems.filter { selectedIDs.contains($0.id) && !$0.isLocked }
+        guard !moved.isEmpty else { return }
+        if fill {
+            guard moved.count == 1, moved[0].groupID == nil, moved[0].textLayer == nil else { return }
+            moved[0].frame = CGRect(x: 0, y: 0, width: 1, height: 1)
+            moved[0].aspectLock = .free
+            moved[0].fitMode = .fill
+            moved[0].rotationDegrees = 0
+            moved[0].cornerRadius = 0
+            moved[0].strokePreset = .none
+        }
+        let ids = Set(moved.map(\.id))
+        next.freeformItems.removeAll { ids.contains($0.id) }
+        next.freeformItems.insert(contentsOf: moved, at: front ? next.freeformItems.count : 0)
+        guard next != before else { return }
+        state = next
+        delegate?.canvasDidCommitState(from: before, to: next, actionName: L10n.t("collage.sec.alignLayer", "调整图层"))
     }
 
     @objc private func ctxEditText() {
@@ -1942,6 +2070,8 @@ final class CollageCanvasView: NSView {
         var next = state
         if state.mode == .template, let sel = selectedIndex, sel < next.templateItems.count, var it = next.templateItems[sel] {
             it.contentScale = 1.0; it.contentOffset = .zero; next.templateItems[sel] = it
+        } else if state.mode == .strip, let sel = selectedIndex, next.stripItems.indices.contains(sel) {
+            next.stripItems[sel].contentScale = 1; next.stripItems[sel].contentOffset = .zero
         } else if state.mode == .freeform, let sel = selectedIndex, sel < next.freeformItems.count {
             next.freeformItems[sel].contentScale = 1.0; next.freeformItems[sel].contentOffset = .zero
         } else { return }
@@ -1973,7 +2103,11 @@ final class CollageCanvasView: NSView {
         let leftN = horizNeighbors.filter { $0.maxX <= out.minX + threshX }.max(by: { $0.maxX < $1.maxX })
         let rightN = horizNeighbors.filter { $0.minX >= out.maxX - threshX }.min(by: { $0.minX < $1.minX })
         var snappedEqualX = false
-        if let l = leftN, let r = rightN, r.minX - l.maxX > out.width {
+        if let delta = [out.minX, out.maxX-1].min(by: { abs($0) < abs($1) }), abs(delta) <= threshX {
+            out.origin.x -= delta
+            linesX.append(abs(out.minX) < 0.000001 ? 0 : 1)
+            snappedEqualX = true
+        } else if let l = leftN, let r = rightN, r.minX - l.maxX > out.width {
             let targetX = (l.maxX + r.minX - out.width) * 0.5
             if abs(targetX - out.origin.x) <= threshX * 1.4 {
                 out.origin.x = targetX
@@ -2019,7 +2153,11 @@ final class CollageCanvasView: NSView {
         let topN = vertNeighbors.filter { $0.maxY <= out.minY + threshY }.max(by: { $0.maxY < $1.maxY })
         let botN = vertNeighbors.filter { $0.minY >= out.maxY - threshY }.min(by: { $0.minY < $1.minY })
         var snappedEqualY = false
-        if let t = topN, let b = botN, b.minY - t.maxY > out.height {
+        if let delta = [out.minY, out.maxY-1].min(by: { abs($0) < abs($1) }), abs(delta) <= threshY {
+            out.origin.y -= delta
+            linesY.append(abs(out.minY) < 0.000001 ? 0 : 1)
+            snappedEqualY = true
+        } else if let t = topN, let b = botN, b.minY - t.maxY > out.height {
             let targetY = (t.maxY + b.minY - out.height) * 0.5
             if abs(targetY - out.origin.y) <= threshY * 1.4 {
                 out.origin.y = targetY
@@ -2063,6 +2201,37 @@ final class CollageCanvasView: NSView {
         snapLinesY = linesY
         spacingGuides = guides
         return out
+    }
+
+    /// 对实际拖动的边做屏幕点吸附。等比拖角时只取最近的一轴，以对角为锚点。
+    private func resizeToPaper(start: CGRect, handle: Handle, event: NSEvent, rect: CGRect, proportional: Bool) -> CGRect {
+        snapLinesX = []
+        snapLinesY = []
+        guard event.modifierFlags.intersection([.option, .command]).isEmpty else { return rect }
+        let left = [.left, .topLeft, .bottomLeft].contains(handle)
+        let top = [.top, .topLeft, .topRight].contains(handle)
+        let changeX = handle != .top && handle != .bottom
+        let changeY = handle != .left && handle != .right
+        let view = canvasRectInView
+        let dx = left ? rect.minX : 1-rect.maxX
+        let dy = top ? rect.minY : 1-rect.maxY
+        let distanceX = changeX ? abs(dx)*view.width : .infinity
+        let distanceY = changeY ? abs(dy)*view.height : .infinity
+        let snapX = distanceX <= 7.5 && (!proportional || distanceX <= distanceY)
+        let snapY = distanceY <= 7.5 && (!proportional || distanceY < distanceX)
+        guard snapX || snapY else { return rect }
+        var w = rect.width + (snapX ? dx : 0)
+        var h = rect.height + (snapY ? dy : 0)
+        if proportional {
+            if snapX { h = w * rect.height / rect.width }
+            else { w = h * rect.width / rect.height }
+        }
+        guard w >= min(start.width, 0.06), h >= min(start.height, 0.06) else { return rect }
+        if snapX { snapLinesX = [left ? 0 : 1] }
+        if snapY { snapLinesY = [top ? 0 : 1] }
+        let x = !changeX ? rect.midX-w/2 : (left ? rect.maxX-w : rect.minX)
+        let y = !changeY ? rect.midY-h/2 : (top ? rect.maxY-h : rect.minY)
+        return CGRect(x: x, y: y, width: w, height: h)
     }
 
     private func computeResizedFrame(

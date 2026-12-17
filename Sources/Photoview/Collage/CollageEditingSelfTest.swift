@@ -86,7 +86,7 @@ extension CollageSelfTest {
         let panel = NSSavePanel()
         let jump = ctrl.makeDestinationPicker(panel, source: folder, last: CollageDestinations.last)
         let repeated = ctrl.makeDestinationPicker(panel, source: folder, last: sibling)
-        let editor = CollageTextEditor(caption)
+        guard let editor = ctrl.inlineText else { check(false, "Editing: missing inline inspector"); completion(); return }
         check(editor.value() == caption, "Editing: reopening editor preserves type settings")
         editor.input.string = "   "
         check(editor.value() == nil, "Editing: whitespace is not a caption")
@@ -104,11 +104,27 @@ extension CollageSelfTest {
                 return
             } else { check(false, "Editing: monochrome preview timed out") }
             snapshotWindow(window, to: out.appendingPathComponent("edit-caption.png"))
-            editor.show(on: window) { _ in check(false, "Editing: cancelled sheet applied content") }
+            ctrl.canvasEditText(textID)
+            let count = ctrl.undoCount
+            editor.input.string = "春日 · 2026"
+            editor.input.didChangeText()
+            editor.size.integerValue = 112
+            editor.align.selectedSegment = 2
+            editor.color.color = CollageColorHex.color("#AF372D")
+            editor.update()
+            check(ctrl.state.freeformItems.last?.textLayer?.text == "春日 · 2026" &&
+                  ctrl.state.freeformItems.last?.textLayer?.fontSize == 112 &&
+                  ctrl.state.freeformItems.last?.textLayer?.alignment == 2 &&
+                  ctrl.state.freeformItems.last?.textLayer?.colorHex == "#AF372D" &&
+                  ctrl.undoCount == count + 1 && ctrl.canvasView.state == ctrl.state,
+                  "Editing: live typing, size, color and alignment update in one undo")
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.40) {
-                snapshotWindow(editor.alert.window, to: out.appendingPathComponent("edit-sheet.png"))
-                check(window.attachedSheet === editor.alert.window, "Editing: text sheet presented")
-                editor.alert.buttons.last?.performClick(nil)
+                snapshotWindow(window, to: out.appendingPathComponent("edit-live.png"))
+                check(window.attachedSheet == nil && editor.window === window,
+                      "Editing: actual inline text inspector presented without a sheet")
+                editor.discard()
+                check(ctrl.state.freeformItems.last?.textLayer == caption && ctrl.undoCount == count,
+                      "Editing: cancel restores text and layout")
                 let shortcuts = jump.itemArray.compactMap { ($0.representedObject as? URL)?.path }
                 check(shortcuts == [folder, out, sibling, retouched, sub].map(\.path),
                       "Editing: ordered source, last, sibling and child folders excluding hidden, package, nested and files")
@@ -125,7 +141,7 @@ extension CollageSelfTest {
                           "Editing: jump to \(destination.lastPathComponent) with full path, last export unchanged")
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.30) {
-                    check(window.attachedSheet == nil, "Editing: cancelled editor detached")
+                    check(window.attachedSheet == nil, "Editing: inline editor leaves window usable")
                     ctrl.selectFreeformItems(ids: [photo.id, textID])
                     if let group = ctrl.saveSelectionToOutputBox(synchronous: true)?.reusableGroup,
                        let data = try? JSONEncoder().encode(group),
