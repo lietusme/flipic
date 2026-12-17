@@ -5,6 +5,9 @@
 import html, json, re, shutil
 from pathlib import Path
 
+from release_history import COPY as HISTORY_COPY, add_translated_notes, load_releases, render_history
+from locales.studio import STUDIO
+
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
 DOCS = REPO / "docs"
@@ -16,6 +19,7 @@ SHOW_WATERMARK = True
 # Windows 版候补名单：首页的留邮箱区块、首屏的「用 Windows？」链接、隐私政策里的说明。False 时三处都不生成（Worker 的 /api/waitlist 不受影响）
 SHOW_WINDOWS_WAITLIST = True
 VERSION = json.loads((DOCS / "version.json").read_text())["version"]
+RELEASES = load_releases()
 SIZE = f"{(DOCS / 'download' / 'Flipic.dmg').stat().st_size / 1_000_000:.1f} MB"
 # 样式和脚本按内容取版本号：它们缓存一年，内容一变地址就变
 import hashlib
@@ -333,6 +337,10 @@ def download_block(lang, big=True, brew=False, win=False):
     brew_line = (f'\n<p class="brew">{brew_prefix}'
                  '<code>brew install xmasdong/flipic/flipic-lens</code></p>') if brew else ""
     facts = "".join(f"<li>{f}</li>" for f in t["facts"])
+    if brew:
+        history = t.get("changelog_path", "/changelog/" if lang == "zh" else "/en/changelog/")
+        facts += (f'<li><a href="{history}">{t["releases"]}</a></li>'
+                  f'<li><a href="{history}#downloads">{HISTORY_COPY[lang][0]}</a></li>')
     win_link = f'\n  <a class="alt win-link" href="#windows">{WAITLIST[lang]["link"]}</a>' if win else ""
     return f"""<div class="get">
   <a class="btn" href="/download/Flipic.dmg" download>{DOWNLOAD_ICON}{t['download']}</a>
@@ -401,7 +409,7 @@ def app_schema(lang, desc):
         "operatingSystem": "macOS 12+", "applicationCategory": "MultimediaApplication",
         "softwareVersion": VERSION, "fileSize": SIZE.replace(" ", ""),
         "releaseNotes": f"{BASE}{changelog_path}",
-        "featureList": features,
+        "featureList": [*features, *studio_feature_list(lang)],
         "downloadUrl": f"{BASE}/download/Flipic.dmg", "installUrl": f"{BASE}/download/Flipic.dmg",
         "image": og_image_url(lang), "screenshot": f"{BASE}{SHOTS}browse-01.webp",
         "url": f"{BASE}{t['home']}", "inLanguage": t["lang"],
@@ -2435,6 +2443,26 @@ def voices_block(lang):
     return f'<section class="wrap voices{solo}" id="voices"><h2>{v["title"]}</h2><ul>{items}</ul>{note}</section>\n'
 
 
+def studio_feature_list(lang):
+    grids, canvas, exif = STUDIO[lang]["rows"]
+    return [grids, f"Pro · {canvas} · {exif}"]
+
+
+def studio_sections(lang):
+    """Two real app screenshots, using the site's regular alternating feature layout."""
+    suffix = ".webp" if lang in ("zh", "zh-hant") else "-en.webp"
+    sections = []
+    for key, slug, flip in (("collage", "collage-studio", ""), ("exif", "pro-exif", " flip")):
+        title, intro, detail, alt = STUDIO[lang][key]
+        image = slug + suffix
+        sections.append(f"""<section class="feature{flip}" id="{slug}">
+  <div class="copytext"><h2>{esc(title)}</h2><p>{intro}</p><p>{detail}</p></div>
+  {shot(image, alt, *shot_size(image))}
+</section>
+""")
+    return "".join(sections)
+
+
 def render_home(lang):
     h = HOME[lang]
     t = T[lang]
@@ -2499,6 +2527,8 @@ def render_home(lang):
 """
     feats = list(h["features"]) + [h["film_feature"]] + ([h["wm_feature"]] if SHOW_WATERMARK else [])
     for i, (img, alt, h2, body) in enumerate(feats):
+        if i == 2:
+            out += studio_sections(lang)
         dims = shot_size(img)
         out += f"""<section class="feature{' flip' if i % 2 else ''}">
   <div class="copytext"><h2>{h2}</h2>{body}</div>
@@ -2905,6 +2935,11 @@ def render_pro(lang):
     small = "".join(f"<li><h3>{esc(h)}</h3><p>{esc(b.replace('{wm}', wm_tail))}</p></li>" for h, b in p["small"])
     hd = p["free_head"]
     rows = "".join(f'<tr><td>{esc(a)}</td><td>{esc(b)}</td><td class="yes">{esc(c)}</td></tr>' for a, b, c in p["free_rows"])
+    grids, canvas, exif = STUDIO[lang]["rows"]
+    yes = esc(p["free_rows"][0][2])
+    for anchor, label, free in (("collage-studio", grids, yes), ("collage-studio", canvas, ""), ("pro-exif", exif, "")):
+        rows += (f'<tr><td><a href="{t["home"]}#{anchor}">{esc(label)}</a></td>'
+                 f'<td>{free}</td><td class="yes">{yes}</td></tr>')
     faqs = "".join(f"<details><summary>{esc(q)}</summary><p>{a}</p></details>" for q, a in p["faq"])
     price_tag = f'<p class="pro-price">{esc(price)}</p>' if price else ""
     out += f"""<main id="main" class="pro">
@@ -3096,23 +3131,30 @@ def render_changelog(lang):
     is_zh = lang == "zh"
     path = "/changelog/" if is_zh else "/en/changelog/"
     title = "更新记录" if is_zh else "Changelog"
-    desc = ("Flipic Lens 各版本更新记录：摄影质检、EXIF 参数相框、外接盘 SSD 缓存、跟随访达排序、胶片滤镜与水印导出。" if is_zh
-            else "Flipic Lens release history: photographer inspection tools, EXIF photo frame, external drive SSD cache, Same as Finder sort, film looks and watermarks.")
+    desc = ("查看 Flipic Lens 更新记录，了解拼图工作台、专业 EXIF、打印等新功能，下载 Mac 最新版或历史版本安装包。" if is_zh
+            else "Read about Collage Studio, Pro EXIF, printing and other changes to Flipic Lens. Download current and previous Mac versions.")
     entries_zh = [
+        ("1.0.93", "2026-12-17", [
+            "修复首次打开「底图库」时可能闪退的问题。导入多张底图后可以翻页查找。",
+            "工作台选好照片后，点击「拼图」就能带入所选照片。打开时先显示窗口，RAW 预览在后台加载。长图可以滚动浏览，照片盒支持连续和间隔多选。",
+            "在底图自由拼（Pro）中，按住 Option 拖动外框手柄，从中心等比缩放照片或组合。按住 Shift 或 Ctrl 可自由拉伸。还可以把选中的照片排成一行或一列，批量调整比例、还原构图。",
+            "右键复制网页图片，再用 ⌘V 或 Ctrl+V 粘贴到拼图。自由拼还可以添加可编辑文字、调整透明度、切换黑白和收藏常用底色。",
+            "导出时可以快速跳转到源文件夹、同级文件夹、子文件夹或上次导出的位置。",
+        ]),
         ("1.0.92", "2026-12-17", [
-            "全新推出「拼图工作台」（工具 › 拼图工作台，或工作台/缩略图右键进入）：一站式覆盖模板网格（内置横竖混排 + 自定义 M×N 均分网格）、底图自由拼（Pro）与长图拼接（竖拼/横拼，支持 24000 px 等比高清导出不裁图），全套边距、间距、圆角与描边均以 1× 真实导出像素严格对齐。",
-            "自由画布内局部排版与非破坏性编组（Pro）：空白处拖动框选多张照片或 ⇧/⌘ 多选后，可直接对局部选中照片一键套用四宫格/六宫格/九宫格或自定义行列，保留原画布尺寸、底图、其他照片位置及已有构图；支持 ⌘G / ⇧⌘G 非破坏性编组、双击进组编辑与 Esc 逐层退出、多选对齐/等距分布/统一尺寸、磁吸与两边等距自动吸附、空格平移与触控板双指缩放。",
-            "工作台闭环「照片盒 + 成品盒」：支持从访达直接拖入底图与照片、单格原位替换、框内构图防脱框夹紧与贴合放大提示、将自由拼选中组合无损存入成品盒并直接拖回画布或长图继续拼接（成品盒删除/清空自动保护画布与嵌套组合依赖文件，不出现导出灰块）。",
-            "优化工作台缩略图角标排版与开关：缩略图 RAW / R+J 角标移至左上角并收紧尺寸，彻底避开底部 5 星评星与右上角标记勾；同时在「设置 › 看图 › 格式角标」新增「在缩略图角落显示 RAW / R+J 标记」独立开关并默认关闭，保持缩略图干净无遮挡（看图顶栏与工作台底栏仍清晰显示 RAW 标识）。",
+            "从「工具」菜单打开「拼图工作台」，或在工作台和缩略图栏右键选中的照片。用模板排出网格，也可以横向或纵向拼成长图。长边超过 24,000 像素时会等比缩小。",
+            "底图自由拼（Pro）支持局部排版。框选几张照片，一键排成四宫格、六宫格、九宫格，或自定行列。底图和其他照片留在原位，边距、间距、圆角和描边按导出像素设置。",
+            "用 ⌘G 编组，双击进组替换单张照片，按 Esc 退出。选中的组合可以存入成品盒，再拖回画布继续编辑。支持对齐、等距分布和吸附，按住空格拖动画布。",
+            "缩略图上的 RAW 和 R+J 角标移到左上角，避开星级。默认隐藏，可在「设置 › 看图 › 格式角标」中开启。",
         ]),
         ("1.0.91", "2026-12-17", [
-            "大幅优化原生打印（⌘P）弹出速度与体感：按下 ⌘P 立即显示毛玻璃加载提示（< 16 ms），首页拼版缩略图改为后台多线程并行预加载并复用看图内存/外接盘缓存（4 张原图约 12 ms 就绪），打印对话框预览与最终高清打印/导出 PDF 分离渲染（预览轻量瞬开、最终打印与存 PDF 保持 300 DPI 高清），彻底告别打开打印面板前 2–3 秒无响应的等待感。",
+            "按 ⌘P 后立即显示准备提示，首屏打印预览在后台并行加载。正式打印和存储 PDF 保持 300 DPI 输出。",
         ]),
         ("1.0.90", "2026-12-17", [
-            "全面向下兼容 macOS 12 Monterey（Apple 芯片与 Intel 通用）：在 macOS 12 上可正常安装并流畅看图、挑片、RAW 预览、清理模式、批量导出、加边框与水印；依赖 macOS 13+/15+ 的实况文本、说明翻译与按内容查找均自动优雅降级，不影响其余全部功能。",
-            "新增原生打印功能（文件 › 打印…，⌘P）：支持单张与多选批量打印（看图缩略图栏或工作台多选后一键打印），内置每页 1 / 2 / 4 / 6 / 9 / 16 张拼版、完整显示 / 铺满裁切、标准 / 窄 / 无边距、单张自动旋转适配纸张、图片下方打印文件名，并支持系统原生「存储为 PDF」。",
-            "新增 Pro 专业 EXIF 检查器与自定义侧边栏（⌘I）：深度二进制解析 Nikon / Fujifilm / Panasonic / Canon 厂商 MakerNote（机身与镜头序列号、快门次数、优化校准、VR 防抖、高 ISO 降噪、胶片模拟、固件版本等），支持全文检索与图钉一键定制右侧「常用」栏（内置默认精简 / 双机位与验机 / 拍摄与对焦 / 图库与版权 4 套模板，切图实时同步）。",
-            "新增 Pro 离线「生成原创版权证明」：100% 本机离线直读原图生成档案级权属与元数据证明单（支持一键复制、导出 2× 高清 PNG 与矢量 PDF），提供「平台申诉（完整）」与「公开维权（序列号自动脱敏 + 隐藏 GPS）」双模式，自动匹配同文件夹同机身连续快门相邻底片（暗房联系表 3 连帧佐证）并附带原图 SHA-256 数字指纹。",
+            "支持 macOS 12 Monterey。需要较新系统的实况文本、翻译和语义搜索等功能会按系统版本启用。",
+            "在看图窗口或工作台选好照片，按 ⌘P 打印或存为 PDF。每页可排 1、2、4、6、9 或 16 张，支持铺满裁切、调整边距、自动旋转和标注文件名。",
+            "按 ⌘I 打开专业 EXIF 检查器（Pro），搜索相机和镜头信息，把常用字段固定到侧边栏。可读取部分尼康、富士、松下和佳能照片中的机身序列号、快门次数等厂商信息，具体取决于机型和文件。",
+            "Pro 可在本机生成原创版权证明，附带原图 SHA-256 摘要和相邻拍摄画面。可复制或导出 PNG、PDF，公开版会隐藏 GPS 并遮挡序列号。",
         ]),
         ("1.0.89", "2026-12-16", [
             "访达按格式分色文件图标与 App 内格式彩色角标扩充至全套 18 种格式：新增 ICNS、ICO、BMP、AVIF、JXL、JP2、TGA、EXR（OpenEXR）、HDR（Radiance HDR）独立图标与专属语义配色，覆盖 Flipic Lens 支持的全部常见与小众图像格式。",
@@ -3269,20 +3311,27 @@ def render_changelog(lang):
         ]),
     ]
     entries_en = [
+        ("1.0.93", "2026-12-17", [
+            "Fixed a crash that could occur the first time you opened the background library. You can now page through imported backgrounds.",
+            "Select photos in the Workbench and click Collage to open just those photos. The window appears while RAW previews load in the background. Scroll through long strips and select ranges or individual thumbnails in the Photo Box.",
+            "On the Freeform Canvas (Pro), hold Option and drag a frame handle to scale a photo or group from its center. Hold Shift or Ctrl to stretch freely. Arrange selected photos in one row or column, change their aspect ratios or reset crops together.",
+            "Right-click a web image, choose Copy Image and paste it with ⌘V or Ctrl+V. Freeform layouts also support editable text, opacity, black and white, and favorite background colors.",
+            "Jump to the source folder, a sibling folder, a subfolder or your last export location when saving.",
+        ]),
         ("1.0.92", "2026-12-17", [
-            "Introduced Collage Studio (Tools › Collage Studio, or right-click selected photos in filmstrip / Workbench): brings together Template Grids (built-in editorial layouts + custom equal-cell M×N grids), Freeform Canvas (Pro), and Long Strip stitching (vertical & horizontal, with proportional high-res export up to 24,000 px without cropping), with 1:1 true export-pixel alignment across margins, spacing, corner radius and strokes.",
-            "Local in-canvas templates & non-destructive grouping (Pro): marquee-select or ⇧/⌘-select any subset of photos on a freeform canvas and apply 2×2 / 3×2 / 3×3 or custom rows×cols directly in place—keeping custom backgrounds, canvas size, unselected photos and existing crops intact. Includes ⌘G / ⇧⌘G non-destructive grouping, double-click group editing with layered Esc exit, align / equal-spacing distribute / smart uniform size, magnetic & equal-spacing snap guides, Space+drag canvas pan and trackpad pinch zoom.",
-            "Built-in Photo Box & Output Box workflow: drag photos directly from Finder, replace frames in place while preserving styles, enjoy strict in-frame crop clamping with zoom-first hints, and save whole pages or editable groups into Output Box to drag straight back onto Freeform canvases or Long Strips—with automatic dependency protection so clearing Output Box never produces gray export blocks.",
-            "Refined Workbench & filmstrip RAW corner badges: moved thumbnail RAW / R+J badges to a compact top-left corner so 5-star ratings at the bottom are never obscured, and added a dedicated 'Show RAW / R+J badge on thumbnails' toggle in Settings › Viewing › Format badge (off by default for cleaner thumbnails, while top/bottom info bars continue showing RAW status).",
+            "Open Tools › Collage Studio or right-click selected photos in the Workbench or filmstrip. Arrange photos in a grid or join them into a vertical or horizontal strip. Long strips scale proportionally to fit within 24,000 pixels.",
+            "On the Freeform Canvas (Pro), select photos and arrange them in a 4-, 6- or 9-cell grid or set your own rows and columns. The background and other photos stay in place. Set margins, spacing, corner radii and strokes in export pixels.",
+            "Group photos with ⌘G, double-click a group to replace one photo and press Esc to leave it. Save groups to the Output Box and drag them back onto the canvas to edit. Snap guides help you align photos and space them evenly. Hold Space and drag to pan.",
+            "The RAW and R+J thumbnail badges now sit at the top left, clear of star ratings. They’re off by default. Enable them under Settings › Viewing › Format badge.",
         ]),
         ("1.0.91", "2026-12-17", [
-            "Dramatically improved native Print (⌘P) responsiveness: pressing ⌘P now displays an instant frosted preparing HUD (< 16 ms) while preloading page-1 thumbnails in parallel on background threads using existing RAM/disk caches (~12 ms for 4 photos). Preview rendering inside the Print sheet is separated from final 300 DPI print / Save as PDF output, eliminating the 2–3 second silent pause before the Print sheet appears.",
+            "Pressing ⌘P now shows a progress indicator immediately while preview images load in parallel. Printing and PDF output retain their 300 DPI resolution.",
         ]),
         ("1.0.90", "2026-12-17", [
-            "Expanded macOS compatibility back to macOS 12 Monterey (universal Apple silicon & Intel): photo viewing, RAW preview, culling, Cleanup Mode, batch export, borders and watermarks now run natively on macOS 12, while macOS 13+/15+ system features (Live Text, caption translation and semantic search) gracefully degrade.",
-            "Added native printing (File › Print…, ⌘P) for both single photos and multi-photo selections in the viewer filmstrip and Workbench: choose 1 / 2 / 4 / 6 / 9 / 16 photos per page, Fit or Fill & Crop scaling, Standard / Narrow / Borderless margins, auto-rotate to match paper orientation, optional filenames below each photo, and native Save as PDF.",
-            "Added Pro EXIF & Gear Inspector (⌘I) and customizable Info sidebar: binary MakerNote decoding for Nikon, Fujifilm, Panasonic and Canon (body & lens serial numbers, shutter count, Picture Control, VR, High ISO NR, Film Simulation and firmware), instant search across localized labels and raw EXIF tags, per-row sidebar pinning and 4 quick presets synced live as you browse.",
-            "Added offline Original Copyright Proof (Pro): generates a formal archival authorship & metadata dossier 100% locally (copy image, 2× Retina PNG or vector PDF) with Platform Appeal (Full) and Public Post (masked serials + hidden GPS) modes, automatic same-camera continuous-shutter adjacent-frame contact strip and original SHA-256 file digest.",
+            "Flipic Lens now runs on macOS 12 Monterey. Some features, including Live Text, translation and semantic search, require newer versions of macOS.",
+            "Select photos in the viewer or Workbench and press ⌘P to print or save as PDF. Fit 1, 2, 4, 6, 9 or 16 photos to a page, set margins, fill and crop frames, rotate photos automatically and add filenames.",
+            "Open the Pro EXIF & Gear Inspector with ⌘I to search camera and lens metadata and pin fields to the sidebar. View maker-specific details such as body serial numbers and shutter counts in supported Nikon, Fujifilm, Panasonic and Canon files. Availability depends on the camera and file.",
+            "Pro can generate an Original Copyright Proof on your Mac, including a SHA-256 digest of the original and adjacent shots. Copy it or export a PNG or PDF. The public version masks serial numbers and hides GPS coordinates.",
         ]),
         ("1.0.89", "2026-12-16", [
             "Expanded macOS Finder per-format document icons and matching in-app format corner badges to a complete 18-icon suite: added dedicated icons and colors for ICNS, ICO, BMP, AVIF, JXL, JP2, TGA, EXR (OpenEXR) and HDR (Radiance HDR).",
@@ -3443,24 +3492,21 @@ def render_changelog(lang):
         path = T[lang].get("changelog_path", f"/{lang}/changelog/")
         title = cl["title"]
         desc = cl["desc"]
-        rows = cl["entries"]
+        rows = add_translated_notes(lang, cl["entries"], RELEASES)
         intro = cl["intro"].replace("{VERSION}", VERSION).replace("{SIZE}", SIZE)
     else:
         rows = entries_zh if is_zh else entries_en
         intro = (f'<p>当前版本 <strong>{VERSION}</strong>（安装包约 {SIZE}）。完整历史版本与安装包见 <a href="{GITHUB}/releases">GitHub Releases</a>。</p>'
                  if is_zh else
                  f'<p>Current version <strong>{VERSION}</strong> (about {SIZE} download). Every release archive is also on <a href="{GITHUB}/releases">GitHub Releases</a>.</p>')
-    sections = []
-    for ver, dt, bullets in rows:
-        lis = "".join(f"<li>{esc(b)}</li>" for b in bullets)
-        sections.append(f'<h2>v{ver} <span class="updated">({dt})</span></h2><ul>{lis}</ul>')
+    history = render_history(lang, rows, RELEASES, VERSION)
     schema = [
         crumbs_schema(lang, title, path, parent_guides=False),
         {"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc,
          "url": f"{BASE}{path}", "inLanguage": T[lang]["lang"], "dateModified": UPDATED},
     ]
     out = head(lang, path, title + " | Flipic Lens", desc, schema) + header(lang, path)
-    return (out + f'<main id="main" class="narrow article">\n<h1>{title}</h1>\n<div class="prose">{intro}{"".join(sections)}</div>\n'
+    return (out + f'<main id="main" class="narrow article">\n<h1>{title}</h1>\n<div class="prose">{intro}{history}</div>\n'
             f'<div class="cta"><p>{T[lang]["cta"]}</p>{download_block(lang)}</div>\n</main>\n' + footer(lang))
 
 
@@ -3585,6 +3631,8 @@ Key facts:
 - Viewer & Workbench polish (1.0.87): persistent centered filename pill with clickable RAW / RAW+JPG pair badge (+ CR3 / + ARW), compact RAW / R+J filmstrip & grid badges, decoupled top shortcut buttons (hiding bottom toolbar never hides top bar, 2.5 s launch peek, optional Always Show), symmetric Viewer ↗ / Workbench switching, and single-photo Back to Grid header.
 - Star ratings 1–5, color labels 6–9 & chronological Undo/Redo (1.0.83–1.0.87): standard XMP (xmp:Rating and xmp:Label embedded for JPEG/HEIC/TIFF/DNG, .xmp sidecar for proprietary RAW), readable by Lightroom, Bridge and Capture One; 6–9 color tags work in both Viewer and Workbench including numeric keypad and batch coloring; optional setting to keep current rating when repeating the same star key; unified chronological ⌘Z Undo / ⇧⌘Z Redo across ratings, color tags, marks, rotations and Trash.
 - Selective multi-camera export & progress (1.0.83–1.0.85): Export to Folder lets you check individual RAW formats (CR3, ARW, NEF, RAF, etc. with counts) + toggle .xmp sidecars, or pick JPG/HEIC/PNG only; Workbench adds File Type filtering combinable with stars & marks; instant Date Range filter (⇧D) even on 100k+ folders; live progress sheet (count, %, current filename, Cancel/Esc) on Export to Folder, Split by Star Rating and Batch Convert.
+- [Collage Studio]({BASE}/en/#collage-studio) offers free grid layouts and horizontal or vertical strips. Pro adds a freeform canvas, premium templates and editable groups that can be reused from the Output Box.
+- [Pro EXIF Inspector]({BASE}/en/#pro-exif) searches metadata, including serial numbers and shutter counts when present. Pin fields to the sidebar with Pro. Basic photo info (I) is free.
 - Cleanup Mode (free): finds similar bursts, exact duplicates, closed eyes and blurry photos on-device using Apple Vision.
 - EXIF photo frame (free, ⇧B): adds camera, lens, focal length, aperture, shutter and ISO caption along the bottom border with auto light/dark ink contrast; works in Export, Batch Convert and presets.
 - EXIF template batch rename (free): {{date}}, {{time}}, {{camera}}, {{focal}}, {{name}}, {{seq}} tokens, 5 presets, live preview, companion .xmp/.MOV rename.

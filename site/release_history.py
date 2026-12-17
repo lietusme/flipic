@@ -1,0 +1,217 @@
+"""Build the public release list from a checked-in snapshot, without a GitHub call."""
+
+import html
+import json
+from pathlib import Path
+
+# Buttons, archive headings and help text in the same languages as the site.
+# The archive includes the current installer as well as historical DMGs.
+COPY = {
+    "zh": ("历史版本下载", "版本", "发布日期", "下载", "最新版",
+           "旧版安装包由 GitHub 提供。点击版本号可查看该版本的发行说明。"),
+    "en": ("Previous versions", "Version", "Release date", "Download", "Latest",
+           "Older installers are hosted on GitHub. Select a version number to read its release notes."),
+    "zh-hant": ("歷史版本下載", "版本", "發佈日期", "下載", "最新版",
+                "舊版安裝程式由 GitHub 提供。點選版本號碼即可查看該版本的發行說明。"),
+    "ja": ("過去のバージョン", "バージョン", "公開日", "ダウンロード", "最新版",
+           "旧版のインストーラは GitHub からダウンロードできます。バージョン番号を選ぶとリリースノートが開きます。"),
+    "ko": ("이전 버전 다운로드", "버전", "출시일", "다운로드", "최신",
+           "이전 버전 설치 파일은 GitHub에서 제공합니다. 버전 번호를 선택하면 릴리스 노트를 볼 수 있습니다."),
+    "de": ("Frühere Versionen", "Version", "Veröffentlicht", "Download", "Aktuell",
+           "Ältere Installationsdateien liegen auf GitHub. Ein Klick auf die Versionsnummer öffnet die Versionshinweise."),
+    "fr": ("Anciennes versions", "Version", "Date de sortie", "Télécharger", "Dernière",
+           "Les anciennes versions sont hébergées sur GitHub. Cliquez sur un numéro de version pour lire les notes de version."),
+    "es": ("Versiones anteriores", "Versión", "Fecha", "Descargar", "Última",
+           "GitHub aloja los instaladores anteriores. Selecciona un número de versión para leer sus notas."),
+}
+
+# Recent notes missing from the six locale packs. Dates come from the same
+# snapshot as the installer links. Existing translated entries take priority.
+RECENT = {
+    "zh-hant": {
+        "1.0.93": [
+            "修正第一次開啟背景圖庫時可能閃退的問題。匯入多張背景圖後可翻頁瀏覽。",
+            "在工作台選好照片即可開啟拼貼。RAW 預覽會在背景載入。可捲動瀏覽長圖，照片盒也支援連續與不連續多選。",
+            "在自由拼貼畫布（Pro）按住 Option 拖曳控點，即可從中心等比例縮放照片或群組。按住 Shift 或 Ctrl 可自由拉伸。也能整批調整比例、重設裁切及加入可編輯文字。",
+            "拷貝網頁圖片後，按 ⌘V 或 Ctrl+V 貼上。輸出時能快速切換到來源資料夾、同層資料夾、子資料夾或上次輸出的位置。",
+        ],
+        "1.0.92": [
+            "從「工具」開啟「拼貼工作室」，用範本排版，或將多張照片橫向、直向拼成長圖。長邊超過 24,000 像素時會等比例縮小。",
+            "在自由拼貼畫布（Pro）上，框選幾張照片就能套用四格、六格或九格版面，保留背景與其他照片的位置。按兩下群組即可更換單張照片，也能儲存群組供下次使用。",
+            "縮圖的 RAW / R+J 標記移至左上角，預設關閉，避免遮住星等。",
+        ],
+        "1.0.91": ["按 ⌘P 會立即顯示準備進度，並在背景同時載入列印預覽。列印及儲存 PDF 仍使用高解析度。"],
+        "1.0.90": [
+            "支援 macOS 12 Monterey。按 ⌘P 可列印單張照片或將多張照片排在同一頁，也能儲存為 PDF。",
+            "按 ⌘I 開啟「專業 EXIF 與器材資訊」，搜尋相機與鏡頭資料，並將常用欄位釘選到側邊欄。Pro 版可離線製作含 SHA-256 摘要的原創證明。",
+        ],
+        "1.0.89": ["Finder 圖像與格式標記擴充至 18 種格式，並修正部分音訊預設檔被誤判為 RAW 的問題。"],
+        "1.0.88": ["可在設定中啟用彩色格式標記，並調整顯示位置。Finder 也會依照片格式顯示不同的檔案圖像。"],
+    },
+    "ja": {
+        "1.0.93": [
+            "初めて背景ライブラリを開いたときにアプリが終了することがある問題を修正しました。読み込んだ背景をページごとに閲覧できます。",
+            "ワークベンチで選んだ写真だけをコラージュで開けます。RAW プレビューはバックグラウンドで読み込まれます。長い画像のスクロールと写真ボックスでの複数選択にも対応しました。",
+            "自由配置（Pro）では、Option を押しながらハンドルをドラッグすると、写真やグループを中心から縦横比を保って拡大・縮小できます。Shift または Ctrl で自由に変形でき、文字も追加できます。",
+            "ウェブでコピーした画像を ⌘V または Ctrl+V で貼り付けられます。書き出し時は元のフォルダ、同じ階層のフォルダ、サブフォルダ、前回の保存先に移動できます。",
+        ],
+        "1.0.92": [
+            "「ツール」から「コラージュスタジオ」を開き、テンプレートに写真を配置したり、縦や横に連結したりできます。長辺が 24,000 px を超える場合は縦横比を保って縮小します。",
+            "フリーキャンバス（Pro）では、選択した写真だけを 4・6・9 枚のグリッドに配置できます。背景やほかの写真の位置は変わりません。グループをダブルクリックして写真を差し替えたり、保存したグループを再利用したりできます。",
+            "サムネイルの RAW / R+J バッジを星評価と重ならない左上に移動し、初期設定では非表示にしました。",
+        ],
+        "1.0.91": ["⌘P を押すとすぐに準備中の表示が出ます。プレビューはバックグラウンドで並列に読み込み、印刷と PDF 保存は高解像度のまま行えます。"],
+        "1.0.90": [
+            "macOS 12 Monterey に対応しました。⌘P で写真を 1 枚ずつ、または 1 ページに複数枚まとめて印刷し、PDF にも保存できます。",
+            "「プロ EXIF と機材情報」（⌘I）でカメラやレンズの項目を検索し、よく見る情報をサイドバーに固定できます。Pro では SHA-256 ハッシュを含むオリジナル写真の証明書をオフラインで作成できます。",
+        ],
+        "1.0.89": ["Finder のアイコンとバッジが 18 形式に対応しました。一部のオーディオプリセットを RAW と誤認識する問題も修正しました。"],
+        "1.0.88": ["設定で形式別のカラーバッジを有効にし、位置を変更できます。Finder にも形式別のアイコンを追加しました。"],
+    },
+    "ko": {
+        "1.0.93": [
+            "배경 보관함을 처음 열 때 앱이 종료될 수 있는 문제를 수정했습니다. 가져온 배경을 페이지별로 볼 수 있습니다.",
+            "작업대에서 선택한 사진만 콜라주로 열 수 있습니다. RAW 미리 보기는 백그라운드에서 불러옵니다. 긴 이미지를 스크롤하고 사진 상자에서 여러 장을 선택할 수 있습니다.",
+            "자유 배치 캔버스(Pro)에서 Option 키를 누른 채 핸들을 드래그하면 사진이나 그룹의 중심과 비율을 유지하며 크기를 조절합니다. Shift 또는 Ctrl 키로 자유롭게 늘릴 수 있으며 편집 가능한 텍스트도 추가할 수 있습니다.",
+            "웹에서 복사한 이미지를 ⌘V 또는 Ctrl+V로 붙여넣으세요. 내보낼 때 원본 폴더, 같은 수준의 폴더, 하위 폴더 또는 이전 저장 위치로 바로 이동할 수 있습니다.",
+        ],
+        "1.0.92": [
+            "도구 메뉴에서 콜라주 스튜디오를 열어 템플릿에 사진을 배치하거나 가로 또는 세로로 이어 붙일 수 있습니다. 긴 변이 24,000px을 넘으면 비율을 유지한 채 축소합니다.",
+            "자유 배치 캔버스(Pro)에서 선택한 사진만 4칸, 6칸 또는 9칸으로 정렬할 수 있습니다. 배경과 다른 사진은 그대로 유지됩니다. 그룹을 이중 클릭하면 개별 사진을 교체할 수 있고, 그룹을 저장해 다시 쓸 수도 있습니다.",
+            "별점을 가리지 않도록 축소판의 RAW / R+J 배지를 왼쪽 위로 옮기고 기본적으로 숨겼습니다.",
+        ],
+        "1.0.91": ["⌘P를 누르면 준비 상태가 즉시 표시됩니다. 미리보기를 백그라운드에서 동시에 불러오고 인쇄와 PDF 저장 시에는 고해상도를 유지합니다."],
+        "1.0.90": [
+            "macOS 12 Monterey를 지원합니다. ⌘P로 사진 한 장이나 여러 장을 한 페이지에 인쇄하고 PDF로 저장할 수 있습니다.",
+            "프로 EXIF 및 장비 정보(⌘I)에서 카메라와 렌즈 정보를 검색하고 자주 보는 항목을 사이드바에 고정할 수 있습니다. Pro에서는 SHA-256 해시를 포함한 원본 증명서를 오프라인으로 만들 수 있습니다.",
+        ],
+        "1.0.89": ["Finder 아이콘과 형식 배지가 18가지 형식을 지원합니다. 일부 오디오 프리셋을 RAW로 잘못 인식하던 문제도 해결했습니다."],
+        "1.0.88": ["설정에서 파일 형식별 색상 배지를 켜고 위치를 바꿀 수 있습니다. Finder에도 형식별 아이콘을 추가했습니다."],
+    },
+    "de": {
+        "1.0.93": [
+            "Ein Absturz beim ersten Öffnen der Hintergrundbibliothek wurde behoben. Importierte Hintergründe lassen sich jetzt seitenweise durchblättern.",
+            "Öffne ausgewählte Fotos aus dem Arbeitsbereich als Collage. RAW-Vorschauen laden im Hintergrund. Du kannst durch lange Bildstreifen scrollen und mehrere Fotos in der Fotobox auswählen.",
+            "Auf der freien Arbeitsfläche (Pro) skalierst du Fotos oder Gruppen mit gedrückter Wahltaste von der Mitte aus. Ziehe mit Umschalt oder Strg, um den Rahmen frei zu strecken. Auch bearbeitbarer Text ist möglich.",
+            "Füge kopierte Webbilder mit ⌘V oder Strg+V ein. Beim Export kannst du direkt zum Quellordner, zu Ordnern derselben Ebene, zu Unterordnern oder zum letzten Speicherort wechseln.",
+        ],
+        "1.0.92": [
+            "Im Collage-Studio unter „Werkzeuge“ lassen sich Fotos in Vorlagen anordnen oder horizontal und vertikal verbinden. Bei mehr als 24.000 Pixeln an der langen Seite wird das Bild proportional verkleinert.",
+            "Auf der freien Arbeitsfläche (Pro) lassen sich nur die ausgewählten Bilder in einem Raster mit 4, 6 oder 9 Feldern anordnen. Hintergrund und übrige Fotos bleiben an ihrem Platz. Per Doppelklick auf die Gruppe lassen sich einzelne Bilder ersetzen. Gruppen können zur Wiederverwendung gespeichert werden.",
+            "Die RAW- und R+J-Symbole auf Miniaturen stehen jetzt oben links und sind standardmäßig ausgeblendet. So bleiben die Bewertungssterne frei.",
+        ],
+        "1.0.91": ["⌘P zeigt sofort an, dass der Druck vorbereitet wird. Die Vorschau lädt parallel im Hintergrund. Druck und PDF-Export bleiben hochauflösend."],
+        "1.0.90": [
+            "Flipic Lens unterstützt macOS 12 Monterey. Mit ⌘P lassen sich einzelne Fotos oder mehrere Bilder pro Seite drucken und als PDF sichern.",
+            "In „Pro-EXIF & Ausrüstung“ (⌘I) können Sie Kamera- und Objektivdaten durchsuchen und Felder an die Seitenleiste anheften. Mit Pro lässt sich offline ein Urheberschaftsnachweis mit SHA-256-Prüfsumme erstellen.",
+        ],
+        "1.0.89": ["Finder-Symbole und Formatkennzeichnungen decken jetzt 18 Formate ab. Einige Audiopresets wurden fälschlich als RAW-Dateien erkannt. Dieser Fehler ist behoben."],
+        "1.0.88": ["Farbige Formatkennzeichnungen können in den Einstellungen aktiviert und positioniert werden. Auch der Finder erhält formatspezifische Dateisymbole."],
+    },
+    "fr": {
+        "1.0.93": [
+            "Correction d’un plantage à la première ouverture de la bibliothèque d’arrière-plans. Les fonds importés se parcourent désormais page par page.",
+            "Ouvrez en collage les photos sélectionnées dans l’espace de travail. Les aperçus RAW se chargent en arrière-plan. Faites défiler les longues bandes et sélectionnez plusieurs photos dans la boîte à photos.",
+            "Sur le canevas libre (Pro), faites glisser une poignée avec Option pour redimensionner une photo ou un groupe à partir du centre. Maintenez Maj ou Ctrl pour étirer librement. Vous pouvez aussi ajouter du texte modifiable.",
+            "Collez une image copiée sur le Web avec ⌘V ou Ctrl+V. À l’exportation, accédez directement au dossier source, aux dossiers de même niveau, aux sous-dossiers ou au dernier dossier utilisé.",
+        ],
+        "1.0.92": [
+            "Dans le menu Outils, ouvrez Studio Collage pour disposer vos photos dans une grille ou les assembler en bande verticale ou horizontale. Au-delà de 24 000 pixels sur le grand côté, les proportions sont conservées lors de la réduction.",
+            "Sur le canevas libre (Pro), appliquez une grille de 4, 6 ou 9 cases aux seules photos sélectionnées. Le fond et les autres images restent en place. Double-cliquez sur un groupe pour remplacer une photo, ou enregistrez le groupe pour le réutiliser.",
+            "Les badges RAW et R+J des vignettes passent en haut à gauche pour dégager les étoiles de notation. Ils sont masqués par défaut.",
+        ],
+        "1.0.91": ["Dès que vous appuyez sur ⌘P, un message indique que l’impression se prépare. Les aperçus se chargent en parallèle et l’impression et les PDF conservent leur haute résolution."],
+        "1.0.90": [
+            "Flipic Lens prend en charge macOS 12 Monterey. Avec ⌘P, imprimez une ou plusieurs photos par page ou enregistrez un PDF.",
+            "Dans « EXIF Pro et matériel » (⌘I), recherchez les données du boîtier et de l’objectif et épinglez les champs utiles dans la barre latérale. La version Pro permet de créer hors ligne un justificatif d’originalité avec une empreinte SHA-256.",
+        ],
+        "1.0.89": ["Les icônes du Finder et les badges couvrent 18 formats. Certains préréglages audio ne sont plus identifiés à tort comme des fichiers RAW."],
+        "1.0.88": ["Les réglages permettent d’activer et de positionner les badges de couleur par format. Le Finder affiche aussi des icônes propres à chaque format."],
+    },
+    "es": {
+        "1.0.93": [
+            "Se corrigió un cierre inesperado al abrir la biblioteca de fondos por primera vez. Ahora puedes recorrer los fondos importados por páginas.",
+            "Abre las fotos seleccionadas en el espacio de trabajo como un collage. Las vistas previas RAW se cargan en segundo plano. Puedes desplazarte por las tiras largas y seleccionar varias fotos en la bandeja.",
+            "En el lienzo libre (Pro), arrastra un tirador con Opción para cambiar el tamaño de una foto o grupo desde el centro sin alterar sus proporciones. Usa Mayús o Ctrl para estirar libremente. También puedes añadir texto editable.",
+            "Pega imágenes copiadas de la web con ⌘V o Ctrl+V. Al exportar, ve directamente a la carpeta de origen, a carpetas del mismo nivel, a subcarpetas o a la última ubicación utilizada.",
+        ],
+        "1.0.92": [
+            "Abre Estudio de collage desde Herramientas para distribuir las fotos en una plantilla o unirlas en una tira vertical u horizontal. Si el lado mayor supera los 24 000 píxeles, se reduce la imagen sin cambiar sus proporciones.",
+            "En el lienzo libre (Pro), aplica una cuadrícula de 4, 6 o 9 celdas solo a las fotos seleccionadas. El fondo y el resto de las fotos conservan su posición. Haz doble clic en el grupo para sustituir una foto o guarda el grupo para volver a usarlo.",
+            "Los indicadores RAW y R+J de las miniaturas se han movido a la esquina superior izquierda para dejar visibles las estrellas. Están ocultos por defecto.",
+        ],
+        "1.0.91": ["Al pulsar ⌘P aparece de inmediato un aviso de preparación. Las vistas previas se cargan en paralelo y las impresiones y los PDF conservan la alta resolución."],
+        "1.0.90": [
+            "Flipic Lens ya es compatible con macOS 12 Monterey. Con ⌘P puedes imprimir una o varias fotos por página y guardar el resultado en PDF.",
+            "En «EXIF Pro y equipo» (⌘I), busca datos de la cámara y del objetivo y fija los campos que usas en la barra lateral. Pro permite crear sin conexión un informe de autoría con la huella SHA-256 del original.",
+        ],
+        "1.0.89": ["Los iconos del Finder y los indicadores ya cubren 18 formatos. Se corrigió la identificación errónea de ciertos ajustes de audio como archivos RAW."],
+        "1.0.88": ["Activa y coloca los indicadores de color por formato en Ajustes. El Finder también muestra iconos propios para cada formato."],
+    },
+}
+
+
+def load_releases():
+    catalog = json.loads(Path(__file__).with_name("releases_archive.json").read_text())
+    return {row["version"]: row for row in catalog}
+
+
+def add_translated_notes(lang, entries, releases):
+    known = {version for version, _, _ in entries}
+    missing = [(version, releases[version]["date"], bullets)
+               for version, bullets in RECENT.get(lang, {}).items()
+               if version in releases and version not in known]
+    # Newer localized notes may be present even when some older notes are missing.
+    return sorted([*entries, *missing],
+                  key=lambda entry: tuple(map(int, entry[0].split("."))), reverse=True)
+
+
+def render_history(lang, entries, releases, current):
+    archive_label, version_label, date_label, download, latest, archive_help = COPY[lang]
+
+    def download_link(row, in_archive=False):
+        ver = row["version"]
+        is_current = ver == current
+        url = "/download/Flipic.dmg" if is_current else html.escape(row["dmg_url"], quote=True)
+        size = f'{row["size_bytes"] / 1_000_000:.1f}'
+        if lang in ("fr", "de", "es"):
+            size = size.replace(".", ",")
+        size += " Mo" if lang == "fr" else " MB"
+        css = "cl-dl latest" if is_current else "cl-dl"
+        text = f"DMG · {size}" if in_archive else f"{download} DMG · {size}"
+        return (f'<a class="{css}" href="{url}" aria-label="{download} Flipic Lens {ver} '
+                f'(DMG, {size})">{text}</a>')
+
+    sections = []
+    for ver, date, bullets in entries:
+        links = ""
+        if ver in releases:
+            row = releases[ver]
+            release_url = html.escape(row["release_url"], quote=True)
+            links = (f'<div class="cl-links">{download_link(row)}'
+                     f'<a class="cl-rel" href="{release_url}" aria-label="GitHub · v{ver}">GitHub ↗</a></div>')
+        items = "".join(f"<li>{html.escape(b)}</li>" for b in bullets)
+        sections.append(
+            f'<div class="cl-head" id="v{ver}"><h2>v{ver} '
+            f'<time class="updated" datetime="{date}">{date}</time></h2>{links}</div>'
+            f'<ul>{items}</ul>'
+        )
+
+    archive_rows = []
+    for ver, row in releases.items():
+        badge = f'<span class="cl-badge-cur">{latest}</span>' if ver == current else ""
+        release_url = html.escape(row["release_url"], quote=True)
+        archive_rows.append(
+            f'<tr><td><a href="{release_url}">v{ver}</a>{badge}</td>'
+            f'<td>{row["date"]}</td><td>{download_link(row, in_archive=True)}</td></tr>'
+        )
+    archive = (
+        f'<details id="downloads" class="cl-archive" open>'
+        f'<summary>{archive_label} ({len(releases)})</summary>'
+        f'<p class="cl-archive-note">{archive_help}</p><div class="cl-archive-wrap">'
+        f'<table aria-label="{archive_label}"><thead><tr><th scope="col">{version_label}</th>'
+        f'<th scope="col">{date_label}</th><th scope="col">{download}</th></tr></thead>'
+        f'<tbody>{"".join(archive_rows)}</tbody></table></div></details>'
+    )
+    return (f'<a class="cl-jump" href="#downloads">{archive_label} ↓</a>'
+            + "".join(sections) + archive)

@@ -211,7 +211,7 @@ final class CollageBackgroundLibrary {
         restore()
     }
 
-    func restore() {
+    private func restore() {
         stopScopedAccess()
         var folders: [URL] = []
         if let bookmarks = UserDefaults.standard.array(forKey: folderBookmarksKey) as? [Data] {
@@ -237,7 +237,8 @@ final class CollageBackgroundLibrary {
             }
         }
         folderURLs = folders
-        rescan()
+        // 首次点开底图库时 shared 仍在初始化。此时通知侧栏刷新会递归读取 shared。
+        imageURLs = scanImages()
     }
 
     func addFolder(_ url: URL) {
@@ -274,6 +275,11 @@ final class CollageBackgroundLibrary {
     }
 
     func rescan() {
+        imageURLs = scanImages()
+        NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
+    }
+
+    private func scanImages() -> [URL] {
         var found: [URL] = []
         var seen = Set<String>()
         let fm = FileManager.default
@@ -300,8 +306,7 @@ final class CollageBackgroundLibrary {
             if found.count >= 400 { break }
         }
 
-        imageURLs = found
-        NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
+        return found
     }
 
     private func savedSinglePaths() -> [String] {

@@ -2,6 +2,7 @@ import AppKit
 import CoreGraphics
 import Foundation
 import ImageIO
+import CoreImage
 
 /// 拼图统一高清渲染引擎（界面 1× 真实像素与导出 1:1 完全一致；预览 60fps 缩略缓存 + 导出原图全高清解码）
 enum CollageRenderer {
@@ -40,14 +41,83 @@ enum CollageRenderer {
     private final class ImageBox { let cg: CGImage; init(_ cg: CGImage) { self.cg = cg } }
     private static let previewCache: NSCache<NSString, ImageBox> = {
         let c = NSCache<NSString, ImageBox>()
-        c.countLimit = 100
+        c.countLimit = 2048
+        c.totalCostLimit = 192 * 1024 * 1024
         return c
     }()
     private static let aspectCache: NSCache<NSString, NSNumber> = {
         let c = NSCache<NSString, NSNumber>()
-        c.countLimit = 400
+        c.countLimit = 2048
         return c
     }()
+
+    private static let previewQueue: OperationQueue = {
+        let queue = OperationQueue()
+        queue.maxConcurrentOperationCount = 3
+        queue.qualityOfService = .userInitiated
+        return queue
+    }()
+    // 只在主线程取用，后台只写 NSCache。缩略图与画布共用缓存。
+    private static var pending = Set<String>()
+    private static var failed = Set<String>()
+    private static var pendingRefresh = false
+    private static let colorContext = CIContext(options: [.cacheIntermediates: false])
+
+    private static func gray(_ image: CGImage) -> CGImage? {
+        let source = CIImage(cgImage: image)
+        let gray = source.applyingFilter("CIColorControls", parameters: [kCIInputSaturationKey: 0])
+        return colorContext.createCGImage(gray, from: source.extent, format: .RGBA8,
+                                         colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
+    }
+
+    static func cachedThumbnail(for url: URL) -> CGImage? {
+        previewCache.object(forKey: "\(url.path)#200" as NSString)?.cg
+    }
+
+    static func cachedPreview(for item: CollageItem) -> CGImage? {
+        for size in [1200, 384, 200] {
+            let key = "\(item.url.path)#\(size)" + (item.monochrome == true ? "#gray" : "")
+            if let box = previewCache.object(forKey: key as NSString) { return box.cg }
+        }
+        return nil
+    }
+
+    private static func preview(_ item: CollageItem, maxPixel: Int) -> CGImage? {
+        let base = "\(item.url.path)#\(maxPixel)"
+        let mono = item.monochrome == true
+        let name = mono ? base + "#gray" : base
+        if let cached = previewCache.object(forKey: name as NSString) { return cached.cg }
+        guard Thread.isMainThread else {
+            guard let cg = loadCGImage(url: item.url, maxPixel: maxPixel, useCache: true) else { return nil }
+            return mono ? gray(cg) : cg
+        }
+        if !failed.contains(name), pending.insert(name).inserted {
+            previewQueue.addOperation {
+                let image = autoreleasepool { () -> CGImage? in
+                    guard let src = loadCGImage(url: item.url, maxPixel: maxPixel, useCache: true) else { return nil }
+                    guard mono else { return src }
+                    guard let cg = gray(src) else { return nil }
+                    previewCache.setObject(ImageBox(cg), forKey: name as NSString, cost: cg.bytesPerRow * cg.height)
+                    return cg
+                }
+                let success = image != nil
+                DispatchQueue.main.async {
+                    pending.remove(name)
+                    if !success { failed.insert(name) }
+                    guard !pendingRefresh else { return }
+                    pendingRefresh = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.016) {
+                        pendingRefresh = false
+                        CollageWindowController.shared.canvasView.needsDisplay = true
+                    }
+                }
+            }
+        }
+        // 灰度生成期间不可闪回原色。不同预览尺寸之间尽量复用同效果的缓存。
+        return cachedPreview(for: item)
+    }
+
+    static func retryFailedPreviews() { failed.removeAll() }
 
     static func clearPreviewCache() {
         previewCache.removeAllObjects()
@@ -84,8 +154,10 @@ enum CollageRenderer {
         if useCache, let hit = previewCache.object(forKey: key) {
             return hit.cg
         }
-        var result: CGImage?
-        if let src = CGImageSourceCreateWithURL(url as CFURL, nil) {
+        // RAW 的预览优先用相机内嵌图。导出沿用原解码链。
+        var result = useCache && CleanupUnit.isRaw(url)
+            ? EmbeddedPreview.image(url, maxPixel: CGFloat(maxPixel)) : nil
+        if result == nil, let src = CGImageSourceCreateWithURL(url as CFURL, nil) {
             let opts: [CFString: Any] = [
                 kCGImageSourceCreateThumbnailFromImageAlways: true,
                 kCGImageSourceCreateThumbnailWithTransform: true,
@@ -102,9 +174,9 @@ enum CollageRenderer {
             result = ns.cgImage(forProposedRect: &r, context: nil, hints: nil)
         }
         if let cg = result, useCache {
-            previewCache.setObject(ImageBox(cg), forKey: key)
+            previewCache.setObject(ImageBox(cg), forKey: key, cost: cg.height * cg.bytesPerRow)
         }
-        if let cg = result, cg.width > 0, cg.height > 0 {
+        if let cg = result, cg.width > 0, cg.height > 0, aspectCache.object(forKey: url.path as NSString) == nil {
             aspectCache.setObject(NSNumber(value: Double(CGFloat(cg.width) / CGFloat(cg.height))),
                                   forKey: url.path as NSString)
         }
@@ -211,7 +283,7 @@ enum CollageRenderer {
         if case .image(let bgURL) = background, !fm.fileExists(atPath: bgURL.path) {
             if seen.insert(bgURL.path).inserted { missing.append(bgURL) }
         }
-        for it in items where !fm.fileExists(atPath: it.url.path) {
+        for it in items where it.textLayer == nil && !fm.fileExists(atPath: it.url.path) {
             if seen.insert(it.url.path).inserted { missing.append(it.url) }
         }
         return missing
@@ -300,18 +372,31 @@ enum CollageRenderer {
         let strokeHex = overrideStrokeHex ?? item.strokeColorHex
         let strokeW = strokePreset.exportPixels * pxScale
 
+        let viewEdge = max(cgFrame.width, cgFrame.height) * item.contentScale
         let neededMaxPx = forExport
-            ? max(1600, min(6000, Int((max(cgFrame.width, cgFrame.height) * item.contentScale * 1.25).rounded())))
-            : 1200
-        let cgImg = loadCGImage(url: item.url, maxPixel: neededMaxPx, useCache: !forExport)
+            ? max(1600, min(6000, Int((viewEdge * 1.25).rounded())))
+            : (viewEdge <= 95 ? 200 : (viewEdge < 190 ? 384 : 1200))
+        let cgImg: CGImage? = {
+            if item.textLayer != nil { return nil }
+            if !forExport { return preview(item, maxPixel: neededMaxPx) }
+            guard let cg = loadCGImage(url: item.url, maxPixel: neededMaxPx, useCache: false) else { return nil }
+            return item.monochrome == true ? gray(cg) : cg
+        }()
 
         ctx.saveGState()
+        let opacity = max(0, min(1, item.opacity ?? 1))
+        let needsGroup = opacity < 1 && (item.shadowEnabled || strokeW > 0.1)
+        if opacity < 1 { ctx.setAlpha(opacity) }
         if abs(item.rotationDegrees) > 0.05 {
             ctx.translateBy(x: cgFrame.midX, y: cgFrame.midY)
             ctx.rotate(by: -item.rotationDegrees * .pi / 180.0)
             ctx.translateBy(x: -cgFrame.midX, y: -cgFrame.midY)
         }
 
+        if needsGroup {
+            let pad = item.shadowEnabled ? 80 * pxScale : 1
+            ctx.beginTransparencyLayer(in: cgFrame.insetBy(dx: -pad, dy: -pad), auxiliaryInfo: nil)
+        }
         let framePath = CGPath(roundedRect: cgFrame, cornerWidth: cornerR, cornerHeight: cornerR, transform: nil)
 
         if item.shadowEnabled {
@@ -330,7 +415,9 @@ enum CollageRenderer {
         ctx.addPath(framePath)
         ctx.clip()
 
-        if let img = cgImg {
+        if let layer = item.textLayer {
+            layer.draw(in: ctx, rect: cgFrame)
+        } else if let img = cgImg {
             let imgSize = CGSize(width: img.width, height: img.height)
             let cgOffset = CGPoint(x: item.contentOffset.x, y: -item.contentOffset.y)
             let placement = CollageCropMath.placement(
@@ -362,6 +449,7 @@ enum CollageRenderer {
             ctx.restoreGState()
         }
 
+        if needsGroup { ctx.endTransparencyLayer() }
         ctx.restoreGState()
     }
 

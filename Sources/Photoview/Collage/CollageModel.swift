@@ -110,6 +110,7 @@ enum CollageFrameAspect: String, CaseIterable, Codable {
     case r2x3
     case r3x2
     case r16x9
+    case r9x16
 
     var label: String {
         switch self {
@@ -121,6 +122,7 @@ enum CollageFrameAspect: String, CaseIterable, Codable {
         case .r2x3:     return "2:3"
         case .r3x2:     return "3:2"
         case .r16x9:    return "16:9"
+        case .r9x16:    return "9:16"
         }
     }
 
@@ -134,6 +136,7 @@ enum CollageFrameAspect: String, CaseIterable, Codable {
         case .r2x3:     return 2.0 / 3.0
         case .r3x2:     return 3.0 / 2.0
         case .r16x9:    return 16.0 / 9.0
+        case .r9x16:    return 9.0 / 16.0
         }
     }
 }
@@ -253,7 +256,7 @@ enum CollageLocalTemplateKind: Equatable, Codable {
     var spec: CollageTemplateSpec {
         switch self {
         case .grid(let c, let r):
-            return CollageTemplates.customGrid(cols: c, rows: r)
+            return CollageTemplates.customGrid(cols: c, rows: r, maxAxis: CollageTemplates.localAxisLimit)
         case .editorial(let id):
             return CollageTemplates.allBuiltIn.first { $0.id == id }
                 ?? CollageTemplates.customGrid(cols: 2, rows: 2)
@@ -270,6 +273,8 @@ struct CollageGroupLayoutMeta: Equatable, Codable {
     var spacingV: CGFloat
     /// 组合整体外框（归一化画布坐标）
     var bounds: CGRect
+    /// Optional so old saved groups continue to decode with adaptive cells.
+    var cellAspect: CollageFrameAspect? = nil
 }
 
 /// 非破坏性组合（Figma / InDesign 语义：保留组内每张原图及各自构图/描边参数，不拍扁成位图！）
@@ -304,6 +309,10 @@ struct CollageItem: Equatable, Codable, Identifiable {
     var contentOffset: CGPoint = .zero
     var fitMode: CollageFitMode = .fill
     var aspectLock: CollageFrameAspect = .free
+    // 旧版保存的组合中这三项为空，默认原色、不透明。
+    var opacity: CGFloat?
+    var monochrome: Bool?
+    var textLayer: CollageTextLayer?
     var strokePreset: CollageStrokePreset = .none
     var strokeColorHex: String = CollageStrokeColor.black.rawValue
     /// 真实 1× 导出画布圆角像素（0...120 px，界面显示与实际导出 1:1 一致！）
@@ -550,9 +559,11 @@ enum CollageTemplates {
         ]
     }
 
-    static func customGrid(cols: Int, rows: Int) -> CollageTemplateSpec {
-        let c = max(1, min(6, cols))
-        let r = max(1, min(6, rows))
+    static let localAxisLimit = 36
+
+    static func customGrid(cols: Int, rows: Int, maxAxis: Int = 6) -> CollageTemplateSpec {
+        let c = max(1, min(maxAxis, cols))
+        let r = max(1, min(maxAxis, rows))
         return gridSpec(id: "custom-\(c)x\(r)", name: "\(c)×\(r)", cols: c, rows: r, isPro: false)
     }
 
@@ -568,30 +579,30 @@ enum CollageTemplates {
         return CollageTemplateSpec(id: id, name: name, isPro: isPro, regularGrid: (cols, rows), cells: cells)
     }
 
-    /// 根据选中照片数量智能推荐自由画布内的局部模板（P0 #2）
+    // Prefer compact layouts with no empty cells. A single row and column
+    // have their own buttons in the inspector.
     static func recommendedLocalTemplates(for count: Int) -> [CollageLocalTemplateKind] {
-        switch count {
-        case ...1:
-            return [.grid(cols: 1, rows: 1)]
-        case 2:
-            return [.grid(cols: 2, rows: 1), .grid(cols: 1, rows: 2), .editorial("ed-editorial-stagger")]
-        case 3:
-            return [.editorial("ed-1top-2bot"), .grid(cols: 3, rows: 1), .grid(cols: 1, rows: 3), .editorial("ed-1left-2right")]
-        case 4:
-            return [.grid(cols: 2, rows: 2), .editorial("ed-1top-3bot"), .editorial("ed-mixed-4"), .grid(cols: 4, rows: 1)]
-        case 5:
-            return [.editorial("ed-mixed-5"), .grid(cols: 3, rows: 2), .grid(cols: 2, rows: 3)]
-        case 6:
-            return [.grid(cols: 3, rows: 2), .grid(cols: 2, rows: 3), .grid(cols: 3, rows: 3)]
-        case 7, 8:
-            return [.grid(cols: 4, rows: 2), .grid(cols: 2, rows: 4), .grid(cols: 3, rows: 3)]
-        case 9:
-            return [.grid(cols: 3, rows: 3), .grid(cols: 3, rows: 4), .grid(cols: 4, rows: 3)]
-        default:
-            let cols = min(6, max(2, Int(ceil(sqrt(Double(count))))))
-            let rows = min(6, max(1, Int(ceil(Double(count) / Double(cols)))))
-            return [.grid(cols: cols, rows: rows), .grid(cols: 3, rows: 3), .grid(cols: 3, rows: 2), .grid(cols: 2, rows: 2)]
+        guard count > 1, count <= localAxisLimit * localAxisLimit else { return [] }
+        var layouts: [CollageLocalTemplateKind] = []
+        if count <= localAxisLimit {
+            layouts = [.grid(cols: count, rows: 1), .grid(cols: 1, rows: count)]
         }
+        let minCols = Int(ceil(sqrt(Double(count))))
+        let exact = (minCols...localAxisLimit).first { count % $0 == 0 && count / $0 >= 2 }
+        let c = exact ?? minCols
+        let r = (count + c - 1) / c
+        if r > 1 {
+            layouts.append(.grid(cols: c, rows: r))
+            if r != c { layouts.append(.grid(cols: r, rows: c)) }
+        }
+        switch count {
+        case 2: layouts.append(.editorial("ed-editorial-stagger"))
+        case 3: layouts.insert(contentsOf: [.editorial("ed-1top-2bot"), .editorial("ed-1left-2right")], at: 2)
+        case 4: layouts += [.editorial("ed-1top-3bot"), .editorial("ed-mixed-4")]
+        case 5: layouts.insert(.editorial("ed-mixed-5"), at: 2)
+        default: break
+        }
+        return layouts
     }
 
     /// 核心精确均分算法（彻底修复 Bug 7 & Bug 8）：
@@ -611,8 +622,8 @@ enum CollageTemplates {
         let inner = CGRect(
             x: containerRect.minX + mh,
             y: containerRect.minY + mv,
-            width: max(8, containerRect.width - mh * 2),
-            height: max(8, containerRect.height - mv * 2)
+            width: max(1, containerRect.width - mh * 2),
+            height: max(1, containerRect.height - mv * 2)
         )
 
         // 1. 规则 M×N 网格：精确扣除总间距后均分（九宫格中间列与左右列像素完全相等！）
@@ -621,8 +632,10 @@ enum CollageTemplates {
             let rows = max(1, g.rows)
             let gapH = max(0, min(inner.width / CGFloat(cols) * 0.6, spacingH))
             let gapV = max(0, min(inner.height / CGFloat(rows) * 0.6, spacingV))
-            let cellW = max(4, (inner.width - gapH * CGFloat(cols - 1)) / CGFloat(cols))
-            let cellH = max(4, (inner.height - gapV * CGFloat(rows - 1)) / CGFloat(rows))
+            // The spacing cap already guarantees positive dimensions. A
+            // per-cell minimum would push dense rows outside the selection.
+            let cellW = (inner.width - gapH * CGFloat(cols - 1)) / CGFloat(cols)
+            let cellH = (inner.height - gapV * CGFloat(rows - 1)) / CGFloat(rows)
             var out: [CGRect] = []
             out.reserveCapacity(cols * rows)
             for row in 0..<rows {
@@ -758,7 +771,8 @@ enum CollageTemplates {
         spacingV: CGFloat,
         explicitBounds: CGRect? = nil,
         existingGroupID: UUID? = nil,
-        bringToFront: Bool = false
+        bringToFront: Bool = false,
+        cellAspect: CollageFrameAspect? = nil
     ) -> (newState: CollageDocumentState, groupID: UUID) {
         var next = state
         let idSet = Set(targetIDs)
@@ -776,52 +790,43 @@ enum CollageTemplates {
             for idx in memberIndices.dropFirst() {
                 u = u.union(next.freeformItems[idx].frame)
             }
-            // 若选中照片原本高度重叠导致外框太小，给一个舒展的默认局部区域，同时保留原中心点
-            let minW: CGFloat = min(0.84, max(0.46, u.width))
-            let minH: CGFloat = min(0.84, max(0.38, u.height))
-            let cx = u.midX, cy = u.midY
-            let x = max(0.05, min(0.95 - minW, cx - minW * 0.5))
-            let y = max(0.05, min(0.95 - minH, cy - minH * 0.5))
-            regionNorm = CGRect(x: x, y: y, width: minW, height: minH)
+            // Stay within the original selection. Enlarging even one side
+            // here can cover the next row of unselected photos.
+            regionNorm = u
         }
 
-        // 若所选格数不够放所有选中图，自动扩展行列确保一张不丢！
-        var effectiveKind = kind
-        let spec: CollageTemplateSpec
-        if case .grid(let c, let r) = kind, c * r < memberIndices.count {
-            let needR = min(6, Int(ceil(Double(memberIndices.count) / Double(max(1, c)))))
-            effectiveKind = .grid(cols: c, rows: needR)
-            spec = effectiveKind.spec
-        } else {
-            let baseSpec = kind.spec
-            if baseSpec.count < memberIndices.count {
-                let c = min(6, max(2, Int(ceil(sqrt(Double(memberIndices.count))))))
-                let r = min(6, Int(ceil(Double(memberIndices.count) / Double(c))))
-                effectiveKind = .grid(cols: c, rows: r)
-                spec = effectiveKind.spec
-            } else {
-                spec = baseSpec
-            }
-        }
-
+        // Manual layout is atomic. Never silently change the requested grid
+        // or leave some of the selected photos at their old positions.
+        let spec = kind.spec
+        guard spec.count >= memberIndices.count else { return (state, existingGroupID ?? UUID()) }
+        let oldMeta = existingGroupID.flatMap { id in next.freeformGroups.first { $0.id == id }?.layoutMeta }
+        let isStrip = spec.regularGrid.map { $0.cols == 1 || $0.rows == 1 } ?? false
+        let sharedAspect = state.freeformItems[memberIndices[0]].aspectLock
+        let uniform = memberIndices.allSatisfy { state.freeformItems[$0].aspectLock == sharedAspect }
+        // Avoid extreme crops in a single row or column. A fresh rectangular
+        // grid still defaults to equal slots unless a ratio was set explicitly.
+        let initial: CollageFrameAspect = uniform && sharedAspect != .free && sharedAspect != .original
+            ? sharedAspect : (isStrip ? .original : .free)
+        let aspect = cellAspect ?? oldMeta?.cellAspect ?? (oldMeta?.kind == kind ? .free : initial)
         let regionPx = CGRect(
             x: regionNorm.minX * canvasSize.width,
             y: regionNorm.minY * canvasSize.height,
             width: regionNorm.width * canvasSize.width,
             height: regionNorm.height * canvasSize.height
         )
-        let cellPxRects = resolvedCellRects(
-            for: spec, in: regionPx, marginH: 0, marginV: 0,
-            spacingH: spacingH, spacingV: spacingV
-        )
+        let rects = resolvedCellRects(for: spec, in: regionPx, marginH: 0, marginV: 0,
+                                      spacingH: spacingH, spacingV: spacingV)
+        let cellPxRects = lockCellAspects(rects, spec: spec, aspect: aspect,
+                                          members: memberIndices.map { state.freeformItems[$0] })
+        guard cellPxRects.count == memberIndices.count else { return (state, existingGroupID ?? UUID()) }
 
-        // 创建或复用组合
         let gid = existingGroupID ?? UUID()
-        let meta = CollageGroupLayoutMeta(kind: effectiveKind, spacingH: spacingH, spacingV: spacingV, bounds: regionNorm)
+        let meta = CollageGroupLayoutMeta(kind: kind, spacingH: spacingH, spacingV: spacingV,
+                                          bounds: regionNorm, cellAspect: aspect == .free ? nil : aspect)
         if let gIdx = next.freeformGroups.firstIndex(where: { $0.id == gid }) {
             next.freeformGroups[gIdx].layoutMeta = meta
         } else {
-            let gName = L10n.f("collage.group.nameFmt", "组合 %@ (%d图)", effectiveKind.title, memberIndices.count)
+            let gName = L10n.f("collage.group.nameFmt", "组合 %@ (%d图)", kind.title, memberIndices.count)
             next.freeformGroups.append(CollageGroup(id: gid, name: gName, layoutMeta: meta))
         }
 
@@ -830,7 +835,6 @@ enum CollageTemplates {
 
         // 仅重排选中照片的 frame 与 groupID，保留已调整的 contentScale / contentOffset / 描边 / 圆角！
         for (slot, itemIdx) in memberIndices.enumerated() {
-            guard slot < cellPxRects.count else { break }
             let cr = cellPxRects[slot]
             next.freeformItems[itemIdx].frame = CGRect(
                 x: cr.minX / max(1, canvasSize.width),
@@ -839,8 +843,8 @@ enum CollageTemplates {
                 height: cr.height / max(1, canvasSize.height)
             )
             next.freeformItems[itemIdx].groupID = gid
-            next.freeformItems[itemIdx].rotationDegrees = 0
-            next.freeformItems[itemIdx].aspectLock = .free
+            if oldMeta?.kind != kind { next.freeformItems[itemIdx].rotationDegrees = 0 }
+            next.freeformItems[itemIdx].aspectLock = aspect
             next.freeformItems[itemIdx].contentOffset = CollageCropMath.clampOffset(next.freeformItems[itemIdx].contentOffset)
         }
 
@@ -931,11 +935,14 @@ enum CollageTemplates {
             if n <= 4 { cols = 2 }
             else if n <= 9 { cols = 3 }
             else if n <= 16 { cols = 4 }
-            else { cols = 5 }
-            let c = landscapeBias ? min(6, cols + (n > 4 && n <= 8 ? 1 : 0)) : cols
+            else if n <= 25 { cols = 5 }
+            else { cols = max(5, Int(ceil(sqrt(CGFloat(n) * min(5, max(0.2, canvasAspect)))))) }
+            let c = cols + (landscapeBias && n > 4 && n <= 8 ? 1 : 0)
             let rows = Int(ceil(Double(n) / Double(c)))
-            let gapX: CGFloat = 0.024
-            let gapY: CGFloat = 0.022
+            // At fixed gaps even a five-column grid runs out of vertical
+            // space for a large selection. Reserve at least 85% for photos.
+            let gapX = min(0.024, innerW * 0.15 / CGFloat(c))
+            let gapY = min(0.022, innerH * 0.15 / CGFloat(rows))
             let cellW = (innerW - gapX * CGFloat(c - 1)) / CGFloat(c)
             let cellH = (innerH - gapY * CGFloat(rows - 1)) / CGFloat(rows)
             for i in 0..<n {
@@ -1151,6 +1158,8 @@ struct CollagePhotoSlot: Equatable, Codable {
     var contentScale: CGFloat = 1.0
     var contentOffset: CGPoint = .zero
     var fitMode: CollageFitMode = .fill
+    var opacity: CGFloat?
+    var monochrome: Bool?
 }
 
 /// 完整可撤销的文档快照（所有 px 参数均与 1× 导出像素 1:1 严格一致！）
@@ -1207,8 +1216,10 @@ struct CollageDocumentState: Equatable {
         imageAspect: CGFloat,
         contentScale: CGFloat = 1.0,
         contentOffset: CGPoint = .zero,
-        fitMode: CollageFitMode = .fill
+        fitMode: CollageFitMode = .fill,
+        opacity: CGFloat? = nil, monochrome: Bool? = nil
     ) {
+        guard url.isFileURL else { return }  // 自由拼文字层不占用照片槽位
         if let idx = photoSlots.firstIndex(where: { $0.slotID == slotID }) {
             photoSlots[idx].url = url
             photoSlots[idx].imageAspect = imageAspect
@@ -1222,7 +1233,7 @@ struct CollageDocumentState: Equatable {
                 imageAspect: imageAspect,
                 contentScale: contentScale,
                 contentOffset: contentOffset,
-                fitMode: fitMode
+                fitMode: fitMode, opacity: opacity, monochrome: monochrome
             ))
         }
         userClearedCanvas = false

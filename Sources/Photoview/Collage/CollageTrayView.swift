@@ -1,6 +1,12 @@
 import AppKit
 import Foundation
 
+/// 捕获入口处的列表快照，直到显式选择追加时才在后台遍历。
+struct CollageTraySource {
+    let filtered: () -> [URL]
+    let folder: () -> [URL]
+}
+
 /// 底部「照片盒 / 成品盒」共享素材坞里的可拖拽缩略图卡片
 final class CollageTrayItemView: NSView, NSDraggingSource {
     let url: URL
@@ -10,6 +16,19 @@ final class CollageTrayItemView: NSView, NSDraggingSource {
     let isReusableGroup: Bool
     var onDoubleClick: (() -> Void)?
     var onDelete: (() -> Void)?
+    var onSelect: ((NSEvent.ModifierFlags) -> Void)?
+    var onUseAsBackground: (() -> Void)?
+    var dragURLs: (() -> [URL])?
+    private var pendingSingleClick = false
+    private(set) var selected = false
+    private let usedBadge = NSImageView()
+    private static let thumbQueue: OperationQueue = {
+        let q = OperationQueue()
+        q.qualityOfService = .userInitiated
+        q.maxConcurrentOperationCount = 3
+        return q
+    }()
+    private var thumbOp: Operation?
 
     private let imageView = NSImageView()
     private let badgeLabel = NSTextField(labelWithString: "")
@@ -79,16 +98,23 @@ final class CollageTrayItemView: NSView, NSDraggingSource {
         deleteBtn.translatesAutoresizingMaskIntoConstraints = false
         addSubview(deleteBtn)
 
+        usedBadge.image = NSImage(systemSymbolName: "checkmark.circle.fill", accessibilityDescription: nil)
+        usedBadge.contentTintColor = .systemGreen
+        usedBadge.translatesAutoresizingMaskIntoConstraints = false
+        usedBadge.isHidden = true
+        addSubview(usedBadge)
         var constraints: [NSLayoutConstraint] = [
-            widthAnchor.constraint(equalToConstant: 78),
-            heightAnchor.constraint(equalToConstant: 74),
+            usedBadge.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2),
+            usedBadge.centerYAnchor.constraint(equalTo: badgeLabel.centerYAnchor),
+            usedBadge.widthAnchor.constraint(equalToConstant: 12),
+            usedBadge.heightAnchor.constraint(equalToConstant: 12),
 
             imageView.topAnchor.constraint(equalTo: topAnchor),
             imageView.leadingAnchor.constraint(equalTo: leadingAnchor),
             imageView.trailingAnchor.constraint(equalTo: trailingAnchor),
-            imageView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            imageView.bottomAnchor.constraint(equalTo: badgeLabel.topAnchor),
 
-            badgeLabel.leadingAnchor.constraint(equalTo: leadingAnchor),
+            badgeLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: isOutput ? 0 : 14),
             badgeLabel.trailingAnchor.constraint(equalTo: trailingAnchor),
             badgeLabel.bottomAnchor.constraint(equalTo: bottomAnchor),
             badgeLabel.heightAnchor.constraint(equalToConstant: 16),
@@ -127,14 +153,52 @@ final class CollageTrayItemView: NSView, NSDraggingSource {
 
     private func loadThumbAsync() {
         let u = url
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            guard let cg = CollageRenderer.loadCGImage(url: u, maxPixel: 200, useCache: true) else { return }
-            let img = NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
-            DispatchQueue.main.async {
-                self?.imageView.image = img
+        if let cg = CollageRenderer.cachedThumbnail(for: u) {
+            imageView.image = NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
+            return
+        }
+        let op = BlockOperation()
+        op.addExecutionBlock { [weak self, weak op] in
+            guard op?.isCancelled == false,
+                  let cg = CollageRenderer.loadCGImage(url: u, maxPixel: 200, useCache: true) else { return }
+            DispatchQueue.main.async { [weak self] in
+                self?.imageView.image = NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
             }
         }
+        thumbOp = op
+        Self.thumbQueue.addOperation(op)
     }
+
+    deinit { thumbOp?.cancel() }
+
+    func setState(selected: Bool, used: Bool) {
+        let wasUsed = !usedBadge.isHidden
+        guard self.selected != selected || wasUsed != used else { return }
+        self.selected = selected
+        usedBadge.isHidden = !used
+        layer?.borderWidth = selected ? 2.5 : (isOutput ? 1.4 : 1)
+        layer?.borderColor = (selected || !deleteBtn.isHidden ? NSColor.controlAccentColor : defaultBorderColor()).cgColor
+        badgeLabel.backgroundColor = selected ? NSColor.controlAccentColor : NSColor(white: 0, alpha: 0.58)
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard let hit = super.hitTest(point) else { return nil }
+        return hit == deleteBtn ? hit : self
+    }
+
+    // 从工作台切回拼图时，第一次点击即可选图或开始拖动。
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    override func menu(for event: NSEvent) -> NSMenu? {
+        if event.type == .leftMouseDown && event.modifierFlags.contains(.control) { return nil }
+        guard !isOutput, onUseAsBackground != nil else { return nil }
+        let menu = NSMenu()
+        let action = menu.addItem(withTitle: L10n.t("collage.trayFix.backdrop", "设为底图"), action: #selector(useAsBackdrop), keyEquivalent: "")
+        action.target = self
+        return menu
+    }
+
+    @objc private func useAsBackdrop() { onUseAsBackground?() }
 
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
@@ -151,7 +215,7 @@ final class CollageTrayItemView: NSView, NSDraggingSource {
 
     override func mouseExited(with event: NSEvent) {
         deleteBtn.isHidden = true
-        layer?.borderColor = defaultBorderColor().cgColor
+        layer?.borderColor = (selected ? NSColor.controlAccentColor : defaultBorderColor()).cgColor
     }
 
     @objc private func clickedDelete() {
@@ -161,9 +225,33 @@ final class CollageTrayItemView: NSView, NSDraggingSource {
     override func mouseDown(with event: NSEvent) {
         mouseDownPt = convert(event.locationInWindow, from: nil)
         didStartDrag = false
-        if event.clickCount == 2 {
+        let modifiers = event.modifierFlags.intersection([.shift, .command, .control])
+        pendingSingleClick = selected && modifiers.isEmpty && event.clickCount == 1
+        if !pendingSingleClick { onSelect?(modifiers) }
+        if event.clickCount == 2 && modifiers.isEmpty {
             onDoubleClick?()
         }
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        if pendingSingleClick && !didStartDrag { onSelect?([]) }
+        pendingSingleClick = false
+    }
+
+    func pasteboardItem() -> NSPasteboardItem {
+        let pbItem = NSPasteboardItem()
+        let urls = dragURLs?() ?? [url]
+        // 保留旧的单图和成品盒类型。多张通过属性列表传递，以支持路径中有换行符。
+        if urls.count > 1 {
+            pbItem.setPropertyList(urls.map(\.path), forType: CollageDragType.trayURLs)
+        } else {
+            pbItem.setString(url.path, forType: CollageDragType.internalURL)
+            pbItem.setString(url.absoluteString, forType: .fileURL)
+        }
+        if let oid = outputEntryID {
+            pbItem.setString(oid.uuidString, forType: CollageDragType.outputEntryID)
+        }
+        return pbItem
     }
 
     override func mouseDragged(with event: NSEvent) {
@@ -171,14 +259,7 @@ final class CollageTrayItemView: NSView, NSDraggingSource {
         let pt = convert(event.locationInWindow, from: nil)
         guard hypot(pt.x - mouseDownPt.x, pt.y - mouseDownPt.y) >= 4 else { return }
         didStartDrag = true
-
-        let pbItem = NSPasteboardItem()
-        pbItem.setString(url.path, forType: CollageDragType.internalURL)
-        pbItem.setString(url.absoluteString, forType: .fileURL)
-        if let oid = outputEntryID {
-            pbItem.setString(oid.uuidString, forType: CollageDragType.outputEntryID)
-        }
-        let dragItem = NSDraggingItem(pasteboardWriter: pbItem)
+        let dragItem = NSDraggingItem(pasteboardWriter: pasteboardItem())
         let preview = imageView.image ?? NSImage(size: bounds.size)
         dragItem.setDraggingFrame(bounds, contents: preview)
         beginDraggingSession(with: [dragItem], event: event, source: self)
@@ -198,6 +279,9 @@ final class CollageTrayDockView: NSView {
 
     var onImportPhotos: (() -> Void)?
     var onAddAllToCanvas: (() -> Void)?
+    var onAddSelected: (([URL]) -> Void)?
+    var onUseAsBackground: ((URL) -> Void)?
+    var onAddSource: (([URL]) -> Void)?
     var onClearCurrentTab: (() -> Void)?
     var onRevealOutputs: (() -> Void)?
     /// (文件 URL, 成品盒条目 ID — nil 表示来自照片盒)
@@ -218,7 +302,22 @@ final class CollageTrayDockView: NSView {
     private let clearBtn = NSButton()
 
     private let scrollView = NSScrollView()
-    private let stripStack = NSStackView()
+    private let content = NSView()
+    private let counts = NSTextField(labelWithString: "")
+    private let sourceBtn = NSPopUpButton(frame: .zero, pullsDown: true)
+    private var source: CollageTraySource?
+    private var sourceRequest = UUID()
+    private(set) var selectedIndices = IndexSet()
+    private var anchor: Int?
+    private var usedURLs = Set<URL>()
+    private(set) var canvasCount = 0
+    private(set) var canvasSelectionCount = 0
+    private(set) var visibleCards = [Int: CollageTrayItemView]()
+    private var adjustingStrip = false
+    private var strideWidth: CGFloat { 86 }
+    var selectedURLs: [URL] { selectedIndices.map { photoURLs[$0] } }
+    override var acceptsFirstResponder: Bool { activeTab == .photoBox }
+    var hasPhotoFocus: Bool { activeTab == .photoBox && window?.firstResponder === self }
     private let emptyLabel = NSTextField(labelWithString: "")
 
     override init(frame frameRect: NSRect) {
@@ -260,23 +359,42 @@ final class CollageTrayDockView: NSView {
         styleMiniBtn(revealBtn, title: L10n.t("collage.tray.revealOutputs", "在 Finder 中显示"), action: #selector(clickedReveal))
         styleMiniBtn(clearBtn, title: L10n.t("collage.tray.clear", "清空"), action: #selector(clickedClear))
 
-        stripStack.orientation = .horizontal
-        stripStack.alignment = .centerY
-        stripStack.spacing = 8
-        stripStack.edgeInsets = NSEdgeInsets(top: 4, left: 12, bottom: 4, right: 12)
-        stripStack.translatesAutoresizingMaskIntoConstraints = false
+        counts.font = .monospacedDigitSystemFont(ofSize: 11, weight: .medium)
+        counts.textColor = .secondaryLabelColor
+        counts.lineBreakMode = .byTruncatingTail
+        counts.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        counts.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(counts)
 
-        let docContainer = NSView()
-        docContainer.translatesAutoresizingMaskIntoConstraints = false
-        docContainer.addSubview(stripStack)
+        sourceBtn.controlSize = .small
+        sourceBtn.font = .systemFont(ofSize: 11.5, weight: .medium)
+        sourceBtn.addItems(withTitles: [
+            L10n.t("collage.trayFix.source", "从来源添加"),
+            L10n.t("collage.trayFix.filtered", "添加当前筛选结果"),
+            L10n.t("collage.trayFix.folder", "添加整个文件夹")
+        ])
+        for index in 1...2 {
+            let item = sourceBtn.item(at: index)
+            item?.tag = index
+            item?.target = self
+            item?.action = #selector(clickedSource(_:))
+        }
+        sourceBtn.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(sourceBtn)
 
         scrollView.drawsBackground = false
         scrollView.hasHorizontalScroller = true
         scrollView.hasVerticalScroller = false
         scrollView.autohidesScrollers = true
-        scrollView.documentView = docContainer
+        scrollView.documentView = content
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         addSubview(scrollView)
+        let clip = scrollView.contentView
+        clip.postsBoundsChangedNotifications = true
+        clip.postsFrameChangedNotifications = true
+        for name in [NSView.boundsDidChangeNotification, NSView.frameDidChangeNotification] {
+            NotificationCenter.default.addObserver(self, selector: #selector(updateVisibleCards), name: name, object: clip)
+        }
 
         emptyLabel.font = .systemFont(ofSize: 12)
         emptyLabel.textColor = .secondaryLabelColor
@@ -310,11 +428,11 @@ final class CollageTrayDockView: NSView {
             scrollView.trailingAnchor.constraint(equalTo: trailingAnchor),
             scrollView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4),
 
-            stripStack.topAnchor.constraint(equalTo: docContainer.topAnchor),
-            stripStack.bottomAnchor.constraint(equalTo: docContainer.bottomAnchor),
-            stripStack.leadingAnchor.constraint(equalTo: docContainer.leadingAnchor),
-            stripStack.trailingAnchor.constraint(equalTo: docContainer.trailingAnchor),
-            docContainer.heightAnchor.constraint(equalTo: scrollView.heightAnchor),
+            sourceBtn.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
+            sourceBtn.trailingAnchor.constraint(equalTo: importBtn.leadingAnchor, constant: -6),
+            counts.leadingAnchor.constraint(equalTo: tabSeg.trailingAnchor, constant: 12),
+            counts.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
+            counts.trailingAnchor.constraint(lessThanOrEqualTo: sourceBtn.leadingAnchor, constant: -6),
 
             emptyLabel.centerXAnchor.constraint(equalTo: scrollView.centerXAnchor),
             emptyLabel.centerYAnchor.constraint(equalTo: scrollView.centerYAnchor),
@@ -323,67 +441,203 @@ final class CollageTrayDockView: NSView {
         refreshUI()
     }
 
-    func update(photoURLs: [URL], outputs: [CollageOutputEntry]) {
+    func beginSession(source: CollageTraySource?) {
+        self.source = source
+        cancelSourceImport()
+        if window?.firstResponder === self { window?.makeFirstResponder(nil) }
+        selectedIndices.removeAll()
+        anchor = nil
+        activeTab = .photoBox
+        tabSeg.selectedSegment = 0
+        scrollView.contentView.scroll(to: .zero)
+    }
+
+    func cancelSourceImport() {
+        sourceRequest = UUID()
+        sourceBtn.isEnabled = true
+    }
+
+    func update(photoURLs: [URL], outputs: [CollageOutputEntry], canvas: [URL], selectionCount: Int) {
+        let changed = activeTab == .photoBox ? photoURLs != self.photoURLs : outputs != self.outputs
+        if photoURLs != self.photoURLs, !selectedIndices.isEmpty {
+            let prior = Set(selectedURLs)
+            let anchorURL = anchor.map { self.photoURLs[$0] }
+            selectedIndices = IndexSet(photoURLs.indices.filter { prior.contains(photoURLs[$0]) })
+            anchor = anchorURL.flatMap { photoURLs.firstIndex(of: $0) }
+        } else if selectedIndices.isEmpty {
+            anchor = nil
+        }
         self.photoURLs = photoURLs
         self.outputs = outputs
-        refreshUI()
+        usedURLs = Set(canvas)
+        canvasCount = canvas.count
+        canvasSelectionCount = selectionCount
+        refreshUI(reset: changed || visibleCards.values.first.map { $0.isOutput != (activeTab == .outputBox) } == true)
+    }
+
+    func updateSelectionCount(_ n: Int) {
+        canvasSelectionCount = n
+        updateHeader()
     }
 
     func switchTab(_ tab: Tab) {
+        let changed = activeTab != tab
+        if changed && hasPhotoFocus { window?.makeFirstResponder(nil) }
         activeTab = tab
         tabSeg.selectedSegment = tab.rawValue
-        refreshUI()
+        if changed { scrollView.contentView.scroll(to: .zero) }
+        refreshUI(reset: changed)
     }
 
-    private func refreshUI() {
+    private func refreshUI(reset: Bool = false) {
         tabSeg.setLabel(L10n.f("collage.tray.photoBoxCount", "照片盒 (%d)", photoURLs.count), forSegment: 0)
         tabSeg.setLabel(L10n.f("collage.tray.outputBoxCount", "成品盒 (%d)", outputs.count), forSegment: 1)
-
-        importBtn.isHidden = (activeTab != .photoBox)
-        addAllBtn.isHidden = (activeTab != .photoBox)
-        revealBtn.isHidden = (activeTab != .outputBox || outputs.isEmpty)
-
-        for v in stripStack.arrangedSubviews {
-            stripStack.removeArrangedSubview(v)
-            v.removeFromSuperview()
+        sourceBtn.isHidden = activeTab != .photoBox || source == nil
+        importBtn.isHidden = activeTab != .photoBox
+        addAllBtn.isHidden = activeTab != .photoBox
+        revealBtn.isHidden = activeTab != .outputBox || outputs.isEmpty
+        counts.isHidden = activeTab != .photoBox
+        emptyLabel.isHidden = activeTab == .photoBox ? !photoURLs.isEmpty : !outputs.isEmpty
+        emptyLabel.stringValue = activeTab == .photoBox
+            ? L10n.t("collage.tray.emptyPhotos", "把照片从访达拖到这里，或点右上角「+ 导入照片…」")
+            : L10n.t("collage.tray.emptyOutputs", "存入成品盒后可拖回画布复用")
+        if reset {
+            visibleCards.values.forEach { $0.removeFromSuperview() }
+            visibleCards.removeAll()
         }
+        updateHeader()
+        updateVisibleCards()
+    }
 
-        if activeTab == .photoBox {
-            emptyLabel.isHidden = !photoURLs.isEmpty
-            emptyLabel.stringValue = L10n.t("collage.tray.emptyPhotos", "把照片从访达拖到这里，或点右上角「+ 导入照片…」；拖拽缩略图到画布即可拼图或替换")
-            for u in photoURLs {
-                let card = CollageTrayItemView(url: u, subtitle: u.deletingPathExtension().lastPathComponent, isOutput: false)
-                card.onDoubleClick = { [weak self] in self?.onDoubleClickItem?(u, nil) }
-                card.onDelete = { [weak self] in self?.onDeletePhotoBoxURL?(u) }
-                stripStack.addArrangedSubview(card)
+    private func updateHeader() {
+        counts.stringValue = L10n.f("collage.trayFix.counts", "画布 %d · 选中 %d", canvasCount, canvasSelectionCount)
+        counts.toolTip = counts.stringValue
+        addAllBtn.title = selectedIndices.isEmpty
+            ? L10n.t("collage.tray.addAll", "全部放入画布")
+            : L10n.f("collage.trayFix.place", "放入选中 %d 张", selectedIndices.count)
+        addAllBtn.isEnabled = !photoURLs.isEmpty
+    }
+
+    override func layout() {
+        super.layout()
+        updateVisibleCards()
+    }
+
+    /// 以可见区高度扣除常驻滚动条，只创建可见范围及两侧少量预加载卡片。
+    @objc private func updateVisibleCards() {
+        let clip = scrollView.contentView
+        guard !adjustingStrip, clip.bounds.width > 0, clip.bounds.height > 0 else { return }
+        adjustingStrip = true
+        defer { adjustingStrip = false }
+        let n = activeTab == .photoBox ? photoURLs.count : outputs.count
+        let size = NSSize(width: max(clip.bounds.width, CGFloat(n) * strideWidth + 16), height: clip.bounds.height)
+        if content.frame.size != size { content.setFrameSize(size) }
+        let lo = max(0, min(n, Int((clip.bounds.minX - 12) / strideWidth) - 2))
+        let hi = max(lo, min(n, Int(clip.bounds.maxX / strideWidth) + 3))
+        let range = lo..<hi
+        for i in visibleCards.keys where !range.contains(i) {
+            visibleCards.removeValue(forKey: i)?.removeFromSuperview()
+        }
+        let height = min(74, max(1, size.height - 4))
+        for i in range {
+            let card: CollageTrayItemView
+            if let existing = visibleCards[i] { card = existing }
+            else {
+                card = makeCard(at: i)
+                visibleCards[i] = card
+                content.addSubview(card)
             }
+            let frame = NSRect(x: 12 + CGFloat(i) * strideWidth, y: floor((size.height - height) / 2),
+                               width: 78, height: height)
+            if card.frame != frame { card.frame = frame }
+            card.setState(selected: activeTab == .photoBox && selectedIndices.contains(i),
+                          used: activeTab == .photoBox && usedURLs.contains(card.url))
+        }
+    }
+
+    private func makeCard(at index: Int) -> CollageTrayItemView {
+        if activeTab == .outputBox {
+            let e = outputs[index]
+            let card = CollageTrayItemView(url: e.url, subtitle: e.name, isOutput: true,
+                                           outputEntryID: e.id, isReusableGroup: e.reusableGroup != nil)
+            card.onDoubleClick = { [weak self] in self?.onDoubleClickItem?(e.url, e.id) }
+            card.onDelete = { [weak self] in self?.onDeleteOutputID?(e.id) }
+            return card
+        }
+        let url = photoURLs[index]
+        let card = CollageTrayItemView(url: url, subtitle: url.deletingPathExtension().lastPathComponent, isOutput: false)
+        card.onDoubleClick = { [weak self] in self?.onDoubleClickItem?(url, nil) }
+        card.onDelete = { [weak self] in self?.onDeletePhotoBoxURL?(url) }
+        card.onUseAsBackground = { [weak self] in self?.onUseAsBackground?(url) }
+        card.onSelect = { [weak self] modifiers in self?.selectPhoto(index, modifiers: modifiers) }
+        card.dragURLs = { [weak self] in
+            guard let self, self.selectedIndices.contains(index) else { return [url] }
+            return self.selectedURLs
+        }
+        return card
+    }
+
+    private func selectPhoto(_ index: Int, modifiers: NSEvent.ModifierFlags) {
+        guard activeTab == .photoBox, photoURLs.indices.contains(index) else { return }
+        window?.makeFirstResponder(self)
+        let additive = modifiers.contains(.command) || modifiers.contains(.control)
+        if modifiers.contains(.shift), let anchor {
+            if !additive { selectedIndices.removeAll() }
+            selectedIndices.insert(integersIn: min(index,anchor)...max(index,anchor))
         } else {
-            emptyLabel.isHidden = !outputs.isEmpty
-            emptyLabel.stringValue = L10n.t("collage.tray.emptyOutputs", "点顶部「存入成品盒」或右侧「将选中存入成品盒」后，成品与可编辑组合都会留在这里，拖回画布或长图即可二次复用")
-            for e in outputs {
-                let card = CollageTrayItemView(
-                    url: e.url,
-                    subtitle: e.name,
-                    isOutput: true,
-                    outputEntryID: e.id,
-                    isReusableGroup: e.reusableGroup != nil
-                )
-                card.onDoubleClick = { [weak self] in self?.onDoubleClickItem?(e.url, e.id) }
-                card.onDelete = { [weak self] in self?.onDeleteOutputID?(e.id) }
-                stripStack.addArrangedSubview(card)
-            }
+            if !additive { selectedIndices.removeAll() }
+            if additive && selectedIndices.contains(index) { selectedIndices.remove(index) }
+            else { selectedIndices.insert(index) }
+            anchor = index
         }
+        updateHeader()
+        updateVisibleCards()
+    }
+
+    func selectAllPhotos() {
+        selectedIndices = IndexSet(integersIn: photoURLs.indices)
+        anchor = selectedIndices.first
+        updateHeader()
+        updateVisibleCards()
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if event.keyCode == 53 {
+            selectedIndices.removeAll()
+            anchor = nil
+            updateHeader()
+            updateVisibleCards()
+        } else if event.keyCode == 36 && !selectedIndices.isEmpty { clickedAddAll() }
+        else { super.keyDown(with: event) }
     }
 
     @objc private func tabChanged() {
         let tab = Tab(rawValue: tabSeg.selectedSegment) ?? .photoBox
-        activeTab = tab
-        refreshUI()
+        switchTab(tab)
         onSelectTab?(tab)
     }
 
+    @objc private func clickedSource(_ item: NSMenuItem) {
+        guard let source, sourceBtn.isEnabled else { return }
+        let filtered = item.tag == 1
+        sourceBtn.isEnabled = false
+        let request = UUID()
+        sourceRequest = request
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let list = (filtered ? source.filtered() : source.folder()).filter { !Video.isVideo($0) }
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.sourceRequest == request else { return }
+                self.sourceBtn.isEnabled = true
+                self.onAddSource?(list)
+            }
+        }
+    }
+
     @objc private func clickedImport() { onImportPhotos?() }
-    @objc private func clickedAddAll() { onAddAllToCanvas?() }
+    @objc private func clickedAddAll() {
+        if selectedIndices.isEmpty { onAddAllToCanvas?() }
+        else { onAddSelected?(selectedURLs) }
+    }
     @objc private func clickedReveal() { onRevealOutputs?() }
     @objc private func clickedClear() { onClearCurrentTab?() }
 

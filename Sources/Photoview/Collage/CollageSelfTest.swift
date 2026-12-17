@@ -8,7 +8,7 @@ enum CollageSelfTest {
     private static var passCount = 0
     private static var failCount = 0
 
-    private static func check(_ ok: Bool, _ msg: String) {
+    static func check(_ ok: Bool, _ msg: String) {
         if ok {
             passCount += 1
             NSLog("COLLAGETEST PASS: %@", msg)
@@ -18,7 +18,17 @@ enum CollageSelfTest {
         }
     }
 
-    private static func snapshotWindow(_ window: NSWindow, to url: URL) {
+    /// 通过侧栏的真实控件切换，不能提前读取 CollageBackgroundLibrary.shared。
+    static func selectBackgroundTab(_ title: String, in view: NSView) -> Bool {
+        if let tabs = view as? NSSegmentedControl,
+           let index = (0..<tabs.segmentCount).first(where: { tabs.label(forSegment: $0) == title }) {
+            tabs.selectedSegment = index
+            return tabs.sendAction(tabs.action, to: tabs.target)
+        }
+        return view.subviews.contains { selectBackgroundTab(title, in: $0) }
+    }
+
+    static func snapshotWindow(_ window: NSWindow, to url: URL) {
         window.layoutIfNeeded()
         guard let view = window.contentView else { return }
         view.layoutSubtreeIfNeeded()
@@ -49,7 +59,7 @@ enum CollageSelfTest {
     }
 
     /// 采样导出的 CGImage 指定归一化区域（左上原点）的像素亮度标准差，检测是否意外退化成纯灰块 RGB(46,46,46)！
-    private static func sampleRegionStdDev(in cg: CGImage, normRect: CGRect) -> (meanLuma: Double, stdDev: Double) {
+    static func sampleRegionStdDev(in cg: CGImage, normRect: CGRect) -> (meanLuma: Double, stdDev: Double) {
         let w = cg.width, h = cg.height
         guard w > 8, h > 8 else { return (0, 0) }
         guard let cs = CGColorSpace(name: CGColorSpace.sRGB),
@@ -225,15 +235,29 @@ enum CollageSelfTest {
         check(ctrl.state.freeformItems.count == 9,
               "Step 2 [Bug2]: All 9 selected photos loaded into Freeform (got \(ctrl.state.freeformItems.count))")
 
+        // 1.0.92 首次点击底图库时，初始化通知曾导致侧栏递归访问单例。
+        if let view = ctrl.window?.contentView {
+            check(selectBackgroundTab(L10n.t("collage.bgTab.local", "底图库"), in: view),
+                  "Background library: first click before any import")
+        } else {
+            check(false, "Background library: collage window missing")
+        }
+
         // 导入自定义底图
         if let bg = bgURL {
             CollageBackgroundLibrary.shared.addImages([bg])
+            check(CollageBackgroundLibrary.shared.imageURLs.contains { $0.path == bg.path },
+                  "Background library: imported image available after first click")
             var sBg = ctrl.state
             sBg.background = .image(bg)
             sBg.canvasPreset = .r3x4
             ctrl.commitState(sBg, actionName: "set-custom-bg")
         }
         check(ctrl.state.background == .image(bgURL!), "Step 1: Custom background image applied")
+        if let view = ctrl.window?.contentView {
+            check(selectBackgroundTab(L10n.t("collage.bgTab.paper", "纸纹"), in: view),
+                  "Background library: switch back to paper")
+        }
 
         // Bug 3 验证：再次点击「全部放入画布」绝不重复变成 15/18 张！
         ctrl.addAllPhotoBoxToCanvas()
@@ -569,13 +593,19 @@ enum CollageSelfTest {
                                 runV3AuditRegressions(ctrl: ctrl, ninePhotos: ninePhotos, replacementURL: replacementURL, bgURL: bgURL, out: out)
                                 // 运行独立验收 v4 报告中的全部 3 大类（5 项）专项回归（全页模板不带回已移出/未选照片、缩扩模板保留构图、组内全选微调/缩放保留固定间距！）
                                 runV4AuditRegressions(ctrl: ctrl, ninePhotos: ninePhotos, bgURL: bgURL, out: out)
+                                verifyViewportFeedback(ctrl, ninePhotos, out)
+                                verifyTrayFeedback(ctrl, ninePhotos, out) {
+                                    verifyLayoutFeedback(ctrl, ninePhotos, out)
 
-                                ctrl.window?.close()
-                                CollageOutputStore.shared.clearAll()
-                                restoreTrial()
-                                NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
-                                NSApp.terminate(nil)
-                                exit(failCount == 0 ? 0 : 1)
+                                    verifyEditingFeedback(ctrl, ninePhotos, out) {
+                                        ctrl.window?.close()
+                                        CollageOutputStore.shared.clearAll()
+                                        restoreTrial()
+                                        NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
+                                        NSApp.terminate(nil)
+                                        exit(failCount == 0 ? 0 : 1)
+                                    }
+                                }
                             }
                         }
                     }
@@ -586,25 +616,26 @@ enum CollageSelfTest {
 
     // MARK: - 独立验收 v2 报告 4 大类专项回归（真实 mouseDown/mouseDragged/mouseUp + 真实快捷键 + 像素级验证）
 
-    private static func canvasNormToWindowPt(_ norm: CGPoint, canvas: CollageCanvasView) -> NSPoint {
+    static func canvasNormToWindowPt(_ norm: CGPoint, canvas: CollageCanvasView) -> NSPoint {
         let cr = canvas.canvasRectInView
         let viewPt = NSPoint(x: cr.minX + norm.x * cr.width,
                              y: cr.maxY - norm.y * cr.height)
         return canvas.convert(viewPt, to: nil)
     }
 
-    private static func dispatchMouseDrag(
+    static func dispatchMouseDrag(
         in ctrl: CollageWindowController,
         fromNorm startNorm: CGPoint,
         toNorm endNorm: CGPoint,
-        steps: Int = 5
+        steps: Int = 5,
+        modifiers: NSEvent.ModifierFlags = []
     ) {
         guard let win = ctrl.window else { return }
         win.layoutIfNeeded()
         let canvas = ctrl.canvasView
         let p0 = canvasNormToWindowPt(startNorm, canvas: canvas)
         let pEnd = canvasNormToWindowPt(endNorm, canvas: canvas)
-        if let evDown = NSEvent.mouseEvent(with: .leftMouseDown, location: p0, modifierFlags: [],
+        if let evDown = NSEvent.mouseEvent(with: .leftMouseDown, location: p0, modifierFlags: modifiers,
                                            timestamp: ProcessInfo.processInfo.systemUptime,
                                            windowNumber: win.windowNumber, context: nil,
                                            eventNumber: 1, clickCount: 1, pressure: 1.0) {
@@ -613,14 +644,14 @@ enum CollageSelfTest {
         for s in 1...max(1, steps) {
             let t = CGFloat(s) / CGFloat(max(1, steps))
             let pt = NSPoint(x: p0.x + (pEnd.x - p0.x) * t, y: p0.y + (pEnd.y - p0.y) * t)
-            if let evDrag = NSEvent.mouseEvent(with: .leftMouseDragged, location: pt, modifierFlags: [],
+            if let evDrag = NSEvent.mouseEvent(with: .leftMouseDragged, location: pt, modifierFlags: modifiers,
                                                timestamp: ProcessInfo.processInfo.systemUptime,
                                                windowNumber: win.windowNumber, context: nil,
                                                eventNumber: 1 + s, clickCount: 1, pressure: 1.0) {
                 canvas.mouseDragged(with: evDrag)
             }
         }
-        if let evUp = NSEvent.mouseEvent(with: .leftMouseUp, location: pEnd, modifierFlags: [],
+        if let evUp = NSEvent.mouseEvent(with: .leftMouseUp, location: pEnd, modifierFlags: modifiers,
                                          timestamp: ProcessInfo.processInfo.systemUptime,
                                          windowNumber: win.windowNumber, context: nil,
                                          eventNumber: 10 + steps, clickCount: 1, pressure: 0.0) {
@@ -821,7 +852,10 @@ enum CollageSelfTest {
                                   width: hLayout.itemRects.last!.width / hLayout.canvasSize.width,
                                   height: 0.90)
             let lastStats = sampleRegionStdDev(in: cgH, normRect: lastNorm)
-            check(cgH.width > 15000 && lastStats.stdDev > 8.0,
+            let width = sHoriz.stripItems.reduce(CGFloat.zero) { $0 + (2160 * max(0.2, min(5, $1.imageAspect))).rounded() }
+            let scale = min(1, CollageRenderer.maxExportEdge / width)
+            check(hLayout.itemRects.count == 9 && cgH.width == Int((width * scale).rounded())
+                  && cgH.height == Int((2160 * scale).rounded()) && lastStats.stdDev > 8.0,
                   "R3a [Audit#3a]: 9-photo horizontal 1x strip exported full width \(cgH.width)x\(cgH.height) with 9th photo intact (stdDev=\(String(format: "%.1f", lastStats.stdDev)))")
         } else {
             check(false, "R3a: horizontal 9-photo strip render failed")

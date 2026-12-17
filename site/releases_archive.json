@@ -1,0 +1,746 @@
+[
+  {
+    "version": "1.0.93",
+    "tag": "v1.0.93",
+    "date": "2026-12-17",
+    "size_bytes": 14518882,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.93/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.93"
+  },
+  {
+    "version": "1.0.92",
+    "tag": "v1.0.92",
+    "date": "2026-12-17",
+    "size_bytes": 14102523,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.92/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.92"
+  },
+  {
+    "version": "1.0.91",
+    "tag": "v1.0.91",
+    "date": "2026-12-17",
+    "size_bytes": 13104835,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.91/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.91"
+  },
+  {
+    "version": "1.0.90",
+    "tag": "v1.0.90",
+    "date": "2026-12-17",
+    "size_bytes": 13086599,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.90/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.90"
+  },
+  {
+    "version": "1.0.89",
+    "tag": "v1.0.89",
+    "date": "2026-12-16",
+    "size_bytes": 12581960,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.89/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.89"
+  },
+  {
+    "version": "1.0.88",
+    "tag": "v1.0.88",
+    "date": "2026-12-16",
+    "size_bytes": 12240874,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.88/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.88"
+  },
+  {
+    "version": "1.0.87",
+    "tag": "v1.0.87",
+    "date": "2026-12-14",
+    "size_bytes": 11859224,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.87/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.87"
+  },
+  {
+    "version": "1.0.86",
+    "tag": "v1.0.86",
+    "date": "2026-12-13",
+    "size_bytes": 11770212,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.86/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.86"
+  },
+  {
+    "version": "1.0.85",
+    "tag": "v1.0.85",
+    "date": "2026-12-13",
+    "size_bytes": 11686550,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.85/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.85"
+  },
+  {
+    "version": "1.0.84",
+    "tag": "v1.0.84",
+    "date": "2026-12-13",
+    "size_bytes": 11569983,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.84/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.84"
+  },
+  {
+    "version": "1.0.83",
+    "tag": "v1.0.83",
+    "date": "2026-12-12",
+    "size_bytes": 11480122,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.83/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.83"
+  },
+  {
+    "version": "1.0.82",
+    "tag": "v1.0.82",
+    "date": "2026-12-11",
+    "size_bytes": 11278539,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.82/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.82"
+  },
+  {
+    "version": "1.0.81",
+    "tag": "v1.0.81",
+    "date": "2026-12-10",
+    "size_bytes": 11021778,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.81/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.81"
+  },
+  {
+    "version": "1.0.80",
+    "tag": "v1.0.80",
+    "date": "2026-12-10",
+    "size_bytes": 10926095,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.80/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.80"
+  },
+  {
+    "version": "1.0.79",
+    "tag": "v1.0.79",
+    "date": "2026-12-10",
+    "size_bytes": 10912022,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.79/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.79"
+  },
+  {
+    "version": "1.0.78",
+    "tag": "v1.0.78",
+    "date": "2026-12-09",
+    "size_bytes": 10829918,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.78/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.78"
+  },
+  {
+    "version": "1.0.77",
+    "tag": "v1.0.77",
+    "date": "2026-12-09",
+    "size_bytes": 10820960,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.77/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.77"
+  },
+  {
+    "version": "1.0.76",
+    "tag": "v1.0.76",
+    "date": "2026-12-09",
+    "size_bytes": 10791586,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.76/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.76"
+  },
+  {
+    "version": "1.0.75",
+    "tag": "v1.0.75",
+    "date": "2026-12-08",
+    "size_bytes": 10663162,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.75/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.75"
+  },
+  {
+    "version": "1.0.74",
+    "tag": "v1.0.74",
+    "date": "2026-12-08",
+    "size_bytes": 10648937,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.74/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.74"
+  },
+  {
+    "version": "1.0.73",
+    "tag": "v1.0.73",
+    "date": "2026-12-08",
+    "size_bytes": 10579899,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.73/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.73"
+  },
+  {
+    "version": "1.0.72",
+    "tag": "v1.0.72",
+    "date": "2026-12-07",
+    "size_bytes": 10580008,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.72/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.72"
+  },
+  {
+    "version": "1.0.71",
+    "tag": "v1.0.71",
+    "date": "2026-12-03",
+    "size_bytes": 10213493,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.71/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.71"
+  },
+  {
+    "version": "1.0.70",
+    "tag": "v1.0.70",
+    "date": "2026-11-28",
+    "size_bytes": 9799937,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.70/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.70"
+  },
+  {
+    "version": "1.0.69",
+    "tag": "v1.0.69",
+    "date": "2026-11-28",
+    "size_bytes": 9762991,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.69/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.69"
+  },
+  {
+    "version": "1.0.68",
+    "tag": "v1.0.68",
+    "date": "2026-11-27",
+    "size_bytes": 9694904,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.68/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.68"
+  },
+  {
+    "version": "1.0.67",
+    "tag": "v1.0.67",
+    "date": "2026-11-26",
+    "size_bytes": 9554111,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.67/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.67"
+  },
+  {
+    "version": "1.0.66",
+    "tag": "v1.0.66",
+    "date": "2026-11-26",
+    "size_bytes": 9497483,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.66/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.66"
+  },
+  {
+    "version": "1.0.65",
+    "tag": "v1.0.65",
+    "date": "2026-11-25",
+    "size_bytes": 9482255,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.65/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.65"
+  },
+  {
+    "version": "1.0.64",
+    "tag": "v1.0.64",
+    "date": "2026-11-24",
+    "size_bytes": 9361437,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.64/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.64"
+  },
+  {
+    "version": "1.0.63",
+    "tag": "v1.0.63",
+    "date": "2026-11-24",
+    "size_bytes": 9295915,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.63/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.63"
+  },
+  {
+    "version": "1.0.62",
+    "tag": "v1.0.62",
+    "date": "2026-11-23",
+    "size_bytes": 9151700,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.62/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.62"
+  },
+  {
+    "version": "1.0.61",
+    "tag": "v1.0.61",
+    "date": "2026-11-23",
+    "size_bytes": 9107380,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.61/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.61"
+  },
+  {
+    "version": "1.0.60",
+    "tag": "v1.0.60",
+    "date": "2026-11-23",
+    "size_bytes": 9053931,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.60/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.60"
+  },
+  {
+    "version": "1.0.59",
+    "tag": "v1.0.59",
+    "date": "2026-11-22",
+    "size_bytes": 8821592,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.59/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.59"
+  },
+  {
+    "version": "1.0.58",
+    "tag": "v1.0.58",
+    "date": "2026-11-21",
+    "size_bytes": 8429265,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.58/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.58"
+  },
+  {
+    "version": "1.0.57",
+    "tag": "v1.0.57",
+    "date": "2026-11-21",
+    "size_bytes": 8369748,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.57/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.57"
+  },
+  {
+    "version": "1.0.56",
+    "tag": "v1.0.56",
+    "date": "2026-11-19",
+    "size_bytes": 8360067,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.56/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.56"
+  },
+  {
+    "version": "1.0.55",
+    "tag": "v1.0.55",
+    "date": "2026-11-19",
+    "size_bytes": 8264003,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.55/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.55"
+  },
+  {
+    "version": "1.0.54",
+    "tag": "v1.0.54",
+    "date": "2026-11-19",
+    "size_bytes": 8215893,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.54/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.54"
+  },
+  {
+    "version": "1.0.53",
+    "tag": "v1.0.53",
+    "date": "2026-11-19",
+    "size_bytes": 8207621,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.53/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.53"
+  },
+  {
+    "version": "1.0.52",
+    "tag": "v1.0.52",
+    "date": "2026-11-19",
+    "size_bytes": 8196609,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.52/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.52"
+  },
+  {
+    "version": "1.0.51",
+    "tag": "v1.0.51",
+    "date": "2026-11-19",
+    "size_bytes": 8124626,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.51/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.51"
+  },
+  {
+    "version": "1.0.50",
+    "tag": "v1.0.50",
+    "date": "2026-11-18",
+    "size_bytes": 8068530,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.50/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.50"
+  },
+  {
+    "version": "1.0.49",
+    "tag": "v1.0.49",
+    "date": "2026-11-18",
+    "size_bytes": 8005316,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.49/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.49"
+  },
+  {
+    "version": "1.0.48",
+    "tag": "v1.0.48",
+    "date": "2026-11-17",
+    "size_bytes": 7990829,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.48/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.48"
+  },
+  {
+    "version": "1.0.47",
+    "tag": "v1.0.47",
+    "date": "2026-11-17",
+    "size_bytes": 7562005,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.47/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.47"
+  },
+  {
+    "version": "1.0.46",
+    "tag": "v1.0.46",
+    "date": "2026-11-17",
+    "size_bytes": 7417162,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.46/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.46"
+  },
+  {
+    "version": "1.0.45",
+    "tag": "v1.0.45",
+    "date": "2026-11-16",
+    "size_bytes": 7413839,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.45/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.45"
+  },
+  {
+    "version": "1.0.44",
+    "tag": "v1.0.44",
+    "date": "2026-11-16",
+    "size_bytes": 7338445,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.44/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.44"
+  },
+  {
+    "version": "1.0.43",
+    "tag": "v1.0.43",
+    "date": "2026-11-16",
+    "size_bytes": 7335384,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.43/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.43"
+  },
+  {
+    "version": "1.0.42",
+    "tag": "v1.0.42",
+    "date": "2026-11-16",
+    "size_bytes": 6931188,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.42/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.42"
+  },
+  {
+    "version": "1.0.41",
+    "tag": "v1.0.41",
+    "date": "2026-11-16",
+    "size_bytes": 6549538,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.41/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.41"
+  },
+  {
+    "version": "1.0.40",
+    "tag": "v1.0.40",
+    "date": "2026-11-16",
+    "size_bytes": 6449166,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.40/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.40"
+  },
+  {
+    "version": "1.0.39",
+    "tag": "v1.0.39",
+    "date": "2026-11-15",
+    "size_bytes": 6392100,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.39/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.39"
+  },
+  {
+    "version": "1.0.38",
+    "tag": "v1.0.38",
+    "date": "2026-11-15",
+    "size_bytes": 5998388,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.38/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.38"
+  },
+  {
+    "version": "1.0.37",
+    "tag": "v1.0.37",
+    "date": "2026-11-14",
+    "size_bytes": 5543367,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.37/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.37"
+  },
+  {
+    "version": "1.0.36",
+    "tag": "v1.0.36",
+    "date": "2026-11-14",
+    "size_bytes": 5477944,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.36/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.36"
+  },
+  {
+    "version": "1.0.35",
+    "tag": "v1.0.35",
+    "date": "2026-11-13",
+    "size_bytes": 5020075,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.35/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.35"
+  },
+  {
+    "version": "1.0.34",
+    "tag": "v1.0.34",
+    "date": "2026-11-12",
+    "size_bytes": 5017709,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.34/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.34"
+  },
+  {
+    "version": "1.0.33",
+    "tag": "v1.0.33",
+    "date": "2026-11-12",
+    "size_bytes": 4993489,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.33/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.33"
+  },
+  {
+    "version": "1.0.32",
+    "tag": "v1.0.32",
+    "date": "2026-11-12",
+    "size_bytes": 4973694,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.32/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.32"
+  },
+  {
+    "version": "1.0.31",
+    "tag": "v1.0.31",
+    "date": "2026-11-12",
+    "size_bytes": 4958601,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.31/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.31"
+  },
+  {
+    "version": "1.0.30",
+    "tag": "v1.0.30",
+    "date": "2026-11-12",
+    "size_bytes": 4943071,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.30/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.30"
+  },
+  {
+    "version": "1.0.29",
+    "tag": "v1.0.29",
+    "date": "2026-11-12",
+    "size_bytes": 4866365,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.29/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.29"
+  },
+  {
+    "version": "1.0.28",
+    "tag": "v1.0.28",
+    "date": "2026-11-11",
+    "size_bytes": 4848710,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.28/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.28"
+  },
+  {
+    "version": "1.0.27",
+    "tag": "v1.0.27",
+    "date": "2026-11-11",
+    "size_bytes": 4843306,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.27/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.27"
+  },
+  {
+    "version": "1.0.26",
+    "tag": "v1.0.26",
+    "date": "2026-11-11",
+    "size_bytes": 4814483,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.26/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.26"
+  },
+  {
+    "version": "1.0.25",
+    "tag": "v1.0.25",
+    "date": "2026-11-11",
+    "size_bytes": 4800127,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.25/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.25"
+  },
+  {
+    "version": "1.0.24",
+    "tag": "v1.0.24",
+    "date": "2026-11-11",
+    "size_bytes": 4782876,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.24/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.24"
+  },
+  {
+    "version": "1.0.23",
+    "tag": "v1.0.23",
+    "date": "2026-11-10",
+    "size_bytes": 4731642,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.23/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.23"
+  },
+  {
+    "version": "1.0.22",
+    "tag": "v1.0.22",
+    "date": "2026-11-10",
+    "size_bytes": 4730938,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.22/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.22"
+  },
+  {
+    "version": "1.0.21",
+    "tag": "v1.0.21",
+    "date": "2026-11-10",
+    "size_bytes": 4689456,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.21/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.21"
+  },
+  {
+    "version": "1.0.20",
+    "tag": "v1.0.20",
+    "date": "2026-11-10",
+    "size_bytes": 4670368,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.20/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.20"
+  },
+  {
+    "version": "1.0.19",
+    "tag": "v1.0.19",
+    "date": "2026-11-10",
+    "size_bytes": 4616243,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.19/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.19"
+  },
+  {
+    "version": "1.0.18",
+    "tag": "v1.0.18",
+    "date": "2026-11-09",
+    "size_bytes": 4448699,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.18/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.18"
+  },
+  {
+    "version": "1.0.17",
+    "tag": "v1.0.17",
+    "date": "2026-11-08",
+    "size_bytes": 4442147,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.17/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.17"
+  },
+  {
+    "version": "1.0.16",
+    "tag": "v1.0.16",
+    "date": "2026-11-07",
+    "size_bytes": 4397233,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.16/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.16"
+  },
+  {
+    "version": "1.0.15",
+    "tag": "v1.0.15",
+    "date": "2026-11-06",
+    "size_bytes": 4382146,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.15/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.15"
+  },
+  {
+    "version": "1.0.14",
+    "tag": "v1.0.14",
+    "date": "2026-11-06",
+    "size_bytes": 4357400,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.14/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.14"
+  },
+  {
+    "version": "1.0.13",
+    "tag": "v1.0.13",
+    "date": "2026-11-06",
+    "size_bytes": 4346517,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.13/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.13"
+  },
+  {
+    "version": "1.0.12",
+    "tag": "v1.0.12",
+    "date": "2026-11-06",
+    "size_bytes": 4338885,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.12/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.12"
+  },
+  {
+    "version": "1.0.11",
+    "tag": "v1.0.11",
+    "date": "2026-11-05",
+    "size_bytes": 4315035,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.11/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.11"
+  },
+  {
+    "version": "1.0.10",
+    "tag": "v1.0.10",
+    "date": "2026-11-05",
+    "size_bytes": 4314597,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.10/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.10"
+  },
+  {
+    "version": "1.0.9",
+    "tag": "v1.0.9",
+    "date": "2026-11-05",
+    "size_bytes": 4309062,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.9/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.9"
+  },
+  {
+    "version": "1.0.8",
+    "tag": "v1.0.8",
+    "date": "2026-11-05",
+    "size_bytes": 4307626,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.8/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.8"
+  },
+  {
+    "version": "1.0.7",
+    "tag": "v1.0.7",
+    "date": "2026-11-05",
+    "size_bytes": 4265597,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.7/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.7"
+  },
+  {
+    "version": "1.0.6",
+    "tag": "v1.0.6",
+    "date": "2026-11-05",
+    "size_bytes": 4187428,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.6/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.6"
+  },
+  {
+    "version": "1.0.5",
+    "tag": "v1.0.5",
+    "date": "2026-11-05",
+    "size_bytes": 4187079,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.5/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.5"
+  },
+  {
+    "version": "1.0.4",
+    "tag": "v1.0.4",
+    "date": "2026-11-05",
+    "size_bytes": 4180801,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.4/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.4"
+  },
+  {
+    "version": "1.0.3",
+    "tag": "v1.0.3",
+    "date": "2026-11-05",
+    "size_bytes": 4174954,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.3/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.3"
+  },
+  {
+    "version": "1.0.2",
+    "tag": "v1.0.2",
+    "date": "2026-11-05",
+    "size_bytes": 4159592,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.2/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.2"
+  },
+  {
+    "version": "1.0.1",
+    "tag": "v1.0.1",
+    "date": "2026-11-04",
+    "size_bytes": 4114973,
+    "dmg_url": "https://github.com/xmasdong/flipic/releases/download/v1.0.1/Flipic.dmg",
+    "release_url": "https://github.com/xmasdong/flipic/releases/tag/v1.0.1"
+  }
+]

@@ -4,6 +4,7 @@ import Foundation
 
 /// 底部照片盒 / 成品盒拖放使用的自定义粘贴板类型
 enum CollageDragType {
+    static let trayURLs      = NSPasteboard.PasteboardType("com.flipic.collage.trayURLs")
     static let internalURL   = NSPasteboard.PasteboardType("app.flipic.collage.item-url")
     static let outputEntryID = NSPasteboard.PasteboardType("app.flipic.collage.output-id")
 }
@@ -27,6 +28,7 @@ protocol CollageCanvasViewDelegate: AnyObject {
     func canvasDidPreviewState(_ transientState: CollageDocumentState)
     func canvasDidDropFiles(_ urls: [URL], outputEntryID: UUID?, at targetIndex: Int?, insertIndex: Int?, canvasNormalizedPoint: CGPoint?)
     func canvasDidRequestReplacePhoto(at index: Int)
+    func canvasEditText(_ itemID: UUID)
     func canvasDidRequestAddPhoto(forCell index: Int)
     func canvasDidToggleContentEditMode(_ editing: Bool)
     func canvasDidRequestGroup()
@@ -37,7 +39,7 @@ protocol CollageCanvasViewDelegate: AnyObject {
 }
 
 /// 原生 60fps 交互画布（Figma + InDesign 融合交互）：
-/// - 空白处拖拽默认框选多张照片；⇧/⌘ 追加/取消多选；⌘A 全选；整体移动、等比缩放、批量删除
+/// - 空白处拖拽默认框选多张照片；⇧/⌘/⌃ 追加/取消多选；⌘A 全选；整体移动、等比缩放、批量删除
 /// - ⌘G 编组 / ⇧⌘G 取消编组；单击选整组、双击进入组合内部编辑、Esc 逐层退出
 /// - InDesign「框是框、图是图」：中心圆环/双击/⌥ 拖框内图 + 滚轮缩放 + 数学防脱框 + 贴合时提示先放大
 /// - 磁吸参考线 + 实时像素间距标注 + 两边等距自动吸附
@@ -46,7 +48,18 @@ final class CollageCanvasView: NSView {
     weak var delegate: CollageCanvasViewDelegate?
 
     var state: CollageDocumentState = CollageDocumentState() {
-        didSet { needsDisplay = true }
+        didSet {
+            if state.mode == .strip || oldValue.mode == .strip {
+                stripExportSize = nil
+                if state.mode != oldValue.mode || state.stripDirection != oldValue.stripDirection {
+                    // 适合宽度时长图可能有极大的倍率，不能带入其他编辑模式。
+                    canvasZoom = 1
+                    canvasPan = .zero
+                }
+                needsLayout = true
+            }
+            needsDisplay = true
+        }
     }
 
     /// 自由拼模式下的多选集合（以 UUID 为键，重排/编组/删除不漂移）
@@ -89,12 +102,17 @@ final class CollageCanvasView: NSView {
         }
     }
 
-    /// 画布缩放倍率（1.0 = 适合窗口，支持 0.35 ~ 4.0）与视口平移偏移
+    /// 1.0 = 适合窗口。长图另允许放大到短边适合视口。
     private(set) var canvasZoom: CGFloat = 1.0
     private(set) var canvasPan: CGPoint = .zero
+    private var stripExportSize: CGSize?
+    private let horizontalScroller = NSScroller(frame: NSRect(x: 0, y: 0, width: 100, height: 12))
+    private let verticalScroller = NSScroller(frame: NSRect(x: 0, y: 0, width: 12, height: 100))
 
     /// 导出自测/截图时隐藏选中边框与控制柄
-    var hideChromeForSnapshot: Bool = false
+    var hideChromeForSnapshot: Bool = false {
+        didSet { needsLayout = true; needsDisplay = true }
+    }
 
     // MARK: - 交互状态
 
@@ -141,7 +159,17 @@ final class CollageCanvasView: NSView {
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         wantsLayer = true
-        registerForDraggedTypes([CollageDragType.outputEntryID, CollageDragType.internalURL, .fileURL])
+        layer?.masksToBounds = true
+        registerForDraggedTypes([CollageDragType.outputEntryID, CollageDragType.trayURLs, CollageDragType.internalURL, .fileURL])
+        for scroller in [horizontalScroller, verticalScroller] {
+            scroller.controlSize = .small
+            scroller.scrollerStyle = .legacy
+            scroller.isEnabled = true
+            scroller.isHidden = true
+            scroller.target = self
+            scroller.action = #selector(stripScrollerMoved(_:))
+            addSubview(scroller)
+        }
     }
 
     required init?(coder: NSCoder) { fatalError() }
@@ -157,7 +185,8 @@ final class CollageCanvasView: NSView {
     // MARK: - 画布视口缩放与平移 API（P1 #5）
 
     func setCanvasZoom(_ zoom: CGFloat, anchorInView: NSPoint? = nil) {
-        let clamped = max(0.35, min(4.0, zoom))
+        let maximum = state.mode == .strip ? max(4, stripCrossAxisZoom) : 4
+        let clamped = max(0.35, min(maximum, zoom))
         guard abs(clamped - canvasZoom) > 0.001 else { return }
         if let anchor = anchorInView {
             let oldRect = canvasRectInView
@@ -171,6 +200,8 @@ final class CollageCanvasView: NSView {
             canvasZoom = clamped
             if clamped <= 1.01 { canvasPan = .zero }
         }
+        constrainStripPan()
+        needsLayout = true
         delegate?.canvasDidChangeZoom(canvasZoom)
         needsDisplay = true
     }
@@ -178,6 +209,7 @@ final class CollageCanvasView: NSView {
     func fitCanvasToWindow() {
         canvasZoom = 1.0
         canvasPan = .zero
+        needsLayout = true
         delegate?.canvasDidChangeZoom(1.0)
         needsDisplay = true
     }
@@ -187,12 +219,95 @@ final class CollageCanvasView: NSView {
         setCanvasZoom(canvasZoom * (1.0 + event.magnification), anchorInView: pt)
     }
 
+    // MARK: - 长图浏览。只移动视口，不修改照片、顺序或撤销栈。
+
+    private var stripCrossAxisZoom: CGFloat {
+        let fit = fitCanvasSize
+        return state.stripDirection == .vertical
+            ? max(1, (bounds.width - 60) / max(1, fit.width))
+            : max(1, (bounds.height - 60) / max(1, fit.height))
+    }
+
+    func fitStripCrossAxis() {
+        guard state.mode == .strip else { return }
+        setCanvasZoom(stripCrossAxisZoom)
+        let limit = stripPanLimit
+        canvasPan = CGPoint(x: limit.x, y: -limit.y)
+        needsLayout = true
+        needsDisplay = true
+    }
+
+    private var stripPanLimit: CGPoint {
+        let size = canvasRectInView.size
+        // 在首尾都保留和「适合窗口」一样的边距。
+        return CGPoint(x: max(0, (size.width - bounds.width + 60) / 2),
+                       y: max(0, (size.height - bounds.height + 60) / 2))
+    }
+
+    private func constrainStripPan() {
+        guard state.mode == .strip else { return }
+        let limit = stripPanLimit
+        canvasPan.x = max(-limit.x, min(limit.x, canvasPan.x))
+        canvasPan.y = max(-limit.y, min(limit.y, canvasPan.y))
+    }
+
+    override func layout() {
+        super.layout()
+        guard state.mode == .strip, !hideChromeForSnapshot, bounds.width > 60, bounds.height > 60 else {
+            horizontalScroller.isHidden = true
+            verticalScroller.isHidden = true
+            return
+        }
+        constrainStripPan()
+        let limit = stripPanLimit
+        let thickness = NSScroller.scrollerWidth(for: .small, scrollerStyle: .legacy)
+        horizontalScroller.isHidden = limit.x < 1
+        verticalScroller.isHidden = limit.y < 1
+        if !horizontalScroller.isHidden {
+            horizontalScroller.frame = CGRect(x: 0, y: 22, width: bounds.width - thickness, height: thickness)
+            horizontalScroller.knobProportion = bounds.width / (bounds.width + 2 * limit.x)
+            horizontalScroller.doubleValue = (limit.x - canvasPan.x) / (2 * limit.x)
+        }
+        if !verticalScroller.isHidden {
+            verticalScroller.frame = CGRect(x: bounds.width - thickness, y: 22 + thickness,
+                                            width: thickness, height: bounds.height - 22 - thickness)
+            verticalScroller.knobProportion = bounds.height / (bounds.height + 2 * limit.y)
+            verticalScroller.doubleValue = (limit.y + canvasPan.y) / (2 * limit.y)
+        }
+    }
+
+    @objc private func stripScrollerMoved(_ sender: NSScroller) {
+        let horizontal = sender === horizontalScroller
+        let range = horizontal ? stripPanLimit.x : stripPanLimit.y
+        let sign: CGFloat = horizontal ? -1 : 1
+        let current = horizontal ? canvasPan.x : canvasPan.y
+        let page = (horizontal ? bounds.width : bounds.height) * 0.85
+        let proposed: CGFloat
+        switch sender.hitPart {
+        case .decrementPage: proposed = current - sign * page
+        case .incrementPage: proposed = current + sign * page
+        default: proposed = sign * (2 * sender.doubleValue - 1) * range
+        }
+        if horizontal { canvasPan.x = proposed } else { canvasPan.y = proposed }
+        constrainStripPan()
+        needsLayout = true
+        needsDisplay = true
+    }
+
     // MARK: - 画布几何换算（1:1 真实导出像素缩放）
 
     /// 1.0 倍（适合窗口）时的基础画布矩形
     private var fitCanvasSize: CGSize {
-        let px = CollageRenderer.canvasPixelSize(for: state)
-        let aspect = max(0.15, px.width / max(1, px.height))
+        let px: CGSize
+        if state.mode == .strip {
+            // 长边触顶后导出会取整。直接使用成品尺寸，避免预览单独压缩长边。
+            let effective = stripExportSize ?? CollageRenderer.effectiveExportSize(for: state).size
+            stripExportSize = effective
+            px = effective
+        } else {
+            px = CollageRenderer.canvasPixelSize(for: state)
+        }
+        let aspect = px.width / max(1, px.height)
         let pad: CGFloat = 30
         let availW = max(120, bounds.width - pad * 2)
         let availH = max(120, bounds.height - pad * 2)
@@ -202,14 +317,14 @@ final class CollageCanvasView: NSView {
             h = availH
             w = h * aspect
         }
-        return CGSize(width: w.rounded(), height: h.rounded())
+        return CGSize(width: w, height: h)
     }
 
     /// 当前画布在视图中的展示矩形（含 canvasZoom & canvasPan，左下原点视图坐标）
     var canvasRectInView: CGRect {
         let base = fitCanvasSize
-        let w = (base.width * canvasZoom).rounded()
-        let h = (base.height * canvasZoom).rounded()
+        let w = base.width * canvasZoom
+        let h = base.height * canvasZoom
         let x = ((bounds.width - w) * 0.5 + canvasPan.x).rounded()
         let y = ((bounds.height - h) * 0.5 + canvasPan.y).rounded()
         return CGRect(x: x, y: y, width: w, height: h)
@@ -217,8 +332,10 @@ final class CollageCanvasView: NSView {
 
     /// 预览像素缩放比 = 视图画布宽 / 1× 导出画布宽（保证 14px 预览与导出 1:1 完全一致！）
     private var previewPxScale: CGFloat {
-        let exportW = max(1, CollageRenderer.canvasPixelSize(for: state).width)
-        return canvasRectInView.width / exportW
+        let px = CollageRenderer.canvasPixelSize(for: state)
+        let cr = canvasRectInView
+        let sx = cr.width / max(1, px.width)
+        return state.mode == .strip ? min(sx, cr.height / max(1, px.height)) : sx
     }
 
     private func viewToCanvasTopLeft(_ pt: NSPoint) -> CGPoint {
@@ -277,6 +394,33 @@ final class CollageCanvasView: NSView {
         var u = state.freeformItems[idxs[0]].frame
         for i in idxs.dropFirst() { u = u.union(state.freeformItems[i].frame) }
         return u
+    }
+
+    /// 纸外素材仍保留原坐标与组结构。找回只改变视口，不会改动导出构图。
+    var offPaperCount: Int {
+        guard state.mode == .freeform else { return 0 }
+        return state.freeformItems.reduce(0) { $0 + (isOnPaper($1) ? 0 : 1) }
+    }
+
+    private func isOnPaper(_ item: CollageItem) -> Bool {
+        CGRect(x: 0, y: 0, width: 1, height: 1).insetBy(dx: -0.0001, dy: -0.0001).contains(item.frame)
+    }
+
+    func revealOffPaperItems() {
+        guard offPaperCount > 0 else { return }
+        let area = state.freeformItems.reduce(CGRect(x: 0, y: 0, width: 1, height: 1)) { $0.union($1.frame) }
+        let base = fitCanvasSize
+        canvasZoom = min(1, max(1, bounds.width - 60) / (area.width * base.width),
+                         max(1, bounds.height - 60) / (area.height * base.height))
+        canvasPan = CGPoint(x: (0.5 - area.midX) * base.width * canvasZoom,
+                            y: (area.midY - 0.5) * base.height * canvasZoom)
+        isEditingContent = false
+        selectedIDs = []
+        editingGroupID = nil
+        notifySelection()
+        window?.makeFirstResponder(self)
+        delegate?.canvasDidChangeZoom(canvasZoom)
+        needsDisplay = true
     }
 
     private func selectedUnionCanvasRect() -> CGRect? {
@@ -386,6 +530,10 @@ final class CollageCanvasView: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         guard let ctx = NSGraphicsContext.current?.cgContext else { return }
+        // 中央视口是图像、阴影和编辑控件共同的硬边界。纸张范围可以比它更大。
+        ctx.saveGState()
+        defer { ctx.restoreGState() }
+        ctx.clip(to: bounds)
         let cs = CGColorSpace(name: CGColorSpace.sRGB)!
 
         // 暗房工作台背景
@@ -403,9 +551,10 @@ final class CollageCanvasView: NSView {
         ctx.fill(cr)
         ctx.restoreGState()
 
-        // 绘制画布内容（严格裁剪在 cr 内）
+        // 仅自由拼编辑时显示纸外素材，成品、导出和无控件快照仍按纸边裁切。
+        let showPasteboard = state.mode == .freeform && !hideChromeForSnapshot
         ctx.saveGState()
-        ctx.clip(to: cr)
+        if !showPasteboard { ctx.clip(to: cr) }
         ctx.translateBy(x: cr.minX, y: cr.minY)
 
         let localBounds = CGRect(origin: .zero, size: cr.size)
@@ -443,8 +592,10 @@ final class CollageCanvasView: NSView {
             }
 
         case .strip:
+            let visibleRect = CGRect(x: -cr.minX, y: cr.maxY - bounds.height,
+                                     width: bounds.width, height: bounds.height)
             for (idx, item) in state.stripItems.enumerated() {
-                guard idx < itemRects.count else { continue }
+                guard idx < itemRects.count, visibleRect.intersects(itemRects[idx]) else { continue }
                 CollageRenderer.drawItem(
                     item, inFrame: itemRects[idx], canvasHeight: cr.height,
                     pxScale: pScale, in: ctx, forExport: false,
@@ -459,6 +610,14 @@ final class CollageCanvasView: NSView {
             }
         }
         ctx.restoreGState()
+
+        if showPasteboard {
+            // 只在纸外叠一层暗幕。跨过纸边的素材仍然只解码和绘制一次。
+            ctx.addRect(bounds)
+            ctx.addRect(cr)
+            ctx.setFillColor(CGColor(colorSpace: cs, components: [0.095, 0.098, 0.106, 0.55])!)
+            ctx.fillPath(using: .evenOdd)
+        }
 
         // 画布细边线
         ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1, 1, 1, 0.14])!)
@@ -508,7 +667,8 @@ final class CollageCanvasView: NSView {
             let selIndices = freeformSelectedIndices
             if selIndices.count == 1, let sel = selIndices.first, sel < itemRects.count {
                 let vr = canvasTopLeftToView(itemRects[sel])
-                drawSelectionOverlay(in: ctx, viewRect: vr, hasPhoto: true, isGroup: false, badge: nil)
+                let canCrop = state.freeformItems[sel].textLayer == nil && isOnPaper(state.freeformItems[sel])
+                drawSelectionOverlay(in: ctx, viewRect: vr, hasPhoto: canCrop, isGroup: false, badge: nil)
             } else if selIndices.count > 1, let unionCanvas = selectedUnionCanvasRect() {
                 // 组内/多选成员淡蓝细轮廓
                 ctx.saveGState()
@@ -571,6 +731,19 @@ final class CollageCanvasView: NSView {
             drawDropBadgeOverlay(in: ctx, viewRect: cr.insetBy(dx: 6, dy: 6),
                                  label: L10n.t("collage.drop.add", "松开添加到画布"),
                                  color: NSColor.controlAccentColor)
+        }
+        // 系统在空闲时可能淡出滚动条，始终保留一条与原生滑块同位置的浏览进度。
+        if state.mode == .strip {
+            for bar in [horizontalScroller, verticalScroller] where !bar.isHidden {
+                let knob = bar.convert(bar.rect(for: .knob), to: self)
+                let vertical = bar === verticalScroller
+                let inset = max(0, ((vertical ? knob.width : knob.height) - 5) / 2)
+                let indicator = knob.insetBy(dx: vertical ? inset : 0, dy: vertical ? 0 : inset)
+                guard indicator.width > 0 && indicator.height > 0 else { continue }
+                ctx.setFillColor(NSColor(white: 0.8, alpha: 0.7).cgColor)
+                ctx.addPath(CGPath(roundedRect: indicator, cornerWidth: 2.5, cornerHeight: 2.5, transform: nil))
+                ctx.fillPath()
+            }
         }
     }
 
@@ -874,12 +1047,20 @@ final class CollageCanvasView: NSView {
         let rects = currentItemRectsInCanvas()
         if let sel = selectedIndex, sel < rects.count {
             let r = rects[sel]
-            if isEditingContent || isInsideContentGrabber(canvasPt: cpt, frameRect: r) {
+            let canCrop = state.mode == .template || (state.mode == .freeform && state.freeformItems[sel].textLayer == nil &&
+                (isEditingContent || isOnPaper(state.freeformItems[sel])))
+            if canCrop, isEditingContent || isInsideContentGrabber(canvasPt: cpt, frameRect: r) {
                 NSCursor.openHand.set()
                 return
             }
         }
         NSCursor.arrow.set()
+    }
+
+    // 切回窗口的第一次 Ctrl 点选也要立即生效。
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+        if let event, event.type == .leftMouseDown, event.modifierFlags.contains(.control) { return true }
+        return super.acceptsFirstMouse(for: event)
     }
 
     override func mouseDown(with event: NSEvent) {
@@ -901,7 +1082,7 @@ final class CollageCanvasView: NSView {
         }
 
         let rects = currentItemRectsInCanvas()
-        let shiftOrCmd = event.modifierFlags.contains(.shift) || event.modifierFlags.contains(.command)
+        let toggleSelection = !event.modifierFlags.intersection([.shift, .command, .control]).isEmpty
         let optDown = event.modifierFlags.contains(.option)
 
         // 1. 自由拼模式下先命中选中框（单选 / 组合 / 多选整体框）的 8 方向缩放手柄（全部以 UUID 定位，绝不因 z 序变化写错相框！）
@@ -935,8 +1116,8 @@ final class CollageCanvasView: NSView {
             if state.mode == .freeform {
                 isEditingContent = false
                 if editingGroupID != nil { editingGroupID = nil }
-                let baseSel = shiftOrCmd ? selectedIDs : Set<UUID>()
-                if !shiftOrCmd {
+                let baseSel = toggleSelection ? selectedIDs : Set<UUID>()
+                if !toggleSelection {
                     selectedIDs = []
                     notifySelection()
                 }
@@ -959,7 +1140,7 @@ final class CollageCanvasView: NSView {
         //    - 组合外双击组合 → 进入组合内部编辑（选中点击的那张成员照片）
         //    - 单图或组合内部双击成员 → 进入/退出「框内构图态」
         //    - 空模板格双击 → 弹出选图面板
-        if event.clickCount == 2 {
+        if event.clickCount == 2 && !(state.mode == .freeform && toggleSelection) {
             if state.mode == .template {
                 selectedIndex = hit
                 notifySelection()
@@ -978,14 +1159,19 @@ final class CollageCanvasView: NSView {
                 } else {
                     selectedIDs = [item.id]
                     notifySelection()
-                    isEditingContent.toggle()
+                    if item.textLayer != nil {
+                        isEditingContent = false
+                        delegate?.canvasEditText(item.id)
+                    } else {
+                        isEditingContent.toggle()
+                    }
                 }
             }
             dragOp = .none
             return
         }
 
-        // 5. 单击选中逻辑（含 ⇧/⌘ 追加/取消多选）
+        // 5. 单击选中逻辑（含 ⇧/⌘/⌃ 追加/取消多选）
         stateBeforeDrag = state
         switch state.mode {
         case .template:
@@ -1011,8 +1197,8 @@ final class CollageCanvasView: NSView {
             let item = state.freeformItems[hit]
             let groupOrItemIDs = expandedSelectionIDs(forIndex: hit)
 
-            if shiftOrCmd {
-                // ⇧ / ⌘ 追加或取消选择
+            if toggleSelection {
+                // ⇧ / ⌘ / ⌃ 追加或取消选择
                 isEditingContent = false
                 if groupOrItemIDs.isSubset(of: selectedIDs) {
                     selectedIDs.subtract(groupOrItemIDs)
@@ -1035,8 +1221,9 @@ final class CollageCanvasView: NSView {
             let r = rects[hit]
 
             // 单选且处于框内构图态 / ⌥ 按下 / 点击中心甜甜圈 → 平移框内照片！
-            if selIndices.count == 1, let only = selIndices.first,
-               (isEditingContent || optDown || isInsideContentGrabber(canvasPt: cpt, frameRect: r)) {
+            // 拖纸外照片时中心也能抓住，⌥ 或双击仍可调整框内构图。
+            if item.textLayer == nil, selIndices.count == 1, let only = selIndices.first,
+               (isEditingContent || optDown || (isOnPaper(item) && isInsideContentGrabber(canvasPt: cpt, frameRect: r))) {
                 let targetItem = state.freeformItems[only]
                 let imgSize = CGSize(width: max(1, targetItem.imageAspect * 1000), height: 1000)
                 checkTightFitHintIfNeeded(imageSize: imgSize, in: r, item: targetItem)
@@ -1089,6 +1276,8 @@ final class CollageCanvasView: NSView {
         case .panCanvas(let startPt, let startPan):
             canvasPan = CGPoint(x: startPan.x + (pt.x - startPt.x),
                                 y: startPan.y + (pt.y - startPt.y))
+            constrainStripPan()
+            needsLayout = true
             needsDisplay = true
 
         case .marquee(let startPt, _, let baseSel):
@@ -1114,9 +1303,13 @@ final class CollageCanvasView: NSView {
 
             var movedUnion = CGRect(x: startUnion.minX + dxNorm, y: startUnion.minY + dyNorm,
                                     width: startUnion.width, height: startUnion.height)
-            // 防止拖丢画布之外
-            let clampedX = max(-movedUnion.width * 0.75, min(1.0 - movedUnion.width * 0.25, movedUnion.origin.x))
-            let clampedY = max(-movedUnion.height * 0.75, min(1.0 - movedUnion.height * 0.25, movedUnion.origin.y))
+            // 允许暂放在纸外，只要视口中还能抓住一角。
+            let gripX = min(24 / cr.width, movedUnion.width / 2)
+            let gripY = min(24 / cr.height, movedUnion.height / 2)
+            let clampedX = max(-cr.minX / cr.width - movedUnion.width + gripX,
+                               min((bounds.width - cr.minX) / cr.width - gripX, movedUnion.origin.x))
+            let clampedY = max((cr.maxY - bounds.height) / cr.height - movedUnion.height + gripY,
+                               min(cr.maxY / cr.height - gripY, movedUnion.origin.y))
             dxNorm += (clampedX - movedUnion.origin.x)
             dyNorm += (clampedY - movedUnion.origin.y)
             movedUnion.origin = CGPoint(x: clampedX, y: clampedY)
@@ -1161,10 +1354,14 @@ final class CollageCanvasView: NSView {
             let dxNorm = (cpt.x - startPt.x) / max(1, cr.width)
             let dyNorm = (cpt.y - startPt.y) / max(1, cr.height)
             let canvasAR = cr.width / max(1, cr.height)
+            var next = stateBeforeDrag ?? state
+            let stretch = next.freeformItems[idx].textLayer == nil && !event.modifierFlags.intersection([.shift, .control]).isEmpty
+            let centered = event.modifierFlags.contains(.option)
+            let lock = centered ? startFrame.width * canvasAR / max(0.001, startFrame.height) : lockedRatio
             let nf = computeResizedFrame(start: startFrame, handle: handle, dx: dxNorm, dy: dyNorm,
-                                         lockedRatio: lockedRatio, canvasAspect: canvasAR)
-            var next = state
+                                         lockedRatio: stretch ? nil : lock, canvasAspect: canvasAR, centered: centered)
             next.freeformItems[idx].frame = nf
+            if stretch && nf != startFrame { next.freeformItems[idx].aspectLock = .free }
             if let egid = editingGroupID, let gIdx = next.freeformGroups.firstIndex(where: { $0.id == egid }) {
                 next.freeformGroups[gIdx].layoutMeta = nil
             }
@@ -1175,26 +1372,35 @@ final class CollageCanvasView: NSView {
             let dxNorm = (cpt.x - startPt.x) / max(1, cr.width)
             let dyNorm = (cpt.y - startPt.y) / max(1, cr.height)
             let canvasAR = cr.width / max(1, cr.height)
-            // 多选/组合缩放默认保持整体等比例（按住 ⇧ 可自由拉伸）
+            // 多选/组合默认等比，按住 ⇧ 或 Ctrl 自由拉伸，⌥ 以选区中心为锚点。
             let unionAR = (startUnion.width * canvasAR) / max(0.001, startUnion.height)
-            let lock: CGFloat? = event.modifierFlags.contains(.shift) ? nil : unionAR
+            let stretch = !event.modifierFlags.intersection([.shift, .control]).isEmpty
+            let lock: CGFloat? = stretch ? nil : unionAR
             let newUnion = computeResizedFrame(start: startUnion, handle: handle, dx: dxNorm, dy: dyNorm,
-                                               lockedRatio: lock, canvasAspect: canvasAR)
+                                               lockedRatio: lock, canvasAspect: canvasAR,
+                                               centered: event.modifierFlags.contains(.option))
             let sx = newUnion.width / max(0.001, startUnion.width)
             let sy = newUnion.height / max(0.001, startUnion.height)
 
-            var next = state
+            // Shift can be pressed and released during one gesture. Always
+            // start from the original lock and the geometry at mouse-down.
+            var next = stateBeforeDrag ?? state
             let exportPx = CollageRenderer.canvasPixelSize(for: next)
             var reflowedGroups = Set<UUID>()
             // 仅对「完整选中且未处于内部编辑态」的参数化组合按原真实像素间距重排（bringToFront=false 绝不改 z 序！）
             for gid in wholeGids {
                 if let gIdx = next.freeformGroups.firstIndex(where: { $0.id == gid }),
-                   let sb = startGBounds[gid],
+                   var sb = startGBounds[gid],
                    let meta = next.freeformGroups[gIdx].layoutMeta {
+                    let memberIDs = next.freeformItems.filter { $0.groupID == gid }.map(\.id)
+                    if stretch, meta.cellAspect != nil, meta.kind.spec.count == memberIDs.count {
+                        // Release from the visible grid, not its letterboxed
+                        // layout area. Otherwise the untouched axis jumps.
+                        sb = memberIDs.compactMap { startFrames[$0] }.reduce(CGRect.null) { $0.union($1) }
+                    }
                     let rx = (sb.minX - startUnion.minX) * sx + newUnion.minX
                     let ry = (sb.minY - startUnion.minY) * sy + newUnion.minY
                     let newBounds = CGRect(x: rx, y: ry, width: sb.width * sx, height: sb.height * sy)
-                    let memberIDs = next.freeformItems.filter { $0.groupID == gid }.map(\.id)
                     let res = CollageTemplates.applyLocalTemplate(
                         kind: meta.kind,
                         to: memberIDs,
@@ -1204,7 +1410,8 @@ final class CollageCanvasView: NSView {
                         spacingV: meta.spacingV,
                         explicitBounds: newBounds,
                         existingGroupID: gid,
-                        bringToFront: false
+                        bringToFront: false,
+                        cellAspect: stretch ? .free : nil
                     )
                     next = res.newState
                     reflowedGroups.insert(gid)
@@ -1218,6 +1425,9 @@ final class CollageCanvasView: NSView {
                 let rx = (sf.minX - startUnion.minX) * sx + newUnion.minX
                 let ry = (sf.minY - startUnion.minY) * sy + newUnion.minY
                 next.freeformItems[i].frame = CGRect(x: rx, y: ry, width: sf.width * sx, height: sf.height * sy)
+                if stretch && abs(sx - sy) > 0.000001 && next.freeformItems[i].textLayer == nil {
+                    next.freeformItems[i].aspectLock = .free
+                }
             }
             // 仅当在组合内部只选中「部分」成员并缩放时才清除固定网格锁定；组内全选整组缩放已按原真实像素间距重排并完整保留 layoutMeta！
             if let egid = editingGroupID, !wholeGids.contains(egid),
@@ -1329,19 +1539,37 @@ final class CollageCanvasView: NSView {
         }
     }
 
-    // MARK: - 滚轮缩放框内照片（⌘+滚轮缩放画布，普通滚轮缩放框内照片）
+    // MARK: - ⌘+滚轮缩放画布。普通滚轮浏览长图，其他模式调整框内缩放。
 
     override func scrollWheel(with event: NSEvent) {
         let dy = event.scrollingDeltaY
-        guard abs(dy) > 0.05 else { return }
+        let dx = event.scrollingDeltaX
         let pt = convert(event.locationInWindow, from: nil)
 
         if event.modifierFlags.contains(.command) {
+            guard abs(dy) > 0.05 else { return }
             let factor = 1.0 + (event.hasPreciseScrollingDeltas ? dy * 0.008 : dy * 0.05)
             setCanvasZoom(canvasZoom * factor, anchorInView: pt)
             return
         }
 
+        if state.mode == .strip {
+            let step: CGFloat = event.hasPreciseScrollingDeltas ? 1 : 32
+            let useHorizontal = event.modifierFlags.contains(.shift)
+                || (state.stripDirection == .horizontal && (!event.hasPreciseScrollingDeltas || stripPanLimit.y < 1))
+            // 部分鼠标在 ⇧+滚轮时系统已将 dy 映射到 dx。
+            if useHorizontal && abs(dx) < 0.05 {
+                canvasPan.x += dy * step
+            } else {
+                canvasPan.x += dx * step
+                canvasPan.y -= dy * step
+            }
+            constrainStripPan()
+            needsLayout = true
+            needsDisplay = true
+            return
+        }
+        guard abs(dy) > 0.05 else { return }
         let cpt = viewToCanvasTopLeft(pt)
         let targetIdx: Int?
         if state.mode == .freeform {
@@ -1361,7 +1589,7 @@ final class CollageCanvasView: NSView {
         if state.mode == .template, idx < next.templateItems.count, var item = next.templateItems[idx] {
             item.contentScale = CollageCropMath.clampScale(item.contentScale * factor)
             next.templateItems[idx] = item
-        } else if state.mode == .freeform, idx < next.freeformItems.count {
+        } else if state.mode == .freeform, idx < next.freeformItems.count, next.freeformItems[idx].textLayer == nil {
             next.freeformItems[idx].contentScale = CollageCropMath.clampScale(next.freeformItems[idx].contentScale * factor)
         } else {
             super.scrollWheel(with: event)
@@ -1612,6 +1840,7 @@ final class CollageCanvasView: NSView {
     // MARK: - 右键菜单
 
     override func menu(for event: NSEvent) -> NSMenu? {
+        if state.mode == .freeform && event.type == .leftMouseDown && event.modifierFlags.contains(.control) { return nil }
         let pt = convert(event.locationInWindow, from: nil)
         let cpt = viewToCanvasTopLeft(pt)
         guard let hit = hitTestItemIndex(atCanvasPt: cpt) else { return nil }
@@ -1630,6 +1859,13 @@ final class CollageCanvasView: NSView {
         let m = NSMenu()
         if state.mode == .freeform {
             let sels = freeformSelectedIndices
+            if sels.count == 1, state.freeformItems[hit].textLayer != nil {
+                let edit = NSMenuItem(title: L10n.t("collage.edit.textEdit", "编辑文字…"), action: #selector(ctxEditText), keyEquivalent: "")
+                edit.target = self; m.addItem(edit)
+                let delete = NSMenuItem(title: L10n.t("collage.btn.del", "删除"), action: #selector(ctxDelete), keyEquivalent: "")
+                delete.target = self; m.addItem(delete)
+                return m
+            }
             if sels.count > 1 {
                 if singleSelectedGroupID() != nil {
                     let enter = NSMenuItem(title: L10n.t("collage.ctx.enterGroup", "进入组合编辑"), action: #selector(ctxEnterGroup), keyEquivalent: "")
@@ -1683,6 +1919,9 @@ final class CollageCanvasView: NSView {
         return m
     }
 
+    @objc private func ctxEditText() {
+        if let index = freeformSelectedIndices.first { delegate?.canvasEditText(state.freeformItems[index].id) }
+    }
     @objc private func ctxReplace() { if let s = selectedIndex { delegate?.canvasDidRequestReplacePhoto(at: s) } }
     @objc private func ctxAddForCell() { if let s = selectedIndex { delegate?.canvasDidRequestAddPhoto(forCell: s) } }
     @objc private func ctxToggleContent() { isEditingContent.toggle() }
@@ -1832,7 +2071,8 @@ final class CollageCanvasView: NSView {
         dx: CGFloat,
         dy: CGFloat,
         lockedRatio: CGFloat?,
-        canvasAspect: CGFloat
+        canvasAspect: CGFloat,
+        centered: Bool
     ) -> CGRect {
         let minSide: CGFloat = 0.06
         var minX = start.minX, maxX = start.maxX
@@ -1847,6 +2087,29 @@ final class CollageCanvasView: NSView {
         case .bottom:      maxY += dy
         case .bottomLeft:  minX += dx; maxY += dy
         case .left:        minX += dx
+        }
+
+        // ⌥ 拖手柄时以按下瞬间的外框中心为锚点。边柄只跟随对应轴，
+        // 角柄按对角线投影，横向或纵向拖动都能放大。框内构图保持不变。
+        if centered, start.width > 0, start.height > 0 {
+            let dw = 2 * (maxX - minX - start.width)
+            let dh = 2 * (maxY - minY - start.height)
+            var w = max(min(start.width, minSide), start.width + dw)
+            var h = max(min(start.height, minSide), start.height + dh)
+            if lockedRatio != nil {
+                let delta: CGFloat
+                switch handle {
+                case .left, .right: delta = dw / start.width
+                case .top, .bottom: delta = dh / start.height
+                default:
+                    let x = start.width * canvasAspect, y = start.height
+                    delta = (dw * canvasAspect * x + dh * y) / (x * x + y * y)
+                }
+                let scale = max(1 + delta, min(1, minSide / min(start.width, start.height)))
+                w = start.width * scale
+                h = start.height * scale
+            }
+            return CGRect(x: start.midX - w / 2, y: start.midY - h / 2, width: w, height: h)
         }
 
         if maxX - minX < minSide {
@@ -1889,9 +2152,25 @@ final class CollageCanvasView: NSView {
 
     // MARK: - 全模式统一拖放（支持外部文件 / 照片盒 / 成品盒可复用组合！）
 
-    private func extractDragPayload(from info: NSDraggingInfo) -> (urls: [URL], outputEntryID: UUID?) {
+    private typealias DropPayload = (urls: [URL], outputEntryID: UUID?)
+    private var dragPayloadCache: (sequence: Int, changeCount: Int, payload: DropPayload)?
+
+    private func extractDragPayload(from info: NSDraggingInfo) -> DropPayload {
         let pb = info.draggingPasteboard
+        // 同一次拖动有大量移动事件，在内容不变时只解析一次路径与文件状态。
+        if let cached = dragPayloadCache, cached.sequence == info.draggingSequenceNumber,
+           cached.changeCount == pb.changeCount { return cached.payload }
+        let payload = readDropPayload(pb)
+        dragPayloadCache = (info.draggingSequenceNumber, pb.changeCount, payload)
+        return payload
+    }
+
+    private func readDropPayload(_ pb: NSPasteboard) -> DropPayload {
         let outID = pb.string(forType: CollageDragType.outputEntryID).flatMap { UUID(uuidString: $0) }
+        if let paths = pb.propertyList(forType: CollageDragType.trayURLs) as? [String] {
+            // 显式指定 isDirectory，避免跨盘悬停时 URL 初始化隐式查询文件系统。
+            return (paths.compactMap { $0.hasPrefix("/") ? URL(fileURLWithPath: $0, isDirectory: false) : nil }, outID)
+        }
         var urls: [URL] = []
         if let str = pb.string(forType: CollageDragType.internalURL) {
             for line in str.components(separatedBy: "\n") where !line.isEmpty {
@@ -1952,7 +2231,8 @@ final class CollageCanvasView: NSView {
             } else {
                 dropInsertIndex = stripInsertIndex(forCanvasPt: cpt)
             }
-        } else if !isReusableGroup && payload.urls.count == 1, let hit = hitTestItemIndex(atCanvasPt: cpt) {
+        } else if !isReusableGroup && payload.urls.count == 1, let hit = hitTestItemIndex(atCanvasPt: cpt),
+                  state.mode != .freeform || state.freeformItems[hit].textLayer == nil {
             dropHighlightIndex = hit
         } else {
             dropHighlightCanvas = true
@@ -1962,6 +2242,7 @@ final class CollageCanvasView: NSView {
     }
 
     override func draggingExited(_ sender: NSDraggingInfo?) {
+        dragPayloadCache = nil
         dropHighlightIndex = nil
         dropHighlightCanvas = false
         dropInsertIndex = nil
@@ -1970,11 +2251,11 @@ final class CollageCanvasView: NSView {
 
     override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
         let payload = extractDragPayload(from: sender)
+        dragPayloadCache = nil
         let pt = convert(sender.draggingLocation, from: nil)
         let cpt = viewToCanvasTopLeft(pt)
         let cr = canvasRectInView
-        let normPt = CGPoint(x: max(0.1, min(0.9, cpt.x / max(1, cr.width))),
-                             y: max(0.1, min(0.9, cpt.y / max(1, cr.height))))
+        let normPt = CGPoint(x: cpt.x / max(1, cr.width), y: cpt.y / max(1, cr.height))
         let targetIdx = dropHighlightIndex
         let insertIdx = dropInsertIndex
         dropHighlightIndex = nil
@@ -1982,6 +2263,7 @@ final class CollageCanvasView: NSView {
         dropInsertIndex = nil
         needsDisplay = true
         guard !payload.urls.isEmpty || payload.outputEntryID != nil else { return false }
+        window?.makeFirstResponder(self)
         delegate?.canvasDidDropFiles(payload.urls, outputEntryID: payload.outputEntryID,
                                      at: targetIdx, insertIndex: insertIdx, canvasNormalizedPoint: normPt)
         return true
