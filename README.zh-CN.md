@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://github.com/xmasdong/flipic/releases/latest"><img src="https://img.shields.io/github/v/release/xmasdong/flipic?label=%E7%89%88%E6%9C%AC&color=444" alt="最新版本"></a>
-  <img src="https://img.shields.io/badge/macOS-13%2B-444" alt="macOS 13 或更新">
+  <img src="https://img.shields.io/badge/macOS-12%2B-444" alt="macOS 12 或更新">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-444" alt="MIT"></a>
 </p>
 
@@ -63,7 +63,7 @@
 brew install xmasdong/flipic/flipic-lens
 ```
 
-需要 macOS 13 或更新版本，Apple 芯片和 Intel 芯片都能用。安装包用 Developer ID 签名并通过了 Apple 公证。更新记录在 [Releases](https://github.com/xmasdong/flipic/releases)。
+需要 macOS 12 或更新版本，Apple 芯片和 Intel 芯片都能用。安装包用 Developer ID 签名并通过了 Apple 公证。更新记录在 [Releases](https://github.com/xmasdong/flipic/releases)。
 
 想设成默认看图软件：打开设置（⌘,），在「通用」里点「设为默认看图软件」，常见图片格式和相机 RAW 会一次设好。也可以在访达里右键一张图，按住 ⌥ 键，选「始终以此方式打开」› Flipic Lens。
 
@@ -194,7 +194,7 @@ Flipic Lens 没有账号，只读取你打开的图片。默认每天自动检�
 
 ## 从源码构建
 
-用 Swift 和 AppKit 写成，没有第三方依赖。需要 macOS 13 或更新版本，以及 Xcode 15 或 Swift 5.9 命令行工具。
+用 Swift 和 AppKit 写成，没有第三方依赖。需要 macOS 12 或更新版本，以及 Xcode 15 或 Swift 5.9 命令行工具。
 
 ```bash
 git clone https://github.com/xmasdong/flipic.git

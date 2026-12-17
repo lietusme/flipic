@@ -29,6 +29,12 @@ final class InfoPanelView: NSVisualEffectView {
     var onReleaseFocus: (() -> Void)?
     /// 点了格式错配卡片里的「修正为 .xxx」按钮
     var onFixExtension: ((FormatMismatch.Info) -> Void)?
+    #if FLIPIC_PRO
+    /// 点了底部「完整 EXIF · 自定义」
+    var onOpenProExif: (() -> Void)?
+    /// 点了底部「生成原创版权证明」
+    var onOpenCopyrightProof: (() -> Void)?
+    #endif
 
     private let titleLabel = NSTextField(labelWithString: "")
     private let levelControl = NSSegmentedControl(labels: [L10n.t("info.level.common", "常用"), L10n.t("info.level.all", "全部")],
@@ -210,6 +216,10 @@ final class InfoPanelView: NSVisualEffectView {
         ])
         NotificationCenter.default.addObserver(self, selector: #selector(levelChanged), name: InfoLevel.didChange, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(autoTranslateChanged), name: CaptionTranslation.didChange, object: nil)
+        #if FLIPIC_PRO
+        NotificationCenter.default.addObserver(self, selector: #selector(proFooterNeedsRefresh), name: License.didChange, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(proFooterNeedsRefresh), name: Shortcuts.didChange, object: nil)
+        #endif
         rebuild()
     }
 
@@ -289,6 +299,55 @@ final class InfoPanelView: NSVisualEffectView {
     @objc private func levelChanged() {
         rebuild()
     }
+
+    #if FLIPIC_PRO
+    @objc private func proFooterNeedsRefresh() {
+        rebuild(keepScroll: true)
+    }
+
+    private func addProExifFooter() {
+        guard shownURL != nil, !isVideo else { return }
+        if let last = stack.arrangedSubviews.last {
+            stack.setCustomSpacing(10, after: last)
+        }
+        let sep = NSBox()
+        sep.boxType = .separator
+        sep.translatesAutoresizingMaskIntoConstraints = false
+        stack.addArrangedSubview(sep)
+        sep.widthAnchor.constraint(equalToConstant: Self.contentWidth).isActive = true
+        stack.setCustomSpacing(8, after: sep)
+
+        let unlocked = License.isUnlocked
+        let shortcutStr = Shortcuts.combo(for: .proExif)?.display
+        let exifBadge = unlocked ? shortcutStr : "Pro"
+        let exifBtn = ProInfoActionButton(
+            symbol: "slider.horizontal.3",
+            title: L10n.t("pro.exif.sidebarBtn", "完整 EXIF 与自定义…"),
+            badge: exifBadge,
+            badgeIsPro: !unlocked,
+            width: Self.contentWidth,
+            target: self,
+            action: #selector(openProExifClicked)
+        )
+        exifBtn.toolTip = Shortcuts.tooltip(L10n.t("menu.proExif", "专业 EXIF 与器材信息…"), .proExif)
+        stack.addArrangedSubview(exifBtn)
+        stack.setCustomSpacing(5, after: exifBtn)
+
+        let proofBtn = ProInfoActionButton(
+            symbol: "checkmark.shield",
+            title: L10n.t("pro.proof.sidebarBtn", "生成原创版权证明…"),
+            badge: unlocked ? nil : "Pro",
+            badgeIsPro: !unlocked,
+            width: Self.contentWidth,
+            target: self,
+            action: #selector(openCopyrightProofClicked)
+        )
+        stack.addArrangedSubview(proofBtn)
+    }
+
+    @objc private func openProExifClicked() { onOpenProExif?() }
+    @objc private func openCopyrightProofClicked() { onOpenCopyrightProof?() }
+    #endif
 
     private func addFormatMismatchCard() {
         guard let m = info.formatMismatch else { return }
@@ -377,6 +436,9 @@ final class InfoPanelView: NSVisualEffectView {
             addRow(e)
             if e.coordinate != nil { addMap() }
         }
+        #if FLIPIC_PRO
+        addProExifFooter()
+        #endif
     }
 
     private func buildAll() {
@@ -417,6 +479,9 @@ final class InfoPanelView: NSVisualEffectView {
             none.textColor = .secondaryLabelColor
             stack.addArrangedSubview(none)
         }
+        #if FLIPIC_PRO
+        addProExifFooter()
+        #endif
     }
 
     /// 标题粗体，说明占满面板宽度；都可以选中拷贝，说明里的网址可以点。返回有没有排出东西
@@ -1049,3 +1114,100 @@ final class InfoTextView: NSTextView {
         return out
     }
 }
+
+#if FLIPIC_PRO
+/// 侧边栏底部的紧凑操作条：图标 + 左对齐标题 + 右侧快捷键/Pro 标，多语言不会截断
+private final class ProInfoActionButton: NSButton {
+    private var hovered = false
+    private let badgeIsPro: Bool
+
+    init(symbol: String, title: String, badge: String?, badgeIsPro: Bool, width: CGFloat, target: AnyObject?, action: Selector) {
+        self.badgeIsPro = badgeIsPro
+        super.init(frame: .zero)
+        self.target = target
+        self.action = action
+        self.title = ""
+        isBordered = false
+        bezelStyle = .regularSquare
+        refusesFirstResponder = true
+        wantsLayer = true
+        layer?.cornerRadius = 6
+        translatesAutoresizingMaskIntoConstraints = false
+
+        let icon = NSImageView()
+        if let img = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(pointSize: 11, weight: .medium)) {
+            icon.image = img
+        }
+        icon.contentTintColor = .secondaryLabelColor
+        icon.translatesAutoresizingMaskIntoConstraints = false
+        icon.setContentHuggingPriority(.required, for: .horizontal)
+
+        let label = NSTextField(labelWithString: title)
+        label.font = .systemFont(ofSize: 11.5, weight: .medium)
+        label.textColor = .labelColor
+        label.lineBreakMode = .byTruncatingTail
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        label.translatesAutoresizingMaskIntoConstraints = false
+
+        let row = NSStackView(views: [icon, label])
+        row.orientation = .horizontal
+        row.alignment = .centerY
+        row.spacing = 6
+        row.translatesAutoresizingMaskIntoConstraints = false
+
+        let spacer = NSView()
+        spacer.translatesAutoresizingMaskIntoConstraints = false
+        spacer.setContentHuggingPriority(.fittingSizeCompression, for: .horizontal)
+        row.addArrangedSubview(spacer)
+
+        if let badge, !badge.isEmpty {
+            let b = NSTextField(labelWithString: badge)
+            b.font = .monospacedSystemFont(ofSize: 10, weight: badgeIsPro ? .semibold : .regular)
+            b.textColor = badgeIsPro ? .controlAccentColor : .tertiaryLabelColor
+            b.setContentHuggingPriority(.required, for: .horizontal)
+            b.setContentCompressionResistancePriority(.required, for: .horizontal)
+            b.translatesAutoresizingMaskIntoConstraints = false
+            row.addArrangedSubview(b)
+        }
+
+        addSubview(row)
+        NSLayoutConstraint.activate([
+            widthAnchor.constraint(equalToConstant: width),
+            heightAnchor.constraint(equalToConstant: 26),
+            row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+            row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+            row.centerYAnchor.constraint(equalTo: centerYAnchor),
+        ])
+        setAccessibilityLabel(title)
+        updateFill()
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        bounds.contains(convert(point, from: superview)) ? self : nil
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach(removeTrackingArea)
+        addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeInKeyWindow], owner: self))
+    }
+
+    override func mouseEntered(with event: NSEvent) { hovered = true; updateFill() }
+    override func mouseExited(with event: NSEvent) { hovered = false; updateFill() }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        updateFill()
+    }
+
+    private func updateFill() {
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            let alpha: CGFloat = hovered ? 0.13 : 0.06
+            layer?.backgroundColor = NSColor.labelColor.withAlphaComponent(alpha).cgColor
+        }
+    }
+}
+#endif

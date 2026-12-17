@@ -393,6 +393,12 @@ final class ViewerViewController: NSViewController {
                                                name: SettingsWindowController.didChange, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(refreshShortcutTips),
                                                name: Shortcuts.didChange, object: nil)
+        #if FLIPIC_PRO
+        NotificationCenter.default.addObserver(self, selector: #selector(proExifPrefsDidChange),
+                                               name: ProExifPrefs.didChange, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(proExifPrefsDidChange),
+                                               name: License.didChange, object: nil)
+        #endif
         NotificationCenter.default.addObserver(self, selector: #selector(defaultViewerDidChange(_:)),
                                                name: DefaultViewer.didChange, object: nil)
         // 从 Photoshop 切回来时再对一遍，监听漏掉的（网络盘、外接盘）也能换上
@@ -1327,6 +1333,10 @@ final class ViewerViewController: NSViewController {
         exifPanel.onFixExtension = { [weak self] info in
             self?.fixExtension(info)
         }
+        #if FLIPIC_PRO
+        exifPanel.onOpenProExif = { [weak self] in self?.openProExif(nil) }
+        exifPanel.onOpenCopyrightProof = { [weak self] in self?.openCopyrightProof(nil) }
+        #endif
         view.addSubview(exifPanel)
 
         mismatchBanner.isHidden = true
@@ -2848,6 +2858,10 @@ final class ViewerViewController: NSViewController {
 
     /// 面板打开时才读完整 EXIF，在后台读完再回主线程排版
     func updateExifPanel() {
+        #if FLIPIC_PRO
+        let syncURL = currentIsVideo ? nil : folder.current?.url
+        ProExifInspectorController.shared.syncIfVisible(url: syncURL, folderURLs: folder.items.map(\.url))
+        #endif
         guard !exifPanel.isHidden, let item = folder.current else { return }
         let gen = generation
         let url = item.url
@@ -3161,6 +3175,24 @@ final class ViewerViewController: NSViewController {
         if exifPanel.isHidden { toggleInfoPanel(nil) }
     }
 
+    #if FLIPIC_PRO
+    /// ⌘I：打开独立的「专业 EXIF 与器材信息」窗口（Pro）
+    @objc func openProExif(_ sender: Any?) {
+        guard !currentIsVideo, let item = folder.current, cleanup == nil else { return }
+        ProExifInspectorController.open(url: item.url, folderURLs: folder.items.map(\.url), from: view.window)
+    }
+
+    /// 打开「生成原创版权证明」窗口（Pro）
+    @objc func openCopyrightProof(_ sender: Any?) {
+        guard !currentIsVideo, let item = folder.current, cleanup == nil else { return }
+        CopyrightProofWindowController.open(url: item.url, folderURLs: folder.items.map(\.url), from: view.window)
+    }
+
+    @objc private func proExifPrefsDidChange() {
+        if !exifPanel.isHidden { updateExifPanel() }
+    }
+    #endif
+
     /// 设置里「缩略图」在「关」和各种大小之间切换：已打开的窗口立刻跟着收起 / 放回；临时收起（视频、预览）的状态一并改对
     private func applyFilmstripOffSetting() {
         let off = FilmstripView.isOff
@@ -3262,6 +3294,7 @@ final class ViewerViewController: NSViewController {
             zoomToEye(nil)
             #endif
         #if FLIPIC_PRO
+        case .proExif: openProExif(nil)
         case .filmPanel: toggleFilmPanel(nil)
         case .filmToggle: toggleFilm(nil)
         case .filmPrev: stepFilm(-1)
@@ -3363,6 +3396,9 @@ final class ViewerViewController: NSViewController {
         case #selector(toggleSlideshow(_:)): return .slideshow
         case #selector(toggleInfoPanel(_:)): return .info
         case #selector(toggleInfoLevel(_:)): return .infoLevel
+        #if FLIPIC_PRO
+        case #selector(openProExif(_:)): return .proExif
+        #endif
         case #selector(toggleFilmstrip(_:)): return .filmstrip
         case #selector(exportAs(_:)): return .exportAs
         case #selector(exportToFolder(_:)): return .exportFolder
@@ -3598,7 +3634,7 @@ final class ViewerViewController: NSViewController {
             return
         }
         // 设置里关了自动识别，或这张还没识别完：现场按 4096 原图识别一次（同时进缓存），解不出来再退回系统文字识别
-        if TextRecognition.liveTextSupported {
+        if #available(macOS 13.0, *), TextRecognition.liveTextSupported {
             let key = TextAnalysisStore.Key(url: url, turns: turns)
             Task { @MainActor [weak self] in
                 if let a = await TextAnalysisStore.shared.analysis(for: key, prefetch: false) {
@@ -4135,7 +4171,13 @@ final class ViewerViewController: NSViewController {
         add(L10n.t("menu.exportFolder", "导出到文件夹…"), #selector(exportToFolder(_:)))
         add(L10n.t("menu.copyImage", "复制图片"), #selector(copyImage(_:)))
         add(L10n.t("menu.share", "分享…"), #selector(shareCurrent(_:)))
+        add(L10n.t("menu.print", "打印…"), #selector(printPhotos(_:)))
         if TextRecognition.isAvailable { add(L10n.t("menu.copyText", "复制图中全部文字"), #selector(copyAllText(_:))) }
+        #if FLIPIC_PRO
+        menu.addItem(.separator())
+        add(L10n.t("menu.proExif", "专业 EXIF 与器材信息…"), #selector(openProExif(_:)))
+        add(L10n.t("menu.copyrightProof", "生成原创版权证明…"), #selector(openCopyrightProof(_:)))
+        #endif
         menu.addItem(.separator())
         add(L10n.t("mm.menuFixFallback", "修正错误后缀"), #selector(fixCurrentExtension(_:)))
         add(L10n.t("menu.reveal", "在 Finder 中显示"), #selector(revealInFinder(_:)))
@@ -5719,6 +5761,20 @@ final class ViewerViewController: NSViewController {
         let picked = stripPicked
         let raw = picked.isEmpty ? (folder.current.map { [$0.url] } ?? []) : picked
         return raw.filter { !Video.isVideo($0) }
+    }
+
+    /// ⌘P：打印当前照片，或多选缩略图时批量打印选中的多张照片
+    @objc func printPhotos(_ sender: Any?) {
+        guard !isProcessing, cleanup == nil else { return }
+        let targets = exportableTargets()
+        guard !targets.isEmpty else { return }
+        if isStraightening { finishStraighten(apply: true) }
+        let currentURL = folder.current?.url
+        let currentTurns = imageView.rotationTurns
+        let items = targets.map { url in
+            PhotoPrinter.Item(url: url, rotationTurns: url == currentURL ? currentTurns : 0)
+        }
+        PhotoPrinter.run(items: items, from: view.window)
     }
 
     /// ⌘S：导出压缩副本（单张打开保存面板，多选时直接进入批量导出对话框）
@@ -8290,6 +8346,16 @@ final class ViewerViewController: NSViewController {
     /// --ocrtest <输出目录> <文件夹>：图中文字。每张图的识别结果、经菜单复制再读剪贴板、叠加层在适应窗口 / 放大 / 平移时
     /// 是否对齐、连翻时有没有分析、关掉设置后不再自动分析、叠加层拿到焦点时方向键照常翻页；截图带文字高亮
     func runOCRTest(outDir: String) {
+        guard #available(macOS 13.0, *) else {
+            NSLog("OCRTEST skipped (requires macOS 13+)")
+            NSApp.terminate(nil)
+            return
+        }
+        runOCRTest13(outDir: outDir)
+    }
+
+    @available(macOS 13.0, *)
+    private func runOCRTest13(outDir: String) {
         try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
         func log(_ s: String) { NSLog("OCRTEST %@", s) }
         let savedAuto = TextRecognition.autoAnalyze, savedWrap = Self.wrapAround
@@ -9487,6 +9553,13 @@ extension ViewerViewController: NSMenuItemValidation {
             if liveText?.hasTextSelection == true { return true }
             return compareView == nil && folder.count > 0
         }
+        if menuItem.action == #selector(printPhotos(_:)) {
+            let targets = exportableTargets()
+            menuItem.title = targets.count > 1
+                ? L10n.f("menu.printCount", "打印 %d 张照片…", targets.count)
+                : L10n.t("menu.print", "打印…")
+            return !targets.isEmpty && !isProcessing && cleanup == nil
+        }
         if menuItem.action == #selector(exportAs(_:)) {
             let targets = exportableTargets()
             menuItem.title = targets.count > 1
@@ -9632,7 +9705,9 @@ extension ViewerViewController: NSMenuItemValidation {
             menuItem.title = n > 1 ? L10n.f("menu.retouchCount", "精修（试用中）：%d 张…", n) : L10n.t("menu.retouch", "精修（试用中）…")
             return RetouchEngine.isAvailable && n > 0 && !isProcessing && !RetouchSession.shared.isRunning && cleanup == nil
         }
-        if menuItem.action == #selector(toggleBeforeAfter(_:)) {
+        if menuItem.action == #selector(openProExif(_:)) || menuItem.action == #selector(openCopyrightProof(_:)) {
+            return folder.current != nil && !currentIsVideo && cleanup == nil
+        } else if menuItem.action == #selector(toggleBeforeAfter(_:)) {
             menuItem.state = beforeAfter != nil ? .on : .off
             return folder.current != nil
         } else if menuItem.action == #selector(sendToSlot(_:)) {

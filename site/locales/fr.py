@@ -19,7 +19,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
         "facts": [
             "Gratuit et open source",
             f"Environ {SIZE} à télécharger",
-            "macOS 13 ou ultérieur",
+            "macOS 12 ou ultérieur",
             "Apple Silicon et Intel",
             "Notarisé par Apple",
             "Aucun compte requis",
@@ -490,7 +490,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
             ],
             [
                 "Fonctionne-t-il sur les Mac Intel ?",
-                "Oui. Flipic Lens est une app universelle Apple Silicon et Intel, compatible dès macOS 13.",
+                "Oui. Flipic Lens est une app universelle Apple Silicon et Intel, compatible dès macOS 12.",
             ],
         ],
         "wm_faq": [
@@ -1139,7 +1139,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "l’Atelier, les libellés couleur 6–9 y compris au pavé numérique, une pile chronologique <kbd>⌘Z</kbd> "
                 "Annuler / <kbd>⇧⌘Z</kbd> Rétablir, ainsi qu’une option pour empêcher un double appui étoile d’effacer une "
                 "note. Il affiche le titre et la légende IPTC enregistrés et peut traduire la légende, mais n’édite pas les "
-                f"métadonnées. Flipic Lens est exclusif au Mac, sous licence MIT, pèse environ {SIZE} et demande macOS 13 "
+                f"métadonnées. Flipic Lens est exclusif au Mac, sous licence MIT, pèse environ {SIZE} et demande macOS 12 "
                 "ou ultérieur.</p>\n"
                 "<p>Photo Mechanic n’est pas le seul poids lourd, et Flipic Lens ne cherche pas à le remplacer. Si vous "
                 "utilisez déjà Photo Mechanic pour l’ingestion de cartes, les modèles IPTC et l’envoi FTP, gardez-le. "
@@ -1200,7 +1200,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<tr><td>Notes et libellés</td><td>Notes et libellés en fichiers annexes XMP</td><td>1 à 5 étoiles et libellés couleur en XMP standard ; sidecar .xmp de même nom pour les RAW</td></tr>"
                 "<tr><td>Comparaison côte à côte</td><td>Vue grille et image seule ; vue double synchronisée non listée sur son site</td><td>C pour deux, ⇧C pour quatre, zoom synchronisé</td></tr>"
                 "<tr><td>Yeux fermés / flous / rafales</td><td>Non listé sur son site officiel</td><td>Oui : le Mode tri regroupe rafales, doublons, yeux fermés et flous sur votre Mac</td></tr>"
-                "<tr><td>Plateforme</td><td>macOS et Windows</td><td>macOS 13 ou ultérieur</td></tr>"
+                "<tr><td>Plateforme</td><td>macOS et Windows</td><td>macOS 12 ou ultérieur</td></tr>"
                 "<tr><td>Open source</td><td>Non</td><td>Oui, licence MIT</td></tr>"
                 "</tbody></table>\n"
                 "<h2>Où FastRawViewer est plus fort</h2>\n"
@@ -1277,7 +1277,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<tr><td>Notes par étoiles</td><td>Étoiles dans les métadonnées XMP</td><td>1 à 5 étoiles en XMP standard ; sidecar .xmp du même nom pour les RAW</td></tr>"
                 "<tr><td>Comparaison côte à côte</td><td>Grille et aperçu ; double vue synchronisée non listée sur son site</td><td>C pour deux, ⇧C pour quatre, zoom synchronisé</td></tr>"
                 "<tr><td>Yeux fermés / flous / rafales</td><td>Non listé sur son site officiel</td><td>Oui : le Mode tri regroupe rafales, doublons, yeux fermés et flous sur votre Mac</td></tr>"
-                "<tr><td>Plateforme</td><td>macOS et Windows</td><td>macOS 13 ou ultérieur</td></tr>"
+                "<tr><td>Plateforme</td><td>macOS et Windows</td><td>macOS 12 ou ultérieur</td></tr>"
                 "<tr><td>Open source</td><td>Non</td><td>Oui, licence MIT</td></tr>"
                 "</tbody></table>\n"
                 "<h2>Où Adobe Bridge est plus fort</h2>\n"

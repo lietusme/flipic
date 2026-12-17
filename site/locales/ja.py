@@ -19,7 +19,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
         "facts": [
             "無料・オープンソース",
             f"約 {SIZE}",
-            "macOS 13 以降",
+            "macOS 12 以降",
             "Apple シリコン / Intel 両対応",
             "Apple 公証済み",
             "アカウント登録不要",
@@ -430,7 +430,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
             ],
             [
                 "Intel Mac でも動きますか？",
-                "はい。Apple シリコンと Intel のユニバーサルバイナリで、macOS 13 以降で動作します。",
+                "はい。Apple シリコンと Intel のユニバーサルバイナリで、macOS 12 以降で動作します。",
             ],
         ],
         "wm_faq": [
@@ -1048,7 +1048,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<code>.xmp</code> を任意同梱）、キャンセル対応のリアルタイム進捗バー、ワークベンチのファイル形式フィルタと日付範囲フィルタ（<kbd>⇧D</kbd>）、"
                 "テンキー対応 6〜9 カラーラベル、時系列 <kbd>⌘Z</kbd> 取り消し／<kbd>⇧⌘Z</kbd> やり直し、"
                 "同じ星キー二度押しでの誤解除を防ぐ設定も追加しました。IPTC の見出し・キャプション表示と翻訳はできますが、メタデータ編集は行いません。"
-                f"Mac 専用・MIT ライセンス・約 {SIZE} で、macOS 13 以降に対応します。</p>\n"
+                f"Mac 専用・MIT ライセンス・約 {SIZE} で、macOS 12 以降に対応します。</p>\n"
                 "<p>Flipic Lens は Photo Mechanic の完全な置き換えを狙ったソフトではありません。"
                 "カードインジェストや IPTC ステーショナリー、FTP 納品で Photo Mechanic を活用しているならそのまま使い続けるべきです。"
                 "カタログなしで軽く・無料でセレクトしたい場面に Flipic Lens を選ぶのが合理的です。より詳しい用途別比較は "
@@ -1107,7 +1107,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<tr><td>星評価・カラーラベル</td><td>XMP サイドカーへ保存</td><td>1〜5 星評価とカラーラベルを標準 XMP へ保存（RAW は同名 .xmp サイドカー）</td></tr>"
                 "<tr><td>並べて比較</td><td>グリッド／単体表示（同期 2 画面比較は公式サイトに記載なし）</td><td>C で 2 枚、⇧C で 4 枚の同期ズーム・移動比較（Pro は 2〜9 枚）</td></tr>"
                 "<tr><td>目つぶり・ブレ・連写の自動検出</td><td>公式サイトに記載なし</td><td>あり：整理モードが Mac 上で連写・重複・目つぶり・ブレを自動仕分け</td></tr>"
-                "<tr><td>対応 OS</td><td>macOS / Windows</td><td>macOS 13 以降</td></tr>"
+                "<tr><td>対応 OS</td><td>macOS / Windows</td><td>macOS 12 以降</td></tr>"
                 "<tr><td>オープンソース</td><td>いいえ</td><td>はい（MIT ライセンス）</td></tr>"
                 "</tbody></table>\n"
                 "<h2>FastRawViewer が明確に勝るポイント</h2>\n"
@@ -1180,7 +1180,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<tr><td>星評価</td><td>XMP メタデータへ星評価を保存</td><td>1〜5 星評価を標準 XMP へ保存（RAW は同名 .xmp サイドカー）</td></tr>"
                 "<tr><td>並べて比較</td><td>グリッド＆プレビュー（同期 2 画面比較は公式サイトに記載なし）</td><td>C で 2 枚、⇧C で 4 枚の同期ズーム・移動比較（Pro は 2〜9 枚）</td></tr>"
                 "<tr><td>目つぶり・ブレ・連写の自動検出</td><td>公式サイトに記載なし</td><td>あり：整理モードが Mac 上で連写・重複・目つぶり・ブレを自動仕分け</td></tr>"
-                "<tr><td>対応 OS</td><td>macOS / Windows</td><td>macOS 13 以降</td></tr>"
+                "<tr><td>対応 OS</td><td>macOS / Windows</td><td>macOS 12 以降</td></tr>"
                 "<tr><td>オープンソース</td><td>いいえ</td><td>はい（MIT ライセンス）</td></tr>"
                 "</tbody></table>\n"
                 "<h2>Adobe Bridge が明確に勝るポイント</h2>\n"

@@ -20,7 +20,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
         "facts": [
             "무료 오픈소스 (MIT)",
             f"약 {SIZE} 다운로드",
-            "macOS 13 이상",
+            "macOS 12 이상",
             "Apple Silicon 및 Intel 지원",
             "Apple 공증 완료",
             "계정 불필요",
@@ -484,7 +484,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
             [
                 "Intel Mac에서도 실행되나요?",
                 (
-                    "네. Apple Silicon과 Intel을 모두 지원하는 유니버설 앱이며 macOS 13 이상에서 동작합니다."
+                    "네. Apple Silicon과 Intel을 모두 지원하는 유니버설 앱이며 macOS 12 이상에서 동작합니다."
                 ),
             ],
         ],
@@ -1083,7 +1083,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "취소 가능한 실시간 일괄 내보내기 진행률 바, 워크벤치 파일 형식·날짜 범위(<kbd>⇧D</kbd>) 필터, 숫자 키패드 지원 6–9 컬러 라벨, "
                 "시간순 <kbd>⌘Z</kbd> 실행 취소 / <kbd>⇧⌘Z</kbd> 다시 실행, 같은 별점 키 반복 입력 시 해제 방지 옵션까지 더해졌습니다. "
                 "파일에 담긴 IPTC 제목·캡션을 읽고 번역할 수는 있지만 메타데이터를 직접 편집하지는 않습니다. "
-                f"Flipic Lens는 Mac 전용, MIT 라이선스, 약 {SIZE} 크기이며 macOS 13 이상이 필요합니다.</p>\n"
+                f"Flipic Lens는 Mac 전용, MIT 라이선스, 약 {SIZE} 크기이며 macOS 12 이상이 필요합니다.</p>\n"
                 "<p>Photo Mechanic을 비롯한 무거운 프로 도구를 굳이 억지로 대체하려 하지 않습니다. "
                 "이미 카드 인제스트·IPTC 스테이셔너리·FTP 납품으로 Photo Mechanic을 잘 쓰고 있다면 그대로 유지하세요. "
                 "카탈로그 없는 빠르고 무료인 Mac 1차 셀렉 도구가 필요할 때 Flipic Lens를 꺼내 쓰시면 됩니다. "
@@ -1139,7 +1139,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<tr><td>별점 및 라벨</td><td>XMP 사이드카에 별점·라벨 기록</td><td>1~5점 별점 및 컬러 라벨 표준 XMP 기록 (RAW는 동명 .xmp 사이드카)</td></tr>"
                 "<tr><td>나란히 비교</td><td>그리드 및 단일 보기 (공식 사이트에 동기화 2분할 미기재)</td><td>C 키로 2장, ⇧C 키로 4장 확대·이동 동기화 비교</td></tr>"
                 "<tr><td>눈 감음 / 흐림 / 연사 분류</td><td>공식 사이트에 미기재</td><td>지원: 정리 모드가 Mac에서 오프라인으로 연사·중복·눈 감음·흐림 그룹화</td></tr>"
-                "<tr><td>지원 플랫폼</td><td>macOS 및 Windows</td><td>macOS 13 이상</td></tr>"
+                "<tr><td>지원 플랫폼</td><td>macOS 및 Windows</td><td>macOS 12 이상</td></tr>"
                 "<tr><td>오픈소스</td><td>아니요</td><td>네 (MIT)</td></tr>"
                 "</tbody></table>\n"
                 "<h2>FastRawViewer가 더 강한 영역</h2>\n"
@@ -1207,7 +1207,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<tr><td>별점</td><td>XMP 메타데이터에 별점 기록</td><td>1~5점 별점 표준 XMP 기록 (RAW는 동명 .xmp 사이드카)</td></tr>"
                 "<tr><td>나란히 비교</td><td>그리드 및 미리보기 (공식 사이트에 동기화 2분할 미기재)</td><td>C 키로 2장, ⇧C 키로 4장 확대·이동 동기화 비교</td></tr>"
                 "<tr><td>눈 감음 / 흐림 / 연사 분류</td><td>공식 사이트에 미기재</td><td>지원: 정리 모드가 Mac에서 오프라인으로 연사·중복·눈 감음·흐림 그룹화</td></tr>"
-                "<tr><td>지원 플랫폼</td><td>macOS 및 Windows</td><td>macOS 13 이상</td></tr>"
+                "<tr><td>지원 플랫폼</td><td>macOS 및 Windows</td><td>macOS 12 이상</td></tr>"
                 "<tr><td>오픈소스</td><td>아니요</td><td>네 (MIT)</td></tr>"
                 "</tbody></table>\n"
                 "<h2>Adobe Bridge가 더 강한 영역</h2>\n"

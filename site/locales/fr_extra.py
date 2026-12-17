@@ -372,7 +372,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     "<tr><td>Notes par étoiles</td><td>Métadonnées du catalogue, écrites en XMP ou fichiers annexes</td><td>1 à 5 étoiles en XMP standard ; sidecar .xmp du même nom pour les RAW</td></tr>"
                     "<tr><td>Comparaison côte à côte</td><td>Mode Comparaison (2 photos) ; Ensemble pour davantage</td><td>C pour deux, ⇧C pour quatre, zoom synchronisé</td></tr>"
                     '<tr><td>Yeux fermés / flous / rafales</td><td>Le tri assisté évalue la netteté du sujet et des yeux, l’ouverture des yeux et l’exposition dans Bibliothèque et Importation (<a href="https://www.adobe.com/learn/lightroom-cc/web/ai-assisted-culling-lightroom">Adobe</a>)</td><td>Oui : le Mode tri regroupe rafales, doublons, yeux fermés et flous localement sur votre Mac</td></tr>'
-                    "<tr><td>Plateforme</td><td>macOS et Windows</td><td>macOS 13 ou ultérieur</td></tr>"
+                    "<tr><td>Plateforme</td><td>macOS et Windows</td><td>macOS 12 ou ultérieur</td></tr>"
                     "<tr><td>Open source</td><td>Non</td><td>Oui, licence MIT</td></tr>"
                     "</tbody></table>\n"
                     "<h2>Où Lightroom Classic est plus fort</h2>\n"
@@ -702,7 +702,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     ),
                     (
                         "Quelle visionneuse open source choisir pour un Mac sous macOS 11 ou 12 ?",
-                        "FlowVision (GPL-3.0) prend en charge macOS 11.0 et ultérieur. Flipic Lens nécessite macOS 13 ou plus récent (Apple Silicon et Intel), tandis qu’ImageGlass sur Mac exige macOS 14 et une puce Apple Silicon.",
+                        "FlowVision (GPL-3.0) prend en charge macOS 11.0 et ultérieur. Flipic Lens nécessite macOS 12 ou plus récent (Apple Silicon et Intel), tandis qu’ImageGlass sur Mac exige macOS 14 et une puce Apple Silicon.",
                     ),
                 ],
             },
@@ -733,7 +733,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     "<tr><td>Notes par étoiles</td><td>Sidecars XMP, notes échangées avec Lightroom et Bridge</td><td>1 à 5 étoiles en XMP standard ; sidecar .xmp du même nom pour les RAW</td></tr>"
                     "<tr><td>Comparaison côte à côte</td><td>Comparer des images jusqu’à 4 photos</td><td>C pour deux, ⇧C pour quatre, zoom synchronisé</td></tr>"
                     "<tr><td>Yeux fermés / flous / rafales</td><td>Non listé sur son site officiel</td><td>Oui : le Mode tri regroupe rafales, doublons, yeux fermés et flous sur votre Mac</td></tr>"
-                    "<tr><td>Plateforme</td><td>macOS, Windows et Linux</td><td>macOS 13 ou ultérieur</td></tr>"
+                    "<tr><td>Plateforme</td><td>macOS, Windows et Linux</td><td>macOS 12 ou ultérieur</td></tr>"
                     "<tr><td>Open source</td><td>Non</td><td>Oui, licence MIT</td></tr>"
                     "</tbody></table>\n"
                     "<h2>Où XnView MP est plus fort</h2>\n"
@@ -809,7 +809,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     "<tr><td>Notes par étoiles</td><td>Étoiles, libellés couleur et tags Finder écrits en XMP</td><td>1 à 5 étoiles en XMP standard ; sidecar .xmp du même nom pour les RAW</td></tr>"
                     "<tr><td>Comparaison côte à côte</td><td>Comparaison en vue scindée</td><td>C pour deux, ⇧C pour quatre, zoom synchronisé</td></tr>"
                     "<tr><td>Yeux fermés / flous / rafales</td><td>Auto-Stack et Focus Score ; détection des yeux fermés non listée sur son site</td><td>Oui : le Mode tri regroupe rafales, doublons, yeux fermés et flous sur votre Mac</td></tr>"
-                    "<tr><td>Plateforme</td><td>macOS</td><td>macOS 13 ou ultérieur</td></tr>"
+                    "<tr><td>Plateforme</td><td>macOS</td><td>macOS 12 ou ultérieur</td></tr>"
                     "<tr><td>Open source</td><td>Non</td><td>Oui, licence MIT</td></tr>"
                     "</tbody></table>\n"
                     "<h2>Où ApolloOne est plus fort</h2>\n"
@@ -884,7 +884,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     "<table><thead><tr><th>Critère</th><th>FlowVision (macOS)</th><th>Flipic Lens (macOS)</th></tr></thead><tbody>\n"
                     "<tr><td>Tarif</td><td>Gratuit</td><td>Cœur gratuit ; Pro en option (achat unique)</td></tr>\n"
                     "<tr><td>Licence</td><td>GPL-3.0</td><td>MIT</td></tr>\n"
-                    "<tr><td>macOS minimum</td><td>macOS 11.0+</td><td>macOS 13.0+ (Apple Silicon &amp; Intel)</td></tr>\n"
+                    "<tr><td>macOS minimum</td><td>macOS 11.0+</td><td>macOS 12.0+ (Apple Silicon &amp; Intel)</td></tr>\n"
                     "<tr><td>Vue principale</td><td>Navigateur en cascade et grille</td><td>Vue photo unique + bande de vignettes (grille dans l’Atelier Pro)</td></tr>\n"
                     "<tr><td>RAW d’appareil</td><td>Oui</td><td>Oui (20+ formats RAW + rotation 90° sans perte des paires JPG/RAW)</td></tr>\n"
                     "<tr><td>Lecture vidéo</td><td>Intégrée à la même vue en grille</td><td>Lit MP4/MOV/M4V directement dans la séquence du dossier</td></tr>\n"
@@ -915,7 +915,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     "standard (fichiers annexes <code>.xmp</code> non destructifs pour les RAW). Le Mode tri regroupe "
                     "rafales, doublons, yeux fermés et flous localement sur votre Mac, et un cache SSD interne de "
                     "500 Mo accélère les disques durs externes et cartes SD exFAT. Flipic Lens est sous licence MIT "
-                    f"(environ {SIZE} à télécharger, macOS 13+).</p>\n"
+                    f"(environ {SIZE} à télécharger, macOS 12+).</p>\n"
                     "<p>Là où Flipic Lens en fait moins dans son édition gratuite : si vous cherchez avant tout une "
                     "grille en cascade pour explorer des dossiers de références ou gérer l’arborescence de vos "
                     "dossiers, FlowVision offre cette grille gratuitement dès l’ouverture (Flipic Lens réserve sa grille "

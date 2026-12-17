@@ -363,7 +363,7 @@ extension ViewerViewController {
             if waitForSystem, let lt = liveText {
                 // 系统识别：停一会儿等叠加层认完（这是平时看图的节奏），复制时直接用缓存
                 let t = CFAbsoluteTimeGetCurrent()
-                while CFAbsoluteTimeGetCurrent() - t < 12, !(lt.analysis != nil && lt.analyzedKey?.url.deletingPathExtension().lastPathComponent == stem) { await sleep(0.05) }
+                while CFAbsoluteTimeGetCurrent() - t < 12, !(lt.hasAnalysis && lt.analyzedKey?.url.deletingPathExtension().lastPathComponent == stem) { await sleep(0.05) }
             }
             pb.clearContents()
             let count = pb.changeCount

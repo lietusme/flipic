@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://github.com/xmasdong/flipic/releases/latest"><img src="https://img.shields.io/github/v/release/xmasdong/flipic?label=release&color=444" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/macOS-13%2B-444" alt="macOS 13 or later">
+  <img src="https://img.shields.io/badge/macOS-12%2B-444" alt="macOS 12 or later">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-444" alt="MIT"></a>
 </p>
 
@@ -67,7 +67,7 @@ Or with [Homebrew](https://brew.sh):
 brew install xmasdong/flipic/flipic-lens
 ```
 
-Requires macOS 13 Ventura or later, on Apple silicon or Intel. The app is signed with a Developer ID and notarized by Apple. Release notes are on the [Releases](https://github.com/xmasdong/flipic/releases) page.
+Requires macOS 12 Monterey or later, on Apple silicon or Intel. The app is signed with a Developer ID and notarized by Apple. Release notes are on the [Releases](https://github.com/xmasdong/flipic/releases) page.
 
 To make Flipic Lens your default viewer, open Settings (⌘,) and click Make Default Viewer under General; common image formats and camera RAW are set in one go. You can also Control-click an image in Finder, hold ⌥ and choose Always Open With › Flipic Lens.
 
@@ -198,7 +198,7 @@ Flipic Lens has no account and only reads the images you open. By default it che
 
 ## Building from source
 
-Flipic Lens is written in Swift and AppKit with no third-party dependencies. You need macOS 13 or later and Xcode 15 or the Swift 5.9 command line tools.
+Flipic Lens is written in Swift and AppKit with no third-party dependencies. You need macOS 12 or later and Xcode 15 or the Swift 5.9 command line tools.
 
 ```bash
 git clone https://github.com/xmasdong/flipic.git

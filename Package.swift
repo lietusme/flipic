@@ -7,7 +7,7 @@ let hasPro = FileManager.default.fileExists(atPath: Context.packageDirectory + "
 
 let package = Package(
     name: "Flipic",
-    platforms: [.macOS(.v13)],
+    platforms: [.macOS(.v12)],
     targets: [
         .executableTarget(
             name: "Flipic",

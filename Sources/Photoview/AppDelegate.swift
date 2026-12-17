@@ -341,6 +341,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return
         }
         #endif
+        if let i = CommandLine.arguments.firstIndex(of: "--printtest"), i + 2 < CommandLine.arguments.count {
+            buildMenu()
+            PhotoPrintSelfTest.run(outDir: CommandLine.arguments[i + 1], folder: CommandLine.arguments[i + 2])
+            return
+        }
         if let i = CommandLine.arguments.firstIndex(of: "--settingstabtest"), i + 1 < CommandLine.arguments.count {
             buildMenu()
             #if FLIPIC_PRO
@@ -349,6 +354,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             SettingsWindowController.shared.debugTabTest(outDir: CommandLine.arguments[i + 1])
             return
         }
+        #if FLIPIC_PRO
+        if let i = CommandLine.arguments.firstIndex(of: "--proexiftest"), i + 2 < CommandLine.arguments.count {
+            buildMenu()
+            License.install()
+            ProExifSelfTest.run(outDir: CommandLine.arguments[i + 1], folder: CommandLine.arguments[i + 2])
+            return
+        }
+        #endif
         if let i = CommandLine.arguments.firstIndex(of: "--settingspanes"), i + 1 < CommandLine.arguments.count {
             buildMenu()
             #if FLIPIC_PRO
@@ -458,9 +471,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return
         }
         if let i = CommandLine.arguments.firstIndex(of: "--info-dump") {
-            // 测试用：把信息面板里的字段打出来
+            // 测试用：把信息面板里的常用和全部字段打出来
             for path in CommandLine.arguments[(i + 1)...] where !path.hasPrefix("-") {
-                for e in ExifReader.read(url: URL(fileURLWithPath: path)) { NSLog("INFODUMP %@ | %@ | %@", (path as NSString).lastPathComponent, e.label, e.value) }
+                let u = URL(fileURLWithPath: path)
+                let info = ExifReader.info(url: u)
+                let name = (path as NSString).lastPathComponent
+                for e in info.common { NSLog("INFODUMP %@ | %@ | %@", name, e.label, e.value) }
+                for sec in info.sections {
+                    for e in sec.rows { NSLog("INFOALL %@ | [%@] %@ | %@", name, sec.title, e.label, e.value) }
+                }
             }
             NSApp.terminate(nil)
             return
@@ -1808,6 +1827,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     #if FLIPIC_PRO
     private static let proMenuActions: [Selector: ShortcutAction] = [
+        #selector(ViewerViewController.openProExif(_:)): .proExif,
         #selector(ViewerViewController.toggleBeforeAfter(_:)): .beforeAfter,
         #selector(ViewerViewController.splitByRating(_:)): .splitByRating,
         #selector(ViewerViewController.switchPairMember(_:)): .switchPair,
@@ -1947,6 +1967,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// Pro 功能的菜单项右边挂一个「Pro」标，和设置里的标一致
     private func markProItems(in menu: NSMenu) {
         var actions: Set<Selector> = [
+            #selector(ViewerViewController.openProExif(_:)), #selector(ViewerViewController.openCopyrightProof(_:)),
             #selector(ViewerViewController.toggleBeforeAfter(_:)), #selector(ViewerViewController.toggleMergePairs(_:)),
             #selector(ViewerViewController.switchPairMember(_:)), #selector(ViewerViewController.zoomToEye(_:)),
             #selector(ViewerViewController.splitByRating(_:)), #selector(ViewerViewController.openAllInEditor(_:)),
@@ -2061,6 +2082,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             #endif
             item(m, L10n.t("menu.share", "分享…"), #selector(ViewerViewController.shareCurrent(_:)))
             m.addItem(.separator())
+            item(m, L10n.t("menu.print", "打印…"), #selector(ViewerViewController.printPhotos(_:)), "p")
+            m.addItem(.separator())
             item(m, L10n.t("menu.rename", "重命名…"), #selector(ViewerViewController.renameCurrent(_:)))
             item(m, L10n.t("menu.saveRotation", "保存修改"), #selector(ViewerViewController.saveRotation(_:)))
             item(m, L10n.t("menu.trash", "移到废纸篓"), #selector(ViewerViewController.trashCurrent(_:)))
@@ -2092,6 +2115,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             m.addItem(.separator())
             item(m, L10n.t("menu.info", "照片信息"), #selector(ViewerViewController.toggleInfoPanel(_:)))
             item(m, L10n.t("menu.infoLevel", "显示全部照片信息"), #selector(ViewerViewController.toggleInfoLevel(_:)))
+            #if FLIPIC_PRO
+            item(m, L10n.t("menu.proExif", "专业 EXIF 与器材信息…"), #selector(ViewerViewController.openProExif(_:)))
+            #endif
             item(m, L10n.t("menu.histogram", "直方图"), #selector(ViewerViewController.toggleHistogram(_:)))
             item(m, L10n.t("menu.clipping", "过曝与暗部警示"), #selector(ViewerViewController.toggleClipping(_:)))
             item(m, L10n.t("menu.focusPeaking", "焦点峰值"), #selector(ViewerViewController.toggleFocusPeaking(_:)))
@@ -2184,6 +2210,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             item(m, L10n.t("menu.switchPair", "切换看 JPG / RAW"), #selector(ViewerViewController.switchPairMember(_:)))
             m.addItem(.separator())
             item(m, L10n.t("menu.zoomEye", "放大到眼睛"), #selector(ViewerViewController.zoomToEye(_:)))
+            item(m, L10n.t("menu.copyrightProof", "生成原创版权证明…"), #selector(ViewerViewController.openCopyrightProof(_:)))
             #endif
         }
         addMenu(L10n.t("menu.go", "前往")) { m in

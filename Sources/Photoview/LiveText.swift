@@ -8,8 +8,12 @@ enum TextRecognition {
     /// 测试用：-forceNoLiveText YES 当作系统不支持，看菜单和设置是否都藏起来
     private static let forcedOff = UserDefaults.standard.bool(forKey: "forceNoLiveText")
 
-    /// 照片上直接选文字（VisionKit 实况文本），启动后只查一次
-    static let liveTextSupported: Bool = !forcedOff && ImageAnalyzer.isSupported
+    /// 照片上直接选文字（VisionKit 实况文本，macOS 13+），启动后只查一次
+    static let liveTextSupported: Bool = {
+        guard !forcedOff else { return false }
+        if #available(macOS 13.0, *) { return ImageAnalyzer.isSupported }
+        return false
+    }()
 
     /// 复制全部文字：系统的文字识别至少支持一种语言
     static let canRecognize: Bool = !forcedOff && !visionLanguages.isEmpty
@@ -32,7 +36,10 @@ enum TextRecognition {
     }()
 
     /// 实况文本用的语言：同样按首选语言排序
-    static var analyzerLocales: [String] { preferredFirst(ImageAnalyzer.supportedTextRecognitionLanguages) }
+    static var analyzerLocales: [String] {
+        if #available(macOS 13.0, *) { return preferredFirst(ImageAnalyzer.supportedTextRecognitionLanguages) }
+        return visionLanguages
+    }
 
     /// 按系统首选语言（只看语种，zh-Hans 也要区分简繁）把支持的语言排到前面，其余保持系统给的顺序
     private static func preferredFirst(_ supported: [String]) -> [String] {
@@ -58,7 +65,9 @@ enum TextRecognition {
             let request = VNRecognizeTextRequest()
             request.recognitionLevel = .accurate
             request.usesLanguageCorrection = true
-            request.automaticallyDetectsLanguage = true
+            if #available(macOS 13.0, *) {
+                request.automaticallyDetectsLanguage = true
+            }
             request.recognitionLanguages = visionLanguages
             try? VNImageRequestHandler(cgImage: image, orientation: .up).perform([request])
             let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
@@ -73,25 +82,29 @@ enum TextRecognition {
     }
 }
 
+/// 缓存键：（文件、修改时间、旋转），不依赖 VisionKit，macOS 12+ 通用
+struct TextAnalysisKey: Hashable {
+    let url: URL
+    let modified: Date
+    let turns: Int
+    init(url: URL, turns: Int) {
+        self.url = url.cleanFileURL
+        self.modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
+        self.turns = ((turns % 4) + 4) % 4
+    }
+}
+
 /// 识别结果的缓存和后台识别：8 张 LRU，键是（文件、修改时间、旋转）。
 /// 识别的是原图按最长边 4096 解出来的图（不是屏幕预览），小字、高分辨率截图的准确率更高；解码和识别都不在主线程。
 /// 同一张图正在识别时，前台和预取共用同一个任务，不会算两遍
+@available(macOS 13.0, *)
 final class TextAnalysisStore {
     static let shared = TextAnalysisStore()
     /// 识别用的最长边；4096 比 2048 多 5ms 左右的推理时间，高分辨率截图的小字准确率明显更高
     static let maxPixel: CGFloat = 4096
     static let capacity = 8
 
-    struct Key: Hashable {
-        let url: URL
-        let modified: Date
-        let turns: Int
-        init(url: URL, turns: Int) {
-            self.url = url.cleanFileURL
-            self.modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
-            self.turns = ((turns % 4) + 4) % 4
-        }
-    }
+    typealias Key = TextAnalysisKey
 
     private let lock = NSLock()
     private var entries: [Key: ImageAnalysis] = [:]
@@ -194,21 +207,149 @@ final class TextAnalysisStore {
     }
 }
 
-/// 叠在照片视图上的实况文本层。分析当前这张（由看图界面决定什么时候调 show），结果进 TextAnalysisStore；
+/// 叠在照片视图上的实况文本层（macOS 13+ 内部委托给 LiveTextImpl13，macOS 12 不会触碰 VisionKit）。
 /// 叠加层铺满照片视图，照片在里面的位置由 contentsRect 告诉系统，缩放、平移时跟着走。
 /// 没有文字的地方鼠标事件照常落到照片视图上：拖动移动窗口、放大后平移、双击缩放都不受影响
-final class LiveTextController: NSObject, ImageAnalysisOverlayViewDelegate {
+@MainActor
+final class LiveTextController {
+    private let implStorage: AnyObject?
+
+    @available(macOS 13.0, *)
+    private var impl: LiveTextImpl13? { implStorage as? LiveTextImpl13 }
+
+    init(imageView: ZoomableImageView) {
+        if #available(macOS 13.0, *) {
+            implStorage = LiveTextImpl13(imageView: imageView)
+        } else {
+            implStorage = nil
+        }
+    }
+
+    /// 已经分析过（或正在分析）的那张图；换图、旋转后清掉
+    var analyzedKey: TextAnalysisKey? {
+        if #available(macOS 13.0, *) { return impl?.analyzedKey }
+        return nil
+    }
+    var hasAnalysis: Bool {
+        if #available(macOS 13.0, *) { return impl?.analysis != nil }
+        return false
+    }
+
+    /// 当前这张的叠加层就绪（识别完或命中缓存）后调用，看图界面借此开始预取
+    var onReady: (() -> Void)? {
+        get {
+            if #available(macOS 13.0, *) { return impl?.onReady }
+            return nil
+        }
+        set {
+            if #available(macOS 13.0, *) { impl?.onReady = newValue }
+        }
+    }
+
+    var analysisCount: Int {
+        if #available(macOS 13.0, *) { return impl?.analysisCount ?? 0 }
+        return 0
+    }
+    var cacheHitCount: Int {
+        if #available(macOS 13.0, *) { return impl?.cacheHitCount ?? 0 }
+        return 0
+    }
+    var lastWasCacheHit: Bool {
+        if #available(macOS 13.0, *) { return impl?.lastWasCacheHit ?? false }
+        return false
+    }
+    var readyAt: CFAbsoluteTime {
+        if #available(macOS 13.0, *) { return impl?.readyAt ?? 0 }
+        return 0
+    }
+    var isAnalyzing: Bool {
+        if #available(macOS 13.0, *) { return impl?.isAnalyzing ?? false }
+        return false
+    }
+    @available(macOS 13.0, *)
+    var debugOverlay: ImageAnalysisOverlayView { impl!.debugOverlay }
+    var debugVisible: Bool {
+        if #available(macOS 13.0, *) { return impl?.debugVisible ?? false }
+        return false
+    }
+
+    func isCached(url: URL, turns: Int) -> Bool {
+        if #available(macOS 13.0, *) { return impl?.isCached(url: url, turns: turns) ?? false }
+        return false
+    }
+
+    func cachedTranscript(url: URL, turns: Int) -> String? {
+        if #available(macOS 13.0, *) { return impl?.cachedTranscript(url: url, turns: turns) }
+        return nil
+    }
+
+    func show(url: URL, turns: Int, fallback: @escaping () -> CGImage?) {
+        if #available(macOS 13.0, *) { impl?.show(url: url, turns: turns, fallback: fallback) }
+    }
+
+    func prefetch(urls: [URL]) {
+        if #available(macOS 13.0, *) { impl?.prefetch(urls: urls) }
+    }
+
+    func cancelPrefetch() {
+        if #available(macOS 13.0, *) { impl?.cancelPrefetch() }
+    }
+
+    func reset() {
+        if #available(macOS 13.0, *) { impl?.reset() }
+    }
+
+    func hasInteractiveItem(at point: CGPoint) -> Bool {
+        if #available(macOS 13.0, *) { return impl?.hasInteractiveItem(at: point) ?? false }
+        return false
+    }
+
+    /// hasInteractiveItem 要的点：叠加层里左上原点的坐标（实测和叠加层自己的 isFlipped 无关，
+    /// 直接用 convert 换成左下原点会上下颠倒，适应窗口时点在文字上反而落空）
+    static func itemPoint(_ point: CGPoint, in overlay: NSView, from view: NSView) -> CGPoint {
+        let p = overlay.convert(point, from: view)
+        return overlay.isFlipped ? p : CGPoint(x: p.x, y: overlay.bounds.height - p.y)
+    }
+
+    func clearSelection() {
+        if #available(macOS 13.0, *) { impl?.clearSelection() }
+    }
+
+    var hasTextSelection: Bool {
+        if #available(macOS 13.0, *) { return impl?.hasTextSelection ?? false }
+        return false
+    }
+
+    func copySelection(legacy: Bool = false) {
+        if #available(macOS 13.0, *) { impl?.copySelection(legacy: legacy) }
+    }
+
+    var selectionView: NSView? {
+        if #available(macOS 13.0, *) { return impl?.selectionView }
+        return nil
+    }
+
+    func imageFrameChanged() {
+        if #available(macOS 13.0, *) { impl?.imageFrameChanged() }
+    }
+
+    var transcript: String? {
+        if #available(macOS 13.0, *) { return impl?.transcript }
+        return nil
+    }
+}
+
+/// 纯 Swift 实现（不继承 NSObject，不进 ObjC 类表），确保 macOS 12 启动期零 VisionKit 元数据引用
+@available(macOS 13.0, *)
+private final class LiveTextImpl13: ImageAnalysisOverlayViewDelegate {
     private weak var imageView: ZoomableImageView?
     private let overlay = ImageAnalysisOverlayView()
     private let host = LiveTextHost()
     private var task: Task<Void, Never>?
     private var prefetchTask: Task<Void, Never>?
-    /// 已经分析过（或正在分析）的那张图；换图、旋转后清掉
-    private(set) var analyzedKey: TextAnalysisStore.Key?
+    private(set) var analyzedKey: TextAnalysisKey?
     private(set) var analysis: ImageAnalysis?
-    /// 当前这张的叠加层就绪（识别完或命中缓存）后调用，看图界面借此开始预取
     var onReady: (() -> Void)?
-    /// 测试用：一共开始过几次现场分析（命中缓存的不算）、命中过几次缓存、最近一次是否命中
     private(set) var analysisCount = 0
     private(set) var cacheHitCount = 0
     private(set) var lastWasCacheHit = false
@@ -216,7 +357,6 @@ final class LiveTextController: NSObject, ImageAnalysisOverlayViewDelegate {
 
     init(imageView: ZoomableImageView) {
         self.imageView = imageView
-        super.init()
         overlay.delegate = self
         overlay.preferredInteractionTypes = [.textSelection, .dataDetectors]
         // 不要右下角的「实况文本」按钮：会挡住工具条，照片上直接选文字就够了
@@ -224,7 +364,10 @@ final class LiveTextController: NSObject, ImageAnalysisOverlayViewDelegate {
         host.frame = imageView.bounds
         host.autoresizingMask = [.width, .height]
         host.isHidden = true
-        host.overlay = overlay
+        host.hasInteractiveItemAt = { [weak overlay] point, superview in
+            guard let overlay, overlay.analysis != nil else { return false }
+            return overlay.hasInteractiveItem(at: LiveTextController.itemPoint(point, in: overlay, from: superview))
+        }
         overlay.frame = host.bounds
         overlay.autoresizingMask = [.width, .height]
         host.addSubview(overlay)
@@ -235,16 +378,12 @@ final class LiveTextController: NSObject, ImageAnalysisOverlayViewDelegate {
     var debugOverlay: ImageAnalysisOverlayView { overlay }
     var debugVisible: Bool { !host.isHidden }
 
-    /// 这个键的结果已经在缓存里（可以立刻上屏）
     func isCached(url: URL, turns: Int) -> Bool { TextAnalysisStore.shared.contains(.init(url: url, turns: turns)) }
 
-    /// 这个键在缓存里的文字（「复制图中全部文字」直接用）
     func cachedTranscript(url: URL, turns: Int) -> String? { TextAnalysisStore.shared.cached(.init(url: url, turns: turns))?.transcript }
 
-    /// 分析这张图（原图最长边 4096）；同一张已经分析过或正在分析就不重复，命中缓存就立刻上屏。
-    /// 原图解不出来时 fallback 给一张屏幕上的图顶上
     func show(url: URL, turns: Int, fallback: @escaping () -> CGImage?) {
-        let key = TextAnalysisStore.Key(url: url, turns: turns)
+        let key = TextAnalysisKey(url: url, turns: turns)
         guard analyzedKey != key else { return }
         reset()
         analyzedKey = key
@@ -280,7 +419,6 @@ final class LiveTextController: NSObject, ImageAnalysisOverlayViewDelegate {
         onReady?()
     }
 
-    /// 预取：按给定顺序一次一张，低优先级，已在缓存里的跳过；再次调用或 cancelPrefetch 会放弃还没开始的
     func prefetch(urls: [URL]) {
         prefetchTask?.cancel()
         guard !urls.isEmpty else { prefetchTask = nil; return }
@@ -288,7 +426,7 @@ final class LiveTextController: NSObject, ImageAnalysisOverlayViewDelegate {
             try? await Task.sleep(nanoseconds: 120_000_000)
             for url in urls {
                 if Task.isCancelled { return }
-                let key = TextAnalysisStore.Key(url: url, turns: 0)
+                let key = TextAnalysisKey(url: url, turns: 0)
                 if TextAnalysisStore.shared.contains(key) { continue }
                 _ = await TextAnalysisStore.shared.analysis(for: key, prefetch: true)
             }
@@ -300,7 +438,6 @@ final class LiveTextController: NSObject, ImageAnalysisOverlayViewDelegate {
         prefetchTask = nil
     }
 
-    /// 换图、旋转、关掉设置：取消进行中的分析，收掉叠加层（选中的文字一起清掉，键盘交回照片视图）
     func reset() {
         task?.cancel()
         task = nil
@@ -317,29 +454,17 @@ final class LiveTextController: NSObject, ImageAnalysisOverlayViewDelegate {
         host.isHidden = true
     }
 
-    /// 照片视图里的这一点（翻转坐标）上有没有可选的文字或数据检测项
     func hasInteractiveItem(at point: CGPoint) -> Bool {
         guard !host.isHidden, overlay.analysis != nil, let iv = imageView else { return false }
-        return overlay.hasInteractiveItem(at: Self.itemPoint(point, in: overlay, from: iv))
+        return overlay.hasInteractiveItem(at: LiveTextController.itemPoint(point, in: overlay, from: iv))
     }
 
-    /// hasInteractiveItem 要的点：叠加层里左上原点的坐标（实测和叠加层自己的 isFlipped 无关，
-    /// 直接用 convert 换成左下原点会上下颠倒，适应窗口时点在文字上反而落空）
-    static func itemPoint(_ point: CGPoint, in overlay: NSView, from view: NSView) -> CGPoint {
-        let p = overlay.convert(point, from: view)
-        return overlay.isFlipped ? p : CGPoint(x: p.x, y: overlay.bounds.height - p.y)
-    }
-
-    /// 在照片上别处按下鼠标：选中的文字取消（和「预览」一样）
     func clearSelection() {
         if overlay.hasActiveTextSelection { overlay.resetSelection() }
     }
 
-    /// 照片上选中了文字
     var hasTextSelection: Bool { !host.isHidden && overlay.hasActiveTextSelection }
 
-    /// 「编辑 › 拷贝」（⌘C）：把选中的文字放到剪贴板。系统叠加层自己不接 copy:，菜单的 ⌘C 到不了它；
-    /// macOS 13 没有取选中文字的接口，就让叠加层里选文字的视图自己拷贝（legacy 测试用）
     func copySelection(legacy: Bool = false) {
         guard hasTextSelection else { return }
         if #available(macOS 14, *), !legacy {
@@ -352,7 +477,6 @@ final class LiveTextController: NSObject, ImageAnalysisOverlayViewDelegate {
         }
     }
 
-    /// 叠加层里负责选文字的那个视图（系统内部的，能当第一响应者、自己会拷贝）
     var selectionView: NSView? {
         func find(_ v: NSView) -> NSView? {
             if v !== overlay, v.acceptsFirstResponder, v.responds(to: #selector(NSText.copy(_:))) { return v }
@@ -362,25 +486,21 @@ final class LiveTextController: NSObject, ImageAnalysisOverlayViewDelegate {
         return find(overlay)
     }
 
-    /// 照片缩放、平移、窗口变大小后调用
     func imageFrameChanged() {
         guard !host.isHidden else { return }
         overlay.setContentsRectNeedsUpdate()
     }
 
-    /// 当前这张分析完的文字（换图、旋转时已经清掉，有就是当前这张的）
     var transcript: String? { analysis?.transcript }
 
     // MARK: - ImageAnalysisOverlayViewDelegate
 
-    /// 照片在叠加层里的位置，按叠加层尺寸归一化（叠加层铺满照片视图）
     func contentsRect(for overlayView: ImageAnalysisOverlayView) -> CGRect {
         guard let iv = imageView, iv.bounds.width > 0, iv.bounds.height > 0 else { return CGRect(x: 0, y: 0, width: 1, height: 1) }
         let f = iv.imageFrame, b = iv.bounds
         return CGRect(x: f.minX / b.width, y: f.minY / b.height, width: f.width / b.width, height: f.height / b.height)
     }
 
-    /// 只在选中了文字时接 ⌘C、⌘A 这类按键，其余（方向键、空格、评星……）都交给照片视图
     func overlayView(_ overlayView: ImageAnalysisOverlayView, shouldHandleKeyDownEvent event: NSEvent) -> Bool {
         overlayView.hasActiveTextSelection && event.modifierFlags.contains(.command)
     }
@@ -396,13 +516,12 @@ final class LiveTextController: NSObject, ImageAnalysisOverlayViewDelegate {
     func overlayView(_ overlayView: ImageAnalysisOverlayView, menu: NSMenu, willHighlight menuItem: NSMenuItem?) {}
 }
 
-/// 叠加层的外壳：只在文字、数据检测项上接鼠标，其他地方让给下面的照片视图（系统的叠加层不能继承，只能包一层）
-final class LiveTextHost: NSView {
-    weak var overlay: ImageAnalysisOverlayView?
+/// 叠加层的外壳：只在文字、数据检测项上接鼠标，其他地方让给下面的照片视图（不直接引用 VisionKit 类型）
+private final class LiveTextHost: NSView {
+    var hasInteractiveItemAt: ((CGPoint, NSView) -> Bool)?
 
     override func hitTest(_ point: NSPoint) -> NSView? {
-        guard !isHidden, let overlay, overlay.analysis != nil, let superview else { return nil }
-        guard overlay.hasInteractiveItem(at: LiveTextController.itemPoint(point, in: overlay, from: superview)) else { return nil }
+        guard !isHidden, let superview, hasInteractiveItemAt?(point, superview) == true else { return nil }
         return super.hitTest(point)
     }
 }

@@ -57,20 +57,19 @@ enum ExifReader {
         }
         let exif = props[kCGImagePropertyExifDictionary as String] as? [String: Any]
         let tiff = props[kCGImagePropertyTIFFDictionary as String] as? [String: Any]
+        let aux = props[kCGImagePropertyExifAuxDictionary as String] as? [String: Any]
+        let nikon = props[kCGImagePropertyMakerNikonDictionary as String] as? [String: Any]
+        let canon = props[kCGImagePropertyMakerCanonDictionary as String] as? [String: Any]
 
-        let model = tiff?["Model"] as? String
-        let make = tiff?["Make"] as? String
-        if let model, !model.isEmpty {
-            s.camera = (make.map { model.hasPrefix($0) } ?? false) ? model : [make, model].compactMap { $0 }.joined(separator: " ")
-        }
-        if let lens = exif?["LensModel"] as? String, !lens.isEmpty { s.lens = lens }
+        let model = clean(tiff?["Model"])
+        let make = clean(tiff?["Make"])
+        s.camera = cameraName(make: make, model: model)
+        if let lens = clean(exif?["LensModel"]) ?? clean(aux?["LensModel"]) ?? clean(canon?["LensModel"]) { s.lens = lens }
         var shot = [String]()
-        if let t = exif?["ExposureTime"] as? Double, t > 0 { shot.append(shutterText(t)) }
-        if let f = exif?["FNumber"] as? Double, f > 0 { shot.append(String(format: "ƒ/%.1f", f)) }
-        if let list = exif?["ISOSpeedRatings"] as? [Any], let iso = list.compactMap({ $0 as? Int }).first {
-            shot.append("ISO \(iso)")
-        }
-        if let fl = exif?["FocalLength"] as? Double, fl > 0 { shot.append(String(format: "%.0f mm", fl)) }
+        if let t = numDouble(exif?["ExposureTime"]), t > 0 { shot.append(shutterText(t)) }
+        if let f = numDouble(exif?["FNumber"]), f > 0 { shot.append(String(format: "ƒ/%.1f", f)) }
+        if let iso = isoValue(exif: exif, nikon: nikon) { shot.append("ISO \(iso)") }
+        if let fl = numDouble(exif?["FocalLength"]), fl > 0 { shot.append(String(format: "%.0f mm", fl)) }
         if !shot.isEmpty { s.params = shot.joined(separator: " · ") }
         if let date = captureDate(exif) { s.date = formatExifDate(date) }
         return s
@@ -96,6 +95,9 @@ enum ExifReader {
         let exif = props[kCGImagePropertyExifDictionary as String] as? [String: Any]
         let tiff = props[kCGImagePropertyTIFFDictionary as String] as? [String: Any]
         let iptc = props[kCGImagePropertyIPTCDictionary as String] as? [String: Any]
+        let aux = props[kCGImagePropertyExifAuxDictionary as String] as? [String: Any]
+        let nikon = props[kCGImagePropertyMakerNikonDictionary as String] as? [String: Any]
+        let canon = props[kCGImagePropertyMakerCanonDictionary as String] as? [String: Any]
         let xmp = CGImageSourceCopyMetadataAtIndex(src, 0, nil)
         func xmpText(_ path: String) -> String? {
             guard let xmp else { return nil }
@@ -143,13 +145,14 @@ enum ExifReader {
         // MARK: 拍摄
 
         let model = clean(tiff?["Model"]), make = clean(tiff?["Make"])
-        let camera = row("exif.camera", "相机", model.map { m in (make.map { m.hasPrefix($0) } ?? false) ? m : [make, m].compactMap { $0 }.joined(separator: " ") })
-        let lens = row("exif.lens", "镜头", clean(exif?["LensModel"]))
-        let shutter = (exif?["ExposureTime"] as? Double).flatMap { $0 > 0 ? shutterText($0) : nil }
-        let aperture = (exif?["FNumber"] as? Double).flatMap { $0 > 0 ? String(format: "ƒ/%.1f", $0) : nil }
-        let iso = (exif?["ISOSpeedRatings"] as? [Any])?.compactMap { $0 as? Int }.first
-        let focal = (exif?["FocalLength"] as? Double).flatMap { $0 > 0 ? $0 : nil }
-        let focal35 = (exif?["FocalLenIn35mmFilm"] as? Int).flatMap { $0 > 0 ? $0 : nil }
+        let camera = row("exif.camera", "相机", cameraName(make: make, model: model))
+        let lensModel = clean(exif?["LensModel"]) ?? clean(aux?["LensModel"]) ?? clean(canon?["LensModel"]) ?? xmpText("aux:Lens")
+        let lens = row("exif.lens", "镜头", lensModel)
+        let shutter = numDouble(exif?["ExposureTime"]).flatMap { $0 > 0 ? shutterText($0) : nil }
+        let aperture = numDouble(exif?["FNumber"]).flatMap { $0 > 0 ? String(format: "ƒ/%.1f", $0) : nil }
+        let iso = isoValue(exif: exif, nikon: nikon)
+        let focal = numDouble(exif?["FocalLength"]).flatMap { $0 > 0 ? $0 : nil }
+        let focal35 = numInt(exif?["FocalLenIn35mmFilm"]).flatMap { $0 > 0 ? $0 : nil }
         var shot = [String]()
         if let shutter { shot.append(shutter) }
         if let aperture { shot.append(aperture) }
@@ -163,12 +166,12 @@ enum ExifReader {
             shot.append(t)
         }
         let params = row("exif.params", "拍摄参数", shot.joined(separator: " · "))
-        let bias = row("exif.bias", "曝光补偿", (exif?["ExposureBiasValue"] as? Double).flatMap { $0 != 0 ? String(format: "%+.1f EV", $0) : nil })
-        let program = row("exif.program", "曝光模式", programText(exif?["ExposureProgram"] as? Int))
-        let metering = row("exif.metering", "测光", meteringText(exif?["MeteringMode"] as? Int))
-        let flashBits = exif?["Flash"] as? Int
+        let bias = row("exif.bias", "曝光补偿", numDouble(exif?["ExposureBiasValue"]).flatMap { abs($0) > 0.001 ? String(format: "%+.1f EV", $0) : nil })
+        let program = row("exif.program", "曝光模式", programText(numInt(exif?["ExposureProgram"])))
+        let metering = row("exif.metering", "测光", meteringText(numInt(exif?["MeteringMode"])))
+        let flashBits = numInt(exif?["Flash"])
         let flash = row("exif.flash", "闪光灯", flashBits.map { $0 & 1 == 1 ? L10n.t("exif.flashOn", "闪光") : L10n.t("exif.flashOff", "未闪光") })
-        let wb = row("exif.wb", "白平衡", (exif?["WhiteBalance"] as? Int).map { $0 == 1 ? L10n.t("exif.wbManual", "手动") : L10n.t("exif.wbAuto", "自动") })
+        let wb = row("exif.wb", "白平衡", numInt(exif?["WhiteBalance"]).map { $0 == 1 ? L10n.t("exif.wbManual", "手动") : L10n.t("exif.wbAuto", "自动") })
         let taken = captureDate(exif)
         // 通讯社的图常常没有 EXIF，拍摄日期只写在 IPTC 里
         let iptcDate = iptcDateText(iptcText(kCGImagePropertyIPTCDateCreated), iptcText(kCGImagePropertyIPTCTimeCreated))
@@ -176,6 +179,9 @@ enum ExifReader {
         func dateRow(seconds: Bool) -> ExifEntry? {
             guard let taken else { return row("exif.date", "拍摄时间", iptcDate) }
             var t = formatExifDate(taken, seconds: seconds)
+            if seconds, let sub = clean(exif?["SubsecTimeOriginal"]), sub.allSatisfy(\.isNumber) {
+                t += ".\(sub)"
+            }
             if let tz = clean(exif?["OffsetTimeOriginal"]) { t += " (UTC" + tz + ")" }
             return row("exif.date", "拍摄时间", t)
         }
@@ -208,7 +214,7 @@ enum ExifReader {
         let bytes = (attr?[.size] as? NSNumber).map { ByteCountFormatter.string(fromByteCount: $0.int64Value, countStyle: .file) }
         let file = row("exif.file", "文件", bytes.map { url.lastPathComponent + " · " + $0 })
 
-        // MARK: 常用：署名和地名在前，其余和以前一样
+        // MARK: 常用：署名和地名在前，其余精简清爽
 
         var creditLine = [String]()
         for s in [credit, source].compactMap({ $0 }) where !creditLine.contains(where: { $0.caseInsensitiveCompare(s) == .orderedSame }) { creditLine.append(s) }
@@ -216,9 +222,8 @@ enum ExifReader {
                        camera, lens, params, bias, program, metering, flash, wb, dateRow(seconds: false),
                        size, format, depth, profile, location(props, altitude: true), software, file].compactMap { $0 }
 
-        // MARK: 全部：分组
+        // MARK: 全部：分组（免费版保持精简干净；Pro 专业 EXIF、MakerNote、自定义侧边栏在 Pro/ExifPro 中按权限追加）
 
-        // 标题和说明正文由面板顶部的说明块显示，这里是这一组剩下的行
         var categories = iptcList(kCGImagePropertyIPTCSupplementalCategory)
         if let c = iptcText(kCGImagePropertyIPTCCategory) { categories.insert(c, at: 0) }
         info.captionRows = [
@@ -257,7 +262,6 @@ enum ExifReader {
                   d != iptcDate, !(taken.map { formatExifDate($0).hasPrefix(d) } ?? false) {
             digitized = row("exif.digitized", "数字化时间", d)
         }
-        // EXIF 和 IPTC 都写了日期、两边不是同一天（或同一分钟）时，IPTC 的另起一行
         var iptcDateRow: ExifEntry?
         if let taken, let iptcDate, !formatExifDate(taken).hasPrefix(iptcDate.components(separatedBy: " (").first ?? iptcDate) {
             iptcDateRow = row("exif.iptcDate", "IPTC 创建日期", iptcDate)
@@ -287,7 +291,6 @@ enum ExifReader {
             row("exif.alpha", "透明通道", (props[kCGImagePropertyHasAlpha as String] as? Bool).map(yesNo)),
             row("exif.orientation", "方向", orientationText(props[kCGImagePropertyOrientation as String] as? Int)),
             row("exif.dpi", "分辨率", dpi),
-            // 闪光灯字段的第 6 位：拍的时候开没开防红眼
             row("exif.redEye", "防红眼", flashBits.map { yesNo($0 & 0x40 != 0) }),
         ].compactMap { $0 }
 
@@ -308,33 +311,75 @@ enum ExifReader {
             InfoSection(title: L10n.t("exif.sec.place", "地点"), rows: [location(props, altitude: false), altitude(props), place].compactMap { $0 }),
             InfoSection(title: L10n.t("exif.sec.file", "文件"), rows: fileRows),
         ].filter { !$0.rows.isEmpty }
+
+        #if FLIPIC_PRO
+        ProExifReader.applyProSidebar(to: &info, url: url, src: src, props: props, xmp: xmp)
+        #endif
         return info
     }
 
     /// EXIF 的拍摄时间（yyyy:MM:dd HH:mm:ss）。面板和底部信息条都用这一个。
-    /// 文件里同时有 IPTC 日期（只到天）时，系统会拿它盖掉 EXIF 的拍摄时间，变成 00:00:00；
-    /// 数字化时间是同一天、带着真正的时分秒，就用它
     static func captureDate(_ exif: [String: Any]?) -> String? {
         let taken = clean(exif?["DateTimeOriginal"])
         if let t = taken, t.hasSuffix(" 00:00:00"), let d = clean(exif?["DateTimeDigitized"]), d.hasPrefix(t.prefix(10)), d != t { return d }
         return taken
     }
 
-    /// XMP 里写得不标准、但认得出来的日期（美联社老文件的 28 Jan 2016）改成标准写法 2016-01-28；本来就标准或者认不出的返回 nil
+    /// XMP 里写得不标准、但认得出来的日期（美联社老文件的 28 Jan 2016）改成标准写法 2016-01-28
     static func normalizedXMPDate(_ s: String) -> String? {
         guard s.range(of: "^\\d{4}-\\d{2}-\\d{2}", options: .regularExpression) == nil,
               let fixed = xmpDateText(s), fixed.range(of: "^\\d{4}-\\d{2}-\\d{2}$", options: .regularExpression) != nil else { return nil }
         return fixed
     }
 
-    private static func clean(_ v: Any?) -> String? {
+    static func clean(_ v: Any?) -> String? {
         guard let s = v as? String else { return nil }
         let t = s.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines.union(.controlCharacters))
         return t.isEmpty ? nil : t
     }
 
-    /// IPTC 的日期 20160128（或 2016:01:28）和时间 185327+0000 → 2016-01-28 18:53 (UTC+00:00)；只有日期就只出日期
-    private static func iptcDateText(_ date: String?, _ time: String?) -> String? {
+    static func numDouble(_ v: Any?) -> Double? {
+        guard let n = v as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID() else { return nil }
+        let d = n.doubleValue
+        return d.isFinite ? d : nil
+    }
+
+    static func numInt(_ v: Any?) -> Int? {
+        guard let n = v as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID() else { return nil }
+        return n.intValue
+    }
+
+    /// 合并厂商与机型名，避免 "NIKON CORPORATION" + "NIKON Z 8" 重复出现品牌名
+    static func cameraName(make: String?, model: String?) -> String? {
+        guard let model, !model.isEmpty else { return nil }
+        guard let make, !make.isEmpty else { return model }
+        let mLower = model.lowercased()
+        let makeLower = make.lowercased()
+        if mLower.hasPrefix(makeLower) { return model }
+        if let brand = makeLower.split(whereSeparator: { $0 == " " || $0 == "," }).first,
+           brand.count >= 3, mLower.hasPrefix(brand) {
+            return model
+        }
+        return "\(make) \(model)"
+    }
+
+    /// 兼容新老机型的 ISO 读取：ISOSpeedRatings → ISOSpeed（佳能 R5m2 等）→ RecommendedExposureIndex → PhotographicSensitivity → Nikon ISOSetting
+    static func isoValue(exif: [String: Any]?, nikon: [String: Any]?) -> Int? {
+        if let list = exif?["ISOSpeedRatings"] as? [Any],
+           let v = list.compactMap({ ($0 as? NSNumber)?.intValue }).first(where: { $0 > 0 }) {
+            return v
+        }
+        for key in ["ISOSpeed", "RecommendedExposureIndex", "PhotographicSensitivity"] {
+            if let v = (exif?[key] as? NSNumber)?.intValue, v > 0 { return v }
+        }
+        if let list = nikon?["ISOSetting"] as? [Any],
+           let v = list.compactMap({ ($0 as? NSNumber)?.intValue }).first(where: { $0 > 0 }) {
+            return v
+        }
+        return nil
+    }
+
+    static func iptcDateText(_ date: String?, _ time: String?) -> String? {
         guard let date else { return nil }
         let d = date.filter(\.isNumber)
         guard d.count == 8 else { return date }
@@ -350,8 +395,7 @@ enum ExifReader {
         return out
     }
 
-    /// XMP 里的创建日期：标准写法是 2016-01-28T18:53:27+00:00，美联社的老文件写成 28 Jan 2016。认不出的照原样显示
-    private static func xmpDateText(_ s: String?) -> String? {
+    static func xmpDateText(_ s: String?) -> String? {
         guard let s else { return nil }
         if s.range(of: "^\\d{4}-\\d{2}-\\d{2}", options: .regularExpression) != nil {
             let t = s.replacingOccurrences(of: "T", with: " ")
@@ -369,32 +413,26 @@ enum ExifReader {
         return s
     }
 
-    /// IPTC 里可以重复的字段：ImageIO 有时给数组，有时只给一个字符串
-    private static func list(_ v: Any?) -> [String] {
+    static func list(_ v: Any?) -> [String] {
         if let a = v as? [Any] { return a.compactMap { clean($0) } }
         return clean(v).map { [$0] } ?? []
     }
 
-    /// 相机固件自己填进「说明」的占位文字，不是拍摄者写的。只认整段完全相同的（不分大小写）
     private static let boilerplate: Set<String> = [
         "olympus digital camera", "sony dsc", "samsung camera pictures", "exif_jpeg_picture",
         "pentax image", "digital camera", "default",
-        // 华为 / 荣耀手机按拍照模式写的缩写
         "cof", "sdr", "dav", "oznor", "oznorwo", "ozedf", "mde", "btf", "bsh", "rhdr", "edf", "nor", "ptr", "fbt", "qrf", "bdr",
     ]
 
     static func isCameraBoilerplate(_ text: String) -> Bool {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if boilerplate.contains(t) { return true }
-        // KONICA MINOLTA DIGITAL CAMERA、KODAK Digital Still Camera 这类「品牌 + DIGITAL CAMERA」
         if t.range(of: "^[a-z][a-z .-]{0,24} digital (still )?camera$", options: .regularExpression) != nil { return true }
-        // 无人机、运动相机把存储卡路径写进来：DCIM\100MEDIA\DJI_0001.JPG
         if t.range(of: "^dcim[\\\\/][^\\s]*$", options: .regularExpression) != nil { return true }
         return false
     }
 
-    /// 每个颜色通道的位数；带 HDR 增益图的照片标出 HDR
-    private static func depthText(src: CGImageSource, props: [String: Any]) -> String? {
+    static func depthText(src: CGImageSource, props: [String: Any]) -> String? {
         guard let bits = props[kCGImagePropertyDepth as String] as? Int, bits > 0 else { return nil }
         var text = L10n.f("exif.bits", "%d 位", bits)
         var hdr = false
@@ -405,7 +443,7 @@ enum ExifReader {
         return text
     }
 
-    private static func coordinate(_ props: [String: Any]) -> (gps: [String: Any], lat: Double, lon: Double)? {
+    static func coordinate(_ props: [String: Any]) -> (gps: [String: Any], lat: Double, lon: Double)? {
         guard let gps = props[kCGImagePropertyGPSDictionary as String] as? [String: Any],
               var lat = gps[kCGImagePropertyGPSLatitude as String] as? Double,
               var lon = gps[kCGImagePropertyGPSLongitude as String] as? Double else { return nil }
@@ -417,29 +455,26 @@ enum ExifReader {
         return (gps, lat, lon)
     }
 
-    private static func altitudeText(_ gps: [String: Any]) -> String? {
+    static func altitudeText(_ gps: [String: Any]) -> String? {
         guard var alt = gps[kCGImagePropertyGPSAltitude as String] as? Double else { return nil }
         if (gps[kCGImagePropertyGPSAltitudeRef as String] as? Int) == 1 { alt = -alt }
         return String(format: "%.0f m", alt)
     }
 
-    /// GPS 坐标：24.78° N, 118.60° E · 12 m，点击在「地图」里打开。「全部」里海拔单独一行
-    private static func location(_ props: [String: Any], altitude: Bool) -> ExifEntry? {
+    static func location(_ props: [String: Any], altitude: Bool) -> ExifEntry? {
         guard let (gps, lat, lon) = coordinate(props) else { return nil }
         var text = String(format: "%.5f° %@, %.5f° %@", abs(lat), lat >= 0 ? "N" : "S", abs(lon), lon >= 0 ? "E" : "W")
         if altitude, let alt = altitudeText(gps) { text += " · " + alt }
-        // 在中国大陆要先换成地图用的坐标，不然「地图」里偏几百米（见 ChinaCoordinate）
         let link = ChinaCoordinate.mapsURL(latitude: lat, longitude: lon)
         return ExifEntry(label: L10n.t("exif.location", "拍摄地点"), value: text, link: link, coordinate: (lat, lon))
     }
 
-    private static func altitude(_ props: [String: Any]) -> ExifEntry? {
+    static func altitude(_ props: [String: Any]) -> ExifEntry? {
         guard let (gps, _, _) = coordinate(props), let alt = altitudeText(gps) else { return nil }
         return ExifEntry(label: L10n.t("exif.altitude", "海拔"), value: alt)
     }
 
-    /// EXIF 方向 1–8：照片要怎么转才是正的
-    private static func orientationText(_ v: Int?) -> String? {
+    static func orientationText(_ v: Int?) -> String? {
         let flip = L10n.t("exif.oFlipH", "水平翻转")
         let cw = L10n.t("exif.oCW", "顺时针旋转 90°"), ccw = L10n.t("exif.oCCW", "逆时针旋转 90°")
         switch v {
@@ -455,7 +490,7 @@ enum ExifReader {
         }
     }
 
-    private static func programText(_ v: Int?) -> String? {
+    static func programText(_ v: Int?) -> String? {
         switch v {
         case 1: return L10n.t("exif.pManual", "手动 (M)")
         case 2: return L10n.t("exif.pProgram", "程序自动 (P)")
@@ -469,7 +504,7 @@ enum ExifReader {
         }
     }
 
-    private static func meteringText(_ v: Int?) -> String? {
+    static func meteringText(_ v: Int?) -> String? {
         switch v {
         case 1: return L10n.t("exif.mAverage", "平均")
         case 2: return L10n.t("exif.mCenter", "中央重点")
@@ -481,11 +516,11 @@ enum ExifReader {
         }
     }
 
-    private static func shutterText(_ t: Double) -> String {
+    static func shutterText(_ t: Double) -> String {
         t >= 1 ? String(format: "%.1f s", t) : "1/\(Int((1 / t).rounded())) s"
     }
 
-    private static func formatExifDate(_ s: String, seconds: Bool = false) -> String {
+    static func formatExifDate(_ s: String, seconds: Bool = false) -> String {
         let f = DateFormatter()
         f.dateFormat = "yyyy:MM:dd HH:mm:ss"
         f.locale = Locale(identifier: "en_US_POSIX")

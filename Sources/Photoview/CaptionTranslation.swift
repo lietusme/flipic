@@ -66,10 +66,25 @@ enum CaptionTranslation {
 
     /// 两个语言标识是不是同一种语言；中文要分简繁
     static func sameLanguage(_ a: String, _ b: String) -> Bool {
-        let la = Locale.Language(identifier: a), lb = Locale.Language(identifier: b)
-        guard la.languageCode == lb.languageCode else { return false }
-        guard la.languageCode?.identifier == "zh" else { return true }
-        return Locale.Language(identifier: la.maximalIdentifier).script == Locale.Language(identifier: lb.maximalIdentifier).script
+        if #available(macOS 13.0, *) {
+            let la = Locale.Language(identifier: a), lb = Locale.Language(identifier: b)
+            guard la.languageCode == lb.languageCode else { return false }
+            guard la.languageCode?.identifier == "zh" else { return true }
+            return Locale.Language(identifier: la.maximalIdentifier).script == Locale.Language(identifier: lb.maximalIdentifier).script
+        }
+        let la = Locale(identifier: a), lb = Locale(identifier: b)
+        guard let ca = la.languageCode, ca == lb.languageCode else { return false }
+        guard ca == "zh" else { return true }
+        func zhScript(_ id: String, _ loc: Locale) -> String {
+            if let s = loc.scriptCode, !s.isEmpty { return s }
+            if let r = loc.regionCode?.uppercased(), ["TW", "HK", "MO"].contains(r) { return "Hant" }
+            let u = id.uppercased()
+            if u.contains("HANT") || u.contains("-TW") || u.contains("_TW") || u.contains("-HK") || u.contains("_HK") || u.contains("-MO") || u.contains("_MO") {
+                return "Hant"
+            }
+            return "Hans"
+        }
+        return zhScript(a, la) == zhScript(b, lb)
     }
 
     // MARK: - 网址保护

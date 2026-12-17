@@ -9,9 +9,15 @@ import VisionKit
 extension ViewerViewController {
     func runLiveTextSpeedTest(outDir: String) {
         try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
+        guard #available(macOS 13.0, *) else {
+            NSLog("LIVETEXTSPEED skipped (requires macOS 13+)")
+            NSApp.terminate(nil)
+            return
+        }
         Task { @MainActor in await self.liveTextSpeedBody() }
     }
 
+    @available(macOS 13.0, *)
     @MainActor
     private func liveTextSpeedBody() async {
         func log(_ s: String) { NSLog("LIVETEXTSPEED %@", s) }

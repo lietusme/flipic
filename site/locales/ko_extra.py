@@ -268,7 +268,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 "<tr><td>별점</td><td>카탈로그 메타데이터, XMP 또는 사이드카 기록</td><td>1~5점 표준 XMP 기록; RAW는 동명 .xmp 사이드카</td></tr>"
                 "<tr><td>나란히 비교</td><td>2장 비교 보기(Compare), 다수 설문 보기(Survey)</td><td>C 키 2장, ⇧C 키 4장 확대·이동 동기화 비교</td></tr>"
                 '<tr><td>눈 감음 / 흐림 / 연사</td><td>라이브러리 모듈 및 가져오기 창에서 Assisted Culling이 피사체·눈 선명도, 눈 뜸, 노출 점수화 (<a href="https://www.adobe.com/learn/lightroom-cc/web/ai-assisted-culling-lightroom">Adobe</a>)</td><td>지원: 정리 모드가 Mac에서 오프라인으로 연사·중복·눈 감음·흐림 그룹화</td></tr>'
-                "<tr><td>지원 플랫폼</td><td>macOS 및 Windows</td><td>macOS 13 이상</td></tr>"
+                "<tr><td>지원 플랫폼</td><td>macOS 및 Windows</td><td>macOS 12 이상</td></tr>"
                 "<tr><td>오픈소스</td><td>아니요</td><td>네 (MIT)</td></tr>"
                 "</tbody></table>\n"
                 "<h2>Lightroom Classic이 더 강한 영역</h2>\n"
@@ -575,7 +575,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 ),
                 (
                     "FlowVision과 Flipic Lens 중 어떤 오픈소스 뷰어를 고르는 게 좋을까요?",
-                    "참고 이미지나 사진·동영상 혼합 폴더를 워터폴 그리드로 한눈에 훑는 용도라면 FlowVision(macOS 11+)이, 한 장씩 방향키로 넘기며 초점 확인과 RAW 셀렉을 하는 용도라면 Flipic Lens(macOS 13+)가 더 적합합니다.",
+                    "참고 이미지나 사진·동영상 혼합 폴더를 워터폴 그리드로 한눈에 훑는 용도라면 FlowVision(macOS 11+)이, 한 장씩 방향키로 넘기며 초점 확인과 RAW 셀렉을 하는 용도라면 Flipic Lens(macOS 12+)가 더 적합합니다.",
                 ),
             ],
         },
@@ -603,7 +603,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 "<tr><td>별점</td><td>XMP 사이드카 지원, Lightroom·Bridge와 별점 교환</td><td>1~5점 표준 XMP 기록; RAW는 동명 .xmp 사이드카</td></tr>"
                 "<tr><td>나란히 비교</td><td>Image Compare 최대 4장 비교</td><td>C 키 2장, ⇧C 키 4장 확대·이동 동기화 비교</td></tr>"
                 "<tr><td>눈 감음 / 흐림 / 연사</td><td>공식 사이트에 미기재</td><td>지원: 정리 모드가 Mac에서 오프라인으로 연사·중복·눈 감음·흐림 그룹화</td></tr>"
-                "<tr><td>지원 플랫폼</td><td>macOS, Windows, Linux</td><td>macOS 13 이상</td></tr>"
+                "<tr><td>지원 플랫폼</td><td>macOS, Windows, Linux</td><td>macOS 12 이상</td></tr>"
                 "<tr><td>오픈소스</td><td>아니요</td><td>네 (MIT)</td></tr>"
                 "</tbody></table>\n"
                 "<h2>XnView MP가 더 강한 영역</h2>\n"
@@ -671,7 +671,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 "<tr><td>별점</td><td>별점·컬러 라벨·Finder 태그를 XMP로 기록</td><td>1~5점 표준 XMP 기록; RAW는 동명 .xmp 사이드카</td></tr>"
                 "<tr><td>나란히 비교</td><td>분할 보기(Split-view) 비교</td><td>C 키 2장, ⇧C 키 4장 확대·이동 동기화 비교</td></tr>"
                 "<tr><td>눈 감음 / 흐림 / 연사</td><td>Auto-Stack 및 Focus Score; 눈 감음 감지는 공식 사이트에 미기재</td><td>지원: 정리 모드가 Mac에서 오프라인으로 연사·중복·눈 감음·흐림 그룹화</td></tr>"
-                "<tr><td>지원 플랫폼</td><td>macOS</td><td>macOS 13 이상</td></tr>"
+                "<tr><td>지원 플랫폼</td><td>macOS</td><td>macOS 12 이상</td></tr>"
                 "<tr><td>오픈소스</td><td>아니요</td><td>네 (MIT)</td></tr>"
                 "</tbody></table>\n"
                 "<h2>ApolloOne이 더 강한 영역</h2>\n"
@@ -738,7 +738,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 "<table><thead><tr><th>항목</th><th>FlowVision (macOS)</th><th>Flipic Lens (macOS)</th></tr></thead><tbody>\n"
                 "<tr><td>가격</td><td>무료</td><td>무료 코어; 선택형 일회성 Pro</td></tr>\n"
                 "<tr><td>라이선스</td><td>GPL-3.0</td><td>MIT</td></tr>\n"
-                "<tr><td>최소 macOS</td><td>macOS 11.0 이상</td><td>macOS 13.0 이상 (Apple Silicon 및 Intel)</td></tr>\n"
+                "<tr><td>최소 macOS</td><td>macOS 11.0 이상</td><td>macOS 12.0 이상 (Apple Silicon 및 Intel)</td></tr>\n"
                 "<tr><td>기본 보기 방식</td><td>워터폴 &amp; 그리드 브라우저</td><td>단일 사진 뷰어 + 하단 필름스트립 (그리드는 Pro 워크벤치)</td></tr>\n"
                 "<tr><td>카메라 RAW</td><td>지원</td><td>지원 (20종 이상 RAW + 페어 JPG/RAW 무손실 90° 회전)</td></tr>\n"
                 "<tr><td>동영상 재생</td><td>같은 그리드 뷰에 기본 통합</td><td>폴더 순서 그대로 MP4/MOV/M4V 인라인 재생</td></tr>\n"
@@ -761,7 +761,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 "<kbd>0</kbd> 키를 누르고 있으면 포인터 위치가 즉시 100%로 확대되고, <kbd>H</kbd>/<kbd>J</kbd>/<kbd>K</kbd>/<kbd>A</kbd> 키로 "
                 "실시간 RGB 히스토그램, 하이라이트 클리핑, 포커스 피킹, 카메라 AF 측거점을 확인하며, <kbd>1</kbd>~<kbd>5</kbd> 키로 "
                 "표준 XMP 별점(RAW는 비파괴 <code>.xmp</code> 사이드카)을 기록합니다. 정리 모드는 연사·중복·눈 감음·흐림을 Mac에서 오프라인으로 묶어 주고, "
-                f"500 MB 내장 SSD 캐시가 외장하드와 exFAT SD 카드를 가속합니다. MIT 라이선스(약 {SIZE}, macOS 13 이상)입니다.</p>\n"
+                f"500 MB 내장 SSD 캐시가 외장하드와 exFAT SD 카드를 가속합니다. MIT 라이선스(약 {SIZE}, macOS 12 이상)입니다.</p>\n"
                 "<p>무료 버전에서 덜 강조되는 부분은 멀티 폴더 레퍼런스 탐색입니다. "
                 "이미지·동영상 혼합 폴더를 워터폴 그리드로 훑거나 폴더 트리 기반 파일 관리를 주로 한다면 FlowVision이 그 그리드를 무료로 바로 제공합니다"
                 "(Flipic Lens의 멀티 폴더 프로젝트 그리드는 선택형 Pro 워크벤치에 포함되어 있습니다).</p>\n"

@@ -19,7 +19,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
         "facts": [
             "Kostenlos & Open Source",
             f"Ca. {SIZE} Download",
-            "macOS 13 oder neuer",
+            "macOS 12 oder neuer",
             "Apple Silicon & Intel",
             "Von Apple notarisiert",
             "Kein Konto nötig",
@@ -490,7 +490,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
             ],
             [
                 "Läuft Flipic Lens auch auf Intel-Macs?",
-                "Ja. Flipic Lens ist eine Universal-App für Apple Silicon und Intel und benötigt macOS 13 oder neuer.",
+                "Ja. Flipic Lens ist eine Universal-App für Apple Silicon und Intel und benötigt macOS 12 oder neuer.",
             ],
         ],
         "wm_faq": [
@@ -1134,7 +1134,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "Farbmarkierungen über 6–9 inklusive Ziffernblock, chronologisches <kbd>⌘Z</kbd> / <kbd>⇧⌘Z</kbd> sowie eine "
                 "Option, damit doppeltes Drücken derselben Sterntaste keine Bewertung löscht. IPTC-Überschrift und "
                 "-Beschreibung zeigt Flipic Lens an und übersetzt sie bei Bedarf, bearbeitet Metadaten aber nicht. "
-                f"Flipic Lens läuft exklusiv auf dem Mac (ab macOS 13), steht unter MIT-Lizenz und ist rund {SIZE} groß.</p>\n"
+                f"Flipic Lens läuft exklusiv auf dem Mac (ab macOS 12), steht unter MIT-Lizenz und ist rund {SIZE} groß.</p>\n"
                 "<p>Flipic Lens will Photo Mechanic gar nicht verdrängen. Wenn du Photo Mechanic bereits für Karten-Ingest, "
                 "IPTC-Stationery und FTP-Versand nutzt, bleib dabei. Greife zu Flipic Lens, wenn du am Mac ein schnelles, "
                 'kostenloses, katalogfreies Culling suchst – mehr dazu in unseren Praxisvergleichen zu '
@@ -1193,7 +1193,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<tr><td>Sterne &amp; Farbmarkierungen</td><td>Bewertungen und Farben in XMP-Sidecars</td><td>1–5 Sterne &amp; Farben als Standard-XMP; RAW nutzt gleichnamige .xmp-Sidecars</td></tr>"
                 "<tr><td>Parallelvergleich</td><td>Raster- und Einzelansicht; synchroner 2er-Vergleich auf Herstellerseite nicht aufgeführt</td><td>C für zwei, ⇧C für vier Bilder mit synchronem Zoom</td></tr>"
                 "<tr><td>Geschlossene Augen / Unschärfe / Serien</td><td>Auf offizieller Website nicht aufgeführt</td><td>Ja: Aufräummodus gruppiert Serien, Duplikate, geschlossene Augen und Unschärfe lokal am Mac</td></tr>"
-                "<tr><td>Plattform</td><td>macOS und Windows</td><td>macOS 13 oder neuer</td></tr>"
+                "<tr><td>Plattform</td><td>macOS und Windows</td><td>macOS 12 oder neuer</td></tr>"
                 "<tr><td>Open Source</td><td>Nein</td><td>Ja, MIT</td></tr>"
                 "</tbody></table>\n"
                 "<h2>Wo FastRawViewer stärker ist</h2>\n"
@@ -1267,7 +1267,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<tr><td>Sternebewertungen</td><td>Sternebewertungen als XMP-Metadaten</td><td>1 bis 5 Sterne als Standard-XMP; RAW nutzt gleichnamige .xmp-Sidecars</td></tr>"
                 "<tr><td>Parallelvergleich</td><td>Raster und Vorschau; synchroner 2er-Vergleich auf Herstellerseite nicht aufgeführt</td><td>C für zwei, ⇧C für vier Bilder mit synchronem Zoom</td></tr>"
                 "<tr><td>Geschlossene Augen / Unschärfe / Serien</td><td>Auf offizieller Website nicht aufgeführt</td><td>Ja: Aufräummodus gruppiert Serien, Duplikate, geschlossene Augen und Unschärfe lokal am Mac</td></tr>"
-                "<tr><td>Plattform</td><td>macOS und Windows</td><td>macOS 13 oder neuer</td></tr>"
+                "<tr><td>Plattform</td><td>macOS und Windows</td><td>macOS 12 oder neuer</td></tr>"
                 "<tr><td>Open Source</td><td>Nein</td><td>Ja, MIT</td></tr>"
                 "</tbody></table>\n"
                 "<h2>Wo Adobe Bridge stärker ist</h2>\n"

@@ -495,7 +495,7 @@ final class BorderSession: NSObject {
         fillControl.action = #selector(fillPicked)
         well.target = self
         well.action = #selector(colorPicked)
-        well.colorWellStyle = .minimal
+        if #available(macOS 13.0, *) { well.colorWellStyle = .minimal }
         exifCheck.target = self
         exifCheck.action = #selector(exifToggled)
         exifCheck.controlSize = .small

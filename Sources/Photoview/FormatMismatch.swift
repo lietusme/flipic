@@ -544,6 +544,7 @@ final class FormatMismatchWindowController: NSWindowController {
 
         let icon = NSImageView()
         icon.image = NSImage(systemSymbolName: "photo.badge.checkmark", accessibilityDescription: nil)
+            ?? NSImage(systemSymbolName: "checkmark.circle.fill", accessibilityDescription: nil)
         icon.symbolConfiguration = .init(pointSize: 24, weight: .medium)
         icon.contentTintColor = .controlAccentColor
         icon.translatesAutoresizingMaskIntoConstraints = false

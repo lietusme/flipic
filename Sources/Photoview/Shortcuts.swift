@@ -76,7 +76,7 @@ enum ShortcutAction: String, CaseIterable {
     case toggleApp
     case prev, next, first, last
     case zoomIn, zoomOut, zoomAtPointer, actualSize, peek, fullscreen
-    case info, infoLevel, filmstrip, slideshow, rotateCW, rotateCCW, straighten, border
+    case info, infoLevel, proExif, filmstrip, slideshow, rotateCW, rotateCCW, straighten, border
     case histogram, clipping, focusPeaking, afPoint
     case rename, trash, edit, reveal, exportAs, exportWatermarked, exportFolder, saveRotation
     case cleanup, batchConvert, batchRename, wallpaper
@@ -95,7 +95,7 @@ enum ShortcutAction: String, CaseIterable {
     /// 快捷键页里 Pro 功能名后面的标
     static var proSuffix: String { " (Pro)" }
 
-    var isPro: Bool { [.beforeAfter, .splitByRating, .switchPair, .zoomEye, .workbench, .searchContent, .filmPanel, .filmToggle, .filmPrev, .filmNext, .filmHold].contains(self) || presetNumber != nil }
+    var isPro: Bool { [.proExif, .beforeAfter, .splitByRating, .switchPair, .zoomEye, .workbench, .searchContent, .filmPanel, .filmToggle, .filmPrev, .filmNext, .filmHold].contains(self) || presetNumber != nil }
 
     var isAvailable: Bool {
         if self == .copyText { return TextRecognition.isAvailable }
@@ -167,7 +167,7 @@ enum ShortcutAction: String, CaseIterable {
         switch self {
         case .toggleApp: return .global
         case .prev, .next, .first, .last, .zoomIn, .zoomOut, .zoomAtPointer, .actualSize, .peek, .zoomEye: return .browse
-        case .fullscreen, .info, .infoLevel, .filmstrip, .slideshow, .rotateCW, .rotateCCW, .straighten, .border,
+        case .fullscreen, .info, .infoLevel, .proExif, .filmstrip, .slideshow, .rotateCW, .rotateCCW, .straighten, .border,
              .histogram, .clipping, .focusPeaking, .afPoint: return .view
         case .rename, .trash, .edit, .reveal, .exportAs, .exportWatermarked, .exportFolder, .saveRotation, .share: return .file
         case .preset1, .preset2, .preset3, .preset4, .preset5, .preset6, .preset7, .preset8, .preset9: return .file
@@ -196,6 +196,7 @@ enum ShortcutAction: String, CaseIterable {
         case .fullscreen: return L10n.t("sc.a.fullscreen", "全屏")
         case .info: return L10n.t("menu.info", "照片信息")
         case .infoLevel: return L10n.t("sc.a.infoLevel", "照片信息：常用 / 全部")
+        case .proExif: return plain(L10n.t("menu.proExif", "专业 EXIF 与器材信息…")) + ShortcutAction.proSuffix
         case .filmstrip: return L10n.t("menu.filmstrip", "缩略图栏")
         case .slideshow: return L10n.t("menu.slideshow", "幻灯片放映")
         case .rotateCW: return L10n.t("menu.rotateCW", "向右旋转 90°")
@@ -272,6 +273,7 @@ enum ShortcutAction: String, CaseIterable {
         case .fullscreen: return KeyCombo(keyCode: 3, chars: "f")
         case .info: return KeyCombo(keyCode: 34, chars: "i")
         case .infoLevel: return KeyCombo(keyCode: 34, mods: .shift, chars: "i")
+        case .proExif: return KeyCombo(keyCode: 34, mods: .command, chars: "i")
         case .filmstrip: return KeyCombo(keyCode: 17, chars: "t")
         case .slideshow: return KeyCombo(keyCode: 1, chars: "s")
         case .rotateCW: return KeyCombo(keyCode: 15, chars: "r")
@@ -416,8 +418,8 @@ enum Shortcuts {
         if c.keyCode == 53 { return true }   // Esc
         let m = c.modifiers
         if m == .command {
-            // ⌘Q ⌘W ⌘O ⌘N ⌘H ⌘M ⌘, ⌘/ ⌘= ⌘- ⌘0 ⌘1
-            return [12, 13, 31, 45, 4, 46, 43, 44, 24, 27, 29, 18].contains(c.keyCode)
+            // ⌘Q ⌘W ⌘O ⌘N ⌘P ⌘H ⌘M ⌘, ⌘/ ⌘= ⌘- ⌘0 ⌘1
+            return [12, 13, 31, 45, 35, 4, 46, 43, 44, 24, 27, 29, 18].contains(c.keyCode)
         }
         if m == [.command, .option] && c.keyCode == 4 { return true }   // ⌥⌘H
         if m == [.command, .control] && c.keyCode == 3 { return true }  // ⌃⌘F 全屏菜单

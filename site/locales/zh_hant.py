@@ -19,7 +19,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
         "facts": [
             "免費開源",
             f"安裝檔約 {SIZE}",
-            "macOS 13 或更新版本",
+            "macOS 12 或更新版本",
             "Apple 晶片與 Intel 通用",
             "已通過 Apple 公證",
             "免註冊帳號",
@@ -347,7 +347,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
             ),
             (
                 "Intel 晶片的舊款 Mac 能跑嗎？",
-                "可以。Flipic Lens 為 Apple 晶片與 Intel 通用版，只要系統為 macOS 13 或更新版本即可執行。",
+                "可以。Flipic Lens 為 Apple 晶片與 Intel 通用版，只要系統為 macOS 12 或更新版本即可執行。",
             ),
         ],
         "wm_faq": [
@@ -816,7 +816,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<tr><td>星等與色彩標籤</td><td>寫入 XMP 附屬檔</td><td>1–5 星與色彩標籤寫入標準 XMP；相機 RAW 使用同名 .xmp 附屬檔</td></tr>"
                 "<tr><td>並排比對</td><td>提供格狀與單張檢視；官網未列出雙張同步縮放比對</td><td>按 C 兩張、按 ⇧C 四張，縮放與拖曳完全同步</td></tr>"
                 "<tr><td>閉眼／模糊／連拍偵測</td><td>官網未列出</td><td>有：免費清理模式在本機自動分組連拍、重複、閉眼與模糊</td></tr>"
-                "<tr><td>支援平台</td><td>macOS 與 Windows</td><td>macOS 13 或更新版本</td></tr>"
+                "<tr><td>支援平台</td><td>macOS 與 Windows</td><td>macOS 12 或更新版本</td></tr>"
                 "<tr><td>開源授權</td><td>否</td><td>是（MIT 授權）</td></tr>"
                 "</tbody></table>\n"
                 "<h2>FastRawViewer 更勝一籌的地方</h2>\n"
@@ -875,7 +875,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<tr><td>星等評分</td><td>寫入 XMP 中繼資料</td><td>1–5 星寫入標準 XMP；相機 RAW 寫入同名 .xmp 附屬檔</td></tr>"
                 "<tr><td>並排比對</td><td>提供格狀與預覽面板；官網未列出雙張同步縮放比對</td><td>按 C 兩張、按 ⇧C 四張，縮放與拖曳完全同步</td></tr>"
                 "<tr><td>閉眼／模糊／連拍偵測</td><td>官網未列出</td><td>有：免費清理模式在本機自動分組連拍、重複、閉眼與模糊</td></tr>"
-                "<tr><td>支援平台</td><td>macOS 與 Windows</td><td>macOS 13 或更新版本</td></tr>"
+                "<tr><td>支援平台</td><td>macOS 與 Windows</td><td>macOS 12 或更新版本</td></tr>"
                 "<tr><td>開源授權</td><td>否</td><td>是（MIT 授權）</td></tr>"
                 "</tbody></table>\n"
                 "<h2>Adobe Bridge 更強的地方</h2>\n"
