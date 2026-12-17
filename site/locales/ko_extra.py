@@ -7,7 +7,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         "lang_aria": "언어 선택",
         "guides_hub_path": "/ko/guides/",
         "changelog_path": "/ko/changelog/",
-        "all_guides_link": "전체 24개 가이드 보기 →",
+        "all_guides_link": "전체 29개 가이드 보기 →",
     }
 
     guides_hub = {
@@ -20,7 +20,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         "lede": (
             "맥 미리보기에서 방향키로 다음 사진을 넘기는 방법부터 외장하드·exFAT 대용량 RAW 폴더 셀렉, "
             "꿀뷰·Photo Mechanic·FastRawViewer 등 주요 Mac 사진 뷰어 비교, 100% 초점·히스토그램 점검까지 "
-            "실제 촬영 워크플로에 바로 쓸 수 있는 24개의 가이드를 모았습니다."
+            "실제 촬영 워크플로에 바로 쓸 수 있는 29개의 가이드를 모았습니다."
         ),
         "categories": [
             (
@@ -60,7 +60,12 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     "check-shutter-count-serial-copyright-proof-mac",
                     "print-multiple-photos-one-page-contact-sheet-mac",
                     "batch-convert-heic-to-jpg-mac",
+                    "exif-photo-frame-mac",
+                    "exif-batch-rename-photos-mac",
+                    "cube-lut-preview-photos-mac",
+                    "match-client-photo-list-mac",
                     "read-iptc-caption-mac",
+                    "fix-wrong-image-extension-mac",
                 ],
             ),
         ],
@@ -1203,11 +1208,10 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         {
             "path": "/ko/guides/mac-photo-collage-maker-grid-freeform/",
             "short": "Mac 콜라주 · 자유 캔버스",
-            "title": "Mac 사진 콜라주 & 자유 캔버스 가이드: 기본 격자, 긴 스트립, 부분 그리드",
+            "title": "Mac 사진 합치기·콜라주: 격자·긴 사진·자유 캔버스",
             "title_suffix": False,
             "desc": (
-                "Flipic Lens 콜라주 스튜디오에서 무료 기본 격자와 가로·세로 긴 스트립을 만들고, "
-                "Pro 자유 캔버스에서 부분 2×2·3×3 격자, ⌘G 그룹화, 사용자 배경 라이브러리 및 자동 초안 저장을 활용하는 방법을 안내합니다."
+                "Mac Flipic Lens 콜라주 스튜디오로 무료 격자·긴 사진과 Pro 자유 캔버스(부분 2×2 격자, ⌘G 그룹화, 자동 저장)를 만들어 보세요."
             ),
             "summary": "무료 격자·긴 스트립과 Pro 자유 캔버스(부분 2×2/3×3 격자 · ⌘G 그룹화 · 자동 초안 저장)",
             "published": UPDATED,
@@ -1265,18 +1269,17 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         {
             "path": "/ko/guides/check-shutter-count-serial-copyright-proof-mac/",
             "short": "셔터 횟수 · 일련번호 · 저작권 증명",
-            "title": "Mac에서 카메라 셔터 횟수, 바디·렌즈 일련번호 확인 및 오프라인 저작권 증명서 생성",
+            "title": "Mac 셔터카운트·시리얼 번호 조회 & 저작권 증명서",
             "title_suffix": False,
             "desc": (
-                "⌘I 프로 EXIF 검사기로 카메라 셔터 횟수, 바디·렌즈 일련번호, AF, ISO를 오프라인 검색·사이드바 고정하고, "
-                "연속 인접 컷과 SHA-256 해시가 담긴 원본 저작권 증명서를 PDF/PNG로 내보내는 방법을 안내합니다."
+                "Mac에서 카메라 셔터카운트·바디·렌즈 시리얼을 조회(⌘I)하고, 도용 증거용 SHA-256 원본 저작권 증명서를 오프라인 PDF/PNG로 발급하세요."
             ),
             "summary": "⌘I 프로 EXIF 검사기(셔터 횟수·일련번호 검색/고정) 및 100% 오프라인 원본 저작권 증명서",
             "published": UPDATED,
             "updated": UPDATED,
             "body": (
                 "<p>중고 카메라 바디를 구매하기 전 실제 셔터 횟수(셔터 카운트)를 확인하거나, 같은 기종 두 대의 바디로 찍은 웨딩 촬영본을 구분하거나, "
-                "무단 도용 신고(DMCA·플랫폼 이의 제기)를 위해 원본 촬영 증빙을 제출해야 할 때 낯선 웹사이트에 고해상도 RAW 파일을 올리는 것은 느리고 보안상 불안합니다.</p>\n"
+                "무단 도용 증거 확보 및 신고(DMCA·플랫폼 이의 제기)를 위해 원본 촬영 증빙을 제출해야 할 때 낯선 웹사이트에 고해상도 RAW 파일을 올리는 것은 느리고 보안상 불안합니다.</p>\n"
                 '<p><a href="/ko/">Flipic Lens</a>는 무료 <kbd>I</kbd> 기본 정보 패널에 더해, '
                 '<a href="/ko/pro/">Pro</a> 업그레이드(7일 무료 체험 포함)에서 <kbd>⌘I</kbd> <strong>프로 EXIF 검사기</strong>와 '
                 "클릭 한 번으로 생성하는 100% 오프라인 <strong>원본 저작권 증명서</strong>를 제공합니다.</p>\n"
@@ -1327,11 +1330,10 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         {
             "path": "/ko/guides/print-multiple-photos-one-page-contact-sheet-mac/",
             "short": "여러 장 인쇄 · PDF 밀착 인화지",
-            "title": "Mac에서 한 페이지에 사진 여러 장 인쇄 & PDF 밀착 인화지 저장하는 법 (무료)",
+            "title": "Mac 사진 여러 장 한 페이지 인쇄 & PDF 모아찍기",
             "title_suffix": False,
             "desc": (
-                "Flipic Lens에서 사진 여러 장을 선택하고 ⌘P를 눌러 페이지당 1·2·4·6·9·16장 배치, 전체 맞춤/채워 자르기, "
-                "여백, 자동 회전, 사진 아래 파일명 인쇄 및 PDF로 직접 저장까지 모두 무료로 활용하는 방법을 정리했습니다."
+                "Mac에서 ⌘P로 사진 여러 장 한 페이지 모아찍기(1~16장), 파일명 인쇄, 여백 조절 및 PDF 밀착 인화지 저장까지 무료로 활용하세요."
             ),
             "summary": "무료 네이티브 ⌘P 일괄 인쇄 및 밀착 인화지(페이지당 1~16장 · 파일명 · PDF 저장)",
             "published": UPDATED,
@@ -1387,11 +1389,10 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         {
             "path": "/ko/guides/mac-image-viewer-psd-ico-icns-webp-avif-finder-icons/",
             "short": "46종+ 포맷 · Finder 아이콘",
-            "title": "Mac에서 PSD, ICO, ICNS, WebP, AVIF & 26종 카메라 RAW 한 번에 열기 (18종 Finder 컬러 아이콘)",
+            "title": "Mac PSD·WebP·AVIF·ICO·RAW 뷰어 & 아이콘",
             "title_suffix": False,
             "desc": (
-                "JPG, PNG, HEIC, WebP, AVIF, JXL(macOS 14+), PSD, TIFF, ICO, ICNS, EXR, TGA, 26종 카메라 RAW 등 46종 이상의 포맷을 지원하고, "
-                "기본 뷰어 설정 시 18종 Finder 컬러 문서 아이콘과 선택형 포맷 배지를 제공하는 Mac 유니버설 앱 안내입니다."
+                "Mac에서 PSD·WebP·AVIF·ICO·ICNS·26종 카메라 RAW 등 46종+ 포맷을 한 번에 열고 18종 Finder 컬러 아이콘을 적용해 보세요."
             ),
             "summary": "46종+ 이미지·RAW 포맷, 18종 Finder 컬러 아이콘, 선택형 포맷 배지, macOS 12+ 지원",
             "published": UPDATED,
@@ -1441,6 +1442,301 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 (
                     "구형 Intel Mac이나 macOS 12 Monterey에서도 사용할 수 있나요?",
                     "네. Flipic Lens는 Apple silicon(M 시리즈)과 Intel Mac을 모두 지원하는 유니버설 앱으로 macOS 12 이상에서 동작합니다(JPEG XL 포맷 디코딩만 macOS 14 이상 필요).",
+                ),
+            ],
+        },
+        # 20. exif-photo-frame-mac
+        {
+            "path": "/ko/guides/exif-photo-frame-mac/",
+            "short": "Mac EXIF 포토 프레임",
+            "title": "Mac 사진 EXIF 프레임·카메라 정보 테두리 넣기",
+            "title_suffix": False,
+            "desc": (
+                "Mac에서 사진에 카메라·렌즈·조리개·셔터·ISO EXIF 정보와 흰색·검정·블러 테두리 프레임을 무료로 넣고 일괄 내보내기(⇧B/⌘S)하세요."
+            ),
+            "summary": "Mac에서 카메라·렌즈·노출 EXIF 정보가 자동 조판되는 무료 사진 테두리 프레임 만들기",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                '<p>인스타그램이나 포트폴리오, 인화 시안용 사진을 공유할 때 하단 여백에 카메라·렌즈·노출 정보를 깔끔하게 넣은 흰색·검정 테두리 프레임은 클래식한 연출법입니다. '
+                "모바일 앱으로 하려면 AirDrop으로 파일을 옮기다 화질이 떨어지기 쉽고, Photoshop 템플릿을 매번 띄우는 것도 번거롭습니다. "
+                'Mac용 <a href="/ko/">Flipic Lens</a>에서는 사진을 보다가 <kbd>⇧B</kbd>를 누르면 즉시 EXIF 프레임을 입혀 무료로 내보낼 수 있습니다.</p>\n'
+                f'<figure><img class="shot" src="{SHOTS}exif-frame-en.webp" alt="산토리니 사진에 흰색 테두리와 SONY ILCE-7M4, FE 35mm F1.4 GM, 35mm f/8 1/2000s ISO 100 정보가 배치된 Flipic Lens EXIF 프레임 화면" width="1440" height="900" loading="lazy" decoding="async">'
+                "<figcaption>⇧B를 눌러 라이브 테두리 바를 열고 '사진 정보'에 체크하면 저장 전 정확한 출력 픽셀 크기까지 미리 확인할 수 있습니다.</figcaption></figure>\n"
+                "<h2>자동으로 조판되는 EXIF 촬영 정보</h2>\n"
+                "<p>'사진 정보'를 선택하면 Flipic Lens가 파일 헤더에서 직접 메타데이터를 읽어 오므로 손으로 입력할 필요가 없습니다.</p>\n"
+                "<ul>\n"
+                "<li><strong>왼쪽 하단:</strong> 카메라 바디(<code>SONY ILCE-7M4</code>, <code>Canon EOS R5</code>, <code>NIKON Z 8</code>, <code>FUJIFILM X-T5</code> 등)와 렌즈 모델(<code>FE 35mm F1.4 GM</code> 등)</li>\n"
+                "<li><strong>오른쪽 하단:</strong> 초점거리, 조리개, 셔터 속도, ISO(<code>35mm · ƒ/8 · 1/2000s · ISO 100</code>) 및 촬영 날짜</li>\n"
+                "<li><strong>자동 명암 대비:</strong> 흰색·밝은 커스텀 배경에는 어두운 글씨, 검정·어두운 배경에는 밝은 글씨를 자동으로 맞춥니다.</li>\n"
+                "</ul>\n"
+                "<h2>지원 화면 비율 및 배경 스타일</h2>\n"
+                "<ul>\n"
+                "<li><strong>화면 비율:</strong> 원본 비율(균일 여백), <code>4:5</code>(인스타그램 세로형), <code>1:1</code>, <code>3:4</code>, <code>16:9</code>, <code>9:16</code> 및 사용자 지정 비율·픽셀 크기</li>\n"
+                "<li><strong>배경 채우기:</strong> 흰색, 검정, 사진 블러 배경(가로 사진을 세로 4:5 프레임에 담을 때 유용), 사용자 지정 색상</li>\n"
+                "<li><strong>안전한 사본 저장:</strong> 원본 해상도 유지 또는 긴 변 제한(예: 2048px, 1440px)을 지원하며 <strong>원본 JPEG와 RAW 파일은 절대 덮어쓰지 않습니다.</strong></li>\n"
+                "</ul>\n"
+                "<h2>단일 사진 &amp; 폴더 일괄 EXIF 프레임 적용</h2>\n"
+                "<ol>\n"
+                "<li><strong>단일 사진:</strong> 뷰어에서 <kbd>⇧B</kbd>를 눌러 비율·배경색·여백 너비를 고르고 '사진 정보'를 체크한 뒤 <kbd>Return</kbd> 키로 사본을 저장합니다. 마지막 설정이 다음에도 기억됩니다.</li>\n"
+                "<li><strong>촬영본 전체 한 번에 처리:</strong> <kbd>1</kbd>~<kbd>5</kbd> 별점이나 <kbd>P</kbd> 채택 표시로 베스트 컷을 거른 뒤 내보내기(<kbd>⌘S</kbd>) 또는 형식 일괄 변환(<kbd>⇧⌘C</kbd>)에서 테두리 + 사진 정보를 켜고 새 하위 폴더로 내보냅니다.</li>\n"
+                '<li><strong>원키 납품 프리셋:</strong> 자주 쓰는 인스타그램 규격(예: 4:5 흰색 EXIF 프레임 + 2048px + GPS 제거)은 <a href="/ko/pro/">Pro 내보내기 프리셋</a>으로 저장해 <kbd>⌥⌘1</kbd> 단축키 한 번으로 실행할 수 있습니다.</li>\n'
+                "</ol>\n"
+                '<p>프레임을 입히기 전에 초점과 노출을 점검하려면 <a href="/ko/guides/check-focus-histogram-zebra-mac/">Mac에서 포커스 피킹·AF 측거점·히스토그램 점검하기</a> 가이드를 확인하세요.</p>'
+            ),
+            "howto": [
+                "Mac용 Flipic Lens에서 JPEG, HEIC, PNG 또는 카메라 RAW 사진을 엽니다.",
+                "⇧B를 눌러 테두리 바를 열고 '사진 정보'에 체크합니다.",
+                "화면 비율(원본 균일 여백, 4:5, 1:1 등), 배경 채우기(흰색·검정·블러·커스텀)와 출력 크기를 선택합니다.",
+                "Return 키로 프레임 사본을 저장하거나 형식 일괄 변환(⇧⌘C)에서 폴더 전체에 동일한 EXIF 프레임을 적용합니다.",
+            ],
+            "faq": [
+                (
+                    "사진에 EXIF 프레임을 넣으면 원본 사진이나 RAW 파일이 변경되나요?",
+                    "절대 변경되지 않습니다. Flipic Lens는 항상 테두리 접미사가 붙은 새 사본 파일로 저장하며 원본 JPEG와 RAW 파일은 손대지 않습니다.",
+                ),
+                (
+                    "EXIF 메타데이터가 없는 사진은 어떻게 처리되나요?",
+                    "촬영 정보가 없는 파일은 빈 칸이나 깨진 문구 없이 자동으로 건너뛰고 깔끔한 단색 또는 블러 테두리만 생성합니다.",
+                ),
+                (
+                    "EXIF 프레임 사진을 내보낼 때 GPS 위치와 카메라 시리얼 번호를 지울 수 있나요?",
+                    "네. 내보내기(⌘S)와 형식 일괄 변환(⇧⌘C)에서 카메라·노출 캡션은 유지한 채 GPS 좌표와 바디·렌즈 일련번호만 개별 체크로 제거할 수 있습니다.",
+                ),
+                (
+                    "EXIF 포토 프레임 기능은 무료인가요?",
+                    "네. 단일 사진 프레임(⇧B), 내보내기(⌘S), 형식 일괄 변환(⇧⌘C)의 EXIF 프레임은 모두 무료입니다. 다중 설정을 단축키로 저장하는 내보내기 프리셋(⌥⌘1–⌥⌘9)만 Pro 기능입니다.",
+                ),
+            ],
+        },
+        # 21. match-client-photo-list-mac
+        {
+            "path": "/ko/guides/match-client-photo-list-mac/",
+            "short": "고객 목록으로 RAW 원본 찾기",
+            "title": "고객 선택 파일명 목록으로 Mac RAW 원본 일괄 찾기",
+            "title_suffix": False,
+            "desc": (
+                "메신저·메일로 받은 고객 사진 번호나 .jpg 목록을 붙여넣어 Mac 폴더에서 일치하는 .ARW·.CR3·.NEF·.RAF RAW 원본을 한 번에 찾으세요."
+            ),
+            "summary": "고객이 보낸 파일명·뒷자리 번호 목록을 붙여넣어 일치하는 RAW 원본 일괄 추출하기",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>웨딩, 인물, 상업 촬영 후 워터마크가 들어간 JPG 시안을 전달하면 고객이 카카오톡이나 이메일로 "
+                "“DSC04218, 4252, 4317.jpg, IMG_0899 총 45장 보정 부탁드려요” 같은 목록을 보내오는 경우가 흔합니다. "
+                "Finder나 Lightroom에서 수십 개의 파일명을 하나씩 검색해 고르는 작업은 시간이 오래 걸리고 빠뜨리기도 쉽습니다.</p>\n"
+                "<h2>수동 파일명 검색이 번거로운 이유</h2>\n"
+                "<ul>\n"
+                "<li><strong>제각각인 목록 형식:</strong> 전체 파일명(<code>DSC04218.JPG</code>), 뒷자리 숫자(<code>4252</code>), 쉼표, 글머리 기호, 코멘트가 한 문장에 뒤섞여 있습니다.</li>\n"
+                "<li><strong>확장자 불일치:</strong> 고객은 <code>.jpg</code> 시안을 보고 고르지만 실제 리터칭에는 <code>.ARW</code>, <code>.CR3</code>, <code>.NEF</code>, <code>.RAF</code> 같은 RAW 원본이 필요합니다.</li>\n"
+                "<li><strong>오타 누락 위험:</strong> 고객이 숫자 한 자리를 잘못 적었을 때 수동 검색은 끝난 뒤 미매칭 목록을 따로 확인하기 어렵습니다.</li>\n"
+                "</ul>\n"
+                "<h2>Flipic Lens로 몇 초 만에 일치하는 RAW 원본 추출하기</h2>\n"
+                '<p><a href="/ko/pro/">Flipic Lens Pro</a>(모든 다운로드에 7일 무료 체험 포함)를 사용하면 몇 초 만에 작업을 끝낼 수 있습니다.</p>\n'
+                "<ol>\n"
+                "<li>Flipic Lens에서 원본 RAW 폴더를 엽니다(또는 워크벤치에서 해당 촬영 프로젝트를 선택합니다).</li>\n"
+                "<li>메뉴 막대에서 <strong>사진 › 파일명 목록으로 매칭…</strong>을 선택합니다.</li>\n"
+                "<li>이메일이나 메신저에서 복사한 고객의 글 전체를 입력창에 그대로 붙여넣습니다. 쉼표나 설명 문구, <code>.jpg</code> 확장자를 지울 필요가 없습니다.</li>\n"
+                "<li>Flipic Lens가 확장자 차이를 자동으로 연결해 주고(<code>DSC04218.jpg</code> → <code>DSC04218.ARW</code>), 뒷자리 번호와 RAW+JPG 페어까지 처리하며 매칭된 파일과 찾지 못한 오타 항목을 명확히 구분해 보여 줍니다.</li>\n"
+                "<li>클릭 한 번으로 매칭된 사진만 필터링한 뒤 일괄 채택 표시(<kbd>P</kbd>), 보정 폴더로 RAW 복사(<kbd>⇧⌘E</kbd>), 또는 Lightroom·Capture One으로 한꺼번에 열기(<kbd>⌘E</kbd>)를 실행합니다.</li>\n"
+                "</ol>\n"
+                "<h2>시안 전달 전 유용한 워크플로 팁 2가지</h2>\n"
+                "<ul>\n"
+                "<li>무료 내보내기 워터마크로 JPG 시안을 만들 때 원본 파일명을 유지하거나 <code>{index}</code> 순번 토큰을 넣어 두면 고객이 정확한 컷 번호를 전달하기 쉬워집니다.</li>\n"
+                '<li>멀티 카메라 웨딩 촬영이라면 먼저 <a href="/ko/guides/exif-batch-rename-photos-mac/">EXIF 템플릿 일괄 이름 변경</a>을 실행해 두 바디에서 <code>DSC01234</code>처럼 파일명이 겹치지 않게 정리해 두세요.</li>\n'
+                "</ul>\n"
+                '<p>시안을 보내기 전 1차 셀렉 방법은 <a href="/ko/guides/cull-photos-on-mac/">Mac에서 수백 장의 행사 사진 셀렉하기</a>를 참고하세요.</p>'
+            ),
+            "howto": [
+                "Flipic Lens에서 원본 RAW 파일이 들어 있는 촬영 폴더를 엽니다.",
+                "메뉴 막대에서 사진 › 파일명 목록으로 매칭…을 선택합니다.",
+                "이메일, 카카오톡, Slack 등에서 받은 고객 목록 텍스트를 쉼표나 .jpg 정리 없이 그대로 붙여넣습니다.",
+                "매칭 결과와 미매칭 항목을 확인한 뒤 매칭된 사진만 필터링해 내보내기(⇧⌘E)하거나 Lightroom·Capture One(⌘E)으로 보냅니다.",
+            ],
+            "faq": [
+                (
+                    "고객이 DSC04218.ARW 대신 4218처럼 뒷자리 4자리만 보내도 찾을 수 있나요?",
+                    "네. 전체 파일명, 확장자를 뺀 어간 이름, 끝자리 연속 번호 매칭을 모두 지원하며 일치하지 않거나 중복 후보가 있는 항목은 따로 표시해 줍니다.",
+                ),
+                (
+                    ".jpg 파일명 목록으로 폴더 안의 .ARW, .CR3, .NEF, .RAF RAW 파일을 고를 수 있나요?",
+                    "네. 확장자 교차 매칭이 기본 내장되어 있으며, RAW+JPG 병합 보기 상태에서도 중복 계산 없이 깔끔하게 RAW 원본을 찾아냅니다.",
+                ),
+                (
+                    "파일명 목록으로 매칭 기능은 무료인가요, Pro인가요?",
+                    "구독 없는 일회성 구매인 Flipic Lens Pro에 포함되어 있으며, 모든 다운로드에 7일 무료 체험이 포함되어 있어 실제 납품 작업에 먼저 바로 써 볼 수 있습니다.",
+                ),
+            ],
+        },
+        # 22. exif-batch-rename-photos-mac
+        {
+            "path": "/ko/guides/exif-batch-rename-photos-mac/",
+            "short": "EXIF 사진 일괄 이름 바꾸기",
+            "title": "Mac 사진 EXIF 촬영일·카메라명 일괄 이름 바꾸기",
+            "title_suffix": False,
+            "desc": (
+                "Mac에서 {date}·{camera}·{focal}·{seq} EXIF 템플릿으로 일괄 이름 바꾸기 및 .xmp·라이브 포토 .MOV 무료 동기화를 안내합니다."
+            ),
+            "summary": "{date} {camera} {focal} 템플릿으로 .xmp·라이브 포토 .MOV까지 동기화하는 무료 일괄 이름 변경",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>웨딩 멀티 카메라 촬영본을 시간순으로 합치거나, 상업 촬영을 날짜별로 정리하거나, 카메라의 기본 파일명 <code>DSC01234.ARW</code>를 "
+                "알아보기 쉬운 이름으로 바꾸려 할 때 macOS Finder의 기본 이름 변경 기능은 두 가지 큰 한계에 부딪힙니다.</p>\n"
+                "<ul>\n"
+                "<li><strong>EXIF 정보 읽기 불가:</strong> Finder는 촬영 날짜, 카메라 모델, 초점거리를 읽지 못하며 파일 수정 날짜는 디스크 복사 과정에서 쉽게 바뀝니다.</li>\n"
+                "<li><strong>동반 파일(사이드카) 분리:</strong> Finder에서 RAW 파일 이름만 바꾸면 옆에 있던 Lightroom <code>.xmp</code> 파일이나 iPhone 라이브 포토의 <code>.MOV</code> 파일이 함께 바뀌지 않아 별점과 보정 기록이 끊어집니다.</li>\n"
+                "</ul>\n"
+                "<h2>Flipic Lens의 무료 EXIF 템플릿 일괄 이름 변경</h2>\n"
+                '<p><a href="/ko/">Flipic Lens</a>에서 폴더를 열고 <kbd>⇧⌘B</kbd>(파일 › 일괄 이름 변경…)를 누르면 완전 무료로 사용할 수 있습니다.</p>\n'
+                "<table><thead><tr><th>토큰</th><th>의미</th><th>예시</th></tr></thead><tbody>\n"
+                "<tr><td><code>{date}</code></td><td>EXIF 촬영 날짜 (없으면 생성일 사용)</td><td><code>20261123</code></td></tr>\n"
+                "<tr><td><code>{time}</code></td><td>EXIF 촬영 시각 HHMMSS (멀티 카메라 동기화에 유용)</td><td><code>143508</code></td></tr>\n"
+                "<tr><td><code>{camera}</code></td><td>카메라 모델명</td><td><code>ILCE-7M4</code></td></tr>\n"
+                "<tr><td><code>{focal}</code></td><td>초점거리</td><td><code>35mm</code></td></tr>\n"
+                "<tr><td><code>{name}</code></td><td>기존 파일명 어간</td><td><code>DSC04218</code></td></tr>\n"
+                "<tr><td><code>{seq}</code></td><td>0으로 채워진 일련번호</td><td><code>001</code>, <code>002</code></td></tr>\n"
+                "</tbody></table>\n"
+                "<h2>5가지 프리셋, 실시간 미리보기 &amp; 동반 파일 동기화</h2>\n"
+                "<ol>\n"
+                "<li><kbd>⇧⌘B</kbd>를 눌러 5가지 사진 전용 기본 프리셋(<code>{date}_{seq}</code>, <code>{date}_{time}_{seq}</code>, <code>{date}_{camera}_{seq}</code> 등)을 고르거나 원하는 조합을 직접 입력합니다. 일반 접두사만 입력해도 자동으로 번호가 매겨집니다.</li>\n"
+                "<li>디스크에 적용하기 전 처음 3개 파일의 실시간 변환 결과를 미리 확인합니다.</li>\n"
+                '<li>파일명 중복 충돌을 안전하게 피하며, 같은 이름의 <code>.xmp</code> 사이드카와 라이브 포토 <code>.MOV</code> 파일도 함께 이름이 바뀝니다(<a href="/ko/pro/">Pro</a>에서는 <code>.dop</code>, <code>.pp3</code> 같은 사용자 지정 사이드카 연동도 지원).</li>\n'
+                "</ol>\n"
+                '<p>멀티 카메라 촬영본을 정리한 뒤 <a href="/ko/guides/match-client-photo-list-mac/">고객 파일명 목록 일괄 매칭</a>과 함께 쓰면 납품 과정에서 파일 번호가 겹칠 일이 없습니다.</p>'
+            ),
+            "howto": [
+                "Flipic Lens에서 사진 폴더를 열고 오른쪽 위 ⇅ 정렬 메뉴에서 촬영 날짜 순으로 정렬합니다.",
+                "⇧⌘B를 눌러 일괄 이름 변경 창을 엽니다.",
+                "기본 프리셋을 선택하거나 {date}, {time}, {camera}, {focal}, {name}, {seq} 토큰을 조합합니다.",
+                "처음 3개 파일의 실시간 미리보기를 확인한 뒤 확정하면 동반 .xmp 및 .MOV 파일도 함께 이름이 변경됩니다.",
+            ],
+            "faq": [
+                (
+                    "일괄 이름 변경 시 RAW 파일 옆의 Lightroom .xmp 사이드카 연결도 유지되나요?",
+                    "네. 같은 이름의 .xmp 파일과 라이브 포토 .MOV 영상이 자동으로 동일한 새 파일명으로 함께 바뀌므로 Lightroom과 Capture One의 별점과 보정 값이 유지됩니다.",
+                ),
+                (
+                    "폴더에 스크린샷이나 EXIF가 없는 PNG 파일이 섞여 있으면 어떻게 되나요?",
+                    "EXIF 촬영 날짜가 없으면 파일 생성일로 자동 대체되며, 카메라나 초점거리 값이 없는 항목은 이중 구분 기호 없이 깔끔하게 생략됩니다.",
+                ),
+                (
+                    "EXIF 템플릿 일괄 이름 변경 기능은 무료인가요?",
+                    "네. 공식 홈페이지 버전과 Mac App Store 버전 모두에서 완전 무료입니다.",
+                ),
+            ],
+        },
+        # 23. cube-lut-preview-photos-mac
+        {
+            "path": "/ko/guides/cube-lut-preview-photos-mac/",
+            "short": ".cube LUT 미리보기 & 일괄 적용",
+            "title": "Mac에서 .cube 3D LUT 사진 미리보기 및 일괄 적용",
+            "title_suffix": False,
+            "desc": (
+                "Mac에서 JPG·RAW 사진을 넘기며 내장 필름 룩이나 17/33/64/65포인트 .cube 3D LUT를 실시간 미리보기(⇧F)하고 일괄 내보내기하세요."
+            ),
+            "summary": "원본 손상 없이 Mac에서 필름 룩과 커스텀 .cube 3D LUT 실시간 미리보기 및 일괄 적용(⇧F)",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>후지필름 필름 레시피, 소니 Look LUT, DaVinci Resolve <code>.cube</code> 파일을 모아두고 촬영 폴더의 스틸 사진에 어떻게 어울리는지 바로 보거나 "
+                "색감을 입혀 일괄 내보내기하려면 보통 Lightroom 프로필로 감싸거나 Photoshop에 한 장씩 불러와야 했습니다. "
+                '<a href="/ko/">Flipic Lens</a>에서는 사진을 넘기며 <kbd>⇧F</kbd>를 눌러 원본 파일을 전혀 건드리지 않고 필름 룩과 커스텀 <code>.cube</code> 3D LUT를 실시간 미리보기할 수 있습니다.</p>\n'
+                f'<figure><img class="shot" src="{SHOTS}film-en.webp" alt="현재 사진에 대한 10가지 필름 스와치와 강도·그레인·할레이션 슬라이더가 표시된 Flipic Lens 필름 룩 패널" width="1440" height="900" loading="lazy" decoding="async">'
+                "<figcaption>⇧F를 눌러 현재 사진의 실시간 스와치를 비교해 보세요. 선택한 룩은 폴더의 다음 사진으로 넘어가도 그대로 유지됩니다.</figcaption></figure>\n"
+                "<h2>10종 내장 필름 룩 + 커스텀 .cube 3D LUT 가져오기</h2>\n"
+                "<ul>\n"
+                "<li><strong>무료 내장 룩 2종:</strong> 'Warm Portrait'와 'Classic B&amp;W'는 강도·그레인·할레이션 슬라이더와 함께 완전 무료입니다.</li>\n"
+                "<li><strong>Pro 전체 10종 + 커스텀 <code>.cube</code> 가져오기:</strong> Everyday Warm, Rich Slide, Cool Mint, Fine Color, Cinema Night, Muted Gray, Soft B&amp;W, Coarse B&amp;W 8종과 "
+                "직접 보유한 3D <code>.cube</code> LUT(17·33·64·65포인트 테이블 지원, 64 초과 격자 자동 리샘플링) 가져오기가 열리며, 7일 무료 체험 기간 동안 모든 기능을 제한 없이 쓸 수 있습니다.</li>\n"
+                "</ul>\n"
+                "<h2>실시간 사진 넘기기 미리보기 &amp; 일괄 내보내기</h2>\n"
+                "<ol>\n"
+                "<li>뷰어에서 <kbd>⇧F</kbd>를 눌러 스와치를 고르거나 <code>.cube</code> 파일을 가져온 뒤 강도, 그레인, 할레이션을 조절합니다.</li>\n"
+                "<li>필름 룩이 켜진 상태로 <kbd>←</kbd> <kbd>→</kbd> 방향키로 폴더를 넘겨 봅니다. <kbd>\\</kbd> 키를 누르고 있으면 언제든 원본과 비교할 수 있고, <kbd>G</kbd> 키로 켜고 끄며, <kbd>,</kbd> / <kbd>.</kbd> 키로 룩을 순서대로 바꿀 수 있습니다.</li>\n"
+                '<li>한 장만 저장하려면 \'사본 저장…\'을 누르고(EXIF·캡션·GPS 유지), 폴더 전체에 일괄 적용하려면 내보내기(<kbd>⌘S</kbd>), 형식 일괄 변환(<kbd>⇧⌘C</kbd>) 또는 <a href="/ko/pro/">Pro 내보내기 프리셋(⌥⌘1–⌥⌘9)</a>에서 해당 룩이나 LUT를 선택해 한 번에 내보냅니다.</li>\n'
+                "</ol>\n"
+                '<p>내보낼 때 <a href="/ko/guides/exif-photo-frame-mac/">EXIF 포토 프레임(⇧B)</a>과 워터마크까지 한 번에 함께 적용할 수도 있습니다.</p>'
+            ),
+            "howto": [
+                "Flipic Lens에서 촬영 폴더를 열고 ⇧F를 눌러 필름 룩 패널을 엽니다.",
+                "내장 필름 룩을 고르거나 17/33/64/65포인트 .cube 3D LUT 파일을 가져옵니다.",
+                "강도·그레인·할레이션 슬라이더를 맞추고 ← → 방향키로 사진을 넘기며 실시간 효과를 확인합니다(\\ 키를 누르면 원본 비교).",
+                "단일 사진은 '사본 저장…'으로 저장하고, 폴더 전체 일괄 적용은 형식 일괄 변환(⇧⌘C) 또는 내보내기 프리셋에서 실행합니다.",
+            ],
+            "faq": [
+                (
+                    "어떤 크기의 .cube 3D LUT를 지원하며 원본 파일이 수정되나요?",
+                    "표준 3D .cube 파일(17, 33, 64, 65포인트 큐브)이 바로 동작하며 64 초과 격자는 자동으로 리샘플링됩니다. 미리보기는 100% 비파괴 방식이므로 원본 JPEG나 RAW는 절대 수정되지 않습니다.",
+                ),
+                (
+                    "동영상, 움직이는 GIF, HDR 사진에도 필터가 적용되나요?",
+                    "아니요. 색공간 왜곡을 막기 위해 동영상, 움직이는 이미지, HDR 사진은 자동으로 건너뛰고 원본을 유지합니다.",
+                ),
+                (
+                    "어떤 필름 룩이 무료이고 어떤 기능이 Pro인가요?",
+                    "Warm Portrait와 Classic B&W 2종은 영구 무료입니다. 나머지 8종과 커스텀 .cube 3D LUT 가져오기는 Pro(구독 없는 일회성 구매, 모든 다운로드에 7일 무료 체험 포함) 기능입니다.",
+                ),
+            ],
+        },
+        # 24. fix-wrong-image-extension-mac
+        {
+            "path": "/ko/guides/fix-wrong-image-extension-mac/",
+            "short": "잘못된 JPG 확장자 · 썸네일 복구",
+            "title": "Mac Finder 썸네일 안 뜨는 잘못된 JPG 확장자 복구",
+            "title_suffix": False,
+            "desc": (
+                "PNG·WebP가 .jpg로 저장돼 Mac Finder 썸네일이 안 뜨고 Photoshop 오류가 날 때 무료 헤더 스캔으로 일괄 복구하는 방법을 안내합니다."
+            ),
+            "summary": ".jpg로 잘못 저장된 PNG/WebP를 무료 감지·복구해 Mac Finder 썸네일 되살리기",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>AI 이미지 생성기나 웹사이트에서 저장한 그림은 파일명이 <code>.jpg</code>로 끝나더라도 실제 내부 데이터는 <code>PNG</code>나 <code>WebP</code>인 경우가 많습니다. "
+                "이런 파일은 macOS Finder에서 이미지 미리보기가 뜨지 않고 일반 JPG 문서 아이콘만 표시되며, "
+                "Photoshop에서 열 때도 “알 수 없거나 잘못된 JPEG 마커 유형이 발견되었습니다”라는 오류가 발생합니다.</p>\n"
+                "<h2>macOS Finder에서 썸네일이 생성되지 않는 이유</h2>\n"
+                "<p>Finder의 썸네일 서비스(<code>QLThumbnailGenerator</code>)는 먼저 파일 확장자를 보고 디코더를 고릅니다. "
+                "이름은 <code>.jpg</code>인데 파일 헤더가 PNG(<code>89 50 4E 47</code>) 또는 WebP(<code>RIFF…WEBP</code>) 매직 바이트로 시작하면 "
+                "macOS가 <code>QLThumbnailErrorDomain error 0</code> 오류를 내고 기본 앱의 일반 JPG 아이콘으로 되돌아가 버립니다.</p>\n"
+                "<h2>Flipic Lens에서 단일 사진 또는 폴더 전체 무료 복구</h2>\n"
+                '<p>1.0.63 버전부터 <a href="/ko/">Flipic Lens</a>에는 무료 확장자 불일치 감지 및 일괄 복구 기능이 내장되어 있습니다. '
+                "파일 헤더의 첫 32바이트만 검사하므로 수백 장을 몇 밀리초 만에 스캔하며 카메라 RAW와 동영상 파일은 안전하게 건너뜁니다.</p>\n"
+                "<ol>\n"
+                "<li><strong>보면서 바로 수정:</strong> 썸네일이 깨진 <code>.jpg</code> 파일을 더블클릭하면 Flipic Lens가 이미지를 정상 표시하면서 상단 배너(및 사진 정보 <kbd>I</kbd>, 우클릭 메뉴)로 불일치를 알려 줍니다. "
+                "<strong>.png로 이름 변경</strong>을 누르면 화질 손실 없이 즉시 복구됩니다.</li>\n"
+                "<li><strong>폴더 전체 일괄 복구:</strong> 배너의 <strong>폴더 수정…</strong>을 누르거나 메뉴 막대에서 <strong>도구 › 잘못된 확장자 수정…</strong>(워크벤치에서도 지원)을 선택하면 "
+                "폴더 안의 모든 PNG, JPEG, WebP, GIF, HEIC, AVIF, TIFF 확장자 불일치 파일을 한눈에 나열합니다.</li>\n"
+                "<li><strong>무손실 이름 변경 또는 진짜 JPEG 변환 선택:</strong>\n"
+                "<ul>\n"
+                "<li><strong>실제 확장자로 이름 변경(권장, 무손실):</strong> 재인코딩 없이 확장자(<code>.jpg → .png</code>)만 안전하게 고치며 이름 충돌 방지와 <code>.xmp</code> / <code>.MOV</code> 동반 파일 동기화까지 처리합니다. Finder 썸네일이 즉시 살아납니다.</li>\n"
+                "<li><strong>진짜 JPEG로 변환(<code>.jpg</code> 파일명 유지):</strong> JPG만 업로드할 수 있는 곳에 제출해야 한다면 투명 PNG 배경을 흰색으로 자동 채우면서 표준 JPEG(화질 92%)로 재인코딩하고 EXIF와 Finder 태그도 그대로 유지합니다.</li>\n"
+                "</ul></li>\n"
+                "</ol>\n"
+                '<p>정상적인 HEIC 폴더를 JPG로 일괄 변환하는 방법은 <a href="/ko/guides/batch-convert-heic-to-jpg-mac/">Mac에서 HEIC → JPG 일괄 변환하기</a> 가이드를 참고하세요.</p>'
+            ),
+            "howto": [
+                "Mac용 Flipic Lens에서 JPG 썸네일이 안 보이는 폴더를 열거나 문제 파일 한 장을 더블클릭합니다.",
+                "단일 파일은 상단 배너의 '.png로 이름 변경'을 누르고, 폴더 전체는 '도구 › 잘못된 확장자 수정…'을 선택합니다.",
+                "'실제 확장자로 이름 변경(무손실)' 또는 '진짜 JPEG로 변환(.jpg 유지)' 중 원하는 방식을 고릅니다.",
+                "'선택 항목 수정'을 누르면 macOS Finder에서 모든 사진의 썸네일이 즉시 정상 표시됩니다.",
+            ],
+            "faq": [
+                (
+                    "깨진 JPG 파일에 사진 미리보기 대신 뷰어 앱 아이콘이 뜨는 이유는 무엇인가요?",
+                    "macOS QuickLook이 썸네일 디코딩에 실패하면 .jpg 기본 앱으로 지정된 프로그램의 일반 문서 아이콘을 대신 보여 줍니다. 실제 확장자로 고치거나 진짜 JPEG로 변환하면 미리보기가 즉시 복구됩니다.",
+                ),
+                (
+                    ".jpg를 .png로 이름 변경하면 화질이 떨어지나요?",
+                    "전혀 떨어지지 않습니다. 내부 픽셀 데이터가 이미 PNG 형식이므로 재압축 없이 잘못 붙은 확장자만 바로잡습니다.",
+                ),
+                (
+                    "일괄 스캔이 카메라 RAW(ARW, CR3, NEF, DNG) 파일을 건드릴 수도 있나요?",
+                    "아니요. 모든 카메라 RAW 포맷과 동영상 파일은 확장자 불일치 검사에서 명확히 제외됩니다.",
+                ),
+                (
+                    "잘못된 확장자 수정 기능은 무료인가요?",
+                    "네. Flipic Lens 오픈소스 코어에 포함된 완전 무료 기능입니다.",
                 ),
             ],
         },

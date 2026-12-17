@@ -8,7 +8,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
             "lang_aria": "Choisir la langue",
             "guides_hub_path": "/fr/guides/",
             "changelog_path": "/fr/changelog/",
-            "all_guides_link": "Voir les 24 guides →",
+            "all_guides_link": "Voir les 29 guides →",
         },
         "guides_hub": {
             "title": "Guides visionneuse photo Mac & tri RAW",
@@ -60,7 +60,12 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                         "check-shutter-count-serial-copyright-proof-mac",
                         "print-multiple-photos-one-page-contact-sheet-mac",
                         "batch-convert-heic-to-jpg-mac",
+                        "exif-photo-frame-mac",
+                        "exif-batch-rename-photos-mac",
+                        "cube-lut-preview-photos-mac",
+                        "match-client-photo-list-mac",
                         "read-iptc-caption-mac",
+                        "fix-wrong-image-extension-mac",
                     ],
                 ),
             ],
@@ -1418,12 +1423,11 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
             {
                 "path": "/fr/guides/mac-photo-collage-maker-grid-freeform/",
                 "short": "Studio Collage : grilles et canevas libre",
-                "title": "Logiciel de collage photo sur Mac : grilles, bandes longues et canevas libre",
+                "title": "Collage photo sur Mac : grilles, bandes et canevas libre",
                 "title_suffix": False,
                 "desc": (
-                    "Créez gratuitement des grilles photo nettes et des bandes horizontales ou verticales sur Mac, "
-                    "ou composez des sous-grilles locales (2×2, 3×3) sur un canevas libre avec fonds personnalisés, "
-                    "groupes et brouillons sauvegardés automatiquement dans Flipic Lens."
+                    "Créez des grilles photo et bandes longues gratuites sur Mac, ou composez en canevas libre avec "
+                    "sous-grilles 2×2/3×3, groupes et brouillons auto."
                 ),
                 "summary": "Grilles standard, bandes longues, canevas libre Pro et brouillons auto",
                 "published": "2026-12-17",
@@ -1478,12 +1482,11 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
             {
                 "path": "/fr/guides/check-shutter-count-serial-copyright-proof-mac/",
                 "short": "Déclenchements, série & preuve d’auteur",
-                "title": "Vérifier le nombre de déclenchements, numéros de série et preuve d’auteur sur Mac",
+                "title": "Déclenchements, numéros de série et preuve d’auteur sur Mac",
                 "title_suffix": False,
                 "desc": (
-                    "Consultez hors ligne le compteur de déclenchements, les numéros de série boîtier et objectif et les "
-                    "MakerNotes avec ⌘I, épinglez ces champs dans la barre latérale et exportez une attestation d’auteur "
-                    "avec empreinte SHA-256 en PDF ou PNG."
+                    "Consultez hors ligne déclenchements, n° de série boîtier/objectif et MakerNotes avec ⌘I, puis "
+                    "exportez une preuve d’auteur SHA-256 en PDF ou PNG."
                 ),
                 "summary": "Inspecteur EXIF Pro ⌘I, déclenchements, numéros de série et attestation hors ligne",
                 "published": "2026-12-17",
@@ -1538,12 +1541,11 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
             {
                 "path": "/fr/guides/print-multiple-photos-one-page-contact-sheet-mac/",
                 "short": "Impression multiple & planche-contact PDF",
-                "title": "Imprimer plusieurs photos sur une page et créer une planche-contact PDF sur Mac",
+                "title": "Imprimer plusieurs photos par page et planche-contact Mac",
                 "title_suffix": False,
                 "desc": (
-                    "Sélectionnez 1 ou 100 photos dans Flipic Lens et appuyez sur ⌘P pour imprimer 1, 2, 4, 6, 9 ou 16 "
-                    "images par page avec Ajuster ou Remplir et recadrer, rotation automatique, nom de fichier sous la photo "
-                    "et enregistrement direct en PDF — entièrement gratuit."
+                    "Appuyez sur ⌘P dans Flipic Lens pour imprimer 1 à 16 photos par page avec noms de fichiers, "
+                    "rotation auto et export PDF multipage gratuit sur Mac."
                 ),
                 "summary": "⌘P gratuit : 1 à 16 photos par page, noms de fichiers et planche-contact PDF",
                 "published": "2026-12-17",
@@ -1597,12 +1599,11 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
             {
                 "path": "/fr/guides/mac-image-viewer-psd-ico-icns-webp-avif-finder-icons/",
                 "short": "46+ formats & icônes Finder",
-                "title": "Ouvrir PSD, ICO, ICNS, WebP, AVIF et RAW sur Mac avec icônes Finder couleur",
+                "title": "Ouvrir PSD, ICO, ICNS, WebP, AVIF & RAW + icônes Finder Mac",
                 "title_suffix": False,
                 "desc": (
-                    "Flipic Lens ouvre plus de 46 formats d’image et RAW sur macOS 12+ — dont PSD, ICO, ICNS, WebP, AVIF, "
-                    "JPEG XL, EXR, TGA et GIF animés — avec 18 icônes de fichiers Finder en couleur et des pastilles de "
-                    "format optionnelles."
+                    "Ouvrez 46+ formats sur macOS 12+ (PSD, ICO, ICNS, WebP, AVIF, JXL, EXR, GIF, 26 RAW) avec 18 "
+                    "icônes Finder couleur et pastilles optionnelles."
                 ),
                 "summary": "46+ formats, pastilles de format optionnelles et 18 icônes Finder en couleur",
                 "published": "2026-12-17",
@@ -1651,6 +1652,316 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     (
                         "Est-ce compatible avec macOS 12 Monterey et les Mac Intel ?",
                         "Oui. Flipic Lens est une application universelle Apple Silicon + Intel compatible macOS 12 et ultérieur (seul le décodage JPEG XL nécessite macOS 14 ou plus récent).",
+                    ),
+                ],
+            },
+            # 20. exif-photo-frame-mac
+            {
+                "path": "/fr/guides/exif-photo-frame-mac/",
+                "short": "Cadre photo EXIF sur Mac",
+                "title": "Cadre photo EXIF sur Mac : boîtier, objectif et réglages",
+                "title_suffix": False,
+                "desc": (
+                    "Ajoutez gratuitement sur Mac une bordure blanche, noire ou floutée avec boîtier, objectif, focale, "
+                    "ouverture, vitesse et ISO EXIF, à l’unité ou par lot."
+                ),
+                "summary": "Cadres photo avec EXIF boîtier, objectif et exposition automatiques sur Mac",
+                "published": UPDATED,
+                "updated": UPDATED,
+                "body": (
+                    "<p>Pour publier sur Instagram, constituer un portfolio ou préparer des épreuves d’impression, "
+                    "ajouter une bordure blanche ou noire épurée affichant boîtier, objectif et paramètres d’exposition "
+                    "en bas de l’image est un grand classique. Passer par un iPhone oblige à transférer les fichiers "
+                    "via AirDrop en perdant en qualité, et monter des gabarits dans Photoshop prend vite trop de temps. "
+                    'Dans <a href="/fr/">Flipic Lens</a> sur Mac, appuyez sur <kbd>⇧B</kbd> pendant la lecture de '
+                    "n’importe quelle photo pour générer le cadre en direct et l’exporter — entièrement gratuitement.</p>\n"
+                    f'<figure><img class="shot" src="{SHOTS}exif-frame-en.webp" alt="Cadre photo EXIF de Flipic Lens sur une photo de Santorin avec bordure blanche affichant SONY ILCE-7M4, FE 35mm F1.4 GM et 35mm f/8 1/2000s ISO 100" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Appuyez sur ⇧B pour ouvrir la barre de bordure en direct, cochez Infos photo et contrôlez les dimensions exactes en pixels avant l’enregistrement.</figcaption></figure>\n'
+                    "<h2>Quelles métadonnées EXIF sont mises en page automatiquement ?</h2>\n"
+                    "<p>Lorsque l’option Infos photo est cochée, Flipic Lens lit directement l’en-tête du fichier, sans aucune saisie manuelle :</p>\n"
+                    "<ul>\n"
+                    "<li><strong>En bas à gauche :</strong> modèle de boîtier (<code>SONY ILCE-7M4</code>, <code>Canon EOS R5</code>, <code>NIKON Z 8</code>, <code>FUJIFILM X-T5</code>…) et modèle d’objectif (comme <code>FE 35mm F1.4 GM</code>).</li>\n"
+                    "<li><strong>En bas à droite :</strong> focale, ouverture, vitesse d’obturation, sensibilité ISO (<code>35mm · ƒ/8 · 1/2000s · ISO 100</code>) et date de prise de vue.</li>\n"
+                    "<li><strong>Contraste automatique :</strong> typographie sombre sur fond blanc ou teinte claire, et typographie claire sur fond noir ou arrière-plan foncé.</li>\n"
+                    "</ul>\n"
+                    "<h2>Formats d’image et arrière-plans pris en charge</h2>\n"
+                    "<ul>\n"
+                    "<li><strong>Proportions :</strong> format d’origine (marges égales), <code>4:5</code> (portrait Instagram), <code>1:1</code>, <code>3:4</code>, <code>16:9</code>, <code>9:16</code>, ou ratio / dimensions en pixels sur mesure.</li>\n"
+                    "<li><strong>Arrière-plans :</strong> blanc, noir, remplissage flouté à partir de la photo (idéal pour insérer un cadrage paysage dans un cadre vertical 4:5) ou couleur personnalisée.</li>\n"
+                    "<li><strong>Copies non destructives :</strong> conservez la pleine résolution ou bornez le grand côté (par ex. 2048 px ou 1440 px). <strong>Les originaux et fichiers RAW ne sont jamais écrasés.</strong></li>\n"
+                    "</ul>\n"
+                    "<h2>Cadre EXIF à l’unité ou par lot</h2>\n"
+                    "<ol>\n"
+                    "<li><strong>Photo unique :</strong> appuyez sur <kbd>⇧B</kbd> dans la visionneuse, choisissez le ratio, la couleur, la largeur de marge et cochez Infos photo, puis appuyez sur <kbd>Entrée</kbd> pour enregistrer une copie. Vos derniers réglages sont mémorisés pour la fois suivante.</li>\n"
+                    "<li><strong>Toute une série en une passe :</strong> filtrez vos clichés retenus avec les étoiles <kbd>1–5</kbd> ou la marque <kbd>P</kbd>, ouvrez Exporter sous (<kbd>⌘S</kbd>) ou Conversion par lot (<kbd>⇧⌘C</kbd>), activez Bordure + Infos photo et exportez dans un sous-dossier propre.</li>\n"
+                    '<li><strong>Préréglage de livraison en une touche :</strong> si vous exportez toujours le même gabarit Instagram (par ex. cadre EXIF blanc 4:5 + 2048 px + retrait GPS), enregistrez-le comme <a href="/fr/pro/">préréglage d’export Pro</a> et déclenchez-le à tout moment avec <kbd>⌥⌘1</kbd>.</li>\n'
+                    "</ol>\n"
+                    "<p>Avant d’encadrer vos meilleures images, voyez comment vérifier la netteté et l’exposition dans "
+                    '<a href="/fr/guides/check-focus-histogram-zebra-mac/">Vérifier focus peaking, collimateur AF, histogramme et écrêtage sur Mac</a>.</p>'
+                ),
+                "howto": [
+                    "Ouvrez n’importe quelle photo (JPEG, HEIC, PNG ou RAW d’appareil) dans Flipic Lens sur Mac",
+                    "Appuyez sur ⇧B pour afficher la barre de bordure et cochez Infos photo",
+                    "Choisissez le ratio (bordure égale d’origine, 4:5, 1:1…), le fond (Blanc, Noir, Flouté ou Personnalisé) et la taille d’export",
+                    "Appuyez sur Entrée pour enregistrer une copie encadrée, ou appliquez ce même cadre EXIF à tout un dossier via Conversion par lot (⇧⌘C)",
+                ],
+                "faq": [
+                    (
+                        "L’ajout d’un cadre EXIF modifie-t-il ma photo originale ou mon fichier RAW ?",
+                        "Jamais. Flipic Lens écrit toujours une nouvelle copie (avec un suffixe de bordure) et laisse vos JPEG et RAW d’origine intacts.",
+                    ),
+                    (
+                        "Que se passe-t-il si une photo ne contient aucune métadonnée EXIF ?",
+                        "Flipic Lens ignore proprement les champs vides et génère une bordure unie ou floutée nette, sans texte cassé ni espace vide disgracieux.",
+                    ),
+                    (
+                        "Puis-je supprimer les coordonnées GPS et numéros de série lors de l’export avec cadre ?",
+                        "Oui. Dans Exporter sous (⌘S) et Conversion par lot (⇧⌘C), vous pouvez retirer indépendamment la position GPS et les numéros de série boîtier/objectif tout en conservant la légende de prise de vue.",
+                    ),
+                    (
+                        "Le cadre photo EXIF est-il gratuit ?",
+                        "Oui. L’encadrement unitaire (⇧B), Exporter sous (⌘S) et Conversion par lot (⇧⌘C) avec cadre EXIF sont entièrement gratuits. Seuls les préréglages d’export enregistrés multi-étapes (⌥⌘1–⌥⌘9) font partie de Pro.",
+                    ),
+                ],
+            },
+            # 21. match-client-photo-list-mac
+            {
+                "path": "/fr/guides/match-client-photo-list-mac/",
+                "short": "Sélection par liste client",
+                "title": "Retrouver les RAW depuis une liste de noms client sur Mac",
+                "title_suffix": False,
+                "desc": (
+                    "Collez la liste brute de noms ou numéros d’un client sur Mac pour retrouver et extraire vos "
+                    "fichiers RAW (.ARW, .CR3, .NEF, .RAF) en une étape."
+                ),
+                "summary": "Collez la liste du client depuis un e-mail pour extraire les RAW associés",
+                "published": UPDATED,
+                "updated": UPDATED,
+                "body": (
+                    "<p>Tout photographe de mariage, portrait ou reportage connaît ce message : vous livrez une galerie "
+                    "de planches JPG filigranées, et le client vous répond par e-mail ou messagerie « Merci de retoucher "
+                    "DSC04218, 4252, 4317.jpg et IMG_0899 (45 au total) ». Rechercher ces dizaines de fichiers un par un "
+                    "dans le Finder ou Lightroom est long, fastidieux et source d’oublis.</p>\n"
+                    "<h2>Pourquoi la recherche manuelle par nom de fichier atteint vite ses limites</h2>\n"
+                    "<ul>\n"
+                    "<li><strong>Mise en forme hétérogène :</strong> les clients mélangent noms complets (<code>DSC04218.JPG</code>), derniers chiffres (<code>4252</code>), virgules, puces et commentaires dans un même paragraphe.</li>\n"
+                    "<li><strong>Écart d’extension :</strong> les clients lisent des épreuves <code>.jpg</code>, alors qu’il vous faut les originaux <code>.ARW</code>, <code>.CR3</code>, <code>.NEF</code> ou <code>.RAF</code> pour la retouche.</li>\n"
+                    "<li><strong>Risque de faute de frappe :</strong> si le client inverse un chiffre, une recherche manuelle ne vous donne que rarement la liste claire des entrées non trouvées.</li>\n"
+                    "</ul>\n"
+                    "<h2>Associer et extraire les RAW en quelques secondes avec Flipic Lens</h2>\n"
+                    '<p>Dans <a href="/fr/pro/">Flipic Lens Pro</a> (chaque téléchargement inclut 7 jours d’essai complet), l’opération ne prend que quelques secondes :</p>\n'
+                    "<ol>\n"
+                    "<li>Ouvrez le dossier RAW de votre séance dans Flipic Lens (ou sélectionnez le projet dans l’Atelier Pro).</li>\n"
+                    "<li>Choisissez <strong>Photo › Associer depuis une liste de noms…</strong>.</li>\n"
+                    "<li>Collez directement le message complet de l’e-mail ou du chat — inutile de nettoyer les commentaires, virgules ou extensions <code>.jpg</code>.</li>\n"
+                    "<li>Flipic Lens associe automatiquement d’une extension à l’autre (<code>DSC04218.jpg</code> → <code>DSC04218.ARW</code>), gère les derniers chiffres ainsi que les paires RAW+JPG, et distingue clairement les fichiers trouvés des éventuelles fautes de frappe non appariées.</li>\n"
+                    "<li>Filtrez sur les clichés correspondants, marquez-les tous (<kbd>P</kbd>), copiez les RAW vers un dossier de retouche (<kbd>⇧⌘E</kbd>) ou ouvrez directement tout le lot dans Lightroom ou Capture One (<kbd>⌘E</kbd>).</li>\n"
+                    "</ol>\n"
+                    "<h2>Deux conseils avant d’envoyer vos planches d’épreuves</h2>\n"
+                    "<ul>\n"
+                    "<li>Lors de l’export des JPG filigranés avec le filigrane d’export gratuit de Flipic Lens, conservez les noms de fichiers d’origine ou ajoutez le jeton séquentiel <code>{index}</code> afin que le client désigne chaque vue sans ambiguïté.</li>\n"
+                    '<li>Sur un mariage à deux boîtiers, lancez d’abord un <a href="/fr/guides/exif-batch-rename-photos-mac/">renommage par lot selon modèle EXIF</a> pour éviter que deux appareils produisent le même numéro comme <code>DSC01234</code>.</li>\n'
+                    "</ul>\n"
+                    "<p>Pour un premier tri rapide avant d’envoyer vos épreuves, consultez "
+                    '<a href="/fr/guides/cull-photos-on-mac/">comment trier des centaines de photos d’événement sur Mac</a>.</p>'
+                ),
+                "howto": [
+                    "Ouvrez votre dossier contenant les fichiers RAW d’origine dans Flipic Lens",
+                    "Sélectionnez Photo › Associer depuis une liste de noms… dans la barre de menus",
+                    "Collez la liste brute du client depuis un e-mail, WhatsApp ou Slack sans retirer la ponctuation ni les extensions .jpg",
+                    "Vérifiez les fichiers trouvés et non trouvés, filtrez la sélection puis copiez les RAW (⇧⌘E) ou ouvrez le lot dans Lightroom / Capture One (⌘E)",
+                ],
+                "faq": [
+                    (
+                        "Cela fonctionne-t-il si le client n’envoie que les quatre derniers chiffres comme 4218 au lieu de DSC04218.ARW ?",
+                        "Oui. Flipic Lens reconnaît les noms complets, les radicaux sans extension et les chiffres finaux de séquence, tout en signalant clairement les entrées ambiguës ou introuvables.",
+                    ),
+                    (
+                        "Une liste de noms en .jpg retrouve-t-elle mes RAW .ARW, .CR3, .NEF ou .RAF ?",
+                        "Oui : la correspondance inter-extensions est intégrée, et les paires RAW+JPG fusionnées sont traitées proprement sans doublon.",
+                    ),
+                    (
+                        "L’association depuis une liste de noms est-elle gratuite ou Pro ?",
+                        "Elle fait partie de Flipic Lens Pro ($12.99 en achat unique), et chaque téléchargement inclut 7 jours d’essai complet pour tester sur une vraie livraison client.",
+                    ),
+                ],
+            },
+            # 22. exif-batch-rename-photos-mac
+            {
+                "path": "/fr/guides/exif-batch-rename-photos-mac/",
+                "short": "Renommage par lot EXIF sur Mac",
+                "title": "Renommage par lot EXIF sur Mac : date, boîtier et focale",
+                "title_suffix": False,
+                "desc": (
+                    "Le Finder ignore les EXIF et casse les paires .xmp et Live Photo .MOV. Renommez vos photos par lot "
+                    "avec {date}, {camera}, {focal} et {seq} gratuitement."
+                ),
+                "summary": "Renommage EXIF gratuit gardant .xmp et Live Photo .MOV synchronisés",
+                "published": UPDATED,
+                "updated": UPDATED,
+                "body": (
+                    "<p>Fusionner deux boîtiers sur un mariage, archiver des reportages commerciaux par date ou remplacer "
+                    "des noms génériques <code>DSC01234.ARW</code> révèle vite deux limites majeures de l’outil Renommer "
+                    "intégré au Finder de macOS :</p>\n"
+                    "<ul>\n"
+                    "<li><strong>Aucun accès aux EXIF :</strong> le Finder ne sait lire ni la date de prise de vue, ni le modèle de boîtier, ni la focale, et les dates de modification changent lors des copies entre disques.</li>\n"
+                    "<li><strong>Fichiers annexes désynchronisés :</strong> renommer des RAW dans le Finder laisse sur place les fichiers annexes Lightroom <code>.xmp</code> et les vidéos Live Photo iPhone <code>.MOV</code>, rompant notes et retouches.</li>\n"
+                    "</ul>\n"
+                    "<h2>Renommage par lot gratuit par modèle EXIF dans Flipic Lens</h2>\n"
+                    '<p>Ouvrez n’importe quel dossier dans <a href="/fr/">Flipic Lens</a> et appuyez sur <kbd>⇧⌘B</kbd> (Fichier › Renommer par lot…) — entièrement gratuit :</p>\n'
+                    "<table><thead><tr><th>Jeton</th><th>Signification</th><th>Exemple</th></tr></thead><tbody>\n"
+                    "<tr><td><code>{date}</code></td><td>Date de capture EXIF (repli sur la date de création)</td><td><code>20261123</code></td></tr>\n"
+                    "<tr><td><code>{time}</code></td><td>Heure de capture EXIF HHMMSS (idéal en multi-boîtiers)</td><td><code>143508</code></td></tr>\n"
+                    "<tr><td><code>{camera}</code></td><td>Modèle d’appareil</td><td><code>ILCE-7M4</code></td></tr>\n"
+                    "<tr><td><code>{focal}</code></td><td>Longueur focale</td><td><code>35mm</code></td></tr>\n"
+                    "<tr><td><code>{name}</code></td><td>Nom d’origine sans extension</td><td><code>DSC04218</code></td></tr>\n"
+                    "<tr><td><code>{seq}</code></td><td>Numéro de séquence complété par des zéros</td><td><code>001</code>, <code>002</code></td></tr>\n"
+                    "</tbody></table>\n"
+                    "<h2>Cinq préréglages, aperçu en direct et synchronisation des annexes</h2>\n"
+                    "<ol>\n"
+                    "<li>Appuyez sur <kbd>⇧⌘B</kbd> et choisissez l’un des cinq préréglages photo intégrés (comme <code>{date}_{seq}</code>, <code>{date}_{time}_{seq}</code>, <code>{date}_{camera}_{seq}</code>) ou composez votre propre modèle. Les préfixes simples continuent de numéroter automatiquement.</li>\n"
+                    "<li>Vérifiez l’aperçu en direct des 3 premiers fichiers avant de modifier le disque.</li>\n"
+                    '<li>Les collisions de noms sont évitées en toute sécurité, et les fichiers annexes <code>.xmp</code> ainsi que les clips Live Photo <code>.MOV</code> associés sont renommés simultanément (<a href="/fr/pro/">Pro</a> permet aussi de lier des annexes personnalisées comme <code>.dop</code> et <code>.pp3</code>).</li>\n'
+                    "</ol>\n"
+                    '<p>Associez ce flux à <a href="/fr/guides/match-client-photo-list-mac/">l’extraction depuis une liste client</a> pour éviter tout conflit de numérotation entre deux boîtiers lors de la livraison.</p>'
+                ),
+                "howto": [
+                    "Ouvrez votre dossier photo dans Flipic Lens et triez par Date de capture via le menu ⇅ en haut à droite",
+                    "Appuyez sur ⇧⌘B pour ouvrir Renommer par lot",
+                    "Choisissez un préréglage ou combinez les jetons {date}, {time}, {camera}, {focal}, {name} et {seq}",
+                    "Contrôlez l’aperçu sur 3 fichiers et validez ; les fichiers annexes .xmp et .MOV associés sont renommés ensemble",
+                ],
+                "faq": [
+                    (
+                        "Le renommage par lot conserve-t-il le lien entre mes RAW et mes fichiers .xmp Lightroom ?",
+                        "Oui. Les fichiers annexes .xmp et les vidéos Live Photo .MOV reçoivent automatiquement exactement le même nouveau nom de base.",
+                    ),
+                    (
+                        "Que se passe-t-il si le dossier contient des captures d’écran ou des PNG sans EXIF ?",
+                        "Une date EXIF absente se replie sur la date de création du fichier, et les jetons boîtier ou focale manquants sont omis proprement sans doubles séparateurs.",
+                    ),
+                    (
+                        "Le renommage par lot selon modèle EXIF est-il gratuit ?",
+                        "Oui, il est entièrement gratuit dans la version du site comme sur le Mac App Store.",
+                    ),
+                ],
+            },
+            # 23. cube-lut-preview-photos-mac
+            {
+                "path": "/fr/guides/cube-lut-preview-photos-mac/",
+                "short": "Aperçu LUT .cube sur Mac",
+                "title": "Prévisualiser et exporter des LUT 3D .cube sur photo Mac",
+                "title_suffix": False,
+                "desc": (
+                    "Prévisualisez des rendus film ou vos LUT 3D .cube (17/33/64/65) en direct sur JPG et RAW sur Mac, "
+                    "avec réglages d’intensité/grain et export par lot."
+                ),
+                "summary": "Rendus argentiques et LUT 3D .cube en direct sur Mac sans toucher aux originaux",
+                "published": UPDATED,
+                "updated": UPDATED,
+                "body": (
+                    "<p>Si vous collectionnez des recettes film Fujifilm, des LUT Sony ou des fichiers <code>.cube</code> "
+                    "DaVinci Resolve et souhaitez voir leur rendu sur un dossier photo — ou exporter toute une série "
+                    "étalonnée — il fallait jusqu’ici les convertir en profils Lightroom ou les appliquer un par un dans "
+                    'Photoshop. Dans <a href="/fr/">Flipic Lens</a>, appuyez sur <kbd>⇧F</kbd> pour prévisualiser des '
+                    "rendus argentiques et vos propres LUT 3D <code>.cube</code> en direct tout en parcourant votre "
+                    "séance, sans jamais altérer les originaux.</p>\n"
+                    f'<figure><img class="shot" src="{SHOTS}film-en.webp" alt="Panneau Rendus film de Flipic Lens affichant les vignettes en direct de la photo avec curseurs Intensité, Grain et Halation" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Appuyez sur ⇧F pour comparer les vignettes sur la photo affichée ; le rendu reste actif pendant que vous parcourez toute la série.</figcaption></figure>\n'
+                    "<h2>Dix rendus film intégrés + import de LUT 3D .cube personnalisées</h2>\n"
+                    "<ul>\n"
+                    "<li><strong>Rendus gratuits inclus :</strong> Portrait chaud et N&amp;B classique sont entièrement gratuits, avec curseurs d’Intensité, de Grain et de Halation.</li>\n"
+                    "<li><strong>Pro débloque les 10 rendus + l’import <code>.cube</code> :</strong> ajoute Chaleur quotidienne, Diapo riche, Menthe fraîche, Couleur fine, Nuit cinéma, Gris feutré, N&amp;B doux et N&amp;B grain fort, plus l’import de vos LUT 3D <code>.cube</code> (tables 17, 33, 64 et 65 points prises en charge ; rééchantillonnage propre au-delà de 64). Tout est débloqué pendant l’essai de 7 jours.</li>\n"
+                    "</ul>\n"
+                    "<h2>Aperçu en direct sur la série et export par lot</h2>\n"
+                    "<ol>\n"
+                    "<li>Appuyez sur <kbd>⇧F</kbd> dans la visionneuse, choisissez une vignette ou importez votre fichier <code>.cube</code>, puis ajustez Intensité, Grain et Halation.</li>\n"
+                    "<li>Parcourez le dossier avec <kbd>←</kbd> <kbd>→</kbd> tout en gardant le rendu actif. Maintenez <kbd>\\</kbd> pour voir l’original à tout moment, appuyez sur <kbd>G</kbd> pour activer/désactiver, et sur <kbd>,</kbd> / <kbd>.</kbd> pour passer d’un rendu à l’autre.</li>\n"
+                    '<li>Cliquez sur Enregistrer une copie… pour une photo (EXIF, légendes et GPS restent préservés), ou appliquez n’importe quel rendu ou LUT <code>.cube</code> importée à tout un dossier via Exporter sous (<kbd>⌘S</kbd>), Conversion par lot (<kbd>⇧⌘C</kbd>) ou les <a href="/fr/pro/">préréglages d’export Pro (⌥⌘1–⌥⌘9)</a>.</li>\n'
+                    "</ol>\n"
+                    '<p>Vous pouvez même combiner un rendu film ou une LUT avec un <a href="/fr/guides/exif-photo-frame-mac/">cadre photo EXIF (⇧B)</a> et un filigrane en une seule passe d’export.</p>'
+                ),
+                "howto": [
+                    "Ouvrez votre dossier photo dans Flipic Lens et appuyez sur ⇧F pour ouvrir le panneau Rendus film",
+                    "Choisissez un rendu intégré ou importez un fichier LUT 3D .cube en 17/33/64/65 points",
+                    "Réglez Intensité, Grain et Halation et parcourez la série avec ← → (maintenez \\ pour comparer à l’original)",
+                    "Cliquez sur Enregistrer une copie… pour une vue, ou appliquez le rendu/LUT à tout un dossier dans Conversion par lot (⇧⌘C) ou les préréglages d’export",
+                ],
+                "faq": [
+                    (
+                        "Quelles tailles de LUT 3D .cube sont compatibles, et les originaux sont-ils modifiés ?",
+                        "Les fichiers .cube 3D standard (17, 33, 64 et 65 points) fonctionnent directement ; les grilles supérieures à 64 sont rééchantillonnées automatiquement. L’aperçu est 100 % non destructif et ne modifie jamais vos JPEG ou RAW d’origine.",
+                    ),
+                    (
+                        "Les vidéos, GIF animés et photos HDR sont-ils affectés ?",
+                        "Non. Flipic Lens ignore automatiquement les vidéos, images animées et photos HDR pour éviter toute dérive ou écrêtage colorimétrique.",
+                    ),
+                    (
+                        "Quels rendus film sont gratuits et lesquels demandent Pro ?",
+                        "Portrait chaud et N&B classique sont gratuits pour toujours. Les huit autres rendus et l’import de LUT 3D .cube personnalisées font partie de Pro ($12.99 en achat unique, avec 7 jours d’essai complet inclus).",
+                    ),
+                ],
+            },
+            # 24. fix-wrong-image-extension-mac
+            {
+                "path": "/fr/guides/fix-wrong-image-extension-mac/",
+                "short": "Réparer les faux JPG dans le Finder",
+                "title": "Vignettes JPG absentes sur Mac : corriger les extensions",
+                "title_suffix": False,
+                "desc": (
+                    "Des outils IA ou sites enregistrent des PNG/WebP en .jpg, bloquant les vignettes du Finder et "
+                    "Photoshop. Détectez et réparez tout gratuitement sur Mac."
+                ),
+                "summary": "Détecter et réparer les PNG/WebP enregistrés en .jpg pour rétablir les vignettes Finder",
+                "published": UPDATED,
+                "updated": UPDATED,
+                "body": (
+                    "<p>Les images téléchargées depuis des générateurs IA ou certains sites web portent souvent "
+                    "l’extension <code>.jpg</code> alors que le fichier contient en réalité du <code>PNG</code> ou du "
+                    "<code>WebP</code>. Dans le Finder macOS, ces fichiers refusent d’afficher leur vignette — ne "
+                    "montrant qu’une icône de document JPG générique — et Photoshop échoue à les ouvrir avec l’erreur « un "
+                    "type de marqueur JPEG inconnu ou non valide a été trouvé ».</p>\n"
+                    "<h2>Pourquoi le Finder macOS échoue à générer ces vignettes</h2>\n"
+                    "<p>Le service de vignettes du Finder (<code>QLThumbnailGenerator</code>) choisit son décodeur "
+                    "d’abord selon l’extension. Quand un fichier nommé <code>.jpg</code> commence par les octets "
+                    "magiques PNG (<code>89 50 4E 47</code>) ou WebP (<code>RIFF…WEBP</code>), macOS échoue avec "
+                    "<code>QLThumbnailErrorDomain error 0</code> et se replie sur l’icône JPG générique de l’application "
+                    "par défaut.</p>\n"
+                    "<h2>Réparer une photo ou tout un dossier gratuitement dans Flipic Lens</h2>\n"
+                    '<p>Depuis la version 1.0.63, <a href="/fr/">Flipic Lens</a> intègre gratuitement la détection et la '
+                    "réparation par lot des extensions erronées. Il n’inspecte que les 32 premiers octets d’en-tête "
+                    "(analysant des centaines de fichiers en quelques millisecondes tout en ignorant les RAW d’appareil et vidéos) :</p>\n"
+                    "<ol>\n"
+                    "<li><strong>Corriger à la volée pendant la lecture :</strong> double-cliquez sur n’importe quel faux <code>.jpg</code>. Flipic Lens affiche normalement l’image et montre un bandeau discret en haut (ainsi qu’une carte dans Infos photo <kbd>I</kbd> et le menu contextuel). Cliquez sur <strong>Renommer en .png</strong> pour une correction instantanée sans perte.</li>\n"
+                    "<li><strong>Réparer tout un dossier par lot :</strong> cliquez sur <strong>Réparer le dossier…</strong> dans le bandeau ou ouvrez <strong>Outils › Réparer les extensions erronées…</strong> (également disponible dans l’Atelier Pro) pour lister chaque PNG, JPEG, WebP, GIF, HEIC, AVIF ou TIFF mal nommé.</li>\n"
+                    "<li><strong>Renommage sans perte ou véritable JPEG au choix :</strong>\n"
+                    "<ul>\n"
+                    "<li><strong>Renommer avec la vraie extension (recommandé, sans perte) :</strong> ne modifie que l’extension (<code>.jpg → .png</code>) sans aucune recompression, avec gestion sûre des doublons et synchronisation des fichiers annexes <code>.xmp</code> / <code>.MOV</code>. Les vignettes du Finder apparaissent aussitôt.</li>\n"
+                    "<li><strong>Convertir en vrai JPEG (garder le nom <code>.jpg</code>) :</strong> réencode en JPEG standard (qualité 92 %, en aplatissant automatiquement les PNG transparents sur fond blanc) tout en conservant EXIF et tags Finder.</li>\n"
+                    "</ul></li>\n"
+                    "</ol>\n"
+                    '<p>Besoin aussi de convertir de vrais dossiers HEIC en JPG ? Consultez <a href="/fr/guides/batch-convert-heic-to-jpg-mac/">comment convertir des fichiers HEIC en JPG par lot sur Mac</a>.</p>'
+                ),
+                "howto": [
+                    "Ouvrez dans Flipic Lens sur Mac un dossier dont les vignettes JPG ne s’affichent pas",
+                    "Cliquez sur Renommer en .png dans le bandeau supérieur pour un fichier isolé, ou sur Outils › Réparer les extensions erronées… pour tout le dossier",
+                    "Choisissez Renommer avec la vraie extension (sans perte) ou Convertir en vrai JPEG (conserver .jpg)",
+                    "Cliquez sur Réparer la sélection : le Finder macOS affiche immédiatement les vignettes de chaque photo corrigée",
+                ],
+                "faq": [
+                    (
+                        "Pourquoi ces fichiers JPG cassés affichent-ils l’icône de ma visionneuse au lieu d’un aperçu ?",
+                        "Dès que macOS QuickLook ne parvient pas à décoder une vignette, le Finder se replie sur l’icône de document générique de l’application définie par défaut pour .jpg. Corriger l’extension ou convertir en vrai JPEG rétablit l’aperçu immédiatement.",
+                    ),
+                    (
+                        "Renommer .jpg en .png réduit-il la qualité d’image ?",
+                        "Pas du tout. Les pixels sont déjà encodés en PNG : le renommage corrige uniquement l’extension sans aucune recompression.",
+                    ),
+                    (
+                        "L’analyse par lot risque-t-elle de toucher à mes fichiers RAW (ARW, CR3, NEF, DNG) ?",
+                        "Non. Tous les formats RAW d’appareils photo et les vidéos sont explicitement exclus de la détection d’incohérence.",
+                    ),
+                    (
+                        "La fonction Réparer les extensions erronées est-elle gratuite ?",
+                        "Oui, elle est entièrement gratuite dans le cœur open source de Flipic Lens.",
                     ),
                 ],
             },

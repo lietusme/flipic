@@ -96,6 +96,11 @@ MULTI_LOCALE_EN_PATHS = {
     "/en/guides/check-shutter-count-serial-copyright-proof-mac/",
     "/en/guides/print-multiple-photos-one-page-contact-sheet-mac/",
     "/en/guides/mac-image-viewer-psd-ico-icns-webp-avif-finder-icons/",
+    "/en/guides/exif-photo-frame-mac/",
+    "/en/guides/match-client-photo-list-mac/",
+    "/en/guides/exif-batch-rename-photos-mac/",
+    "/en/guides/cube-lut-preview-photos-mac/",
+    "/en/guides/fix-wrong-image-extension-mac/",
 }
 GLOBE_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
               'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -2358,9 +2363,9 @@ guide("zh", "/guides/mac-raw-jpg-culling-export-compare/", "多机位 RAW+JPG �
            "打开「设置 › 看图 › 评分」，取消勾选「再按一次相同星级键时取消评分」。关闭后再按相同星级键会保持原星级不变，需要取消时按「0 星」快捷键（可在「快捷键」里自定义）或按 ⌘Z 撤销。"),
       ], title_suffix=False, updated="2026-12-13", published="2026-12-13")
 
-guide("zh", "/guides/mac-photo-collage-grid-freeform/", "Mac 拼图软件实测：九宫格、长图拼接与自由画布局部排版指南（2026）",
+guide("zh", "/guides/mac-photo-collage-grid-freeform/", "Mac 拼图软件：九宫格、长图拼接与自由画布排版",
       "Mac 摄影拼图、长图与自由画布",
-      "想在 Mac 上做摄影九宫格、横竖长图拼接，或像 InDesign 一样框选几张照片局部套用四宫格、保留原底图并反复编辑草稿？这篇讲清 Flipic Lens 拼图工作台的免费与 Pro 用法。",
+      "Mac 照片九宫格与横竖长图免费高清拼接；Pro 支持自由画布局部套用 2×2/3×3、⌘G 编组与草稿自动保存，适合摄影相册与社媒排版。",
       "九宫格与长图免费拼、底图自由拼局部成组、自动存草稿",
       f"""<p>多数手机 App 或在线拼图站只提供套死版式的模板，传几张几十 MB 的相机大图就压缩糊图，想在一张背景画布上混排几组照片更是无从下手。打开重型设计软件做一套婚礼或客片排版，又太过繁琐。</p>
 <p><strong><a href="/">Flipic Lens</a></strong> 内置的<strong>拼图工作台</strong>（「工具 › 拼图工作台」，支持从「最近在拼」随时续接草稿）把常用模板与专业画册排版拆成两条清晰路线，全部在本机完成、直接导出高清大图。</p>
@@ -2395,7 +2400,7 @@ guide("zh", "/guides/mac-photo-collage-grid-freeform/", "Mac 拼图软件实测�
 
 guide("zh", "/guides/mac-check-shutter-count-exif-copyright-proof/", "Mac 查看相机快门次数、机身镜头序列号与生成原创版权证明",
       "Mac 查快门、序列号与版权证明",
-      "不用上传原图到网页工具，在 Mac 本机按 ⌘I 搜索佳能/尼康/索尼机身的快门次数、机身序列号、镜头序列号并固定到常用侧栏，一键离线生成包含连续底片和 SHA-256 指纹的原创版权证明。",
+      "在 Mac 本机按 ⌘I 搜索佳能/尼康/索尼快门次数与机身镜头序列号，无需上传原图即可离线生成含连续相邻底片与 SHA-256 指纹的版权证明。",
       "⌘I 查快门次数与序列号、图钉固定常用字段、离线版权举证",
       f"""<p>买二手相机想看快门次数、两台同款机身混拍需要区分哪张是哪台拍的，或者发到小红书、抖音、公众号的作品被搬运盗图时，大多数在线 EXIF 网站要么需要把几十 MB 的原图上传到陌生服务器，要么只显示寥寥几项基础光圈快门。</p>
 <p><strong><a href="/">Flipic Lens Pro</a></strong> 在 <kbd>I</kbd> 免费基础参数之外，新增了按 <kbd>⌘I</kbd> 打开的<strong>专业照片信息与器材检视器</strong>，以及一键离线生成的<strong>原创作品权属与元数据证明</strong>（下载即享 7 天完整试用）。</p>
@@ -2428,9 +2433,9 @@ guide("zh", "/guides/mac-check-shutter-count-exif-copyright-proof/", "Mac 查看
            "切换到「公开维权（脱敏）」后，机身和镜头序列号会自动脱敏打码（例如 608****34），并默认隐藏 GPS 拍摄坐标，既能展示真实举证时间线又避免敏感隐私外露。"),
       ], title_suffix=False)
 
-guide("zh", "/guides/mac-batch-print-photos-contact-sheet-pdf/", "Mac 批量打印多张照片：一页多图排版、联系表与导出 PDF 教程",
+guide("zh", "/guides/mac-batch-print-photos-contact-sheet-pdf/", "Mac 批量打印多张照片：一页多图排版与导出 PDF 教程",
       "Mac 批量打印多张照片与存 PDF",
-      "Mac 系统的「预览」打印多张照片不好排成一页多图网格。用 Flipic Lens 选中多张照片按 ⌘P，免费设置每页 1 到 16 张、铺满裁切或完整显示、下方打印文件名，直接打印或存为多页 PDF。",
+      "用 Flipic Lens 选中照片按 ⌘P，免费设置每页 1–16 张联系表、完整显示或铺满裁切、下方印文件名，并可直接存储为多页 PDF。",
       "⌘P 原生批量打印、每页 1–16 张联系表、存为 PDF",
       f"""<p>要把一整场活动选出来的照片印成客户选片联系表（Contact Sheet），或者在 A4/相纸上一页拼 4 张、9 张生活照直接打印，在 macOS 自带的「预览」里往往得手动调整甚至一张张存成 PDF 再拼接。</p>
 <p>在 <strong><a href="/">Flipic Lens</a></strong> 中（免费版和 Pro 工作台均可用），只要选中 1 张或几十张照片直接按 <kbd>⌘P</kbd>，就会打开为照片排版定制的 macOS 原生打印面板。</p>
@@ -2463,9 +2468,9 @@ guide("zh", "/guides/mac-batch-print-photos-contact-sheet-pdf/", "Mac 批量打�
            "不需要。在看图窗口或工作台按 ⌘P 批量打印和导出 PDF 联系表都免费包含。"),
       ], title_suffix=False)
 
-guide("zh", "/guides/mac-view-psd-ico-icns-webp-avif-finder-icons/", "Mac 看图支持格式大全：PSD、ICO、ICNS、WebP、AVIF 与访达文件图标",
+guide("zh", "/guides/mac-view-psd-ico-icns-webp-avif-finder-icons/", "Mac 看 PSD/ICO/ICNS/WebP/AVIF 与访达文件图标",
       "Mac 支持格式与 18 套访达文件图标",
-      "Mac 预览打不开 ICO、旧软件不认 WebP / AVIF / JPEG XL、在访达里分不清文件夹里混着的 JPG/PNG/RAW/PSD？Flipic Lens 原生支持 46+ 图片与相机 RAW 格式，提供 18 套彩色访达文件图标和可开关的格式角标。",
+      "支持 46+ 图片与 26 种相机 RAW 格式、动图与实况照片，绑定默认看图即享 18 套访达彩色文件图标，支持设置看图格式角标与后缀修复。",
       "46+ 格式与动图支持、彩色格式角标、18 套访达图标",
       f"""<p>设计师文件夹里经常混着 <code>.psd</code>、<code>.webp</code>、<code>.avif</code>、<code>.ico</code>、<code>.icns</code> 和常规的 JPG、PNG；摄影师卡里则有 <code>.cr3</code>、<code>.arw</code>、<code>.nef</code>、<code>.raf</code> 与成对的 JPG。在 macOS 访达或默认「预览」里翻这类杂图文件夹，经常遇到扩展名图标长得一模一样、某些图标文件或冷门格式不顺手的问题。</p>
 <p><strong><a href="/">Flipic Lens</a></strong> 安装后不仅能用方向键直接翻看全部 46+ 种图片和 26 种相机 RAW 格式，还随 App 自带了一整套与软件内角标色板统一的 <strong>18 套访达文件格式图标</strong>，让你在访达和看图窗口一眼分清每种文件。</p>
@@ -2500,9 +2505,9 @@ guide("zh", "/guides/mac-view-psd-ico-icns-webp-avif-finder-icons/", "Mac 看图
 
 # ---- English new SEO guides ----
 
-guide("en", "/en/guides/mac-photo-collage-maker-grid-freeform/", "Mac Photo Collage Maker for Photographers: Grids, Long Strips & Freeform Canvas",
+guide("en", "/en/guides/mac-photo-collage-maker-grid-freeform/", "Mac Photo Collage App: Grids, Strips & Freeform Canvas",
       "Mac photo collage & freeform canvas",
-      "Create crisp photo grids, horizontal or vertical long strips for free, or arrange local sub-grids (2×2, 3×3) on a freeform canvas with custom backdrops, groups, and auto-saved drafts in Flipic Lens.",
+      "Build crisp photo grids and vertical or horizontal strips free on Mac, or arrange 2×2/3×3 local sub-grids and groups on a freeform canvas.",
       "Grids, long strips, freeform local grids & saved drafts",
       f"""<p>Most consumer collage apps force your camera files into rigid templates or compress 40 MB photos down to web quality—while full layout suites like InDesign or Photoshop take dozens of steps just to arrange four keepers on an album page.</p>
 <p><strong><a href="/en/">Flipic Lens</a></strong> includes <strong>Collage Studio</strong> (Tools › Collage Studio, with automatic local draft recovery under Recent Collages) built directly around how photographers curate and deliver sets on Mac.</p>
@@ -2535,9 +2540,9 @@ guide("en", "/en/guides/mac-photo-collage-maker-grid-freeform/", "Mac Photo Coll
            "Yes. Click + Add Folder or + Add Image in the Background Library tab; Flipic Lens stores a persistent bookmark so macOS never keeps re-prompting for folder permission."),
       ], title_suffix=False)
 
-guide("en", "/en/guides/check-shutter-count-serial-copyright-proof-mac/", "Check Shutter Count, Body & Lens Serial Numbers and Export Copyright Proof on Mac",
+guide("en", "/en/guides/check-shutter-count-serial-copyright-proof-mac/", "Check Shutter Count, Serials & Copyright Proof on Mac (⌘I)",
       "Shutter count, serials & copyright proof",
-      "Look up camera shutter count, body serial number, lens serial number and MakerNotes offline with ⌘I—pin key tags to your sidebar and export an original authorship & SHA-256 copyright proof PDF.",
+      "Look up camera shutter count, body/lens serials & MakerNotes offline with ⌘I on Mac, and export an original SHA-256 authorship proof PDF.",
       "⌘I shutter count, serial lookup & offline copyright proof",
       f"""<p>Whether you are checking the shutter count on a used camera body, separating two identical bodies shot at the same wedding, or filing a DMCA takedown when someone reposts your photography without credit, uploading full-resolution RAW files to random websites is slow and risky.</p>
 <p>In addition to the free <kbd>I</kbd> basic info panel, <strong><a href="/en/">Flipic Lens Pro</a></strong> adds a dedicated <kbd>⌘I</kbd> <strong>Pro EXIF &amp; Gear Inspector</strong> and one-click offline <strong>Original Authorship &amp; Metadata Proof</strong> generation (included in every 7-day free trial).</p>
@@ -2570,9 +2575,9 @@ guide("en", "/en/guides/check-shutter-count-serial-copyright-proof-mac/", "Check
            "Yes. Masked mode automatically redacts the middle of camera/lens serial numbers and omits GPS coordinates while preserving the evidence timeline and adjacent sequence proof."),
       ], title_suffix=False)
 
-guide("en", "/en/guides/print-multiple-photos-one-page-contact-sheet-mac/", "How to Print Multiple Photos on One Page & Save a PDF Contact Sheet on Mac",
+guide("en", "/en/guides/print-multiple-photos-one-page-contact-sheet-mac/", "Print Multiple Photos per Page & Save PDF on Mac (⌘P)",
       "Batch print & PDF contact sheet",
-      "Select 1 or 100 photos in Flipic Lens and press ⌘P to print 1, 2, 4, 6, 9 or 16 photos per page with Fit or Fill & Crop, auto-rotation, filenames underneath and direct Save as PDF—completely free.",
+      "Select photos in Flipic Lens and press ⌘P to print 1–16 photos per page with filename captions, Fit/Fill crop & Save as PDF—completely free.",
       "⌘P 1–16 photos per page, filenames & PDF contact sheets",
       f"""<p>macOS Preview prints one photo per page cleanly, but putting 4, 9 or 16 selected photos onto a single contact sheet—complete with filenames underneath or multi-page Save as PDF—takes clunky workarounds unless you fire up Lightroom’s Print module.</p>
 <p>In <strong><a href="/en/">Flipic Lens</a></strong> (free in both the main Viewer and Pro Workbench), select any batch of photos and press <kbd>⌘P</kbd> to open a native macOS print dialog purpose-built for multi-photo pages and PDF contact sheets.</p>
@@ -2605,9 +2610,9 @@ guide("en", "/en/guides/print-multiple-photos-one-page-contact-sheet-mac/", "How
            "No. Multi-photo printing (1–16 per page), filename labels and PDF contact sheet export via ⌘P are completely free."),
       ], title_suffix=False)
 
-guide("en", "/en/guides/mac-image-viewer-psd-ico-icns-webp-avif-finder-icons/", "Open PSD, ICO, ICNS, WebP, AVIF & Camera RAW on Mac with Format Color Badges",
+guide("en", "/en/guides/mac-image-viewer-psd-ico-icns-webp-avif-finder-icons/", "Mac Viewer for PSD, ICO, WebP, AVIF & RAW + Finder Icons",
       "46+ image formats & Finder icons",
-      "Flipic Lens opens 46+ image and camera RAW formats on macOS 12+—including PSD, ICO, ICNS, WebP, AVIF, JPEG XL, EXR, TGA and animated GIF—with 18 color-coded Finder icons and optional corner format pills.",
+      "Open 46+ image & 26 RAW formats on macOS 12+ (PSD, ICO, ICNS, WebP, AVIF, JXL, GIF), with 18 color-coded Finder icons & optional badges.",
       "46+ formats, optional color format pills & 18 Finder icons",
       f"""<p>A typical designer or photographer folder on Mac mixes <code>.psd</code> mockups, <code>.webp</code> and <code>.avif</code> web exports, Windows <code>.ico</code> or macOS <code>.icns</code> app icons, animated GIFs, Live Photos and camera RAWs. In Finder or macOS Preview, generic icons look identical and switching formats mid-folder can feel disjointed.</p>
 <p><strong><a href="/en/">Flipic Lens</a></strong> lets you double-click any file and arrow through <strong>46+ image and camera RAW formats</strong>—and ships with <strong>18 custom color-coded Finder document icons</strong> matched directly to an optional corner format badge inside the app.</p>
