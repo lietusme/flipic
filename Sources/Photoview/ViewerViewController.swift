@@ -4172,6 +4172,7 @@ final class ViewerViewController: NSViewController {
         add(L10n.t("menu.copyImage", "复制图片"), #selector(copyImage(_:)))
         add(L10n.t("menu.share", "分享…"), #selector(shareCurrent(_:)))
         add(L10n.t("menu.print", "打印…"), #selector(printPhotos(_:)))
+        add(L10n.t("menu.collage", "拼图工作台…"), #selector(openCollage(_:)))
         if TextRecognition.isAvailable { add(L10n.t("menu.copyText", "复制图中全部文字"), #selector(copyAllText(_:))) }
         #if FLIPIC_PRO
         menu.addItem(.separator())
@@ -5775,6 +5776,26 @@ final class ViewerViewController: NSViewController {
             PhotoPrinter.Item(url: url, rotationTurns: url == currentURL ? currentTurns : 0)
         }
         PhotoPrinter.run(items: items, from: view.window)
+    }
+
+    /// 打开拼图工作台：自动把当前文件夹照片装入底部「照片盒」，多选时把选中照片直接铺上画布
+    @objc func openCollage(_ sender: Any?) {
+        guard !isProcessing, cleanup == nil else { return }
+        let allImages = folder.items.map(\.url).filter { !Video.isVideo($0) }
+        let picked = stripPicked.filter { !Video.isVideo($0) }
+        let boxURLs: [URL]
+        let initialURLs: [URL]
+        if picked.count > 1 {
+            initialURLs = picked
+            boxURLs = picked + allImages.prefix(60).filter { !picked.contains($0) }
+        } else {
+            let startIdx = max(0, min(folder.index, max(0, allImages.count - 1)))
+            let around = Array(allImages.dropFirst(startIdx).prefix(4))
+            initialURLs = around.isEmpty ? Array(allImages.prefix(4)) : around
+            let windowStart = max(0, startIdx - 12)
+            boxURLs = Array(allImages.dropFirst(windowStart).prefix(60))
+        }
+        CollageWindowController.open(photoURLs: boxURLs, initialCanvasURLs: initialURLs, from: view.window)
     }
 
     /// ⌘S：导出压缩副本（单张打开保存面板，多选时直接进入批量导出对话框）
@@ -9559,6 +9580,13 @@ extension ViewerViewController: NSMenuItemValidation {
                 ? L10n.f("menu.printCount", "打印 %d 张照片…", targets.count)
                 : L10n.t("menu.print", "打印…")
             return !targets.isEmpty && !isProcessing && cleanup == nil
+        }
+        if menuItem.action == #selector(openCollage(_:)) {
+            let targets = exportableTargets()
+            menuItem.title = targets.count > 1
+                ? L10n.f("menu.collageCount", "拼图 %d 张照片…", targets.count)
+                : L10n.t("menu.collage", "拼图工作台…")
+            return !isProcessing && cleanup == nil
         }
         if menuItem.action == #selector(exportAs(_:)) {
             let targets = exportableTargets()

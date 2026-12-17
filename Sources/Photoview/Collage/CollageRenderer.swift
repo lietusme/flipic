@@ -1,0 +1,561 @@
+import AppKit
+import CoreGraphics
+import Foundation
+import ImageIO
+
+/// 拼图统一高清渲染引擎（界面 1× 真实像素与导出 1:1 完全一致；预览 60fps 缩略缓存 + 导出原图全高清解码）
+enum CollageRenderer {
+    enum ExportFormat: Int, CaseIterable {
+        case jpeg = 0
+        case png = 1
+        case heic = 2
+
+        var title: String {
+            switch self {
+            case .jpeg: return "JPEG"
+            case .png:  return "PNG"
+            case .heic: return "HEIC"
+            }
+        }
+
+        var fileExtension: String {
+            switch self {
+            case .jpeg: return "jpg"
+            case .png:  return "png"
+            case .heic: return "heic"
+            }
+        }
+
+        var uti: CFString {
+            switch self {
+            case .jpeg: return "public.jpeg" as CFString
+            case .png:  return "public.png" as CFString
+            case .heic: return "public.heic" as CFString
+            }
+        }
+    }
+
+    // MARK: - 图像缓存
+
+    private final class ImageBox { let cg: CGImage; init(_ cg: CGImage) { self.cg = cg } }
+    private static let previewCache: NSCache<NSString, ImageBox> = {
+        let c = NSCache<NSString, ImageBox>()
+        c.countLimit = 100
+        return c
+    }()
+    private static let aspectCache: NSCache<NSString, NSNumber> = {
+        let c = NSCache<NSString, NSNumber>()
+        c.countLimit = 400
+        return c
+    }()
+
+    static func clearPreviewCache() {
+        previewCache.removeAllObjects()
+    }
+
+    /// 读取照片自然宽高比（含 EXIF 方向），不解码整图像素
+    static func imageAspect(for url: URL) -> CGFloat {
+        let key = url.path as NSString
+        if let hit = aspectCache.object(forKey: key) {
+            return CGFloat(hit.doubleValue)
+        }
+        if let info = ImageLoader.shared.cachedInfo(for: url) ?? ImageLoader.shared.info(for: url),
+           info.pixelSize.width > 0, info.pixelSize.height > 0 {
+            let ar = info.pixelSize.width / info.pixelSize.height
+            aspectCache.setObject(NSNumber(value: Double(ar)), forKey: key)
+            return ar
+        }
+        if let src = CGImageSourceCreateWithURL(url as CFURL, nil),
+           let props = CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [CFString: Any],
+           let pw = props[kCGImagePropertyPixelWidth] as? CGFloat,
+           let ph = props[kCGImagePropertyPixelHeight] as? CGFloat,
+           pw > 0, ph > 0 {
+            let ori = (props[kCGImagePropertyOrientation] as? Int) ?? 1
+            let ar = (ori >= 5 && ori <= 8) ? (ph / pw) : (pw / ph)
+            aspectCache.setObject(NSNumber(value: Double(ar)), forKey: key)
+            return ar
+        }
+        return 1.5
+    }
+
+    /// 解码图片（预览用 maxPixel <= 1200 并缓存，导出用高像素直接解码保留色彩）
+    static func loadCGImage(url: URL, maxPixel: Int, useCache: Bool) -> CGImage? {
+        let key = "\(url.path)#\(maxPixel)" as NSString
+        if useCache, let hit = previewCache.object(forKey: key) {
+            return hit.cg
+        }
+        var result: CGImage?
+        if let src = CGImageSourceCreateWithURL(url as CFURL, nil) {
+            let opts: [CFString: Any] = [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceThumbnailMaxPixelSize: maxPixel,
+                kCGImageSourceShouldCacheImmediately: true,
+            ]
+            result = CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary)
+        }
+        if result == nil {
+            result = EmbeddedPreview.image(url, maxPixel: CGFloat(maxPixel))
+        }
+        if result == nil, let ns = NSImage(contentsOf: url) {
+            var r = NSRect(origin: .zero, size: ns.size)
+            result = ns.cgImage(forProposedRect: &r, context: nil, hints: nil)
+        }
+        if let cg = result, useCache {
+            previewCache.setObject(ImageBox(cg), forKey: key)
+        }
+        if let cg = result, cg.width > 0, cg.height > 0 {
+            aspectCache.setObject(NSNumber(value: Double(CGFloat(cg.width) / CGFloat(cg.height))),
+                                  forKey: url.path as NSString)
+        }
+        return result
+    }
+
+    // MARK: - 画布尺寸与长图布局计算（1× 真实导出像素）
+
+    struct StripLayout {
+        let canvasSize: CGSize
+        let itemRects: [CGRect] // 左上原点像素坐标
+    }
+
+    /// 导出安全上限（横纵对称 24000px 单边上限 + 1.2 亿总像素上限，超长时整幅等比缩放绝不裁切任何一张照片！）
+    static let maxExportEdge: CGFloat = 24_000
+    static let maxExportPixels: CGFloat = 120_000_000
+
+    static func effectiveExportSize(
+        for state: CollageDocumentState,
+        highResScale: CGFloat = 1.0
+    ) -> (size: CGSize, scaleFactor: CGFloat, wasCapped: Bool) {
+        let raw = canvasPixelSize(for: state, highResScale: highResScale)
+        let rw = max(64, raw.width)
+        let rh = max(64, raw.height)
+        var factor: CGFloat = 1.0
+        if rw > maxExportEdge { factor = min(factor, maxExportEdge / rw) }
+        if rh > maxExportEdge { factor = min(factor, maxExportEdge / rh) }
+        let area = (rw * factor) * (rh * factor)
+        if area > maxExportPixels {
+            factor = min(factor, sqrt(maxExportPixels / max(1, rw * rh)))
+        }
+        let w = max(64, (rw * factor).rounded())
+        let h = max(64, (rh * factor).rounded())
+        return (CGSize(width: w, height: h), factor, factor < 0.999)
+    }
+
+    static func canvasPixelSize(for state: CollageDocumentState, highResScale: CGFloat = 1.0) -> CGSize {
+        if state.mode == .strip {
+            return stripLayout(for: state, highResScale: highResScale).canvasSize
+        }
+        var bgAR: CGFloat? = nil
+        if case .image(let url) = state.background {
+            bgAR = imageAspect(for: url)
+        }
+        return state.canvasPreset.pixelSize(backgroundAspect: bgAR, highResScale: highResScale)
+    }
+
+    /// 长图拼接布局：边距、缝隙均为真实 1× 导出像素（再乘 highResScale）
+    static func stripLayout(for state: CollageDocumentState, highResScale: CGFloat = 1.0) -> StripLayout {
+        let base = max(900, min(6000, CGFloat(state.stripBasePixels) * highResScale))
+        let mh = max(0, state.stripMarginH * highResScale)
+        let mv = max(0, state.stripMarginV * highResScale)
+        let gap = max(0, state.stripSpacing * highResScale)
+
+        guard !state.stripItems.isEmpty else {
+            let emptySize = state.stripDirection == .vertical
+                ? CGSize(width: base, height: (base * 1.45).rounded())
+                : CGSize(width: (base * 1.45).rounded(), height: base)
+            return StripLayout(canvasSize: emptySize, itemRects: [])
+        }
+
+        var rects: [CGRect] = []
+        if state.stripDirection == .vertical {
+            let contentW = max(100, base - mh * 2)
+            var y = mv
+            for (idx, item) in state.stripItems.enumerated() {
+                let ar = max(0.2, min(5.0, item.imageAspect > 0.05 ? item.imageAspect : imageAspect(for: item.url)))
+                let h = (contentW / ar).rounded()
+                rects.append(CGRect(x: mh, y: y, width: contentW, height: h))
+                y += h + (idx + 1 < state.stripItems.count ? gap : 0)
+            }
+            let totalH = max(200, (y + mv).rounded())
+            return StripLayout(canvasSize: CGSize(width: base.rounded(), height: totalH), itemRects: rects)
+        } else {
+            let contentH = max(100, base - mv * 2)
+            var x = mh
+            for (idx, item) in state.stripItems.enumerated() {
+                let ar = max(0.2, min(5.0, item.imageAspect > 0.05 ? item.imageAspect : imageAspect(for: item.url)))
+                let w = (contentH * ar).rounded()
+                rects.append(CGRect(x: x, y: mv, width: w, height: contentH))
+                x += w + (idx + 1 < state.stripItems.count ? gap : 0)
+            }
+            let totalW = max(200, (x + mh).rounded())
+            return StripLayout(canvasSize: CGSize(width: totalW, height: base.rounded()), itemRects: rects)
+        }
+    }
+
+    // MARK: - 源图完整性检查（导出前校验，绝不静默导出深灰块！）
+
+    static func missingSourceURLs(in state: CollageDocumentState) -> [URL] {
+        let items: [CollageItem]
+        switch state.mode {
+        case .template: items = state.templateItems.compactMap { $0 }
+        case .freeform: items = state.freeformItems
+        case .strip:    items = state.stripItems
+        }
+        return missingSourceURLs(for: items, background: state.background)
+    }
+
+    static func missingSourceURLs(for items: [CollageItem], background: CollageBackground) -> [URL] {
+        let fm = FileManager.default
+        var seen = Set<String>()
+        var missing: [URL] = []
+        if case .image(let bgURL) = background, !fm.fileExists(atPath: bgURL.path) {
+            if seen.insert(bgURL.path).inserted { missing.append(bgURL) }
+        }
+        for it in items where !fm.fileExists(atPath: it.url.path) {
+            if seen.insert(it.url.path).inserted { missing.append(it.url) }
+        }
+        return missing
+    }
+
+    // MARK: - 绘制基底
+
+    static func drawBackground(
+        _ background: CollageBackground,
+        in ctx: CGContext,
+        rect: CGRect,
+        forExport: Bool,
+        didFailDecode: UnsafeMutablePointer<Bool>? = nil
+    ) {
+        let cs = CGColorSpace(name: CGColorSpace.sRGB)!
+        ctx.saveGState()
+        ctx.clip(to: rect)
+        switch background {
+        case .solid(let hex):
+            let c = CollageColorHex.color(hex)
+            ctx.setFillColor(c.cgColor)
+            ctx.fill(rect)
+
+        case .gradient(let startHex, let endHex, let angleDeg):
+            let c1 = CollageColorHex.color(startHex).cgColor
+            let c2 = CollageColorHex.color(endHex).cgColor
+            if let grad = CGGradient(colorsSpace: cs, colors: [c1, c2] as CFArray, locations: [0, 1]) {
+                let rad = angleDeg * .pi / 180.0
+                let cx = rect.midX, cy = rect.midY
+                let radius = hypot(rect.width, rect.height) * 0.5
+                let start = CGPoint(x: cx - cos(rad) * radius, y: cy - sin(rad) * radius)
+                let end = CGPoint(x: cx + cos(rad) * radius, y: cy + sin(rad) * radius)
+                ctx.drawLinearGradient(grad, start: start, end: end, options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+            }
+
+        case .paper(let style):
+            let texSize = forExport ? rect.size : CGSize(width: min(960, rect.width * 2), height: min(960, rect.height * 2))
+            if let tex = CollageBackgrounds.paperTexture(style: style, size: texSize) {
+                ctx.interpolationQuality = .high
+                ctx.draw(tex, in: rect)
+            } else {
+                ctx.setFillColor(CollageColorHex.color(style.baseHex).cgColor)
+                ctx.fill(rect)
+            }
+
+        case .image(let url):
+            let maxPx = forExport ? Int(max(rect.width, rect.height).rounded()) : 1200
+            if let bg = loadCGImage(url: url, maxPixel: max(1000, maxPx), useCache: !forExport) {
+                let imgSize = CGSize(width: bg.width, height: bg.height)
+                let placement = CollageCropMath.placement(imageSize: imgSize, in: rect,
+                                                          fitMode: .fill, contentScale: 1.0, contentOffset: .zero)
+                ctx.interpolationQuality = .high
+                ctx.draw(bg, in: placement.drawRect)
+            } else {
+                if forExport { didFailDecode?.pointee = true }
+                ctx.setFillColor(CollageColorHex.color("#F3EDE0").cgColor)
+                ctx.fill(rect)
+            }
+        }
+        ctx.restoreGState()
+    }
+
+    // MARK: - 绘制单个照片相框（pxScale = 当前绘制画布宽 / 1×导出画布宽，保证界面与导出 1:1 精确一致！）
+
+    static func drawItem(
+        _ item: CollageItem,
+        inFrame topLeftFrame: CGRect,
+        canvasHeight: CGFloat,
+        pxScale: CGFloat,
+        in ctx: CGContext,
+        forExport: Bool,
+        overrideStroke: CollageStrokePreset? = nil,
+        overrideStrokeHex: String? = nil,
+        overrideCornerRadius: CGFloat? = nil,
+        didFailDecode: UnsafeMutablePointer<Bool>? = nil
+    ) {
+        let cgFrame = CGRect(
+            x: topLeftFrame.minX,
+            y: canvasHeight - topLeftFrame.maxY,
+            width: topLeftFrame.width,
+            height: topLeftFrame.height
+        )
+        let cornerR = max(0, min(min(cgFrame.width, cgFrame.height) * 0.48,
+                                 (overrideCornerRadius ?? item.cornerRadius) * pxScale))
+        let strokePreset = overrideStroke ?? item.strokePreset
+        let strokeHex = overrideStrokeHex ?? item.strokeColorHex
+        let strokeW = strokePreset.exportPixels * pxScale
+
+        let neededMaxPx = forExport
+            ? max(1600, min(6000, Int((max(cgFrame.width, cgFrame.height) * item.contentScale * 1.25).rounded())))
+            : 1200
+        let cgImg = loadCGImage(url: item.url, maxPixel: neededMaxPx, useCache: !forExport)
+
+        ctx.saveGState()
+        if abs(item.rotationDegrees) > 0.05 {
+            ctx.translateBy(x: cgFrame.midX, y: cgFrame.midY)
+            ctx.rotate(by: -item.rotationDegrees * .pi / 180.0)
+            ctx.translateBy(x: -cgFrame.midX, y: -cgFrame.midY)
+        }
+
+        let framePath = CGPath(roundedRect: cgFrame, cornerWidth: cornerR, cornerHeight: cornerR, transform: nil)
+
+        if item.shadowEnabled {
+            ctx.saveGState()
+            let cs = CGColorSpace(name: CGColorSpace.sRGB)!
+            ctx.setShadow(offset: CGSize(width: 0, height: -10.0 * pxScale),
+                          blur: 32.0 * pxScale,
+                          color: CGColor(colorSpace: cs, components: [0, 0, 0, 0.24])!)
+            ctx.setFillColor(CGColor(colorSpace: cs, components: [0.1, 0.1, 0.1, 1.0])!)
+            ctx.addPath(framePath)
+            ctx.fillPath()
+            ctx.restoreGState()
+        }
+
+        ctx.saveGState()
+        ctx.addPath(framePath)
+        ctx.clip()
+
+        if let img = cgImg {
+            let imgSize = CGSize(width: img.width, height: img.height)
+            let cgOffset = CGPoint(x: item.contentOffset.x, y: -item.contentOffset.y)
+            let placement = CollageCropMath.placement(
+                imageSize: imgSize,
+                in: cgFrame,
+                fitMode: item.fitMode,
+                contentScale: item.contentScale,
+                contentOffset: cgOffset
+            )
+            ctx.interpolationQuality = .high
+            ctx.draw(img, in: placement.drawRect)
+        } else {
+            if forExport { didFailDecode?.pointee = true }
+            ctx.setFillColor(NSColor(white: 0.18, alpha: 1).cgColor)
+            ctx.fill(cgFrame)
+        }
+        ctx.restoreGState()
+
+        if strokeW > 0.1 {
+            ctx.saveGState()
+            let inset = strokeW * 0.5
+            let sr = cgFrame.insetBy(dx: inset, dy: inset)
+            let cr = max(0, cornerR - inset)
+            let strokePath = CGPath(roundedRect: sr, cornerWidth: cr, cornerHeight: cr, transform: nil)
+            ctx.addPath(strokePath)
+            ctx.setStrokeColor(CollageColorHex.color(strokeHex).cgColor)
+            ctx.setLineWidth(strokeW)
+            ctx.strokePath()
+            ctx.restoreGState()
+        }
+
+        ctx.restoreGState()
+    }
+
+    // MARK: - 离屏完整成品渲染（1× 严格真实像素）
+
+    static func renderFinalCGImage(
+        state: CollageDocumentState,
+        highResScale: CGFloat = 1.0,
+        allowMissingFallback: Bool = false
+    ) -> CGImage? {
+        if !allowMissingFallback && !missingSourceURLs(in: state).isEmpty {
+            return nil
+        }
+        let eff = effectiveExportSize(for: state, highResScale: highResScale)
+        let w = max(64, Int(eff.size.width.rounded()))
+        let h = max(64, Int(eff.size.height.rounded()))
+        guard let cs = CGColorSpace(name: CGColorSpace.sRGB),
+              let ctx = CGContext(
+                data: nil, width: w, height: h,
+                bitsPerComponent: 8, bytesPerRow: w * 4, space: cs,
+                bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+              ) else { return nil }
+
+        ctx.interpolationQuality = .high
+        ctx.setAllowsAntialiasing(true)
+        ctx.setShouldAntialias(true)
+
+        let fullRect = CGRect(x: 0, y: 0, width: CGFloat(w), height: CGFloat(h))
+        let pxScale = highResScale * eff.scaleFactor
+        var hadDecodeFailure = false
+
+        drawBackground(state.background, in: ctx, rect: fullRect, forExport: true, didFailDecode: &hadDecodeFailure)
+
+        switch state.mode {
+        case .template:
+            let spec = state.activeTemplateSpec
+            let rects = CollageTemplates.resolvedCellRects(
+                for: spec,
+                in: fullRect,
+                marginH: state.templateMarginH * pxScale,
+                marginV: state.templateMarginV * pxScale,
+                spacingH: state.templateSpacingH * pxScale,
+                spacingV: state.templateSpacingV * pxScale
+            )
+            for (idx, cellRect) in rects.enumerated() {
+                guard idx < state.templateItems.count, let item = state.templateItems[idx] else { continue }
+                drawItem(
+                    item,
+                    inFrame: cellRect,
+                    canvasHeight: fullRect.height,
+                    pxScale: pxScale,
+                    in: ctx,
+                    forExport: true,
+                    overrideStroke: state.templateStroke,
+                    overrideStrokeHex: state.templateStrokeColorHex,
+                    overrideCornerRadius: state.templateCornerRadius,
+                    didFailDecode: &hadDecodeFailure
+                )
+            }
+
+        case .freeform:
+            for item in state.freeformItems {
+                let pxRect = CGRect(
+                    x: item.frame.minX * fullRect.width,
+                    y: item.frame.minY * fullRect.height,
+                    width: item.frame.width * fullRect.width,
+                    height: item.frame.height * fullRect.height
+                )
+                drawItem(
+                    item,
+                    inFrame: pxRect,
+                    canvasHeight: fullRect.height,
+                    pxScale: pxScale,
+                    in: ctx,
+                    forExport: true,
+                    didFailDecode: &hadDecodeFailure
+                )
+            }
+
+        case .strip:
+            let layout = stripLayout(for: state, highResScale: highResScale)
+            let sx = fullRect.width / max(1, layout.canvasSize.width)
+            let sy = fullRect.height / max(1, layout.canvasSize.height)
+            let stripPxScale = highResScale * min(sx, sy)
+            for (idx, rawRect) in layout.itemRects.enumerated() {
+                guard idx < state.stripItems.count else { continue }
+                let scaledRect = CGRect(
+                    x: rawRect.minX * sx,
+                    y: rawRect.minY * sy,
+                    width: rawRect.width * sx,
+                    height: rawRect.height * sy
+                )
+                drawItem(
+                    state.stripItems[idx],
+                    inFrame: scaledRect,
+                    canvasHeight: fullRect.height,
+                    pxScale: stripPxScale,
+                    in: ctx,
+                    forExport: true,
+                    overrideStroke: state.stripStroke,
+                    overrideStrokeHex: state.stripStrokeColorHex,
+                    overrideCornerRadius: state.stripCornerRadius,
+                    didFailDecode: &hadDecodeFailure
+                )
+            }
+        }
+
+        if !allowMissingFallback && hadDecodeFailure {
+            return nil
+        }
+        return ctx.makeImage()
+    }
+
+    /// 渲染自由画布上选中的部分照片 / 组合为独立高清 PNG（用于「将选中存入成品盒」，可直接放进长图拼接或作为组合预览！）
+    static func renderSelectionCGImage(
+        items: [CollageItem],
+        in state: CollageDocumentState,
+        highResScale: CGFloat = 1.0,
+        allowMissingFallback: Bool = false
+    ) -> CGImage? {
+        guard !items.isEmpty else { return nil }
+        if !allowMissingFallback && !missingSourceURLs(for: items, background: state.background).isEmpty {
+            return nil
+        }
+        let fullSize = canvasPixelSize(for: state, highResScale: highResScale)
+        var unionNorm = items[0].frame
+        for it in items.dropFirst() { unionNorm = unionNorm.union(it.frame) }
+        guard unionNorm.width > 0.005, unionNorm.height > 0.005 else { return nil }
+
+        let cropX = unionNorm.minX * fullSize.width
+        let cropY = unionNorm.minY * fullSize.height
+        let w = max(64, min(8000, Int((unionNorm.width * fullSize.width).rounded())))
+        let h = max(64, min(8000, Int((unionNorm.height * fullSize.height).rounded())))
+        guard let cs = CGColorSpace(name: CGColorSpace.sRGB),
+              let ctx = CGContext(
+                data: nil, width: w, height: h,
+                bitsPerComponent: 8, bytesPerRow: w * 4, space: cs,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+              ) else { return nil }
+
+        ctx.interpolationQuality = .high
+        ctx.setAllowsAntialiasing(true)
+        ctx.setShouldAntialias(true)
+        var hadDecodeFailure = false
+
+        // 若组合背景本身透明，可让拖入长图时无缝贴合长图底色；若有背景色，则按底图裁切区填充保持所见即所得
+        ctx.saveGState()
+        ctx.translateBy(x: -cropX, y: -(fullSize.height - (cropY + CGFloat(h))))
+        drawBackground(state.background, in: ctx, rect: CGRect(origin: .zero, size: fullSize), forExport: true, didFailDecode: &hadDecodeFailure)
+        ctx.restoreGState()
+
+        for item in items {
+            let localRect = CGRect(
+                x: item.frame.minX * fullSize.width - cropX,
+                y: item.frame.minY * fullSize.height - cropY,
+                width: item.frame.width * fullSize.width,
+                height: item.frame.height * fullSize.height
+            )
+            drawItem(
+                item,
+                inFrame: localRect,
+                canvasHeight: CGFloat(h),
+                pxScale: highResScale,
+                in: ctx,
+                forExport: true,
+                didFailDecode: &hadDecodeFailure
+            )
+        }
+        if !allowMissingFallback && hadDecodeFailure {
+            return nil
+        }
+        return ctx.makeImage()
+    }
+
+    static func write(cgImage: CGImage, to url: URL, format: ExportFormat, jpegQuality: CGFloat = 0.94) -> Bool {
+        guard let dest = CGImageDestinationCreateWithURL(url as CFURL, format.uti, 1, nil) else { return false }
+        var props: [CFString: Any] = [:]
+        if format == .jpeg || format == .heic {
+            props[kCGImageDestinationLossyCompressionQuality] = max(0.5, min(1.0, jpegQuality))
+        }
+        CGImageDestinationAddImage(dest, cgImage, props.isEmpty ? nil : (props as CFDictionary))
+        return CGImageDestinationFinalize(dest)
+    }
+
+    @discardableResult
+    static func copyToPasteboard(cgImage: CGImage) -> Bool {
+        let rep = NSBitmapImageRep(cgImage: cgImage)
+        guard let pngData = rep.representation(using: .png, properties: [:]) else { return false }
+        let pb = NSPasteboard.general
+        pb.clearContents()
+        pb.setData(pngData, forType: .png)
+        if let tiff = rep.tiffRepresentation {
+            pb.setData(tiff, forType: .tiff)
+        }
+        return true
+    }
+}

@@ -20,6 +20,14 @@ enum RawFormatKind: Equatable {
         return hasHiddenRaw ? .pairShowingJpg : .none
     }
 
+    static let showThumbBadgeKey = "showRawThumbBadge"
+
+    /// 缩略图角落是否显示克制暗底 RAW / R+J 标记（默认关闭，保持缩略图干净无遮挡；可在「设置 › 看图 › 格式角标」按需开启）
+    static var showThumbBadge: Bool {
+        get { UserDefaults.standard.bool(forKey: showThumbBadgeKey) }
+        set { UserDefaults.standard.set(newValue, forKey: showThumbBadgeKey) }
+    }
+
     var isVisible: Bool { self != .none }
     var isCurrentRaw: Bool { self == .raw || self == .pairShowingRaw }
     var isPair: Bool { self == .pairShowingRaw || self == .pairShowingJpg }
@@ -81,23 +89,28 @@ final class RawCornerBadge: NSView {
     private var fontSize: CGFloat
     private var showingColorFormat = false
 
+    private let hPad: CGFloat
+    private let vPad: CGFloat
+
     init(fontSize: CGFloat = 9) {
         self.fontSize = fontSize
+        self.hPad = fontSize <= 8.5 ? 2.5 : 3.5
+        self.vPad = fontSize <= 8.5 ? 0.5 : 1.0
         super.init(frame: .zero)
         wantsLayer = true
-        layer?.cornerRadius = 3.5
+        layer?.cornerRadius = fontSize <= 8.5 ? 3.0 : 3.5
         layer?.cornerCurve = .continuous
-        layer?.backgroundColor = NSColor(calibratedWhite: 0, alpha: 0.64).cgColor
+        layer?.backgroundColor = NSColor(calibratedWhite: 0, alpha: 0.66).cgColor
         label.font = .systemFont(ofSize: fontSize, weight: .semibold)
         label.alignment = .center
         label.lineBreakMode = .byClipping
         label.translatesAutoresizingMaskIntoConstraints = false
         addSubview(label)
         NSLayoutConstraint.activate([
-            label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
-            label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
-            label.topAnchor.constraint(equalTo: topAnchor, constant: 1),
-            label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -1),
+            label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: hPad),
+            label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -hPad),
+            label.topAnchor.constraint(equalTo: topAnchor, constant: vPad),
+            label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -vPad),
         ])
         isHidden = true
     }
@@ -128,7 +141,9 @@ final class RawCornerBadge: NSView {
         }
         let wasColor = showingColorFormat
         showingColorFormat = false
-        let nextKind = Video.isVideo(url) ? .none : RawFormatKind.classify(url: url, hiddenPartners: hiddenPartners)
+        let nextKind = (RawFormatKind.showThumbBadge && !Video.isVideo(url))
+            ? RawFormatKind.classify(url: url, hiddenPartners: hiddenPartners)
+            : .none
         if wasColor {
             // 强制还原暗底样式（即使 nextKind 与旧 kind 相同）
             applyRawStyle(nextKind)
@@ -167,7 +182,7 @@ final class RawCornerBadge: NSView {
     override var intrinsicContentSize: NSSize {
         guard !isHidden else { return .zero }
         let s = label.intrinsicContentSize
-        return NSSize(width: ceil(s.width) + 8, height: ceil(s.height) + 2)
+        return NSSize(width: ceil(s.width) + hPad * 2, height: ceil(s.height) + vPad * 2)
     }
 }
 

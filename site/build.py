@@ -3099,6 +3099,12 @@ def render_changelog(lang):
     desc = ("Flipic Lens 各版本更新记录：摄影质检、EXIF 参数相框、外接盘 SSD 缓存、跟随访达排序、胶片滤镜与水印导出。" if is_zh
             else "Flipic Lens release history: photographer inspection tools, EXIF photo frame, external drive SSD cache, Same as Finder sort, film looks and watermarks.")
     entries_zh = [
+        ("1.0.92", "2026-12-17", [
+            "全新推出「拼图工作台」（工具 › 拼图工作台，或工作台/缩略图右键进入）：一站式覆盖模板网格（内置横竖混排 + 自定义 M×N 均分网格）、底图自由拼（Pro）与长图拼接（竖拼/横拼，支持 24000 px 等比高清导出不裁图），全套边距、间距、圆角与描边均以 1× 真实导出像素严格对齐。",
+            "自由画布内局部排版与非破坏性编组（Pro）：空白处拖动框选多张照片或 ⇧/⌘ 多选后，可直接对局部选中照片一键套用四宫格/六宫格/九宫格或自定义行列，保留原画布尺寸、底图、其他照片位置及已有构图；支持 ⌘G / ⇧⌘G 非破坏性编组、双击进组编辑与 Esc 逐层退出、多选对齐/等距分布/统一尺寸、磁吸与两边等距自动吸附、空格平移与触控板双指缩放。",
+            "工作台闭环「照片盒 + 成品盒」：支持从访达直接拖入底图与照片、单格原位替换、框内构图防脱框夹紧与贴合放大提示、将自由拼选中组合无损存入成品盒并直接拖回画布或长图继续拼接（成品盒删除/清空自动保护画布与嵌套组合依赖文件，不出现导出灰块）。",
+            "优化工作台缩略图角标排版与开关：缩略图 RAW / R+J 角标移至左上角并收紧尺寸，彻底避开底部 5 星评星与右上角标记勾；同时在「设置 › 看图 › 格式角标」新增「在缩略图角落显示 RAW / R+J 标记」独立开关并默认关闭，保持缩略图干净无遮挡（看图顶栏与工作台底栏仍清晰显示 RAW 标识）。",
+        ]),
         ("1.0.91", "2026-12-17", [
             "大幅优化原生打印（⌘P）弹出速度与体感：按下 ⌘P 立即显示毛玻璃加载提示（< 16 ms），首页拼版缩略图改为后台多线程并行预加载并复用看图内存/外接盘缓存（4 张原图约 12 ms 就绪），打印对话框预览与最终高清打印/导出 PDF 分离渲染（预览轻量瞬开、最终打印与存 PDF 保持 300 DPI 高清），彻底告别打开打印面板前 2–3 秒无响应的等待感。",
         ]),
@@ -3263,6 +3269,12 @@ def render_changelog(lang):
         ]),
     ]
     entries_en = [
+        ("1.0.92", "2026-12-17", [
+            "Introduced Collage Studio (Tools › Collage Studio, or right-click selected photos in filmstrip / Workbench): brings together Template Grids (built-in editorial layouts + custom equal-cell M×N grids), Freeform Canvas (Pro), and Long Strip stitching (vertical & horizontal, with proportional high-res export up to 24,000 px without cropping), with 1:1 true export-pixel alignment across margins, spacing, corner radius and strokes.",
+            "Local in-canvas templates & non-destructive grouping (Pro): marquee-select or ⇧/⌘-select any subset of photos on a freeform canvas and apply 2×2 / 3×2 / 3×3 or custom rows×cols directly in place—keeping custom backgrounds, canvas size, unselected photos and existing crops intact. Includes ⌘G / ⇧⌘G non-destructive grouping, double-click group editing with layered Esc exit, align / equal-spacing distribute / smart uniform size, magnetic & equal-spacing snap guides, Space+drag canvas pan and trackpad pinch zoom.",
+            "Built-in Photo Box & Output Box workflow: drag photos directly from Finder, replace frames in place while preserving styles, enjoy strict in-frame crop clamping with zoom-first hints, and save whole pages or editable groups into Output Box to drag straight back onto Freeform canvases or Long Strips—with automatic dependency protection so clearing Output Box never produces gray export blocks.",
+            "Refined Workbench & filmstrip RAW corner badges: moved thumbnail RAW / R+J badges to a compact top-left corner so 5-star ratings at the bottom are never obscured, and added a dedicated 'Show RAW / R+J badge on thumbnails' toggle in Settings › Viewing › Format badge (off by default for cleaner thumbnails, while top/bottom info bars continue showing RAW status).",
+        ]),
         ("1.0.91", "2026-12-17", [
             "Dramatically improved native Print (⌘P) responsiveness: pressing ⌘P now displays an instant frosted preparing HUD (< 16 ms) while preloading page-1 thumbnails in parallel on background threads using existing RAM/disk caches (~12 ms for 4 photos). Preview rendering inside the Print sheet is separated from final 300 DPI print / Save as PDF output, eliminating the 2–3 second silent pause before the Print sheet appears.",
         ]),

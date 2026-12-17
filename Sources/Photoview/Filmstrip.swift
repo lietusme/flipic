@@ -389,9 +389,10 @@ final class FilmstripItem: NSCollectionViewItem {
         rawBadge.kind = kind
     }
 
-    /// 统一配置缩略图左下角格式角标：格式彩色角标关闭时仅 RAW/R+J 创建视图，零额外内存开销
+    /// 统一配置缩略图左下角格式角标：格式彩色角标关闭时仅 RAW/R+J（且开启缩略图 RAW 标记时）创建视图，零额外内存开销
     func setFormat(url: URL, hiddenPartners: [URL]) {
-        let needsBadge = FormatBadgeStyle.enabled || (!Video.isVideo(url) && RawFormatKind.classify(url: url, hiddenPartners: hiddenPartners).isVisible)
+        let needsBadge = FormatBadgeStyle.enabled
+            || (RawFormatKind.showThumbBadge && !Video.isVideo(url) && RawFormatKind.classify(url: url, hiddenPartners: hiddenPartners).isVisible)
         guard needsBadge || hasRawBadge else { return }
         hasRawBadge = true
         rawBadge.configure(url: url, hiddenPartners: hiddenPartners)

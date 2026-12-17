@@ -917,6 +917,7 @@ private final class ViewingSettingsPane: NSViewController, SettingsPane {
         }
         return p
     }()
+    private let rawThumbBadgeCheck = WrapCheckbox(title: L10n.t("set.rawThumbBadgeCheck", "在缩略图角落显示 RAW / R+J 标记"))
     private let formatBadgeCheck = WrapCheckbox(title: L10n.t("set.formatBadgeCheck", "在预览图和缩略图角落显示格式彩色角标"))
     private let formatCornerPopup: NSPopUpButton = {
         let p = NSPopUpButton()
@@ -984,12 +985,13 @@ private final class ViewingSettingsPane: NSViewController, SettingsPane {
         topBarAlwaysCheck.target = self; topBarAlwaysCheck.action = #selector(topBarAlwaysChanged)
         videosCheck.target = self; videosCheck.action = #selector(videosChanged)
         fileNamePopup.target = self; fileNamePopup.action = #selector(fileNameChanged)
+        rawThumbBadgeCheck.target = self; rawThumbBadgeCheck.action = #selector(formatBadgeChanged)
         formatBadgeCheck.target = self; formatBadgeCheck.action = #selector(formatBadgeChanged)
         formatCornerPopup.target = self; formatCornerPopup.action = #selector(formatBadgeChanged)
         formatRawPopup.target = self; formatRawPopup.action = #selector(formatBadgeChanged)
         let formatOptsRow = NSStackView(views: [formatCornerPopup, formatRawPopup])
         formatOptsRow.spacing = 8
-        let formatBadgeBox = NSStackView(views: [formatBadgeCheck, formatOptsRow])
+        let formatBadgeBox = NSStackView(views: [rawThumbBadgeCheck, formatBadgeCheck, formatOptsRow])
         formatBadgeBox.orientation = .vertical
         formatBadgeBox.alignment = .leading
         formatBadgeBox.spacing = 6
@@ -1127,11 +1129,13 @@ private final class ViewingSettingsPane: NSViewController, SettingsPane {
         if let item = fileNamePopup.itemArray.first(where: { ($0.representedObject as? String) == ViewerViewController.fileNameMode.rawValue }) {
             fileNamePopup.select(item)
         }
+        rawThumbBadgeCheck.state = RawFormatKind.showThumbBadge ? .on : .off
         formatBadgeCheck.state = FormatBadgeStyle.enabled ? .on : .off
         if let item = formatCornerPopup.itemArray.first(where: { ($0.representedObject as? String) == FormatBadgeStyle.corner.rawValue }) {
             formatCornerPopup.select(item)
         }
         formatRawPopup.selectItem(withTag: FormatBadgeStyle.rawShowsExtension ? 1 : 0)
+        rawThumbBadgeCheck.isEnabled = !FormatBadgeStyle.enabled
         formatCornerPopup.isEnabled = FormatBadgeStyle.enabled
         formatRawPopup.isEnabled = FormatBadgeStyle.enabled
         backdropPopup.selectItem(withTag: ZoomableImageView.backdropStyle.rawValue)
@@ -1167,12 +1171,14 @@ private final class ViewingSettingsPane: NSViewController, SettingsPane {
 
     @objc private func formatBadgeChanged() {
         let on = formatBadgeCheck.state == .on
+        RawFormatKind.showThumbBadge = rawThumbBadgeCheck.state == .on
         FormatBadgeStyle.enabled = on
         if let raw = formatCornerPopup.selectedItem?.representedObject as? String,
            let c = FormatBadgeStyle.Corner(rawValue: raw) {
             FormatBadgeStyle.corner = c
         }
         FormatBadgeStyle.rawShowsExtension = formatRawPopup.selectedTag() == 1
+        rawThumbBadgeCheck.isEnabled = !on
         formatCornerPopup.isEnabled = on
         formatRawPopup.isEnabled = on
         SettingsWindowController.notify("formatBadge")

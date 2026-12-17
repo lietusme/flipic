@@ -346,6 +346,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             PhotoPrintSelfTest.run(outDir: CommandLine.arguments[i + 1], folder: CommandLine.arguments[i + 2])
             return
         }
+        if let i = CommandLine.arguments.firstIndex(of: "--collagetest"), i + 2 < CommandLine.arguments.count {
+            buildMenu()
+            #if FLIPIC_PRO
+            License.install()
+            #endif
+            CollageSelfTest.run(outDir: CommandLine.arguments[i + 1], folder: CommandLine.arguments[i + 2])
+            return
+        }
         if let i = CommandLine.arguments.firstIndex(of: "--settingstabtest"), i + 1 < CommandLine.arguments.count {
             buildMenu()
             #if FLIPIC_PRO
@@ -2222,6 +2230,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         // 工具：一次处理一批
         addMenu(L10n.t("menu.tools", "工具")) { m in
+            item(m, L10n.t("menu.collage", "拼图工作台…"), #selector(ViewerViewController.openCollage(_:)))
+            m.addItem(.separator())
             item(m, L10n.t("menu.batchConvert", "批量转换格式…"), #selector(ViewerViewController.batchConvert(_:)))
             item(m, L10n.t("menu.batchRename", "批量重命名…"), #selector(ViewerViewController.batchRename(_:)))
             item(m, L10n.t("menu.fixExtensions", "修复错误的图片后缀…"), #selector(ViewerViewController.fixMismatchedExtensions(_:)))
