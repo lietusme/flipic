@@ -1825,3 +1825,6 @@ Trascina una cartella o un'immagine per aprire";
 "print.summaryInfo" = "%1$d foto su %2$d pagina/e";
 "print.sum.layout" = "Layout";
 "print.sum.margin" = "Margini";
+
+"print.preparing" = "Preparazione stampa…";
+"print.preparingCount" = "Preparazione di %d foto per la stampa…";

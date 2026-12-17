@@ -1825,3 +1825,6 @@ Return  إعادة تسمية الصورة الحالية
 "print.summaryInfo" = "%1$d صورة عبر %2$d صفحة";
 "print.sum.layout" = "التخطيط";
 "print.sum.margin" = "الهوامش";
+
+"print.preparing" = "جارٍ التحضير للطباعة…";
+"print.preparingCount" = "جارٍ تحضير %d صور للطباعة…";

@@ -1825,3 +1825,6 @@ Arraste uma pasta ou imagem para abrir";
 "print.summaryInfo" = "%1$d foto(s) em %2$d página(s)";
 "print.sum.layout" = "Layout";
 "print.sum.margin" = "Margens";
+
+"print.preparing" = "Preparando impressão…";
+"print.preparingCount" = "Preparando %d fotos para impressão…";

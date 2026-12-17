@@ -1825,3 +1825,6 @@ Déposez un dossier ou une image pour ouvrir";
 "print.summaryInfo" = "%1$d photo(s) sur %2$d page(s)";
 "print.sum.layout" = "Mise en page";
 "print.sum.margin" = "Marges";
+
+"print.preparing" = "Préparation de l'impression…";
+"print.preparingCount" = "Préparation de %d photos à imprimer…";

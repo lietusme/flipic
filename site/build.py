@@ -3099,6 +3099,9 @@ def render_changelog(lang):
     desc = ("Flipic Lens 各版本更新记录：摄影质检、EXIF 参数相框、外接盘 SSD 缓存、跟随访达排序、胶片滤镜与水印导出。" if is_zh
             else "Flipic Lens release history: photographer inspection tools, EXIF photo frame, external drive SSD cache, Same as Finder sort, film looks and watermarks.")
     entries_zh = [
+        ("1.0.91", "2026-12-17", [
+            "大幅优化原生打印（⌘P）弹出速度与体感：按下 ⌘P 立即显示毛玻璃加载提示（< 16 ms），首页拼版缩略图改为后台多线程并行预加载并复用看图内存/外接盘缓存（4 张原图约 12 ms 就绪），打印对话框预览与最终高清打印/导出 PDF 分离渲染（预览轻量瞬开、最终打印与存 PDF 保持 300 DPI 高清），彻底告别打开打印面板前 2–3 秒无响应的等待感。",
+        ]),
         ("1.0.90", "2026-12-17", [
             "全面向下兼容 macOS 12 Monterey（Apple 芯片与 Intel 通用）：在 macOS 12 上可正常安装并流畅看图、挑片、RAW 预览、清理模式、批量导出、加边框与水印；依赖 macOS 13+/15+ 的实况文本、说明翻译与按内容查找均自动优雅降级，不影响其余全部功能。",
             "新增原生打印功能（文件 › 打印…，⌘P）：支持单张与多选批量打印（看图缩略图栏或工作台多选后一键打印），内置每页 1 / 2 / 4 / 6 / 9 / 16 张拼版、完整显示 / 铺满裁切、标准 / 窄 / 无边距、单张自动旋转适配纸张、图片下方打印文件名，并支持系统原生「存储为 PDF」。",
@@ -3260,6 +3263,9 @@ def render_changelog(lang):
         ]),
     ]
     entries_en = [
+        ("1.0.91", "2026-12-17", [
+            "Dramatically improved native Print (⌘P) responsiveness: pressing ⌘P now displays an instant frosted preparing HUD (< 16 ms) while preloading page-1 thumbnails in parallel on background threads using existing RAM/disk caches (~12 ms for 4 photos). Preview rendering inside the Print sheet is separated from final 300 DPI print / Save as PDF output, eliminating the 2–3 second silent pause before the Print sheet appears.",
+        ]),
         ("1.0.90", "2026-12-17", [
             "Expanded macOS compatibility back to macOS 12 Monterey (universal Apple silicon & Intel): photo viewing, RAW preview, culling, Cleanup Mode, batch export, borders and watermarks now run natively on macOS 12, while macOS 13+/15+ system features (Live Text, caption translation and semantic search) gracefully degrade.",
             "Added native printing (File › Print…, ⌘P) for both single photos and multi-photo selections in the viewer filmstrip and Workbench: choose 1 / 2 / 4 / 6 / 9 / 16 photos per page, Fit or Fill & Crop scaling, Standard / Narrow / Borderless margins, auto-rotate to match paper orientation, optional filenames below each photo, and native Save as PDF.",

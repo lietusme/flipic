@@ -140,6 +140,28 @@ enum PhotoPrintSelfTest {
         win.layoutIfNeeded()
         snapshotWindow(win, to: out.appendingPathComponent("05-print-accessory.png"))
 
+        // 8. 预热速度与即时 Loading HUD 渲染校验
+        let t0 = CFAbsoluteTimeGetCurrent()
+        let preloaded = PhotoPrinter.preloadFastPreviews(for: multiItems, maxPixel: 1200)
+        let ms = (CFAbsoluteTimeGetCurrent() - t0) * 1000
+        let uniqueCount = Set(multiItems.map(PhotoPrinter.previewCacheKey)).count
+        check(preloaded.count == uniqueCount, "preloaded all \(uniqueCount) unique fast previews (got \(preloaded.count), \(String(format: "%.1f", ms)) ms)")
+
+        let hudWin = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 320, height: 110),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        hudWin.appearance = NSAppearance(named: .darkAqua)
+        let hud = PrintPrepHUD(text: L10n.f("print.preparingCount", "正在准备打印 %d 张照片…", 5))
+        hud.translatesAutoresizingMaskIntoConstraints = false
+        hudWin.contentView?.addSubview(hud)
+        if let cv = hudWin.contentView {
+            NSLayoutConstraint.activate([
+                hud.centerXAnchor.constraint(equalTo: cv.centerXAnchor),
+                hud.centerYAnchor.constraint(equalTo: cv.centerYAnchor),
+            ])
+        }
+        hudWin.layoutIfNeeded()
+        snapshotWindow(hudWin, to: out.appendingPathComponent("06-print-prep-hud.png"))
+
         NSLog("PRINTTEST summary: pass=%d fail=%d", passCount, failCount)
         NSApp.terminate(nil)
         exit(failCount == 0 ? 0 : 1)

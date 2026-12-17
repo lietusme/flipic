@@ -1908,3 +1908,6 @@ When off, nothing is sent and ratings stay on this Mac. You can turn it off or r
 "print.summaryInfo" = "%1$d photo(s) across %2$d page(s)";
 "print.sum.layout" = "Layout";
 "print.sum.margin" = "Margins";
+
+"print.preparing" = "Preparing to print…";
+"print.preparingCount" = "Preparing %d photos to print…";

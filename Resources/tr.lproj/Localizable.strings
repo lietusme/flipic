@@ -1825,3 +1825,6 @@ Açmak için klasör veya resim sürükleyin";
 "print.summaryInfo" = "Toplam %1$d fotoğraf, %2$d sayfa";
 "print.sum.layout" = "Düzen";
 "print.sum.margin" = "Kenar Boşluğu";
+
+"print.preparing" = "Yazdırmaya hazırlanıyor…";
+"print.preparingCount" = "%d fotoğraf yazdırmaya hazırlanıyor…";

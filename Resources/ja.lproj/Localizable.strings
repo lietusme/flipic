@@ -1825,3 +1825,6 @@ Return  表示中の画像を名称変更
 "print.summaryInfo" = "合計 %1$d 枚・%2$d ページ";
 "print.sum.layout" = "レイアウト";
 "print.sum.margin" = "余白";
+
+"print.preparing" = "プリントを準備中…";
+"print.preparingCount" = "%d 枚の写真をプリント準備中…";

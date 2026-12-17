@@ -1825,3 +1825,6 @@ Return  현재 이미지 이름 변경
 "print.summaryInfo" = "총 %1$d장 · 예상 %2$d페이지";
 "print.sum.layout" = "레이아웃";
 "print.sum.margin" = "여백";
+
+"print.preparing" = "프린트 준비 중…";
+"print.preparingCount" = "사진 %d장 프린트 준비 중…";

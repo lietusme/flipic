@@ -1825,3 +1825,6 @@ Return  Переименовать текущее изображение
 "print.summaryInfo" = "%1$d фото на %2$d стр.";
 "print.sum.layout" = "Макет";
 "print.sum.margin" = "Поля";
+
+"print.preparing" = "Подготовка к печати…";
+"print.preparingCount" = "Подготовка %d фото к печати…";

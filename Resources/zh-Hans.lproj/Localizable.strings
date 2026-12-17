@@ -1905,3 +1905,6 @@ Esc  先关掉右上角的照片信息
 "print.summaryInfo" = "共 %1$d 张照片，预计打印 %2$d 页";
 "print.sum.layout" = "排版";
 "print.sum.margin" = "边距";
+
+"print.preparing" = "正在准备打印…";
+"print.preparingCount" = "正在准备打印 %d 张照片…";

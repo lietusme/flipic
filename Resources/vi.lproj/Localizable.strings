@@ -1825,3 +1825,6 @@ Kéo thư mục hoặc ảnh vào để mở";
 "print.summaryInfo" = "Tổng %1$d ảnh, dự kiến %2$d trang";
 "print.sum.layout" = "Bố cục";
 "print.sum.margin" = "Lề trang";
+
+"print.preparing" = "Đang chuẩn bị in…";
+"print.preparingCount" = "Đang chuẩn bị in %d ảnh…";

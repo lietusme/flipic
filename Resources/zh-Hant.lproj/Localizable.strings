@@ -1893,3 +1893,6 @@ Return  重新命名目前圖片
 "print.summaryInfo" = "共 %1$d 張照片，預計列印 %2$d 頁";
 "print.sum.layout" = "排版";
 "print.sum.margin" = "邊距";
+
+"print.preparing" = "正在準備列印…";
+"print.preparingCount" = "正在準備列印 %d 張照片…";

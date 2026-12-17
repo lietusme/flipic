@@ -1825,3 +1825,6 @@ Ordner oder Bild hineinziehen zum Öffnen";
 "print.summaryInfo" = "%1$d Foto(s) auf %2$d Seite(n)";
 "print.sum.layout" = "Layout";
 "print.sum.margin" = "Ränder";
+
+"print.preparing" = "Druck wird vorbereitet…";
+"print.preparingCount" = "%d Fotos für den Druck vorbereiten…";
