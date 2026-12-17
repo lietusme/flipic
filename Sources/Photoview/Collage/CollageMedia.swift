@@ -96,7 +96,14 @@ enum CollageDestinations {
     static let lastKey = "collage.lastExportPath"
 
     static func source(_ files: [URL]) -> URL? {
-        files.first(where: { $0.isFileURL && $0.deletingLastPathComponent().standardizedFileURL != CollagePaste.directory.standardizedFileURL })?.deletingLastPathComponent()
+        // Never default a user export to the private assets removed with a draft.
+        let imports = CollagePaste.directory.standardizedFileURL
+        let outputs = CollageOutputStore.directory.standardizedFileURL
+        return files.first { file in
+            guard file.isFileURL, CollageDraftStore.shared?.manages(file) != true else { return false }
+            let folder = file.deletingLastPathComponent().standardizedFileURL
+            return folder != imports && folder != outputs
+        }?.deletingLastPathComponent()
     }
 
     static var last: URL? {

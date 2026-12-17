@@ -2116,3 +2116,24 @@ Ordner oder Bild hineinziehen zum Öffnen";
 "collage.edit.children" = "Unterordner";
 "collage.edit.location" = "Zum Ordner";
 "collage.edit.noImage" = "Kopiere eine Bilddatei oder klicke im Browser mit der rechten Maustaste auf das Bild und wähle „Bild kopieren“.";
+
+/* Collage drafts */
+"draft.title" = "Letzte Collagen";
+"draft.resume" = "Weiterbearbeiten";
+"draft.restore" = "Wiederherstellen";
+"draft.saved" = "Auf diesem Mac gesichert";
+"draft.saving" = "Sichern…";
+"draft.failed" = "Entwurf konnte nicht gesichert werden";
+"draft.discard" = "Ungesicherte Änderungen verwerfen";
+"draft.duplicate" = "Entwurf duplizieren";
+"draft.copyName" = "%@ Kopie";
+"draft.delete" = "Entwurf löschen";
+"draft.confirm" = "Entwurf „%@“ löschen?";
+"draft.only" = "Originale und exportierte Bilder bleiben erhalten. Dies kann nicht rückgängig gemacht werden.";
+"draft.hint" = "Entwürfe werden automatisch auf diesem Mac gesichert. Lass Fotos und Hintergründe am ursprünglichen Ort.";
+"draft.empty" = "Noch keine Entwürfe. Wähle Fotos aus und klicke auf „Collage“.";
+"draft.interrupted" = "Flipic wurde unerwartet beendet. Mit „Wiederherstellen“ öffnest du den letzten automatisch gesicherten Stand.";
+"draft.backup" = "Letzten gesicherten Stand wiederhergestellt";
+"draft.missing" = "„%@“ fehlt. Verbinde das Laufwerk oder lege die Datei an ihren ursprünglichen Ort zurück.";
+"draft.unreadable" = "Entwurf nicht lesbar";
+"draft.actions" = "Entwurfsaktionen";

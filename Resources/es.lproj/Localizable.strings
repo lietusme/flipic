@@ -2116,3 +2116,24 @@ Arrastra una carpeta o imagen para abrir";
 "collage.edit.children" = "Subcarpetas";
 "collage.edit.location" = "Ir a la carpeta";
 "collage.edit.noImage" = "Copia un archivo de foto o haz clic derecho en una imagen web y elige «Copiar imagen» antes de pegarla.";
+
+/* Collage drafts */
+"draft.title" = "Collages recientes";
+"draft.resume" = "Seguir editando";
+"draft.restore" = "Recuperar";
+"draft.saved" = "Guardado en este Mac";
+"draft.saving" = "Guardando…";
+"draft.failed" = "No se pudo guardar el borrador";
+"draft.discard" = "Descartar cambios sin guardar";
+"draft.duplicate" = "Duplicar borrador";
+"draft.copyName" = "Copia de %@";
+"draft.delete" = "Eliminar borrador";
+"draft.confirm" = "¿Eliminar el borrador «%@»?";
+"draft.only" = "Se conservarán las fotos originales y las imágenes exportadas. Esta acción no se puede deshacer.";
+"draft.hint" = "Los borradores se guardan automáticamente en este Mac. Conserva las fotos y los fondos en su ubicación original.";
+"draft.empty" = "Aún no hay borradores. Selecciona fotos y haz clic en Collage para empezar.";
+"draft.interrupted" = "Flipic se cerró inesperadamente. Haz clic en Recuperar para retomar el último guardado automático.";
+"draft.backup" = "Se restauró el guardado automático anterior";
+"draft.missing" = "No se encuentra «%@». Vuelve a conectar el disco o devuelve el archivo a su ubicación original.";
+"draft.unreadable" = "No se puede leer el borrador";
+"draft.actions" = "Acciones del borrador";

@@ -358,6 +358,7 @@ enum CollageRenderer {
         overrideStroke: CollageStrokePreset? = nil,
         overrideStrokeHex: String? = nil,
         overrideCornerRadius: CGFloat? = nil,
+        thumbnail: Bool = false,
         didFailDecode: UnsafeMutablePointer<Bool>? = nil
     ) {
         let cgFrame = CGRect(
@@ -379,7 +380,8 @@ enum CollageRenderer {
         let cgImg: CGImage? = {
             if item.textLayer != nil { return nil }
             if !forExport { return preview(item, maxPixel: neededMaxPx) }
-            guard let cg = loadCGImage(url: item.url, maxPixel: neededMaxPx, useCache: false) else { return nil }
+            let pixels = thumbnail ? min(512, max(96, Int(viewEdge * 1.5))) : neededMaxPx
+            guard let cg = loadCGImage(url: item.url, maxPixel: pixels, useCache: thumbnail) else { return nil }
             return item.monochrome == true ? gray(cg) : cg
         }()
 
@@ -458,14 +460,17 @@ enum CollageRenderer {
     static func renderFinalCGImage(
         state: CollageDocumentState,
         highResScale: CGFloat = 1.0,
-        allowMissingFallback: Bool = false
+        allowMissingFallback: Bool = false,
+        thumbnail: Bool = false
     ) -> CGImage? {
         if !allowMissingFallback && !missingSourceURLs(in: state).isEmpty {
             return nil
         }
         let eff = effectiveExportSize(for: state, highResScale: highResScale)
-        let w = max(64, Int(eff.size.width.rounded()))
-        let h = max(64, Int(eff.size.height.rounded()))
+        // Scale the final geometry, not the strip's nominal resolution (which has a 900 px floor).
+        let shrink = thumbnail ? min(1, 360 / max(eff.size.width, eff.size.height)) : 1
+        let w = max(1, Int((eff.size.width * shrink).rounded()))
+        let h = max(1, Int((eff.size.height * shrink).rounded()))
         guard let cs = CGColorSpace(name: CGColorSpace.sRGB),
               let ctx = CGContext(
                 data: nil, width: w, height: h,
@@ -478,7 +483,7 @@ enum CollageRenderer {
         ctx.setShouldAntialias(true)
 
         let fullRect = CGRect(x: 0, y: 0, width: CGFloat(w), height: CGFloat(h))
-        let pxScale = highResScale * eff.scaleFactor
+        let pxScale = highResScale * eff.scaleFactor * shrink
         var hadDecodeFailure = false
 
         drawBackground(state.background, in: ctx, rect: fullRect, forExport: true, didFailDecode: &hadDecodeFailure)
@@ -506,7 +511,7 @@ enum CollageRenderer {
                     overrideStroke: state.templateStroke,
                     overrideStrokeHex: state.templateStrokeColorHex,
                     overrideCornerRadius: state.templateCornerRadius,
-                    didFailDecode: &hadDecodeFailure
+                    thumbnail: thumbnail, didFailDecode: &hadDecodeFailure
                 )
             }
 
@@ -525,7 +530,7 @@ enum CollageRenderer {
                     pxScale: pxScale,
                     in: ctx,
                     forExport: true,
-                    didFailDecode: &hadDecodeFailure
+                    thumbnail: thumbnail, didFailDecode: &hadDecodeFailure
                 )
             }
 
@@ -552,7 +557,7 @@ enum CollageRenderer {
                     overrideStroke: state.stripStroke,
                     overrideStrokeHex: state.stripStrokeColorHex,
                     overrideCornerRadius: state.stripCornerRadius,
-                    didFailDecode: &hadDecodeFailure
+                    thumbnail: thumbnail, didFailDecode: &hadDecodeFailure
                 )
             }
         }

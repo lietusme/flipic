@@ -3134,6 +3134,11 @@ def render_changelog(lang):
     desc = ("查看 Flipic Lens 更新记录，了解拼图工作台、专业 EXIF、打印等新功能，下载 Mac 最新版或历史版本安装包。" if is_zh
             else "Read about Collage Studio, Pro EXIF, printing and other changes to Flipic Lens. Download current and previous Mac versions.")
     entries_zh = [
+        ("1.0.94", "2026-12-17", [
+            "新增「最近在拼」。拼图会自动保存到这台 Mac。下次从开始页或「文件 › 最近在拼」点开缩略图旁的「继续编辑」，就能接着调整照片、文字、布局、底图和裁剪。",
+            "点草稿旁的「…」可以重命名、复制或删除草稿。想试另一种排版时，先复制一份。删除草稿会保留原照片和已导出的图片。",
+            "如果应用意外退出，下次启动时点「恢复」即可回到上次自动保存的进度。请保留原照片和底图，使用外接盘时请先连接原磁盘。",
+        ]),
         ("1.0.93", "2026-12-17", [
             "修复首次打开「底图库」时可能闪退的问题。导入多张底图后可以翻页查找。",
             "工作台选好照片后，点击「拼图」就能带入所选照片。打开时先显示窗口，RAW 预览在后台加载。长图可以滚动浏览，照片盒支持连续和间隔多选。",
@@ -3311,6 +3316,11 @@ def render_changelog(lang):
         ]),
     ]
     entries_en = [
+        ("1.0.94", "2026-12-17", [
+            "Collages now save automatically on this Mac. On the start screen or under File › Recent Collages, click Continue Editing beside a thumbnail to pick up where you left off, including photos, text, layout, background and crops.",
+            "Use the … menu to rename, duplicate or delete a draft. Duplicate one to try a different layout. Deleting a draft keeps the original photos and exported images.",
+            "If Flipic Lens closes unexpectedly, click Recover on the next launch to return to the last autosave. Keep original photos and backgrounds in place and reconnect any external drive they’re on.",
+        ]),
         ("1.0.93", "2026-12-17", [
             "Fixed a crash that could occur the first time you opened the background library. You can now page through imported backgrounds.",
             "Select photos in the Workbench and click Collage to open just those photos. The window appears while RAW previews load in the background. Scroll through long strips and select ranges or individual thumbnails in the Photo Box.",

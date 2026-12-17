@@ -346,6 +346,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             PhotoPrintSelfTest.run(outDir: CommandLine.arguments[i + 1], folder: CommandLine.arguments[i + 2])
             return
         }
+        if QuietTest.on, let i = CommandLine.arguments.firstIndex(of: "--collagedrafttest"), i + 2 < CommandLine.arguments.count {
+            buildMenu()
+            #if FLIPIC_PRO
+            License.install()
+            #endif
+            Timer.scheduledTimer(withTimeInterval: 0.2, repeats: false) { _ in
+                CollageDraftSelfTest.run(phase: CommandLine.arguments[i + 1], path: CommandLine.arguments[i + 2])
+            }
+            return
+        }
         if let i = CommandLine.arguments.firstIndex(of: "--collagetest"), i + 2 < CommandLine.arguments.count {
             buildMenu()
             #if FLIPIC_PRO
@@ -1648,7 +1658,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 .filter { !$0.hasPrefix("-") }
             if let first = paths.first, FileManager.default.fileExists(atPath: first) {
                 windowController.open(URL(fileURLWithPath: first))
-            } else {
+            } else if !CollageDraftBrowser.showInterruptedIfNeeded() {
                 windowController.openFolderPanel()
             }
         }
@@ -1749,6 +1759,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         recentMenu.addItem(clear)
     }
 
+    @objc private func showCollageDrafts(_ sender: Any?) { CollageDraftBrowser.shared.show() }
+
     @objc func openRecent(_ sender: NSMenuItem) {
         guard let u = sender.representedObject as? URL else { return }
         application(NSApp, open: [u])
@@ -1761,6 +1773,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     /// 裁剪、拉直的保存正在写盘时，等写完再退出（写的是临时文件，原图不会写一半，但临时文件会留在文件夹里）
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard CollageWindowController.canQuit() else { return .terminateCancel }
         // 外接盘缩略图 / 预览的本机缓存写入是后台排队的，退出前最多等 2 秒让它们落盘，否则下次打开还得重读外接盘
         ExtDiskCache.shared.flushPending(timeout: 2)
         let testing = CommandLine.arguments.contains("--cropquittest")
@@ -2055,6 +2068,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             recentMenu.delegate = self
             recent.submenu = recentMenu
             m.addItem(recent)
+            item(m, CollageDraftBrowser.title + "…", #selector(showCollageDrafts(_:))).target = self
             let openWith = NSMenuItem(title: L10n.t("menu.openWith", "打开方式"), action: nil, keyEquivalent: "")
             let openWithMenu = NSMenu(title: openWith.title)
             openWithMenu.delegate = self

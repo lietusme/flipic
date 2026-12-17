@@ -1163,7 +1163,7 @@ struct CollagePhotoSlot: Equatable, Codable {
 }
 
 /// 完整可撤销的文档快照（所有 px 参数均与 1× 导出像素 1:1 严格一致！）
-struct CollageDocumentState: Equatable {
+struct CollageDocumentState: Equatable, Codable {
     var mode: CollageMode = .template
     var canvasPreset: CollageCanvasPreset = .r3x4
     var background: CollageBackground = .solid("#FFFFFF")

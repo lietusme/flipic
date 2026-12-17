@@ -2116,3 +2116,24 @@ Trascina una cartella o un'immagine per aprire";
 "collage.edit.children" = "Sottocartelle";
 "collage.edit.location" = "Vai alla cartella";
 "collage.edit.noImage" = "Copia un file fotografico o fai clic destro su un’immagine web e scegli “Copia immagine” prima di incollare.";
+
+/* Collage drafts */
+"draft.title" = "Collage recenti";
+"draft.resume" = "Riprendi";
+"draft.restore" = "Recupera";
+"draft.saved" = "Salvato sul Mac";
+"draft.saving" = "Salvataggio…";
+"draft.failed" = "Impossibile salvare la bozza";
+"draft.discard" = "Scarta le modifiche non salvate";
+"draft.duplicate" = "Duplica bozza";
+"draft.copyName" = "Copia di %@";
+"draft.delete" = "Elimina bozza";
+"draft.confirm" = "Eliminare la bozza “%@”?";
+"draft.only" = "Le foto originali e le immagini esportate saranno conservate. L’azione non può essere annullata.";
+"draft.hint" = "Le bozze vengono salvate automaticamente su questo Mac. Lascia le foto e gli sfondi nella posizione originale.";
+"draft.empty" = "Nessuna bozza. Seleziona le foto e fai clic su Collage per iniziare.";
+"draft.interrupted" = "Flipic si è chiusa inaspettatamente. Fai clic su Recupera per riprendere dall’ultimo salvataggio automatico.";
+"draft.backup" = "Ripristinato il salvataggio automatico precedente";
+"draft.missing" = "“%@” non si trova. Ricollega il disco o rimetti il file nella posizione originale.";
+"draft.unreadable" = "Impossibile leggere la bozza";
+"draft.actions" = "Azioni bozza";

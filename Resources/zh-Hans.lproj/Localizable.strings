@@ -2196,3 +2196,24 @@ Esc  先关掉右上角的照片信息
 "collage.edit.children" = "子文件夹";
 "collage.edit.location" = "快速定位文件夹";
 "collage.edit.noImage" = "请复制照片文件，或在网页上右键选“复制图片”再粘贴。";
+
+/* Collage drafts */
+"draft.title" = "最近在拼";
+"draft.resume" = "继续编辑";
+"draft.restore" = "恢复";
+"draft.saved" = "已存到本机";
+"draft.saving" = "正在保存…";
+"draft.failed" = "草稿未能保存";
+"draft.discard" = "放弃未保存的修改";
+"draft.duplicate" = "复制草稿";
+"draft.copyName" = "%@ 副本";
+"draft.delete" = "删除草稿";
+"draft.confirm" = "删除草稿「%@」？";
+"draft.only" = "原照片和导出的图片都会保留。删除草稿后无法撤销。";
+"draft.hint" = "草稿自动保存在这台 Mac 上。请保留原照片和底图。";
+"draft.empty" = "还没有草稿。选好照片，点击「拼图」就会自动保存。";
+"draft.interrupted" = "上次意外退出了。点击「恢复」继续编辑自动保存的草稿。";
+"draft.backup" = "已恢复上一份可用的自动保存";
+"draft.missing" = "找不到「%@」，请接入原磁盘或将文件放回原位";
+"draft.unreadable" = "无法读取草稿";
+"draft.actions" = "草稿操作";

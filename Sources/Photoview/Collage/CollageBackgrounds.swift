@@ -350,10 +350,14 @@ final class CollageOutputStore {
     private var deferredDeleteURLs: [URL] = []
     private let dirURL: URL
 
-    private init() {
+    static var directory: URL {
         let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSTemporaryDirectory())
-        dirURL = base.appendingPathComponent("FlipicCollageOutputs", isDirectory: true)
+        return base.appendingPathComponent("FlipicCollageOutputs", isDirectory: true)
+    }
+
+    private init() {
+        dirURL = Self.directory
         try? FileManager.default.createDirectory(at: dirURL, withIntermediateDirectories: true)
     }
 

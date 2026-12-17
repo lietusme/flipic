@@ -2184,3 +2184,24 @@ Return  重新命名目前圖片
 "collage.edit.children" = "子資料夾";
 "collage.edit.location" = "快速前往資料夾";
 "collage.edit.noImage" = "請拷貝照片檔案，或在網頁上按右鍵選「拷貝影像」再貼上。";
+
+/* Collage drafts */
+"draft.title" = "最近在拼";
+"draft.resume" = "繼續編輯";
+"draft.restore" = "復原";
+"draft.saved" = "已儲存至此 Mac";
+"draft.saving" = "正在儲存…";
+"draft.failed" = "無法儲存草稿";
+"draft.discard" = "放棄未儲存的變更";
+"draft.duplicate" = "複製草稿";
+"draft.copyName" = "%@ 副本";
+"draft.delete" = "刪除草稿";
+"draft.confirm" = "刪除草稿「%@」？";
+"draft.only" = "原始照片與輸出的圖片都會保留。刪除草稿後無法復原。";
+"draft.hint" = "草稿會自動儲存在此 Mac 上。請將原始照片與底圖保留在原位。";
+"draft.empty" = "還沒有草稿。選好照片後按一下「拼圖」即可自動儲存。";
+"draft.interrupted" = "上次意外結束了。按一下「復原」即可繼續編輯自動儲存的草稿。";
+"draft.backup" = "已復原上一份可用的自動儲存版本";
+"draft.missing" = "找不到「%@」，請重新連接磁碟或將檔案放回原位";
+"draft.unreadable" = "無法讀取草稿";
+"draft.actions" = "草稿操作";

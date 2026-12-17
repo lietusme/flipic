@@ -2116,3 +2116,24 @@ Déposez un dossier ou une image pour ouvrir";
 "collage.edit.children" = "Sous-dossiers";
 "collage.edit.location" = "Aller au dossier";
 "collage.edit.noImage" = "Copiez un fichier photo ou faites un clic droit sur une image web et choisissez « Copier l’image » avant de coller.";
+
+/* Collage drafts */
+"draft.title" = "Collages récents";
+"draft.resume" = "Reprendre";
+"draft.restore" = "Récupérer";
+"draft.saved" = "Enregistré sur ce Mac";
+"draft.saving" = "Enregistrement…";
+"draft.failed" = "Impossible d’enregistrer le brouillon";
+"draft.discard" = "Abandonner les modifications";
+"draft.duplicate" = "Dupliquer le brouillon";
+"draft.copyName" = "Copie de %@";
+"draft.delete" = "Supprimer le brouillon";
+"draft.confirm" = "Supprimer le brouillon « %@ » ?";
+"draft.only" = "Les originaux et les images exportées seront conservés. Cette action est irréversible.";
+"draft.hint" = "Les brouillons sont enregistrés automatiquement sur ce Mac. Gardez les photos et les arrière-plans à leur emplacement d’origine.";
+"draft.empty" = "Aucun brouillon. Sélectionnez des photos et cliquez sur Collage pour commencer.";
+"draft.interrupted" = "Flipic a quitté inopinément. Cliquez sur Récupérer pour reprendre la dernière sauvegarde automatique.";
+"draft.backup" = "Sauvegarde automatique précédente restaurée";
+"draft.missing" = "« %@ » est introuvable. Reconnectez le disque ou remettez le fichier à son emplacement d’origine.";
+"draft.unreadable" = "Brouillon illisible";
+"draft.actions" = "Actions du brouillon";

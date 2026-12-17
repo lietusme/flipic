@@ -2199,3 +2199,24 @@ When off, nothing is sent and ratings stay on this Mac. You can turn it off or r
 "collage.edit.children" = "Subfolders";
 "collage.edit.location" = "Go to folder";
 "collage.edit.noImage" = "Copy a photo file or right-click a web image and choose “Copy Image” before pasting.";
+
+/* Collage drafts */
+"draft.title" = "Recent Collages";
+"draft.resume" = "Continue Editing";
+"draft.restore" = "Recover";
+"draft.saved" = "Saved on this Mac";
+"draft.saving" = "Saving…";
+"draft.failed" = "Couldn’t save draft";
+"draft.discard" = "Discard Unsaved Changes";
+"draft.duplicate" = "Duplicate Draft";
+"draft.copyName" = "%@ copy";
+"draft.delete" = "Delete Draft";
+"draft.confirm" = "Delete the draft “%@”?";
+"draft.only" = "Your original photos and exports will be kept. You can’t undo this action.";
+"draft.hint" = "Drafts are saved automatically on this Mac. Keep the original photos and backgrounds in place.";
+"draft.empty" = "No drafts yet. Select photos and click Collage to start a draft.";
+"draft.interrupted" = "Flipic closed unexpectedly. Click Recover to continue from the last autosave.";
+"draft.backup" = "Restored the previous autosave";
+"draft.missing" = "“%@” is missing. Reconnect the drive or put the file back in its original location.";
+"draft.unreadable" = "Can’t read draft";
+"draft.actions" = "Draft actions";

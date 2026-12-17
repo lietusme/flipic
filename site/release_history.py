@@ -29,6 +29,11 @@ COPY = {
 # snapshot as the installer links. Existing translated entries take priority.
 RECENT = {
     "zh-hant": {
+        "1.0.94": [
+            "新增「最近在拼」。拼貼會自動儲存在此 Mac 上。從開始頁或「檔案 › 最近在拼」按一下縮圖旁的「繼續編輯」，即可接著調整照片、文字、版面、底圖與裁切。",
+            "按一下「…」即可重新命名、複製或刪除草稿。刪除草稿會保留原始照片與已輸出的圖片。",
+            "若程式意外結束，下次開啟時按一下「復原」即可回到上次自動儲存的進度。請保留原始照片與底圖，並接回存放素材的外接磁碟。",
+        ],
         "1.0.93": [
             "修正第一次開啟背景圖庫時可能閃退的問題。匯入多張背景圖後可翻頁瀏覽。",
             "在工作台選好照片即可開啟拼貼。RAW 預覽會在背景載入。可捲動瀏覽長圖，照片盒也支援連續與不連續多選。",
@@ -49,6 +54,11 @@ RECENT = {
         "1.0.88": ["可在設定中啟用彩色格式標記，並調整顯示位置。Finder 也會依照片格式顯示不同的檔案圖像。"],
     },
     "ja": {
+        "1.0.94": [
+            "コラージュはこのMacに自動保存されます。スタート画面または「ファイル › 最近のコラージュ」から、写真、文字、レイアウト、背景、トリミングを引き続き編集できます。",
+            "「…」から下書きの名前変更、複製、削除ができます。削除しても元の写真や書き出した画像は残ります。",
+            "アプリが予期せず終了した場合は、次回起動時に「復元」をクリックすると最後の自動保存から再開できます。元の写真と背景は移動せず、必要な外付けドライブを接続してください。",
+        ],
         "1.0.93": [
             "初めて背景ライブラリを開いたときにアプリが終了することがある問題を修正しました。読み込んだ背景をページごとに閲覧できます。",
             "ワークベンチで選んだ写真だけをコラージュで開けます。RAW プレビューはバックグラウンドで読み込まれます。長い画像のスクロールと写真ボックスでの複数選択にも対応しました。",
@@ -69,6 +79,11 @@ RECENT = {
         "1.0.88": ["設定で形式別のカラーバッジを有効にし、位置を変更できます。Finder にも形式別のアイコンを追加しました。"],
     },
     "ko": {
+        "1.0.94": [
+            "콜라주가 이 Mac에 자동 저장됩니다. 시작 화면이나 파일 › 최근 콜라주에서 사진, 텍스트, 레이아웃, 배경, 자르기 설정을 이어서 편집하세요.",
+            "‘…’ 메뉴에서 초안 이름을 바꾸거나 초안을 복제 또는 삭제할 수 있습니다. 삭제해도 원본과 내보낸 이미지는 유지됩니다.",
+            "앱이 예기치 않게 종료되면 다음 실행 시 복구를 클릭해 마지막 자동 저장본에서 이어서 작업하세요. 원본과 배경은 원래 위치에 두고 필요한 외장 드라이브를 연결하세요.",
+        ],
         "1.0.93": [
             "배경 보관함을 처음 열 때 앱이 종료될 수 있는 문제를 수정했습니다. 가져온 배경을 페이지별로 볼 수 있습니다.",
             "작업대에서 선택한 사진만 콜라주로 열 수 있습니다. RAW 미리 보기는 백그라운드에서 불러옵니다. 긴 이미지를 스크롤하고 사진 상자에서 여러 장을 선택할 수 있습니다.",
@@ -89,6 +104,11 @@ RECENT = {
         "1.0.88": ["설정에서 파일 형식별 색상 배지를 켜고 위치를 바꿀 수 있습니다. Finder에도 형식별 아이콘을 추가했습니다."],
     },
     "de": {
+        "1.0.94": [
+            "Collagen werden automatisch auf diesem Mac gesichert. Über den Startbildschirm oder „Ablage › Letzte Collagen“ kannst du Fotos, Text, Layout, Hintergrund und Bildausschnitte weiterbearbeiten.",
+            "Über „…“ kannst du Entwürfe umbenennen, duplizieren oder löschen. Originale und exportierte Bilder bleiben beim Löschen erhalten.",
+            "Nach einem unerwarteten Ende der App öffnet „Wiederherstellen“ beim nächsten Start den letzten automatisch gesicherten Stand. Lass Fotos und Hintergründe am ursprünglichen Ort und verbinde bei Bedarf das externe Laufwerk.",
+        ],
         "1.0.93": [
             "Ein Absturz beim ersten Öffnen der Hintergrundbibliothek wurde behoben. Importierte Hintergründe lassen sich jetzt seitenweise durchblättern.",
             "Öffne ausgewählte Fotos aus dem Arbeitsbereich als Collage. RAW-Vorschauen laden im Hintergrund. Du kannst durch lange Bildstreifen scrollen und mehrere Fotos in der Fotobox auswählen.",
@@ -109,6 +129,11 @@ RECENT = {
         "1.0.88": ["Farbige Formatkennzeichnungen können in den Einstellungen aktiviert und positioniert werden. Auch der Finder erhält formatspezifische Dateisymbole."],
     },
     "fr": {
+        "1.0.94": [
+            "Vos collages sont enregistrés automatiquement sur ce Mac. Depuis l’écran d’accueil ou Fichier › Collages récents, continuez à modifier les photos, le texte, la mise en page, le fond et les recadrages.",
+            "Le menu « … » permet de renommer, de dupliquer ou de supprimer un brouillon. La suppression conserve les originaux et les images exportées.",
+            "Si l’application se ferme inopinément, cliquez sur Récupérer au prochain lancement pour reprendre la dernière sauvegarde automatique. Gardez les photos et les fonds à leur emplacement d’origine et reconnectez le disque externe si nécessaire.",
+        ],
         "1.0.93": [
             "Correction d’un plantage à la première ouverture de la bibliothèque d’arrière-plans. Les fonds importés se parcourent désormais page par page.",
             "Ouvrez en collage les photos sélectionnées dans l’espace de travail. Les aperçus RAW se chargent en arrière-plan. Faites défiler les longues bandes et sélectionnez plusieurs photos dans la boîte à photos.",
@@ -129,6 +154,11 @@ RECENT = {
         "1.0.88": ["Les réglages permettent d’activer et de positionner les badges de couleur par format. Le Finder affiche aussi des icônes propres à chaque format."],
     },
     "es": {
+        "1.0.94": [
+            "Los collages se guardan automáticamente en este Mac. Desde la pantalla de inicio o Archivo › Collages recientes puedes seguir editando las fotos, el texto, la distribución, el fondo y los recortes.",
+            "Usa el menú «…» para cambiar el nombre de un borrador, duplicarlo o eliminarlo. Las fotos originales y las imágenes exportadas se conservan.",
+            "Si la app se cierra inesperadamente, haz clic en Recuperar al volver a abrirla para retomar el último guardado automático. Mantén las fotos y los fondos en su ubicación original y vuelve a conectar el disco externo si lo usas.",
+        ],
         "1.0.93": [
             "Se corrigió un cierre inesperado al abrir la biblioteca de fondos por primera vez. Ahora puedes recorrer los fondos importados por páginas.",
             "Abre las fotos seleccionadas en el espacio de trabajo como un collage. Las vistas previas RAW se cargan en segundo plano. Puedes desplazarte por las tiras largas y seleccionar varias fotos en la bandeja.",

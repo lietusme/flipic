@@ -3,7 +3,7 @@ import CoreGraphics
 import Foundation
 
 /// 拼图工作台主窗口（三模式：模板网格 / 底图自由拼 / 长图拼接 + 底部共享照片盒与成品盒）
-final class CollageWindowController: NSWindowController, CollageCanvasViewDelegate {
+final class CollageWindowController: NSWindowController, CollageCanvasViewDelegate, NSWindowDelegate {
     static let shared = CollageWindowController()
 
     /// 对外统一入口（看图菜单、胶片条右键、工作台右键均从这里进入）
@@ -99,7 +99,9 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         win.appearance = NSAppearance(named: .darkAqua)
         super.init(window: win)
         win.collageController = self
-        NotificationCenter.default.addObserver(self, selector: #selector(cancelOpening), name: NSWindow.willCloseNotification, object: win)
+        win.delegate = self
+        NotificationCenter.default.addObserver(self, selector: #selector(closeDraft), name: NSWindow.willCloseNotification, object: win)
+        NotificationCenter.default.addObserver(self, selector: #selector(closeDraft), name: NSApplication.willTerminateNotification, object: nil)
         buildUI()
 
         NotificationCenter.default.addObserver(
@@ -115,6 +117,163 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
     required init?(coder: NSCoder) { fatalError() }
 
     // MARK: - 启动并装入当前照片（修复 Bug 2：绝不截断用户选中的多张照片）
+
+    // MARK: - 最近在拼
+
+    private(set) var draftInfo: CollageDraftInfo?
+    private static weak var activeEditor: CollageWindowController?
+    static var activeDraftID: UUID? { activeEditor?.draftInfo?.id }
+
+    private func updateDraftTitle() {
+        let title = L10n.t("collage.winTitle", "拼图工作台")
+        window?.title = draftInfo.map { $0.name + " — " + title } ?? title
+    }
+
+    private func beginDraft(_ info: CollageDraftInfo) {
+        draftInfo = info
+        Self.activeEditor = self
+        updateDraftTitle()
+        window?.subtitle = L10n.t("draft.saved", "已存到本机")
+    }
+
+    // Commit edits, not the intermediate frames of a drag. Only the preview is debounced.
+    private func checkpoint() {
+        guard let store = CollageDraftStore.shared, var info = draftInfo else { return }
+        info.mode = state.mode
+        info.edited = Date()
+        info.revision = UUID()
+        draftInfo = info
+        window?.subtitle = L10n.t("draft.saving", "正在保存…")
+        let snapshot = CollageDraft(info: info, state: state, photos: photoBoxURLs)
+        store.save(snapshot) { [weak self] error in
+            guard let self, self.draftInfo?.revision == snapshot.info.revision else { return }
+            self.window?.subtitle = error == nil ? L10n.t("draft.saved", "已存到本机")
+                                                 : L10n.t("draft.failed", "草稿未能保存")
+            if let error { self.showToast(error.localizedDescription) }
+            CollageDraftBrowser.refreshIfVisible()
+        }
+    }
+
+    private func flushDraft() -> Bool {
+        guard let store = CollageDraftStore.shared, draftInfo != nil else { return true }
+        do {
+            do { try store.flush() }
+            catch { checkpoint(); try store.flush() }
+            return true
+        } catch {
+            let alert = NSAlert()
+            alert.messageText = L10n.t("draft.failed", "草稿未能保存")
+            alert.informativeText = error.localizedDescription
+            alert.addButton(withTitle: L10n.t("alert.cancel", "取消"))
+            alert.addButton(withTitle: L10n.t("draft.discard", "放弃未保存的修改"))
+            return alert.runModal() == .alertSecondButtonReturn
+        }
+    }
+
+    private func endDraft() {
+        guard let info = draftInfo else { return }
+        CollageDraftStore.shared?.finish(info.id)
+        draftInfo = nil
+        Self.activeEditor = nil
+        window?.subtitle = ""
+        updateDraftTitle()
+    }
+
+    static func canQuit() -> Bool { activeEditor?.flushDraft() ?? true }
+
+    func windowShouldClose(_ sender: NSWindow) -> Bool { flushDraft() }
+
+    @objc private func closeDraft() {
+        cancelOpening()
+        trayDock.cancelSourceImport()
+        endDraft()
+        CollageDraftBrowser.refreshIfVisible()
+    }
+
+    func didRenameDraft(_ info: CollageDraftInfo) {
+        guard draftInfo?.id == info.id else { return }
+        draftInfo?.name = info.name
+        updateDraftTitle()
+    }
+
+    func didDeleteDraft(_ id: UUID) {
+        guard draftInfo?.id == id else { return }
+        endDraft()
+        window?.orderOut(nil)
+        cancelOpening()
+        trayDock.beginSession(source: nil)
+        photoBoxURLs.removeAll()
+        photoBoxPaths.removeAll()
+        resetEditingState()
+        state = CollageDocumentState()
+        canvasView.state = state
+        refreshTray()
+    }
+
+    private func resetEditingState() {
+        undoStack.removeAll()
+        redoStack.removeAll()
+        selectedIDs = []
+        selectedIndex = nil
+        editingGroupID = nil
+        sliderDragStartState = nil
+        selectionScale = nil
+        selectionAspectBounds = nil
+        canvasView.isEditingContent = false
+    }
+
+    func resumeDraft(_ id: UUID, from parent: NSWindow?) throws {
+        guard let store = CollageDraftStore.shared, window?.attachedSheet == nil else {
+            throw CocoaError(.userCancelled)
+        }
+        if draftInfo?.id == id {
+            cancelOpening()
+            CollageRenderer.retryFailedPreviews()
+            canvasView.needsDisplay = true
+            showWindowNear(parent)
+            return
+        }
+        let result = try store.load(id)
+        let doc = result.draft.state
+        if !CollageProGate.isUnlocked && (doc.mode.isPro || doc.background.isPro ||
+            (doc.mode == .template && doc.activeTemplateSpec.isPro)) {
+            CollageProGate.require(in: parent) { [weak self] in
+                guard CollageProGate.isUnlocked else { return }
+                do { try self?.resumeDraft(id, from: parent); parent?.orderOut(nil) }
+                catch { NSApp.presentError(error) }
+            }
+            throw CocoaError(.userCancelled)
+        }
+        guard flushDraft() else { throw CocoaError(.userCancelled) }
+        cancelOpening()
+        endDraft()
+        resetEditingState()
+        toastTimer?.invalidate()
+        toastLabel.isHidden = true
+        CollageRenderer.retryFailedPreviews()
+        trayDock.beginSession(source: nil)
+        state = doc
+        photoBoxURLs = result.draft.photos
+        photoBoxPaths = Set(photoBoxURLs.map(\.path))
+        beginDraft(result.draft.info)
+        canvasView.fitCanvasToWindow()
+        refreshAllUI()
+        window?.initialFirstResponder = canvasView
+        window?.makeFirstResponder(canvasView)
+        showWindowNear(parent)
+        if result.backup { showToast(L10n.t("draft.backup", "已恢复上一份可用的自动保存")) }
+        // A detached disk must not cause us to silently prune photos from this document.
+        let photos = photoBoxURLs
+        DispatchQueue.global(qos: .utility).async {
+            let missing = CollageRenderer.missingSourceURLs(in: doc).first ??
+                photos.first { !FileManager.default.isReadableFile(atPath: $0.path) }
+            guard let url = missing else { return }
+            DispatchQueue.main.async { [weak self] in
+                guard self?.draftInfo?.id == id else { return }
+                self?.showToast(L10n.f("draft.missing", "找不到「%@」，请接入原磁盘或将文件放回原位", url.lastPathComponent))
+            }
+        }
+    }
 
     private var loadingView: NSView?
     private var opening: Operation?
@@ -185,6 +344,10 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
     }
 
     private func installPhotos(_ validBox: [URL], canvas validCanvas: [URL], source: CollageTraySource?, aspects: [CGFloat]?) {
+        if !validCanvas.isEmpty {
+            guard flushDraft() else { return }
+            endDraft()
+        }
         CollageRenderer.retryFailedPreviews()
         toastTimer?.invalidate()
         toastTimer = nil
@@ -200,6 +363,13 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
 
         if !validCanvas.isEmpty {
             seedInitialDocument(with: validCanvas, preparedAspects: aspects)
+            if CollageDraftStore.shared != nil, let first = validCanvas.first {
+                let name = first.deletingPathExtension().lastPathComponent
+                beginDraft(CollageDraftInfo(id: UUID(), name: name, edited: Date(), mode: state.mode))
+                checkpoint()
+            }
+        } else if !validBox.isEmpty {
+            checkpoint()
         }
 
         window?.initialFirstResponder = canvasView
@@ -234,12 +404,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
     }
 
     private func seedInitialDocument(with urls: [URL], preparedAspects: [CGFloat]?) {
-        undoStack.removeAll()
-        redoStack.removeAll()
-        selectedIDs = []
-        selectedIndex = nil
-        editingGroupID = nil
-        sliderDragStartState = nil
+        resetEditingState()
 
         var s = CollageDocumentState()
         s.mode = .template
@@ -533,6 +698,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         trayDock.onDeletePhotoBoxURL = { [weak self] url in
             self?.photoBoxURLs.removeAll { $0 == url }
             self?.photoBoxPaths.remove(url.path)
+            self?.checkpoint()
             self?.refreshTray()
         }
         trayDock.onDeleteOutputID = { [weak self] id in
@@ -855,6 +1021,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         if undoStack.count > 60 { undoStack.removeFirst() }
         redoStack.removeAll()
         state = cleaned
+        checkpoint()
         refreshAllUI()
         CollageOutputStore.shared.purgeUnreferencedDeferred(keepingInUsePaths: allProtectedFilePaths())
     }
@@ -868,6 +1035,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         redoStack.append(state)
         state = prev
         sliderDragStartState = nil
+        checkpoint()
         refreshAllUI()
     }
 
@@ -876,6 +1044,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         undoStack.append(state)
         state = next
         sliderDragStartState = nil
+        checkpoint()
         refreshAllUI()
     }
 
@@ -1724,6 +1893,9 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
     private func rebuildLeftSidebar() {
         clearStack(leftStack)
         let innerW: CGFloat = 212
+        let recent = CollageDraftBrowser.button()
+        recent.widthAnchor.constraint(equalToConstant: innerW).isActive = true
+        leftStack.addArrangedSubview(recent)
 
         switch state.mode {
         case .template:
@@ -3004,7 +3176,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
             photoBoxURLs.append(url)
         }
         let added = photoBoxURLs.count - oldCount
-        if added > 0 { refreshTray() }
+        if added > 0 { refreshTray(); checkpoint() }
         return added
     }
 
@@ -3128,6 +3300,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
             trayDock.cancelSourceImport()
             photoBoxURLs.removeAll()
             photoBoxPaths.removeAll()
+            checkpoint()
             refreshTray()
         } else {
             clearOutputBoxSafely()

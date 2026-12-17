@@ -4,7 +4,7 @@ STUDIO = {
     "zh": {
         "collage": (
             "拼图工作台，几张照片排一页",
-            "在「工具 › 拼图工作台」里，选几张照片做成九宫格，或把一组横幅接成竖向长图。常规网格和横竖长图都免费。",
+            "在「工具 › 拼图工作台」里，选几张照片做成九宫格，或把一组横幅接成竖向长图。常规网格和横竖长图都免费。拼图自动保存在这台 Mac 上，下次从「最近在拼」接着改。",
             "用 <strong>Pro 的底图自由拼</strong>做相册时，框选四张排成 2×2，底图和旁边的照片留在原位。双击组合就能单独换一张，也可以把整组存进成品盒，拖回来接着改。",
             "拼图工作台的纸质底图上排着多张风景照，右侧可调选中组合的间距和描边",
         ),
@@ -19,7 +19,7 @@ STUDIO = {
     "zh-hant": {
         "collage": (
             "拼貼工作室，把一輯相片排成一頁",
-            "從「工具 › 拼貼工作室」選幾張相片排成九宮格，或把橫幅相片上下拼成長圖。一般網格和橫向、直向長圖都能免費使用。",
+            "從「工具 › 拼貼工作室」選幾張相片排成九宮格，或把橫幅相片上下拼成長圖。一般網格和橫向、直向長圖都能免費使用。拼貼會自動儲存在此 Mac 上，下次可從「最近在拼」繼續編輯。",
             "用 <strong>Pro 的自由畫布</strong>做相簿時，框選四張就能排成 2×2，底圖和旁邊的相片仍在原位。按兩下群組即可單獨換圖，也能將整組存到輸出箱，拖回來繼續編輯。",
             "拼貼工作室中的風景照與紙張背景，右側可調整所選相片的間距和外框",
         ),
@@ -34,7 +34,7 @@ STUDIO = {
     "en": {
         "collage": (
             "Lay out an album page in Collage Studio",
-            "Open Tools › Collage Studio to arrange your picks in a grid or stitch a series of landscapes into a vertical strip. Standard grids and horizontal or vertical strips are free.",
+            "Open Tools › Collage Studio to arrange your picks in a grid or stitch a series of landscapes into a vertical strip. Standard grids and horizontal or vertical strips are free. Drafts save automatically on this Mac. Open Recent Collages to keep editing.",
             "On the <strong>Pro Freeform Canvas</strong>, select four photos and arrange them in a 2×2 grid without moving the background or the other photos. Double-click the group to swap one shot, or save it to the Output Box and drag it back for another edit.",
             "Landscape photos on a paper backdrop in Collage Studio with spacing and border controls for the selection",
         ),
@@ -49,7 +49,7 @@ STUDIO = {
     "ja": {
         "collage": (
             "コラージュスタジオでアルバムの1ページを作る",
-            "「ツール › コラージュスタジオ」で写真を格子状に並べたり、横長の写真を縦につないだりできます。標準グリッドと縦横のストリップは無料です。",
+            "「ツール › コラージュスタジオ」で写真を格子状に並べたり、横長の写真を縦につないだりできます。標準グリッドと縦横のストリップは無料です。このMacに自動保存した下書きは「最近のコラージュ」から再編集できます。",
             "<strong>Pro のフリーキャンバス</strong>なら、背景や他の写真を動かさずに、選んだ4枚だけを2×2に整列できます。グループをダブルクリックして1枚だけ差し替えたり、出力ボックスに保存してドラッグで再利用したりできます。",
             "紙の背景に風景写真を並べたコラージュスタジオ。右側で選択した写真の間隔と枠線を調整",
         ),
@@ -64,7 +64,7 @@ STUDIO = {
     "ko": {
         "collage": (
             "콜라주 스튜디오에서 앨범 한 페이지 만들기",
-            "도구 › 콜라주 스튜디오에서 고른 사진을 격자에 배치하거나 가로로 찍은 풍경 사진을 세로로 길게 이어 보세요. 기본 격자와 가로·세로 긴 스트립은 무료입니다.",
+            "도구 › 콜라주 스튜디오에서 고른 사진을 격자에 배치하거나 가로로 찍은 풍경 사진을 세로로 길게 이어 보세요. 기본 격자와 가로·세로 긴 스트립은 무료입니다. 이 Mac에 자동 저장된 초안은 최근 콜라주에서 계속 편집할 수 있습니다.",
             "<strong>Pro의 자유 캔버스</strong>에서는 배경과 다른 사진은 그대로 두고 선택한 네 장만 2×2로 배치할 수 있습니다. 그룹을 이중 클릭해 한 장만 바꾸거나 출력 보관함에 저장한 뒤 다시 끌어와 편집하세요.",
             "종이 배경에 풍경 사진을 배치한 콜라주 스튜디오와 선택한 사진의 간격 및 테두리 설정",
         ),
@@ -79,7 +79,7 @@ STUDIO = {
     "de": {
         "collage": (
             "Eine Albumseite im Collage-Studio gestalten",
-            "Unter „Werkzeuge › Collage-Studio“ ordnest du Fotos in einem Raster an oder setzt Landschaftsaufnahmen untereinander. Standardraster und horizontale oder vertikale Fotostreifen sind kostenlos.",
+            "Unter „Werkzeuge › Collage-Studio“ ordnest du Fotos in einem Raster an oder setzt Landschaftsaufnahmen untereinander. Standardraster und horizontale oder vertikale Fotostreifen sind kostenlos. Unter „Letzte Collagen“ findest du die auf diesem Mac automatisch gesicherten Entwürfe.",
             "Auf der <strong>freien Leinwand in Pro</strong> ordnest du vier ausgewählte Fotos im 2×2-Raster an. Hintergrund und übrige Bilder bleiben an ihrem Platz. Per Doppelklick auf die Gruppe tauschst du ein Bild aus. In der Ausgabebox kannst du die Gruppe zur weiteren Bearbeitung ablegen.",
             "Landschaftsfotos auf Papier im Collage-Studio mit Einstellungen für Abstände und Rahmen",
         ),
@@ -94,7 +94,7 @@ STUDIO = {
     "fr": {
         "collage": (
             "Composer une page d’album dans Studio Collage",
-            "Dans Outils › Studio Collage, disposez vos photos en grille ou assemblez plusieurs paysages en une bande verticale. Les grilles standard et les bandes horizontales ou verticales sont gratuites.",
+            "Dans Outils › Studio Collage, disposez vos photos en grille ou assemblez plusieurs paysages en une bande verticale. Les grilles standard et les bandes horizontales ou verticales sont gratuites. Retrouvez vos brouillons enregistrés automatiquement sur ce Mac dans Collages récents.",
             "Avec le <strong>canevas libre de Pro</strong>, placez quatre photos dans une grille 2×2 sans déplacer le fond ni les autres images. Double-cliquez sur le groupe pour changer une photo ou conservez-le dans le bac de sorties pour le réutiliser.",
             "Photos de paysage sur fond de papier dans Studio Collage, avec réglages de l’espacement et des bordures",
         ),
@@ -109,7 +109,7 @@ STUDIO = {
     "es": {
         "collage": (
             "Diseña una página de álbum en Estudio de collage",
-            "En Herramientas › Estudio de collage puedes ordenar fotos en una cuadrícula o unir varios paisajes en una tira vertical. Las cuadrículas básicas y las tiras horizontales o verticales son gratuitas.",
+            "En Herramientas › Estudio de collage puedes ordenar fotos en una cuadrícula o unir varios paisajes en una tira vertical. Las cuadrículas básicas y las tiras horizontales o verticales son gratuitas. Retoma los borradores guardados automáticamente en este Mac desde Collages recientes.",
             "Con el <strong>lienzo libre de Pro</strong> puedes colocar cuatro fotos en una cuadrícula de 2×2 sin mover el fondo ni las demás imágenes. Haz doble clic en el grupo para sustituir una foto o guárdalo en la caja de salidas para volver a editarlo.",
             "Paisajes sobre un fondo de papel en Estudio de collage con controles de espaciado y bordes",
         ),

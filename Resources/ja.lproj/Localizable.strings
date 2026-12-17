@@ -2116,3 +2116,24 @@ Return  表示中の画像を名称変更
 "collage.edit.children" = "サブフォルダ";
 "collage.edit.location" = "フォルダに移動";
 "collage.edit.noImage" = "写真ファイルをコピーするか、ウェブ画像を右クリックして「画像をコピー」を選んでから貼り付けてください。";
+
+/* Collage drafts */
+"draft.title" = "最近のコラージュ";
+"draft.resume" = "編集を続ける";
+"draft.restore" = "復元";
+"draft.saved" = "このMacに保存済み";
+"draft.saving" = "保存中…";
+"draft.failed" = "下書きを保存できませんでした";
+"draft.discard" = "未保存の変更を破棄";
+"draft.duplicate" = "下書きを複製";
+"draft.copyName" = "%@ のコピー";
+"draft.delete" = "下書きを削除";
+"draft.confirm" = "下書き「%@」を削除しますか？";
+"draft.only" = "元の写真と書き出した画像は残ります。この操作は取り消せません。";
+"draft.hint" = "下書きはこのMacに自動保存されます。元の写真と背景は移動しないでください。";
+"draft.empty" = "下書きはありません。写真を選んで「コラージュ」をクリックすると自動保存されます。";
+"draft.interrupted" = "前回、予期せず終了しました。「復元」をクリックすると、自動保存した下書きから再開できます。";
+"draft.backup" = "前回の自動保存から復元しました";
+"draft.missing" = "「%@」が見つかりません。ドライブを接続するかファイルを元の場所に戻してください。";
+"draft.unreadable" = "下書きを読み込めません";
+"draft.actions" = "下書きの操作";

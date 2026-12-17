@@ -2116,3 +2116,24 @@ Arraste uma pasta ou imagem para abrir";
 "collage.edit.children" = "Subpastas";
 "collage.edit.location" = "Ir para a pasta";
 "collage.edit.noImage" = "Copie um arquivo de foto ou clique com o botão direito na imagem da web e escolha “Copiar imagem” antes de colar.";
+
+/* Collage drafts */
+"draft.title" = "Colagens recentes";
+"draft.resume" = "Continuar edição";
+"draft.restore" = "Recuperar";
+"draft.saved" = "Salvo neste Mac";
+"draft.saving" = "Salvando…";
+"draft.failed" = "Não foi possível salvar o rascunho";
+"draft.discard" = "Descartar alterações não salvas";
+"draft.duplicate" = "Duplicar rascunho";
+"draft.copyName" = "Cópia de %@";
+"draft.delete" = "Apagar rascunho";
+"draft.confirm" = "Apagar o rascunho “%@”?";
+"draft.only" = "As fotos originais e as imagens exportadas serão mantidas. Esta ação não pode ser desfeita.";
+"draft.hint" = "Os rascunhos são salvos automaticamente neste Mac. Mantenha as fotos e os fundos no local original.";
+"draft.empty" = "Ainda não há rascunhos. Selecione fotos e clique em Colagem para começar.";
+"draft.interrupted" = "O Flipic foi encerrado inesperadamente. Clique em Recuperar para retomar o último salvamento automático.";
+"draft.backup" = "Salvamento automático anterior recuperado";
+"draft.missing" = "“%@” não foi encontrado. Reconecte o disco ou coloque o arquivo de volta no local original.";
+"draft.unreadable" = "Não foi possível ler o rascunho";
+"draft.actions" = "Ações do rascunho";

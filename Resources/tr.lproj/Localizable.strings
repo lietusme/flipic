@@ -2116,3 +2116,24 @@ Açmak için klasör veya resim sürükleyin";
 "collage.edit.children" = "Alt klasörler";
 "collage.edit.location" = "Klasöre git";
 "collage.edit.noImage" = "Bir fotoğraf dosyası kopyalayın veya web görseline sağ tıklayıp “Resmi kopyala”yı seçin.";
+
+/* Collage drafts */
+"draft.title" = "Son Kolajlar";
+"draft.resume" = "Düzenlemeye Devam Et";
+"draft.restore" = "Kurtar";
+"draft.saved" = "Bu Mac’e kaydedildi";
+"draft.saving" = "Kaydediliyor…";
+"draft.failed" = "Taslak kaydedilemedi";
+"draft.discard" = "Kaydedilmemiş Değişiklikleri Sil";
+"draft.duplicate" = "Taslağı Çoğalt";
+"draft.copyName" = "%@ kopyası";
+"draft.delete" = "Taslağı Sil";
+"draft.confirm" = "“%@” taslağı silinsin mi?";
+"draft.only" = "Orijinal fotoğraflar ve dışa aktarılan görseller korunur. Bu işlem geri alınamaz.";
+"draft.hint" = "Taslaklar bu Mac’e otomatik kaydedilir. Fotoğrafları ve arka planları orijinal konumlarında tutun.";
+"draft.empty" = "Henüz taslak yok. Fotoğrafları seçip Kolaj’a tıklayın.";
+"draft.interrupted" = "Flipic beklenmedik biçimde kapandı. Son otomatik kayıttan devam etmek için Kurtar’a tıklayın.";
+"draft.backup" = "Önceki otomatik kayıt geri yüklendi";
+"draft.missing" = "“%@” bulunamadı. Diski yeniden bağlayın veya dosyayı eski yerine koyun.";
+"draft.unreadable" = "Taslak okunamıyor";
+"draft.actions" = "Taslak işlemleri";

@@ -1,0 +1,295 @@
+import AppKit
+
+/// Available before a photo is open. Only visible rows need to load preview images.
+final class CollageDraftBrowser: NSWindowController, NSTableViewDataSource, NSTableViewDelegate {
+    static let shared = CollageDraftBrowser()
+    static var title: String { L10n.t("draft.title", "最近在拼") }
+    static func button() -> NSButton {
+        let button = NSButton(title: title, target: CollageDraftBrowser.self, action: #selector(openBrowser(_:)))
+        button.bezelStyle = .rounded
+        button.image = NSImage(systemSymbolName: "clock.arrow.circlepath", accessibilityDescription: nil)
+        button.imagePosition = .imageLeading
+        button.identifier = .init("collage.recent")
+        return button
+    }
+    @objc private static func openBrowser(_ sender: Any?) { shared.show() }
+
+    static func showInterruptedIfNeeded() -> Bool {
+        guard CollageDraftStore.shared?.hasInterruptedDraft == true else { return false }
+        shared.show()
+        return true
+    }
+
+    private static weak var visibleBrowser: CollageDraftBrowser?
+    static func refreshIfVisible() {
+        guard let browser = visibleBrowser, browser.window?.isVisible == true else { return }
+        browser.reload()
+    }
+
+    private let table = NSTableView()
+    private let hint = NSTextField(wrappingLabelWithString: "")
+    private let empty = NSTextField(wrappingLabelWithString: L10n.t("draft.empty", "还没有草稿。选好照片，点击「拼图」就会自动保存。"))
+    private let dateFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateStyle = .medium
+        f.timeStyle = .short
+        f.doesRelativeDateFormatting = true
+        return f
+    }()
+    private(set) var rows: [CollageDraftStore.Row] = []
+    private var store: CollageDraftStore? { CollageDraftStore.shared }
+
+    private init() {
+        let win = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 640, height: 514),
+                           styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
+        win.minSize = NSSize(width: 550, height: 328)
+        win.title = Self.title
+        win.appearance = NSAppearance(named: .darkAqua)
+        win.isReleasedWhenClosed = false
+        super.init(window: win)
+        guard let content = win.contentView else { return }
+        let scroll = NSScrollView()
+        scroll.drawsBackground = false
+        scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
+        let column = NSTableColumn(identifier: .init("draft"))
+        column.resizingMask = .autoresizingMask
+        table.addTableColumn(column)
+        table.columnAutoresizingStyle = .lastColumnOnlyAutoresizingStyle
+        table.style = .inset
+        table.backgroundColor = .clear
+        table.headerView = nil
+        table.focusRingType = .none
+        table.rowHeight = 104
+        table.intercellSpacing = NSSize(width: 0, height: 2)
+        table.dataSource = self
+        table.delegate = self
+        table.target = self
+        table.doubleAction = #selector(openSelection)
+        scroll.documentView = table
+
+        hint.textColor = .secondaryLabelColor
+        hint.font = .systemFont(ofSize: 12)
+        empty.textColor = .secondaryLabelColor
+        empty.alignment = .center
+        for child in [hint, scroll, empty] as [NSView] {
+            child.translatesAutoresizingMaskIntoConstraints = false
+            content.addSubview(child)
+        }
+        NSLayoutConstraint.activate([
+            hint.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 22),
+            hint.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -22),
+            hint.topAnchor.constraint(equalTo: content.topAnchor, constant: 16),
+            scroll.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 4),
+            scroll.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -4),
+            scroll.topAnchor.constraint(equalTo: hint.bottomAnchor, constant: 12),
+            scroll.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -10),
+            empty.centerYAnchor.constraint(equalTo: scroll.centerYAnchor),
+            empty.centerXAnchor.constraint(equalTo: scroll.centerXAnchor),
+            empty.widthAnchor.constraint(equalTo: scroll.widthAnchor, multiplier: 0.76)
+        ])
+        NotificationCenter.default.addObserver(self, selector: #selector(previewChanged(_:)),
+                                               name: CollageDraftStore.thumbnailsChanged, object: nil)
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    func show() {
+        guard let window else { return }
+        Self.visibleBrowser = self
+        if !window.isVisible { window.center() }
+        window.makeKeyAndOrderFront(nil)
+        reload()
+        if !rows.isEmpty { table.scrollRowToVisible(0) }
+    }
+
+    private func reload(select: UUID? = nil) {
+        let active = CollageWindowController.activeDraftID
+        do { rows = try store?.rows(active: active) ?? [] }
+        catch { present(error); return }
+        empty.isHidden = !rows.isEmpty
+        hint.stringValue = rows.contains(where: { $0.interrupted })
+            ? L10n.t("draft.interrupted", "上次意外退出了。点击「恢复」继续编辑自动保存的草稿。")
+            : L10n.t("draft.hint", "草稿自动保存在这台 Mac 上。请保留原照片和底图。")
+        table.reloadData()
+        if let select, let index = rows.firstIndex(where: { $0.info.id == select }) {
+            table.selectRowIndexes(IndexSet(integer: index), byExtendingSelection: false)
+            table.scrollRowToVisible(index)
+        }
+    }
+
+    @objc private func previewChanged(_ note: Notification) {
+        guard window?.isVisible == true, let info = note.object as? CollageDraftInfo,
+              let file = note.userInfo?["file"] as? URL,
+              let index = rows.firstIndex(where: { $0.info.revision == info.revision }) else { return }
+        rows[index].thumbnail = file
+        // Keep selection and scroll position while the previews arrive.
+        if let cell = table.view(atColumn: 0, row: index, makeIfNecessary: false) as? CollageDraftCell {
+            cell.preview.image = NSImage(contentsOf: file)
+        }
+    }
+
+    func numberOfRows(in tableView: NSTableView) -> Int { rows.count }
+
+    func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
+        guard rows.indices.contains(row) else { return nil }
+        let key = NSUserInterfaceItemIdentifier("CollageDraftCell")
+        let cell = table.makeView(withIdentifier: key, owner: nil) as? CollageDraftCell ?? CollageDraftCell()
+        cell.identifier = key
+        let entry = rows[row], id = entry.info.id
+        cell.name.stringValue = entry.info.name
+        cell.name.toolTip = entry.info.name
+        cell.preview.image = entry.thumbnail.flatMap { NSImage(contentsOf: $0) }
+            ?? NSImage(systemSymbolName: "square.grid.2x2", accessibilityDescription: nil)
+        cell.detail.stringValue = entry.damaged ? "" : entry.info.mode.title + "  ·  " + dateFormatter.string(from: entry.info.edited)
+        cell.detail.toolTip = cell.detail.stringValue
+        cell.resume.title = entry.interrupted ? L10n.t("draft.restore", "恢复") : L10n.t("draft.resume", "继续编辑")
+        cell.resume.isEnabled = !entry.damaged
+        cell.resume.bezelColor = entry.interrupted ? .controlAccentColor : nil
+        cell.resume.target = self
+        cell.resume.action = #selector(openRow(_:))
+        cell.id = id
+        let menu = NSMenu()
+        func add(_ title: String, _ action: Selector, enabled: Bool) {
+            let item = menu.addItem(withTitle: title, action: action, keyEquivalent: "")
+            item.target = self
+            item.representedObject = id
+            item.isEnabled = enabled
+        }
+        menu.autoenablesItems = false
+        add(L10n.t("menu.rename", "重命名…"), #selector(rename(_:)), enabled: !entry.damaged)
+        add(L10n.t("draft.duplicate", "复制草稿"), #selector(duplicate(_:)), enabled: !entry.damaged)
+        menu.addItem(.separator())
+        add(L10n.t("draft.delete", "删除草稿"), #selector(deleteDraft(_:)), enabled: true)
+        cell.menu = menu
+        cell.more.target = self
+        cell.more.action = #selector(showMenu(_:))
+        return cell
+    }
+
+    @objc private func showMenu(_ sender: NSButton) {
+        sender.superview?.menu?.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.height), in: sender)
+    }
+
+    @objc private func openRow(_ sender: NSButton) {
+        if let id = (sender.superview as? CollageDraftCell)?.id { resume(id) }
+    }
+
+    @objc private func openSelection() {
+        let row = table.clickedRow
+        if rows.indices.contains(row) && !rows[row].damaged { resume(rows[row].info.id) }
+    }
+
+    private func resume(_ id: UUID) {
+        do {
+            try CollageWindowController.shared.resumeDraft(id, from: window)
+            window?.orderOut(nil)
+        } catch CocoaError.userCancelled { return }
+        catch { present(error) }
+    }
+
+    private func present(_ error: Error) {
+        guard let window, window.attachedSheet == nil else { return }
+        NSAlert(error: error).beginSheetModal(for: window)
+    }
+
+    @objc private func rename(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? UUID, let window,
+              let row = rows.first(where: { $0.info.id == id }) else { return }
+        let alert = NSAlert()
+        alert.messageText = L10n.t("alert.rename", "重命名")
+        let input = NSTextField(frame: NSRect(x: 0, y: 0, width: 300, height: 24))
+        input.stringValue = row.info.name
+        input.usesSingleLineMode = true
+        input.lineBreakMode = .byTruncatingTail
+        alert.accessoryView = input
+        alert.addButton(withTitle: L10n.t("alert.renameButton", "重命名"))
+        alert.addButton(withTitle: L10n.t("alert.cancel", "取消"))
+        alert.window.initialFirstResponder = input
+        alert.beginSheetModal(for: window) { [weak self] response in
+            guard response == .alertFirstButtonReturn, let self, let store = self.store else { return }
+            do {
+                let info = try store.rename(id, to: input.stringValue)
+                if id == CollageWindowController.activeDraftID { CollageWindowController.shared.didRenameDraft(info) }
+                self.reload(select: id)
+            } catch { self.present(error) }
+        }
+    }
+
+    @objc private func duplicate(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? UUID, let store else { return }
+        do { reload(select: try store.duplicate(id).id) } catch { present(error) }
+    }
+
+    @objc private func deleteDraft(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? UUID, let window,
+              let row = rows.first(where: { $0.info.id == id }) else { return }
+        let alert = NSAlert()
+        alert.messageText = L10n.f("draft.confirm", "删除草稿「%@」？", row.info.name)
+        alert.informativeText = L10n.t("draft.only", "原照片和导出的图片都会保留。删除草稿后无法撤销。")
+        let remove = alert.addButton(withTitle: L10n.t("draft.delete", "删除草稿"))
+        remove.hasDestructiveAction = true
+        remove.keyEquivalent = ""
+        alert.addButton(withTitle: L10n.t("alert.cancel", "取消")).keyEquivalent = "\r"
+        alert.beginSheetModal(for: window) { [weak self] response in
+            guard response == .alertFirstButtonReturn, let self, let store = self.store else { return }
+            do {
+                try store.delete(id)
+                if id == CollageWindowController.activeDraftID { CollageWindowController.shared.didDeleteDraft(id) }
+                self.reload()
+            } catch { self.present(error) }
+        }
+    }
+}
+
+final class CollageDraftCell: NSTableCellView {
+    var id: UUID?
+    let preview = NSImageView()
+    let name = NSTextField(labelWithString: "")
+    let detail = NSTextField(labelWithString: "")
+    let resume = NSButton()
+    let more = NSButton()
+
+    init() {
+        super.init(frame: .zero)
+        preview.imageScaling = .scaleProportionallyUpOrDown
+        preview.wantsLayer = true
+        preview.layer?.backgroundColor = NSColor(white: 0.09, alpha: 0.65).cgColor
+        preview.layer?.cornerRadius = 6
+        preview.layer?.masksToBounds = true
+        name.font = .systemFont(ofSize: 14, weight: .semibold)
+        detail.font = .systemFont(ofSize: 12)
+        detail.textColor = .secondaryLabelColor
+        for field in [name, detail] {
+            field.lineBreakMode = .byTruncatingTail
+            field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        }
+        resume.bezelStyle = .rounded
+        resume.setContentHuggingPriority(.required, for: .horizontal)
+        resume.setContentCompressionResistancePriority(.required, for: .horizontal)
+        more.isBordered = false
+        more.toolTip = L10n.t("draft.actions", "草稿操作")
+        more.image = NSImage(systemSymbolName: "ellipsis.circle", accessibilityDescription: L10n.t("draft.actions", "草稿操作"))
+        more.imagePosition = .imageOnly
+        for child in [preview, name, detail, resume, more] as [NSView] {
+            child.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(child)
+        }
+        NSLayoutConstraint.activate([
+            preview.widthAnchor.constraint(equalToConstant: 116), preview.heightAnchor.constraint(equalToConstant: 84),
+            preview.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 10),
+            preview.centerYAnchor.constraint(equalTo: centerYAnchor),
+            name.leadingAnchor.constraint(equalTo: preview.trailingAnchor, constant: 16),
+            name.trailingAnchor.constraint(equalTo: resume.leadingAnchor, constant: -14),
+            name.bottomAnchor.constraint(equalTo: centerYAnchor, constant: -2),
+            detail.leadingAnchor.constraint(equalTo: name.leadingAnchor), detail.trailingAnchor.constraint(equalTo: name.trailingAnchor),
+            detail.topAnchor.constraint(equalTo: centerYAnchor, constant: 4),
+            resume.centerYAnchor.constraint(equalTo: centerYAnchor),
+            resume.trailingAnchor.constraint(equalTo: more.leadingAnchor, constant: -10),
+            more.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+            more.centerYAnchor.constraint(equalTo: centerYAnchor),
+            more.widthAnchor.constraint(equalToConstant: 24), more.heightAnchor.constraint(equalToConstant: 26)
+        ])
+    }
+    required init?(coder: NSCoder) { fatalError() }
+}

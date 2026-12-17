@@ -2116,3 +2116,24 @@ Kéo thư mục hoặc ảnh vào để mở";
 "collage.edit.children" = "Thư mục con";
 "collage.edit.location" = "Đến thư mục";
 "collage.edit.noImage" = "Sao chép tệp ảnh hoặc nhấp chuột phải vào ảnh trên web và chọn “Sao chép hình ảnh” trước khi dán.";
+
+/* Collage drafts */
+"draft.title" = "Ảnh ghép gần đây";
+"draft.resume" = "Tiếp tục sửa";
+"draft.restore" = "Khôi phục";
+"draft.saved" = "Đã lưu trên máy Mac này";
+"draft.saving" = "Đang lưu…";
+"draft.failed" = "Không thể lưu bản nháp";
+"draft.discard" = "Bỏ thay đổi chưa lưu";
+"draft.duplicate" = "Nhân đôi bản nháp";
+"draft.copyName" = "Bản sao %@";
+"draft.delete" = "Xóa bản nháp";
+"draft.confirm" = "Xóa bản nháp “%@”?";
+"draft.only" = "Ảnh gốc và ảnh đã xuất sẽ được giữ lại. Không thể hoàn tác thao tác này.";
+"draft.hint" = "Bản nháp được tự động lưu trên máy Mac này. Hãy giữ ảnh gốc và ảnh nền ở vị trí ban đầu.";
+"draft.empty" = "Chưa có bản nháp. Chọn ảnh và bấm Ghép ảnh để bắt đầu.";
+"draft.interrupted" = "Flipic đã thoát đột ngột. Bấm Khôi phục để tiếp tục từ lần tự động lưu gần nhất.";
+"draft.backup" = "Đã khôi phục bản tự động lưu trước đó";
+"draft.missing" = "Không tìm thấy “%@”. Hãy kết nối lại ổ đĩa hoặc đưa tệp về vị trí ban đầu.";
+"draft.unreadable" = "Không thể đọc bản nháp";
+"draft.actions" = "Tác vụ bản nháp";

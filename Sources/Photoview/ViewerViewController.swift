@@ -1477,12 +1477,16 @@ final class ViewerViewController: NSViewController {
 
         emptyState.addArrangedSubview(title)
         emptyState.addArrangedSubview(emptyHint)
-        emptyState.addArrangedSubview(button)
+        let drafts = CollageDraftBrowser.button()
+        drafts.controlSize = .large
+        let startActions = NSStackView(views: [button, drafts])
+        startActions.spacing = 10
+        emptyState.addArrangedSubview(startActions)
         recentList.orientation = .vertical
         recentList.alignment = .centerX
         recentList.spacing = 2
         emptyState.addArrangedSubview(recentList)
-        emptyState.setCustomSpacing(24, after: button)
+        emptyState.setCustomSpacing(24, after: startActions)
         emptyState.setCustomSpacing(22, after: recentList)
         emptyState.addArrangedSubview(buildStartInvite())
         view.addSubview(emptyState)
