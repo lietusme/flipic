@@ -159,7 +159,7 @@ enum CollageDraftSelfTest {
         func render(_ name: String) throws {
             guard let image = CollageRenderer.renderFinalCGImage(state: editor.state),
                   CollageRenderer.write(cgImage: image, to: dir.appendingPathComponent(name), format: .png) else {
-                throw Failure(reason: "render export")
+                throw Failure(reason: "render export; missing=\(CollageRenderer.missingSourceURLs(in: editor.state, scope: .canvas).map(\.path)) bg=\(editor.state.background) mode=\(editor.state.mode)")
             }
         }
         try verifyOutputs(phase: phase, dir: dir, photo: files[0])

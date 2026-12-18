@@ -36,6 +36,13 @@ enum CollageRenderer {
         }
     }
 
+    /// 选区在发起操作时按图层顺序拍下快照，绝不通过截取整张成品来复制。
+    enum OutputScope {
+        case canvas
+        case transparentCanvas
+        case selection([CollageItem], white: Bool = false)
+    }
+
     // MARK: - 图像缓存
 
     private final class ImageBox { let cg: CGImage; init(_ cg: CGImage) { self.cg = cg } }
@@ -199,8 +206,12 @@ enum CollageRenderer {
         highResScale: CGFloat = 1.0
     ) -> (size: CGSize, scaleFactor: CGFloat, wasCapped: Bool) {
         let raw = canvasPixelSize(for: state, highResScale: highResScale)
-        let rw = max(64, raw.width)
-        let rh = max(64, raw.height)
+        return cappedSize(raw, minEdge: 64)
+    }
+
+    private static func cappedSize(_ raw: CGSize, minEdge: CGFloat) -> (size: CGSize, scaleFactor: CGFloat, wasCapped: Bool) {
+        let rw = max(minEdge, raw.width)
+        let rh = max(minEdge, raw.height)
         var factor: CGFloat = 1.0
         if rw > maxExportEdge { factor = min(factor, maxExportEdge / rw) }
         if rh > maxExportEdge { factor = min(factor, maxExportEdge / rh) }
@@ -208,9 +219,13 @@ enum CollageRenderer {
         if area > maxExportPixels {
             factor = min(factor, sqrt(maxExportPixels / max(1, rw * rh)))
         }
-        let w = max(64, (rw * factor).rounded())
-        let h = max(64, (rh * factor).rounded())
-        return (CGSize(width: w, height: h), factor, factor < 0.999)
+        var w = max(minEdge, (rw * factor).rounded())
+        var h = max(minEdge, (rh * factor).rounded())
+        // 两条边各自四舍五入可能超出总像素限制。
+        if w * h > maxExportPixels {
+            if w >= h { w = floor(maxExportPixels / h) } else { h = floor(maxExportPixels / w) }
+        }
+        return (CGSize(width: w, height: h), factor, factor < 1)
     }
 
     static func canvasPixelSize(for state: CollageDocumentState, highResScale: CGFloat = 1.0) -> CGSize {
@@ -218,7 +233,7 @@ enum CollageRenderer {
             return stripLayout(for: state, highResScale: highResScale).canvasSize
         }
         var bgAR = state.retainedBackgroundAspect
-        if case .image(let url) = state.background {
+        if state.canvasPreset == .followBackground, case .image(let url) = state.background {
             bgAR = imageAspect(for: url)
         }
         return state.canvasPreset.pixelSize(backgroundAspect: bgAR, highResScale: highResScale)
@@ -268,21 +283,27 @@ enum CollageRenderer {
 
     // MARK: - 源图完整性检查（导出前校验，绝不静默导出深灰块！）
 
-    static func missingSourceURLs(in state: CollageDocumentState) -> [URL] {
+    static func missingSourceURLs(in state: CollageDocumentState, scope: OutputScope = .canvas) -> [URL] {
+        let background: CollageBackground?
+        switch scope {
+        case .canvas: background = state.background
+        case .transparentCanvas: background = nil
+        case .selection(let items, _): return missingSourceURLs(for: items)
+        }
         let items: [CollageItem]
         switch state.mode {
         case .template: items = state.templateItems.compactMap { $0 }
         case .freeform: items = state.freeformItems
         case .strip:    items = state.stripItems
         }
-        return missingSourceURLs(for: items, background: state.background)
+        return missingSourceURLs(for: items, background: background)
     }
 
-    static func missingSourceURLs(for items: [CollageItem], background: CollageBackground) -> [URL] {
+    static func missingSourceURLs(for items: [CollageItem], background: CollageBackground? = nil) -> [URL] {
         let fm = FileManager.default
         var seen = Set<String>()
         var missing: [URL] = []
-        if case .image(let bgURL) = background, !fm.fileExists(atPath: bgURL.path) {
+        if case .image(let bgURL)? = background, !fm.fileExists(atPath: bgURL.path) {
             if seen.insert(bgURL.path).inserted { missing.append(bgURL) }
         }
         for it in items where it.textLayer == nil && !fm.fileExists(atPath: it.url.path) {
@@ -400,7 +421,7 @@ enum CollageRenderer {
 
         ctx.saveGState()
         let opacity = max(0, min(1, item.opacity ?? 1))
-        let needsGroup = opacity < 1 && (item.shadowEnabled || strokeW > 0.1)
+        let needsGroup = item.shadowEnabled || (opacity < 1 && strokeW > 0.1)
         if opacity < 1 { ctx.setAlpha(opacity) }
         if abs(item.rotationDegrees) > 0.05 {
             ctx.translateBy(x: cgFrame.midX, y: cgFrame.midY)
@@ -408,23 +429,18 @@ enum CollageRenderer {
             ctx.translateBy(x: -cgFrame.midX, y: -cgFrame.midY)
         }
 
+        // 按图层实际内容投影。先铺一块深色相框会填死透明素材、文字和「完整显示」的留空。
+        if item.shadowEnabled {
+            let cs = CGColorSpace(name: CGColorSpace.sRGB)!
+            ctx.setShadow(offset: CGSize(width: 0, height: -10.0 * pxScale),
+                          blur: 32.0 * pxScale,
+                          color: CGColor(colorSpace: cs, components: [0, 0, 0, 0.24])!)
+        }
         if needsGroup {
             let pad = item.shadowEnabled ? 80 * pxScale : 1
             ctx.beginTransparencyLayer(in: cgFrame.insetBy(dx: -pad, dy: -pad), auxiliaryInfo: nil)
         }
         let framePath = CGPath(roundedRect: cgFrame, cornerWidth: cornerR, cornerHeight: cornerR, transform: nil)
-
-        if item.shadowEnabled {
-            ctx.saveGState()
-            let cs = CGColorSpace(name: CGColorSpace.sRGB)!
-            ctx.setShadow(offset: CGSize(width: 0, height: -10.0 * pxScale),
-                          blur: 32.0 * pxScale,
-                          color: CGColor(colorSpace: cs, components: [0, 0, 0, 0.24])!)
-            ctx.setFillColor(CGColor(colorSpace: cs, components: [0.1, 0.1, 0.1, 1.0])!)
-            ctx.addPath(framePath)
-            ctx.fillPath()
-            ctx.restoreGState()
-        }
 
         ctx.saveGState()
         ctx.addPath(framePath)
@@ -474,21 +490,32 @@ enum CollageRenderer {
         state: CollageDocumentState,
         highResScale: CGFloat = 1.0,
         allowMissingFallback: Bool = false,
-        thumbnail: Bool = false
+        thumbnail: Bool = false,
+        scope: OutputScope = .canvas,
+        targetSize: CGSize? = nil
     ) -> CGImage? {
-        if !allowMissingFallback && !missingSourceURLs(in: state).isEmpty {
+        if !allowMissingFallback && !missingSourceURLs(in: state, scope: scope).isEmpty {
             return nil
         }
-        let eff = effectiveExportSize(for: state, highResScale: highResScale)
-        // Scale the final geometry, not the strip's nominal resolution (which has a 900 px floor).
+        let eff = outputSize(for: state, scope: scope, highResScale: highResScale, targetSize: targetSize)
+        guard eff.size.width > 0, eff.size.height > 0 else { return nil }
         let shrink = thumbnail ? min(1, 360 / max(eff.size.width, eff.size.height)) : 1
         let w = max(1, Int((eff.size.width * shrink).rounded()))
         let h = max(1, Int((eff.size.height * shrink).rounded()))
+        let transparent: Bool
+        switch scope {
+        case .canvas: transparent = false
+        case .transparentCanvas: transparent = true
+        case .selection(let items, let white):
+            return renderSelectionCGImage(items: items, in: state, highResScale: highResScale,
+                white: white, allowMissingFallback: allowMissingFallback, thumbnail: thumbnail,
+                size: CGSize(width: w, height: h), factor: eff.scaleFactor * shrink)
+        }
         guard let cs = CGColorSpace(name: CGColorSpace.sRGB),
               let ctx = CGContext(
                 data: nil, width: w, height: h,
                 bitsPerComponent: 8, bytesPerRow: w * 4, space: cs,
-                bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+                bitmapInfo: (transparent ? CGImageAlphaInfo.premultipliedLast : .noneSkipLast).rawValue
               ) else { return nil }
 
         ctx.interpolationQuality = .high
@@ -499,7 +526,11 @@ enum CollageRenderer {
         let pxScale = highResScale * eff.scaleFactor * shrink
         var hadDecodeFailure = false
 
-        drawBackground(state.background, in: ctx, rect: fullRect, forExport: true, didFailDecode: &hadDecodeFailure)
+        if transparent {
+            ctx.clear(fullRect)
+        } else {
+            drawBackground(state.background, in: ctx, rect: fullRect, forExport: true, didFailDecode: &hadDecodeFailure)
+        }
 
         switch state.mode {
         case .template:
@@ -581,31 +612,70 @@ enum CollageRenderer {
         return ctx.makeImage()
     }
 
-    /// 渲染自由画布上选中的部分照片 / 组合为独立高清 PNG（用于「将选中存入成品盒」，可直接放进长图拼接或作为组合预览！）
-    static func renderSelectionCGImage(
-        items: [CollageItem],
-        in state: CollageDocumentState,
-        highResScale: CGFloat = 1.0,
-        allowMissingFallback: Bool = false
-    ) -> CGImage? {
-        guard !items.isEmpty else { return nil }
-        if !allowMissingFallback && !missingSourceURLs(for: items, background: state.background).isEmpty {
-            return nil
-        }
+    /// 面板预览和最终成品共用旋转、阴影、画布外内容的边界。
+    private static func selectionBounds(_ items: [CollageItem], in state: CollageDocumentState,
+                                        highResScale: CGFloat) -> CGRect {
         let fullSize = canvasPixelSize(for: state, highResScale: highResScale)
-        var unionNorm = items[0].frame
-        for it in items.dropFirst() { unionNorm = unionNorm.union(it.frame) }
-        guard unionNorm.width > 0.005, unionNorm.height > 0.005 else { return nil }
+        let toPixels = CGAffineTransform(scaleX: fullSize.width, y: fullSize.height)
+        var bounds = CGRect.null
+        for item in items {
+            let frame = item.frame.applying(toPixels)
+            var visual = frame
+            if abs(item.rotationDegrees) > 0.05 {
+                let radians = item.rotationDegrees * .pi / 180
+                let c = abs(cos(radians)), s = abs(sin(radians))
+                let w = frame.width * c + frame.height * s
+                let h = frame.width * s + frame.height * c
+                visual = CGRect(x: frame.midX - w / 2, y: frame.midY - h / 2, width: w, height: h)
+            }
+            if item.shadowEnabled {
+                let pad = 80 * highResScale
+                visual = visual.insetBy(dx: -pad, dy: -pad)
+            }
+            bounds = bounds.union(visual)
+        }
+        return bounds
+    }
 
-        let cropX = unionNorm.minX * fullSize.width
-        let cropY = unionNorm.minY * fullSize.height
-        let w = max(64, min(8000, Int((unionNorm.width * fullSize.width).rounded())))
-        let h = max(64, min(8000, Int((unionNorm.height * fullSize.height).rounded())))
+    /// 自定义尺寸由宽或高等比推算，按实际输出像素重绘，避免放大已经合成的位图。
+    static func outputSize(for state: CollageDocumentState, scope: OutputScope,
+                           highResScale: CGFloat = 1, targetSize: CGSize? = nil)
+        -> (size: CGSize, scaleFactor: CGFloat, wasCapped: Bool) {
+        let raw: CGSize
+        let minEdge: CGFloat
+        if case .selection(let items, _) = scope {
+            raw = selectionBounds(items, in: state, highResScale: highResScale).size
+            minEdge = 1
+        } else {
+            raw = canvasPixelSize(for: state, highResScale: highResScale)
+            minEdge = 64
+        }
+        guard raw.width.isFinite, raw.height.isFinite, raw.width > 0, raw.height > 0 else {
+            return (.zero, 0, false)
+        }
+        guard let targetSize else { return cappedSize(raw, minEdge: minEdge) }
+        guard targetSize.width.isFinite, targetSize.height.isFinite, targetSize.width >= 1, targetSize.height >= 1 else {
+            return (.zero, 0, false)
+        }
+        let out = cappedSize(targetSize, minEdge: 1)
+        let scale = raw.width >= raw.height ? out.size.width / raw.width : out.size.height / raw.height
+        return (out.size, scale, out.wasCapped)
+    }
+
+    private static func renderSelectionCGImage(
+        items: [CollageItem], in state: CollageDocumentState, highResScale: CGFloat, white: Bool,
+        allowMissingFallback: Bool, thumbnail: Bool, size: CGSize, factor: CGFloat
+    ) -> CGImage? {
+        guard state.mode == .freeform, !items.isEmpty else { return nil }
+        let fullSize = canvasPixelSize(for: state, highResScale: highResScale)
+        let toPixels = CGAffineTransform(scaleX: fullSize.width, y: fullSize.height)
+        let bounds = selectionBounds(items, in: state, highResScale: highResScale)
+        let w = Int(size.width), h = Int(size.height)
         guard let cs = CGColorSpace(name: CGColorSpace.sRGB),
               let ctx = CGContext(
                 data: nil, width: w, height: h,
                 bitsPerComponent: 8, bytesPerRow: w * 4, space: cs,
-                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                bitmapInfo: (white ? CGImageAlphaInfo.noneSkipLast : .premultipliedLast).rawValue
               ) else { return nil }
 
         ctx.interpolationQuality = .high
@@ -613,27 +683,26 @@ enum CollageRenderer {
         ctx.setShouldAntialias(true)
         var hadDecodeFailure = false
 
-        // 若组合背景本身透明，可让拖入长图时无缝贴合长图底色；若有背景色，则按底图裁切区填充保持所见即所得
-        ctx.saveGState()
-        ctx.translateBy(x: -cropX, y: -(fullSize.height - (cropY + CGFloat(h))))
-        drawBackground(state.background, in: ctx, rect: CGRect(origin: .zero, size: fullSize), forExport: true, didFailDecode: &hadDecodeFailure)
-        ctx.restoreGState()
+        let rect = CGRect(origin: .zero, size: size)
+        if white {
+            ctx.setFillColor(CGColor(gray: 1, alpha: 1))
+            ctx.fill(rect)
+        } else {
+            ctx.clear(rect)
+        }
 
         for item in items {
-            let localRect = CGRect(
-                x: item.frame.minX * fullSize.width - cropX,
-                y: item.frame.minY * fullSize.height - cropY,
-                width: item.frame.width * fullSize.width,
-                height: item.frame.height * fullSize.height
-            )
+            let localRect = item.frame.applying(toPixels)
+                .offsetBy(dx: -bounds.minX, dy: -bounds.minY)
+                .applying(CGAffineTransform(scaleX: factor, y: factor))
             drawItem(
                 item,
                 inFrame: localRect,
                 canvasHeight: CGFloat(h),
-                pxScale: highResScale,
+                pxScale: highResScale * factor,
                 in: ctx,
                 forExport: true,
-                didFailDecode: &hadDecodeFailure
+                thumbnail: thumbnail, didFailDecode: &hadDecodeFailure
             )
         }
         if !allowMissingFallback && hadDecodeFailure {
@@ -652,16 +721,36 @@ enum CollageRenderer {
         return CGImageDestinationFinalize(dest)
     }
 
-    @discardableResult
-    static func copyToPasteboard(cgImage: CGImage) -> Bool {
-        let rep = NSBitmapImageRep(cgImage: cgImage)
-        guard let pngData = rep.representation(using: .png, properties: [:]) else { return false }
-        let pb = NSPasteboard.general
-        pb.clearContents()
-        pb.setData(pngData, forType: .png)
-        if let tiff = rep.tiffRepresentation {
-            pb.setData(tiff, forType: .tiff)
+    static func encoded(_ image: CGImage, as uti: CFString) -> Data? {
+        let buffer = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(buffer, uti, 1, nil) else { return nil }
+        CGImageDestinationAddImage(destination, image, nil)
+        return CGImageDestinationFinalize(destination) ? buffer as Data : nil
+    }
+
+    /// 先在渲染队列编码。网页读取 PNG，部分 Mac 软件优先读取 TIFF，两者必须来自同一张位图。
+    struct ClipboardImage {
+        let width: Int, height: Int
+        private let type: NSPasteboard.PasteboardType
+        private let data: Data
+        private let tiff: Data?
+
+        init?(_ image: CGImage, jpeg: Bool) {
+            let format: ExportFormat = jpeg ? .jpeg : .png
+            guard let bytes = encoded(image, as: format.uti) else { return nil }
+            width = image.width
+            height = image.height
+            type = NSPasteboard.PasteboardType(format.uti as String)
+            data = bytes
+            tiff = encoded(image, as: "public.tiff" as CFString)
         }
-        return true
+
+        func write(to board: NSPasteboard) -> Bool {
+            let item = NSPasteboardItem()
+            guard item.setData(data, forType: type) else { return false }
+            if let tiff { item.setData(tiff, forType: .tiff) }
+            board.clearContents()
+            return board.writeObjects([item])
+        }
     }
 }

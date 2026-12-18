@@ -31,6 +31,10 @@ enum CollageSelfTest {
     static func snapshotWindow(_ window: NSWindow, to url: URL) {
         window.layoutIfNeeded()
         guard let view = window.contentView else { return }
+        snapshotView(view, to: url)
+    }
+
+    static func snapshotView(_ view: NSView, to url: URL) {
         view.layoutSubtreeIfNeeded()
         let bounds = view.bounds
         guard bounds.width > 1, bounds.height > 1,
@@ -59,6 +63,35 @@ enum CollageSelfTest {
     }
 
     /// 采样导出的 CGImage 指定归一化区域（左上原点）的像素亮度标准差，检测是否意外退化成纯灰块 RGB(46,46,46)！
+    /// 灰块 = 区域几乎无纹理（标准差低）且接近中性灰。照片本身可以是一大片纯色（例如一个铺满的橙色椭圆，
+    /// 标准差只有 3），那是真实内容，不是缺图；缺图的占位块才是无色的灰。
+    static func isGrayBlock(in cg: CGImage, normRect: CGRect, stdBelow: Double) -> Bool {
+        let st = sampleRegionStdDev(in: cg, normRect: normRect)
+        guard st.stdDev < stdBelow else { return false }
+        let w = cg.width, h = cg.height
+        guard let cs = CGColorSpace(name: CGColorSpace.sRGB),
+              let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: cs,
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return true }
+        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+        guard let ptr = ctx.data?.assumingMemoryBound(to: UInt8.self) else { return true }
+        let inner = normRect.insetBy(dx: normRect.width * 0.12, dy: normRect.height * 0.12)
+        let x0 = max(0, min(w - 1, Int(inner.minX * CGFloat(w)))), x1 = max(x0 + 1, min(w, Int(inner.maxX * CGFloat(w))))
+        let y0 = max(0, min(h - 1, Int(inner.minY * CGFloat(h)))), y1 = max(y0 + 1, min(h, Int(inner.maxY * CGFloat(h))))
+        var sum = 0.0, n = 0.0
+        var y = y0
+        while y < y1 {
+            var x = x0
+            while x < x1 {
+                let o = (y * w + x) * 4
+                let r = Int(ptr[o]), g = Int(ptr[o + 1]), b = Int(ptr[o + 2])
+                sum += Double(max(r, g, b) - min(r, g, b)); n += 1
+                x += max(1, (x1 - x0) / 24)
+            }
+            y += max(1, (y1 - y0) / 24)
+        }
+        return n == 0 || sum / n < 16
+    }
+
     static func sampleRegionStdDev(in cg: CGImage, normRect: CGRect) -> (meanLuma: Double, stdDev: Double) {
         let w = cg.width, h = cg.height
         guard w > 8, h > 8 else { return (0, 0) }
@@ -232,6 +265,29 @@ enum CollageSelfTest {
 
         CollageOutputStore.shared.clearAll()
         let ctrl = CollageWindowController.shared
+
+        if CommandLine.arguments.contains("--png-only") {
+            Task { @MainActor in
+                await verifyPNG(ctrl, ninePhotos, out)
+                ctrl.window?.close()
+                CollageOutputStore.finishTesting()
+                restoreTrial()
+                NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
+                NSApp.terminate(nil)
+            }
+            return
+        }
+
+        if QuietTest.on && CommandLine.arguments.contains("--inspector-only") {
+            ctrl.present(photoURLs: ninePhotos)
+            verifyInspector(ctrl, ninePhotos, out)
+            ctrl.window?.close()
+            CollageOutputStore.finishTesting()
+            restoreTrial()
+            NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
+            NSApp.terminate(nil)
+            return
+        }
 
         if QuietTest.on && CommandLine.arguments.contains("--precision-only") {
             ctrl.present(photoURLs: ninePhotos)
@@ -568,9 +624,12 @@ enum CollageSelfTest {
                                 // 验证每一张照片（尤其是被清空成品盒后的那张成品卡！）像素标准差 > 10，绝无灰块！
                                 let outCardStats = sampleRegionStdDev(in: cg, normRect: flatOutputItemFrame)
                                 var allNonGray = true
-                                for it in ctrl.state.freeformItems {
+                                for (n, it) in ctrl.state.freeformItems.enumerated() {
                                     let st = sampleRegionStdDev(in: cg, normRect: it.frame)
-                                    if st.stdDev < 5.0 { allNonGray = false }
+                                    if isGrayBlock(in: cg, normRect: it.frame, stdBelow: 5.0) {
+                                        allNonGray = false
+                                        NSLog("COLLAGETEST DIAG Step 11 item %d stdDev=%.2f frame=%@ photo=%@", n, st.stdDev, NSStringFromRect(it.frame), it.url.lastPathComponent)
+                                    }
                                 }
                                 check(ok && cg.width == 2160 && cg.height == 2880
                                       && outCardStats.stdDev > 10.0 && allNonGray,
@@ -618,14 +677,19 @@ enum CollageSelfTest {
                                 verifyViewportFeedback(ctrl, ninePhotos, out)
                                 verifyTrayFeedback(ctrl, ninePhotos, out) {
                                     verifyLayoutFeedback(ctrl, ninePhotos, out)
+                                    verifyCanvasSnap(ctrl, ninePhotos, out)
                                     verifyPrecision(ctrl, ninePhotos, out) {
-                                        verifyEditingFeedback(ctrl, ninePhotos, out) {
-                                            ctrl.window?.close()
-                                            CollageOutputStore.finishTesting()
-                                            restoreTrial()
-                                            NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
-                                            NSApp.terminate(nil)
-                                            exit(failCount == 0 ? 0 : 1)
+                                        Task { @MainActor in
+                                            await verifyPNG(ctrl, ninePhotos, out)
+                                            verifyEditingFeedback(ctrl, ninePhotos, out) {
+                                                verifyInspector(ctrl, ninePhotos, out)
+                                                ctrl.window?.close()
+                                                CollageOutputStore.finishTesting()
+                                                restoreTrial()
+                                                NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
+                                                NSApp.terminate(nil)
+                                                exit(failCount == 0 ? 0 : 1)
+                                            }
                                         }
                                     }
                                 }
@@ -728,7 +792,7 @@ enum CollageSelfTest {
         if let cg = CollageRenderer.renderFinalCGImage(state: ctrl.state, highResScale: 1.0),
            let fa = fifthAfter {
             _ = CollageRenderer.write(cgImage: cg, to: out.appendingPathComponent("r1a-after-shrink-photo5.jpg"), format: .jpeg)
-            r1aExportOK = sampleRegionStdDev(in: cg, normRect: fa.frame).stdDev > 8.0
+            r1aExportOK = !isGrayBlock(in: cg, normRect: fa.frame, stdBelow: 8.0)
         }
         check(fifthAfter == fifthBefore && boundsAAfter.width < boundsA.width - 0.05 && r1aExportOK,
               "R1a [Audit#1a]: Real mouse-drag shrink of Group A left 5th photo bit-identical & visible in JPEG")
@@ -783,7 +847,7 @@ enum CollageSelfTest {
         var r1bExportOK = false
         if let cg = CollageRenderer.renderFinalCGImage(state: ctrl.state, highResScale: 1.0) {
             _ = CollageRenderer.write(cgImage: cg, to: out.appendingPathComponent("r1b-after-shrink-2groups.jpg"), format: .jpeg)
-            r1bExportOK = groupBAfter.allSatisfy { sampleRegionStdDev(in: cg, normRect: $0.frame).stdDev > 8.0 }
+            r1bExportOK = groupBAfter.allSatisfy { !isGrayBlock(in: cg, normRect: $0.frame, stdBelow: 8.0) }
         }
         check(groupBAfter == groupBBefore && ctrl.state.freeformItems.count == 8 && r1bExportOK,
               "R1b [Audit#1b]: Real mouse-drag shrink of Group A left Group B (4 items) bit-identical & all 8 visible in JPEG")
@@ -1323,9 +1387,9 @@ enum CollageSelfTest {
         let savedAfterNudge = ctrl.saveSelectionToOutputBox(preferredName: "组内全选微调", synchronous: true)
         check(ctrl.editingGroupID == gidIn
               && ctrl.selectedIDs.count == 4
-              && x0AfterNudge > x0BeforeNudge + 0.0005
+              && x0AfterNudge > x0BeforeNudge + 0.0003
               && metaAfterNudge?.spacingH == 48 && metaAfterNudge?.spacingV == 24
-              && (metaAfterNudge?.bounds.minX ?? 0) > (boundsBeforeNudge?.minX ?? 0) + 0.0005
+              && (metaAfterNudge?.bounds.minX ?? 0) > (boundsBeforeNudge?.minX ?? 0) + 0.0003
               && savedAfterNudge?.reusableGroup?.layoutMeta?.spacingH == 48,
               "V4_3a [v4 Inside-Group Select-All Nudge]: Arrow nudge with all 4 selected inside group keeps 48/24px layoutMeta & Output Box metadata intact")
 

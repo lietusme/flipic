@@ -3433,6 +3433,13 @@ def render_changelog(lang):
     desc = ("查看 Flipic Lens 更新记录，了解拼图工作台、专业 EXIF、打印等新功能，下载 Mac 最新版或历史版本安装包。" if is_zh
             else "Read about Collage Studio, Pro EXIF, printing and other changes to Flipic Lens. Download current and previous Mac versions.")
     entries_zh = [
+        ("1.0.96", "2026-12-18", [
+            "改进：拼图导出前可以选「选区」或「整张画布」，保存窗口里能看到预览和实际尺寸，透明的地方显示棋盘格。选中照片时，顶部按钮直接写明「复制选区」「导出选区」。",
+            "改进：拼图导出 PNG 时，默认白底会变透明；特意选的纸纹、喜庆底图和底图库照片默认保留，不会被去掉。",
+            "改进：拼图里拖动或拉大照片时，会自动对齐旁边照片的边，接近一样大时吸成一样大，还能对上画面里已有的间距，并实时显示像素间距。方向键一次移动 1 像素，按住 Shift 一次 10 像素。",
+            "新增：多选照片后可以一键左右上下对齐、横向纵向等距分布、设成一样宽或一样高，右键菜单和快捷键也能用。",
+            "改进：拼图右侧面板跟着选中的内容变化。选中照片后可以直接输入位置和宽高；所有数值单击就能输入，可以按上下键微调，也能在数字上左右拖动。间距调整马上生效。",
+        ]),
         ("1.0.95", "2026-12-18", [
             "基础看图窗口底部的缩略图现在可以显示星级。打星、清除或撤销评分时，缩略图会一起更新。",
             "拼图照片盒支持滚轮横向浏览。点选照片后，可用左右方向键切换。模板网格可联动调整内间距、外边距或全部边距，双击数值可精确输入。长图支持逐张调整大小，双击照片可缩放和平移画面。",
@@ -3622,6 +3629,13 @@ def render_changelog(lang):
         ]),
     ]
     entries_en = [
+        ("1.0.96", "2026-12-18", [
+            "Improved: before exporting a collage you can choose Selection or Entire Canvas, with a preview, the real pixel size and a checkerboard for transparent areas. With photos selected, the toolbar says Copy Selection and Export Selection.",
+            "Improved: when exporting a collage as PNG, the default white background becomes transparent, while paper textures, festive backgrounds and library backgrounds you chose are kept.",
+            "Improved: dragging or resizing a photo in a collage snaps to neighbouring edges, to the same size as a neighbour and to spacing already used on the page, with live pixel distances. Arrow keys move 1 pixel, Shift+arrow 10.",
+            "New: with several photos selected you can align left, right, top, bottom or centre, distribute evenly, and make them the same width or height, from the panel, the right-click menu or shortcuts.",
+            "Improved: the collage side panel follows your selection. Type a photo's position and size directly; every number edits with a single click, steps with the arrow keys and can be dragged. Spacing changes apply right away.",
+        ]),
         ("1.0.95", "2026-12-18", [
             "Thumbnails in the standard viewer now show star ratings and update as you rate a photo, clear a rating or undo a change.",
             "In Collage Studio, scroll through the Photo Box with the mouse wheel or select a photo and use the left and right arrow keys. Link grid gaps, margins or both, and double-click a value to type an exact number. Resize individual photos in a strip and double-click to zoom or pan within a frame.",

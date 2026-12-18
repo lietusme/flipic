@@ -615,6 +615,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         if let i = CommandLine.arguments.firstIndex(of: "--wbnoviewertest"), i + 2 < CommandLine.arguments.count {
             let outDir = CommandLine.arguments[i + 1], folder = CommandLine.arguments[i + 2]
+            WorkbenchStore.fileOverride = (outDir as NSString).appendingPathComponent("workbench.json")
+            try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
+            try? FileManager.default.removeItem(atPath: WorkbenchStore.fileOverride!)
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
                 self?.windowController?.open(URL(fileURLWithPath: folder))
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.windowController?.runWorkbenchNoViewerTest(outDir: outDir) }
@@ -634,6 +637,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         if let i = CommandLine.arguments.firstIndex(of: "--wbfocustest"), i + 2 < CommandLine.arguments.count {
             let outDir = CommandLine.arguments[i + 1], folder = CommandLine.arguments[i + 2]
+            WorkbenchStore.fileOverride = (outDir as NSString).appendingPathComponent("workbench.json")
+            try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
+            try? FileManager.default.removeItem(atPath: WorkbenchStore.fileOverride!)
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
                 self?.windowController?.open(URL(fileURLWithPath: folder))
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.windowController?.runWorkbenchFocusTest(outDir: outDir) }
@@ -849,6 +855,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         if let i = CommandLine.arguments.firstIndex(of: "--undoexporttest"), i + 1 < CommandLine.arguments.count {
             let outDir = CommandLine.arguments[i + 1]
+            WorkbenchStore.fileOverride = (outDir as NSString).appendingPathComponent("workbench.json")
+            try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
+            try? FileManager.default.removeItem(atPath: WorkbenchStore.fileOverride!)
             Timer.scheduledTimer(withTimeInterval: 0.6, repeats: false) { _ in
                 UndoExportSelfTest.run(outDir: outDir)
             }

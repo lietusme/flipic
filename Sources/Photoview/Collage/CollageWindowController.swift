@@ -40,6 +40,9 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
     private var scaleFromPage = false
     private var localSpacingH: CGFloat = 24
     private var localSpacingV: CGFloat = 24
+    private var positionFields: [CollagePositionField: CollageNumericField] = [:]
+    private var sizeRatioLocked = false
+    private var lockSelection: Set<UUID> = []
 
     var undoCount: Int { undoStack.count }
     var redoCount: Int { redoStack.count }
@@ -88,9 +91,23 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
 
     let trayDock = CollageTrayDockView()
 
-    private var exportFormatPopup: NSPopUpButton?
-    private var exportScalePopup: NSPopUpButton?
-    private var exportAddOutputCheck: NSButton?
+    // 自测的右键菜单和窗口按键也必须使用独立剪贴板。
+    let imagePasteboard: NSPasteboard = QuietTest.on ? .withUniqueName() : .general
+    // 高分辨率 PNG 和 TIFF 编码可能占用较多内存。串行处理，快速连按时只保留最后一次等待中的请求。
+    let copyQueue: OperationQueue = {
+        let queue = OperationQueue()
+        queue.maxConcurrentOperationCount = 1
+        queue.qualityOfService = .userInitiated
+        return queue
+    }()
+    private var copyRequest = 0
+    private var localCopy: CollageLocalCopy?
+    private var pendingCopy: (name: NSPasteboard.Name, change: Int)?
+    private var pendingPaste: URL?
+    private(set) var copyProgressVisible = false
+    var copyInProgress: Bool { pendingCopy != nil }
+    private var showingSelectionActions: Bool?
+    private(set) var activeExportPanel: CollageExportPanel?
 
     private var isBuilt = false
 
@@ -179,6 +196,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
     }
 
     private func endDraft() {
+        pendingPaste = nil
         guard let info = draftInfo else { return }
         CollageDraftStore.shared?.finish(info.id)
         draftInfo = nil
@@ -219,6 +237,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
     }
 
     private func resetEditingState() {
+        pendingPaste = nil
         undoStack.removeAll()
         redoStack.removeAll()
         selectedIDs = []
@@ -499,20 +518,29 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         }
     }
 
+    static func isControlCopy(_ event: NSEvent) -> Bool {
+        event.type == .keyDown && event.modifierFlags.intersection([.command, .control, .shift, .option]) == .control
+            && (event.charactersIgnoringModifiers?.lowercased() == "c" || event.characters == "\u{3}")
+    }
+
     static func isControlPaste(_ event: NSEvent) -> Bool {
         event.type == .keyDown && event.modifierFlags.intersection([.command, .control, .shift, .option]) == .control
             && (event.charactersIgnoringModifiers?.lowercased() == "v" || event.characters == "\u{16}")
     }
 
-    func handleWindowKeyEquivalent(_ event: NSEvent, pasteboard: NSPasteboard = .general) -> Bool {
+    func handleWindowKeyEquivalent(_ event: NSEvent, pasteboard: NSPasteboard? = nil) -> Bool {
         if isOpening {
             return !(event.modifierFlags.contains(.command) && ["w", "q", "m", "h"].contains(event.charactersIgnoringModifiers?.lowercased() ?? ""))
         }
         if window?.firstResponder is NSTextView || window?.attachedSheet != nil { return false }
         let mods = event.modifierFlags.intersection([.command, .shift, .option, .control])
         let chars = event.charactersIgnoringModifiers?.lowercased() ?? ""
+        if (mods == .command && chars == "c") || Self.isControlCopy(event) {
+            if !event.isARepeat { copyCurrentImage(to: pasteboard ?? imagePasteboard) }
+            return true
+        }
         if (mods == .command && chars == "v") || Self.isControlPaste(event) {
-            pasteImages(from: pasteboard)
+            pasteImages(from: pasteboard ?? imagePasteboard)
             return true
         }
         if state.mode == .freeform, chars == "l" {
@@ -548,6 +576,12 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
             ungroupSelectedItems()
             return true
         }
+        // 多选对齐与分布：⌥⌘ 方向键（⇧ 居中与分布，⌃ 统一尺寸）
+        if state.mode == .freeform, let op = CollageArrangeOp(keyCode: event.keyCode, modifiers: event.modifierFlags),
+           canvasView.canArrange(op) {
+            canvasView.arrange(op)
+            return true
+        }
         if mods == .command && chars == "z" {
             performUndo()
             return true
@@ -564,6 +598,9 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
     func allProtectedFilePaths() -> Set<String> {
         var paths = state.allReferencedFilePaths()
         paths.formUnion(photoBoxPaths)
+        if let copy = localCopy, copy.matches(copy.board) {
+            paths.formUnion(copy.selection.items.filter { $0.textLayer == nil }.map { $0.url.path })
+        }
         for s in undoStack { paths.formUnion(s.allReferencedFilePaths()) }
         for s in redoStack { paths.formUnion(s.allReferencedFilePaths()) }
         return paths
@@ -651,8 +688,18 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         configureTopButton(toOutputBoxBtn, title: L10n.t("collage.btn.saveToBox", "存入成品盒"), symbol: "tray.and.arrow.down", action: #selector(saveToOutputBox))
         configureTopButton(exportBtn, title: L10n.t("collage.btn.export", "导出…"), symbol: "square.and.arrow.up", action: #selector(exportCollage), primary: true)
 
-        copyBtn.keyEquivalent = "c"
-        copyBtn.keyEquivalentModifierMask = .command
+        let copyMenu = NSMenu()
+        for (title, action) in [
+            (L10n.t("collage.png.canvas", "复制整张画布为透明 PNG"), #selector(copyTransparentCanvas)),
+            (L10n.t("collage.png.withBackground", "复制整张画布（含背景）"), #selector(copyWithBackground))
+        ] {
+            copyMenu.addItem(withTitle: title, action: action, keyEquivalent: "").target = self
+        }
+        copyBtn.menu = copyMenu
+        let saveMenu = NSMenu()
+        saveMenu.addItem(withTitle: L10n.t("collage.flow.savePage", "存整页到成品盒"),
+                         action: #selector(savePageToBox), keyEquivalent: "").target = self
+        toOutputBoxBtn.menu = saveMenu
         undoBtn.keyEquivalent = "z"
         undoBtn.keyEquivalentModifierMask = .command
         redoBtn.keyEquivalent = "z"
@@ -847,7 +894,9 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         // 极窄窗口仍可点百分比或按 ⌘0 适合窗口。
         let hideFit = needed - sizeReadout.intrinsicContentSize.width - 10 > width
         if zoomFitBtn.isHidden != hideFit { zoomFitBtn.isHidden = hideFit }
-        exportBtn.toolTip = sizeReadout.stringValue
+        let size = CollageRenderer.outputSize(for: state, scope: outputScope).size
+        exportBtn.toolTip = exportBtn.title.trimmingCharacters(in: .whitespaces) + "  ·  " +
+            "\(Int(size.width)) × \(Int(size.height)) px"
     }
 
     private func configureZoomButton(_ btn: NSButton, title: String, tooltip: String, action: Selector) {
@@ -967,7 +1016,37 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         refreshTray()
     }
 
+    private var outputScope: CollageRenderer.OutputScope {
+        let selection = selectedFreeformItems()
+        return selection.isEmpty ? .canvas : .selection(selection)
+    }
+
+    private func refreshOutputButtons() {
+        let selected = state.mode == .freeform && !selectedIDs.isEmpty
+        guard showingSelectionActions != selected else { return }
+        showingSelectionActions = selected
+        func update(_ button: NSButton, _ title: String, _ tip: String) {
+            button.title = title
+            button.toolTip = tip
+            button.setAccessibilityLabel(tip)
+            if button.image != nil { button.imagePosition = .imageLeading }
+            toolbarTitleWidths[button] = button.intrinsicContentSize.width
+        }
+        update(copyBtn, selected ? L10n.t("collage.flow.copySel", "复制选区") : L10n.t("collage.flow.copyPage", "复制画布"),
+               selected ? L10n.t("collage.png.copy", "复制选区为透明 PNG") : L10n.t("collage.png.withBackground", "复制整张画布（含背景）"))
+        update(toOutputBoxBtn, selected ? L10n.t("collage.flow.saveSel", "存为组合") : L10n.t("collage.btn.saveToBox", "存入成品盒"),
+               selected ? L10n.t("collage.btn.saveSelBox", "存入成品盒（可复用组合）") : L10n.t("collage.flow.savePage", "存整页到成品盒"))
+        let title = selected ? L10n.t("collage.flow.exportSel", "导出选区…") : L10n.t("collage.flow.exportPage", "导出整页…")
+        exportBtn.attributedTitle = NSAttributedString(string: " \(title) ", attributes: [
+            .font: NSFont.systemFont(ofSize: 12, weight: .semibold), .foregroundColor: NSColor.white
+        ])
+        exportBtn.setAccessibilityLabel(title)
+    }
+
     private func refreshTopBar() {
+        refreshOutputButtons()
+        // 底栏「画布 N · 选中 M」跟随真实选区：程序化选择（selectFreeformItems、全选、撤销）也走这里。
+        trayDock.updateSelectionCount(canvasSelectionCount)
         modeSeg.selectedSegment = state.mode.rawValue
         ratioPopup.isHidden = (state.mode == .strip)
         stripDirTopSeg.isHidden = (state.mode != .strip)
@@ -995,7 +1074,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
             } else if canvasSelectionCount > 0 {
                 canvasHintLabel.stringValue = frameScaleHint
             } else {
-                canvasHintLabel.stringValue = L10n.t("collage.hint.barFreeformV2", "空白处拖动框选多图 · ⇧/⌘/⌃ 追加 · ⌘G 编组 · 双击进组合或调构图 · 空格+拖平移画布 · ⌘0 适合窗口")
+                canvasHintLabel.stringValue = L10n.t("collage.hint.barFreeformV2", "空白处拖动框选多图 · ⇧/⌘/⌃ 追加 · ⌘G 组合 · 双击进组合或调构图 · 空格+拖平移画布 · ⌘0 适合窗口")
             }
         case .strip:
             let hint = L10n.t("collage.viewportFix.stripHint", "滚轮浏览 · ⌘＋滚轮缩放 · ⌘0 适合窗口 · 拖动排序，拖到中间替换")
@@ -1027,7 +1106,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
 
     // MARK: - 状态提交与精确原子撤销重做栈（修复 Bug 4）
 
-    /// 记录一次精确的 before → after 状态跃迁（保证拖拽、滑块、排版、编组及跨模式版本号全部原子可撤销！）
+    /// 记录一次精确的 before → after 状态跃迁（保证拖拽、滑块、排版、组合及跨模式版本号全部原子可撤销！）
     func commitTransition(from before: CollageDocumentState, to after: CollageDocumentState, actionName: String, photosMutated: Bool = false) {
         var cleaned = after
         if cleaned.mode == .template {
@@ -1288,7 +1367,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         commitState(next, actionName: L10n.t("collage.undo.stripDir", "切换长图方向"))
     }
 
-    // MARK: - 选区 / 编组 / 局部模板 / 对齐分布 公开方法（支持 UI 与自动化验收调用）
+    // MARK: - 选区 / 组合 / 局部模板 / 对齐分布 公开方法（支持 UI 与自动化验收调用）
 
     func selectedFreeformItems() -> [CollageItem] {
         guard state.mode == .freeform else { return [] }
@@ -1340,12 +1419,12 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         selectFreeformItems(ids: memberIDs, editingGroup: nil)
     }
 
-    /// ⌘G 编组（非破坏性：完整保留每张原图与构图参数；若选中的已是单个完整组合，无论在组外还是组内全选均保留其原有网格布局参数！）
+    /// ⌘G 组合（非破坏性：完整保留每张原图与构图参数；若选中的已是单个完整组合，无论在组外还是组内全选均保留其原有网格布局参数！）
     func groupSelectedItems() {
         guard state.mode == .freeform else { return }
         let items = selectedFreeformItems()
         guard items.count >= 2 else {
-            showToast(L10n.t("collage.toast.needTwoToGroup", "请先选中至少 2 张照片再编组"))
+            showToast(L10n.t("collage.toast.needTwoToGroup", "请先选中至少 2 张照片再组合"))
             return
         }
         if fullMemberSelectedGroup() != nil {
@@ -1370,11 +1449,11 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         }
         next.pruneEmptyGroups()
         editingGroupID = nil
-        commitState(next, actionName: L10n.t("collage.ctx.group", "编组"))
-        showToast(L10n.f("collage.toast.grouped", "已将 %d 张照片编为一组（双击可进入内部编辑）", items.count))
+        commitState(next, actionName: L10n.t("collage.ctx.group", "组合"))
+        showToast(L10n.f("collage.toast.grouped", "已将 %d 张照片组合（双击可进入组合编辑）", items.count))
     }
 
-    /// ⇧⌘G 取消编组
+    /// ⇧⌘G 取消组合
     func ungroupSelectedItems() {
         guard state.mode == .freeform else { return }
         var gids = Set<UUID>()
@@ -1394,8 +1473,8 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         next.freeformGroups.removeAll { gids.contains($0.id) }
         editingGroupID = nil
         selectedIDs = releasedIDs
-        commitState(next, actionName: L10n.t("collage.ctx.ungroup", "取消编组"))
-        showToast(L10n.t("collage.toast.ungrouped", "已取消编组"))
+        commitState(next, actionName: L10n.t("collage.ctx.ungroup", "取消组合"))
+        showToast(L10n.t("collage.toast.ungrouped", "已取消组合"))
     }
 
     /// 自由画布内局部套用模板（P0 #2 核心能力：只排选中照片，保留画布尺寸、底图、其他照片与构图！）
@@ -1561,10 +1640,6 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
     }
 
     private func addCellControls(selected: [CollageItem], width: CGFloat) {
-        let current = selected.first?.aspectLock
-        let label = L10n.t("collage.layoutFix.aspect", "每格比例")
-        let uniform = selected.allSatisfy { $0.aspectLock == current }
-        rightStack.addArrangedSubview(sectionHeader(uniform ? label + " · " + (current?.label ?? "") : label))
         let ratios = NSStackView()
         ratios.orientation = .horizontal
         ratios.distribution = .fillEqually
@@ -1748,59 +1823,16 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
     /// 将当前选中的部分照片/组合作为「非破坏性可复用组合」存入成品盒（P1 #7）
     @discardableResult
     func saveSelectionToOutputBox(preferredName: String? = nil, synchronous: Bool = false) -> CollageOutputEntry? {
-        guard state.mode == .freeform else {
-            saveToOutputBox()
-            return nil
-        }
-        let selected = selectedFreeformItems()
-        guard !selected.isEmpty else {
-            saveToOutputBox()
-            return nil
-        }
-
         let snapshot = state
-        let missing = CollageRenderer.missingSourceURLs(for: selected, background: snapshot.background)
-        if !missing.isEmpty {
-            showMissingSourceToast(missing)
-            return nil
-        }
-        let fullSize = CollageRenderer.canvasPixelSize(for: snapshot)
-        var unionNorm = selected[0].frame
-        for it in selected.dropFirst() { unionNorm = unionNorm.union(it.frame) }
-        guard unionNorm.width > 0.005, unionNorm.height > 0.005 else { return nil }
-
-        let fullGrp = fullMemberSelectedGroup()
-        let groupName: String = {
-            if let p = preferredName { return p }
-            if let g = fullGrp { return g.name }
-            return L10n.f("collage.group.savedFmt", "组合 %d图", selected.count)
-        }()
-
-        // 归一化成员 frame 到 [0, 1]×[0, 1] 相对组合坐标系
-        let normalizedItems: [CollageItem] = selected.map { it in
-            var copy = it
-            copy.frame = CGRect(
-                x: (it.frame.minX - unionNorm.minX) / unionNorm.width,
-                y: (it.frame.minY - unionNorm.minY) / unionNorm.height,
-                width: it.frame.width / unionNorm.width,
-                height: it.frame.height / unionNorm.height
-            )
-            return copy
-        }
-        let physAspect = (unionNorm.width * fullSize.width) / max(1, unionNorm.height * fullSize.height)
-        var savedMeta = fullGrp?.layoutMeta
-        if savedMeta != nil {
-            savedMeta?.bounds = CGRect(x: 0, y: 0, width: 1, height: 1)
-        }
-        let payload = CollageReusableGroupPayload(
-            groupName: groupName,
-            items: normalizedItems,
-            aspectRatio: physAspect,
-            layoutMeta: savedMeta
-        )
+        let selected = selectedFreeformItems()
+        guard let selection = CollageSelection(selected, in: snapshot) else { return nil }
+        let missing = CollageRenderer.missingSourceURLs(for: selected)
+        guard missing.isEmpty else { showMissingSourceToast(missing); return nil }
+        let payload = selection.reusableGroup(named: preferredName)
+        let groupName = payload.groupName
 
         if synchronous {
-            guard let cg = CollageRenderer.renderSelectionCGImage(items: selected, in: snapshot, highResScale: 1.0),
+            guard let cg = CollageRenderer.renderFinalCGImage(state: snapshot, scope: .selection(selected)),
                   let entry = CollageOutputStore.shared.save(cgImage: cg, preferredName: groupName, reusableGroup: payload) else {
                 return nil
             }
@@ -1809,10 +1841,13 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
             return entry
         }
 
+        guard toOutputBoxBtn.isEnabled else { return nil }
+        toOutputBoxBtn.isEnabled = false
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let cg = CollageRenderer.renderSelectionCGImage(items: selected, in: snapshot, highResScale: 1.0)
+            let cg = CollageRenderer.renderFinalCGImage(state: snapshot, scope: .selection(selected))
             DispatchQueue.main.async {
                 guard let self else { return }
+                self.toOutputBoxBtn.isEnabled = true
                 guard let cg, let entry = CollageOutputStore.shared.save(cgImage: cg, preferredName: groupName, reusableGroup: payload) else {
                     self.showToast(L10n.t("collage.outputs.writeError", "无法更新成品盒，请检查磁盘空间与权限"))
                     return
@@ -1868,7 +1903,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
                 url: it.url,
                 imageAspect: it.imageAspect,
                 contentScale: it.contentScale,
-                contentOffset: it.contentOffset, opacity: it.opacity, monochrome: it.monochrome
+                contentOffset: it.contentOffset, fitMode: it.fitMode, opacity: it.opacity, monochrome: it.monochrome
             )
             newOrderedIDs.append(it.id)
             newIDs.insert(it.id)
@@ -2041,7 +2076,8 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
                 self?.beginNewCaption()
             }
             let paste = makeMiniActionButton(L10n.t("menu.paste", "粘贴") + " ⌘V", active: false) { [weak self] in
-                self?.pasteImages(from: .general)
+                guard let self else { return }
+                self.pasteImages(from: self.imagePasteboard)
             }
             paste.toolTip = L10n.t("menu.paste", "粘贴") + "  ⌘V / ⌃V"
             let addRow = NSStackView(views: [addText, paste])
@@ -2358,7 +2394,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         return wrap
     }
 
-    // MARK: - 右侧属性检查器（全面支持单选 / 多选 / 局部套用模板 / 编组 / 对齐分布！）
+    // MARK: - 右侧属性检查器（全面支持单选 / 多选 / 局部套用模板 / 组合 / 对齐分布！）
 
     private func buildTemplateSpacing(width: CGFloat) {
         let link = state.templateLink
@@ -2408,6 +2444,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
 
     private func rebuildRightInspector() {
         inlineText = nil
+        positionFields.removeAll()
         clearStack(rightStack)
         let innerW: CGFloat = 242
 
@@ -2516,9 +2553,6 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
 
     private func addLocalLayoutCard(selected: [CollageItem], liveGrp: CollageGroup?, innerW: CGFloat) {
         // 局部布局与横纵间距独立于整页画布。
-        rightStack.addArrangedSubview(makeSpacerDivider(width: innerW))
-        rightStack.addArrangedSubview(sectionHeader(L10n.t("collage.sec.localTemplate", "局部套用模板（不改其他照片）")))
-
         let localCard = makeCard(width: innerW)
         let lStack = NSStackView()
         lStack.orientation = .vertical
@@ -2536,34 +2570,236 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
 
         addLocalGridOptions(to: lStack, count: selected.count, current: liveGrp?.layoutMeta?.kind, width: cardInnerW)
 
-        // 横向 / 纵向真实像素间距滑块（仅完整网格组合实时联动，部分多选清晰标明为预设间距且绝不误改未选照片！）
+        // 横向 / 纵向真实像素间距：只在选中一个完整网格组合时生效，并实时重排；否则灰显并说明原因。
         let hasLiveGrid = (liveGrp?.layoutMeta != nil)
-        if !hasLiveGrid {
-            let spHint = NSTextField(labelWithString: L10n.t("collage.local.spacingPresetHint", "预设间距（点击上方网格套用后生效）："))
-            spHint.font = .systemFont(ofSize: 10)
-            spHint.textColor = .tertiaryLabelColor
-            lStack.addArrangedSubview(spHint)
-        }
         let curSpH = liveGrp?.layoutMeta?.spacingH ?? localSpacingH
         let curSpV = liveGrp?.layoutMeta?.spacingV ?? localSpacingV
-        let spHTitle = hasLiveGrid
-            ? L10n.t("collage.param.spacingH", "横向间距")
-            : L10n.t("collage.param.presetSpacingH", "预设横向间距")
-        let spVTitle = hasLiveGrid
-            ? L10n.t("collage.param.spacingV", "纵向间距")
-            : L10n.t("collage.param.presetSpacingV", "预设纵向间距")
-        lStack.addArrangedSubview(makeSliderRow(title: spHTitle, value: curSpH, range: 0...160, unit: "px", width: cardInnerW) { [weak self] v, done in
+        let spH = makeSliderRow(title: L10n.t("collage.param.spacingH", "横向间距"), value: curSpH, range: 0...160, unit: "px", width: cardInnerW) { [weak self] v, done in
             guard let self else { return }
             let sv = self.fullMemberSelectedGroup()?.layoutMeta?.spacingV ?? self.localSpacingV
             self.updateSelectedGroupSpacing(spacingH: v, spacingV: sv, commit: done)
-        })
-        lStack.addArrangedSubview(makeSliderRow(title: spVTitle, value: curSpV, range: 0...160, unit: "px", width: cardInnerW) { [weak self] v, done in
+        }
+        let spV = makeSliderRow(title: L10n.t("collage.param.spacingV", "纵向间距"), value: curSpV, range: 0...160, unit: "px", width: cardInnerW) { [weak self] v, done in
             guard let self else { return }
             let sh = self.fullMemberSelectedGroup()?.layoutMeta?.spacingH ?? self.localSpacingH
             self.updateSelectedGroupSpacing(spacingH: sh, spacingV: v, commit: done)
-        })
+        }
+        if !hasLiveGrid {
+            let reason = L10n.t("collage.local.spacingNeedsGrid", "先点上方的网格，间距才会生效")
+            let spHint = NSTextField(wrappingLabelWithString: reason)
+            spHint.font = .systemFont(ofSize: 10.5)
+            spHint.textColor = .secondaryLabelColor
+            spHint.preferredMaxLayoutWidth = cardInnerW
+            lStack.addArrangedSubview(spHint)
+            for row in [spH, spV] { setRowEnabled(row, false); row.toolTip = reason }
+        }
+        lStack.addArrangedSubview(spH)
+        lStack.addArrangedSubview(spV)
 
         rightStack.addArrangedSubview(localCard)
+    }
+
+    // MARK: - 右栏：按选区切换的分区、数值与按钮工厂
+
+    /// 可折叠分区：build 里往 rightStack 追加的控件会被收进这个分区；展开状态记在偏好里。
+    private func inspectorSection(_ key: String, _ title: String, open defaultOpen: Bool = true,
+                                  width: CGFloat, _ build: () -> Void) {
+        let defaultsKey = "collage.inspector.open." + key
+        let isOpen = UserDefaults.standard.object(forKey: defaultsKey) as? Bool ?? defaultOpen
+        let start = rightStack.arrangedSubviews.count
+        build()
+        let added = Array(rightStack.arrangedSubviews[start...])
+        let body = NSStackView()
+        body.orientation = .vertical
+        body.alignment = .leading
+        body.spacing = 8
+        for v in added {
+            rightStack.removeArrangedSubview(v)
+            v.removeFromSuperview()
+            body.addArrangedSubview(v)
+        }
+        body.isHidden = !isOpen
+
+        let header = NSButton(title: "", target: nil, action: nil)
+        header.isBordered = false
+        header.alignment = .left
+        header.imagePosition = .imageLeading
+        header.imageHugsTitle = true
+        header.lineBreakMode = .byTruncatingTail
+        header.translatesAutoresizingMaskIntoConstraints = false
+        header.widthAnchor.constraint(equalToConstant: width).isActive = true
+        header.identifier = NSUserInterfaceItemIdentifier("collage.section." + key)
+        func style(_ open: Bool) {
+            header.attributedTitle = NSAttributedString(string: " " + title, attributes: [
+                .font: NSFont.systemFont(ofSize: 11.5, weight: .semibold),
+                .foregroundColor: NSColor.secondaryLabelColor,
+            ])
+            header.image = NSImage(systemSymbolName: open ? "chevron.down" : "chevron.right", accessibilityDescription: nil)
+            header.contentTintColor = .secondaryLabelColor
+            header.setAccessibilityLabel(title)
+            header.setAccessibilityValue(open ? "expanded" : "collapsed")
+            header.toolTip = title
+        }
+        style(isOpen)
+        header.onClick { [weak body] _ in
+            guard let body else { return }
+            let nowOpen = body.isHidden
+            body.isHidden = !nowOpen
+            UserDefaults.standard.set(nowOpen, forKey: defaultsKey)
+            style(nowOpen)
+        }
+        rightStack.addArrangedSubview(header)
+        rightStack.addArrangedSubview(body)
+    }
+
+    private func makeButtonRow(_ views: [NSView], spacing: CGFloat = 5, width: CGFloat) -> NSStackView {
+        let row = NSStackView(views: views)
+        row.orientation = .horizontal
+        row.distribution = .fillEqually
+        row.spacing = spacing
+        row.widthAnchor.constraint(equalToConstant: width).isActive = true
+        return row
+    }
+
+    private func makeDangerButton(_ title: String, width: CGFloat, onTap: @escaping () -> Void) -> NSButton {
+        let b = makeMiniActionButton(title, active: false, onTap: onTap)
+        b.contentTintColor = .systemRed
+        b.widthAnchor.constraint(equalToConstant: width).isActive = true
+        return b
+    }
+
+    private func makeIconButton(symbol: String, fallback: String, tip: String, enabled: Bool = true,
+                                onTap: @escaping () -> Void) -> NSButton {
+        let b = NSButton(title: "", target: nil, action: nil)
+        b.bezelStyle = .rounded
+        b.controlSize = .small
+        if let img = NSImage(systemSymbolName: symbol, accessibilityDescription: tip) {
+            b.image = img
+            b.imagePosition = .imageOnly
+        } else {
+            b.title = fallback
+            b.font = .systemFont(ofSize: 11)
+        }
+        b.toolTip = tip
+        b.setAccessibilityLabel(tip)
+        b.isEnabled = enabled
+        b.onClick { _ in onTap() }
+        return b
+    }
+
+    private func setRowEnabled(_ view: NSView, _ enabled: Bool) {
+        if let c = view as? NSControl { c.isEnabled = enabled }
+        view.subviews.forEach { setRowEnabled($0, enabled) }
+        if view is NSSlider || view is CollageNumericField || view is CollageScrubLabel { view.alphaValue = enabled ? 1 : 0.45 }
+    }
+
+    private func pixelValue(of field: CollagePositionField, in b: CGRect) -> CGFloat {
+        switch field {
+        case .x: return b.minX
+        case .y: return b.minY
+        case .w: return b.width
+        case .h: return b.height
+        }
+    }
+
+    /// 一张照片或一个组合的 X / Y / 宽 / 高（输出像素），含比例锁。
+    private func addPositionFields(width: CGFloat) {
+        guard let b = CollageInspectorGeometry.selectionBounds(in: state, ids: selectedIDs) else { return }
+        let px = CollageRenderer.canvasPixelSize(for: state)
+        let single = selectedFreeformItems().count == 1 ? selectedFreeformItems().first : nil
+        if lockSelection != selectedIDs {
+            lockSelection = selectedIDs
+            sizeRatioLocked = (single?.aspectLock ?? .free) != .free
+        }
+        let titles: [CollagePositionField: String] = [
+            .x: L10n.t("collage.insp.x", "X"), .y: L10n.t("collage.insp.y", "Y"),
+            .w: L10n.t("collage.insp.w", "宽"), .h: L10n.t("collage.insp.h", "高"),
+        ]
+        func ranges(_ f: CollagePositionField) -> ClosedRange<CGFloat> {
+            switch f {
+            case .x: return min(0, b.minX)...max(px.width - b.width, b.minX, 0)
+            case .y: return min(0, b.minY)...max(px.height - b.height, b.minY, 0)
+            case .w: return CollageInspectorGeometry.minSide...max(px.width, b.width)
+            case .h: return CollageInspectorGeometry.minSide...max(px.height, b.height)
+            }
+        }
+        func cell(_ f: CollagePositionField, _ cellW: CGFloat) -> NSView {
+            let title = titles[f] ?? ""
+            let field = CollageNumericField(title: title, value: pixelValue(of: f, in: b), range: ranges(f), unit: "px",
+                                            width: cellW - 34) { [weak self] v, done in
+                self?.setSelectionBounds(f, value: v, commit: done)
+            }
+            positionFields[f] = field
+            let label = CollageScrubLabel(title: title, field: field)
+            label.font = .systemFont(ofSize: 11)
+            label.textColor = .secondaryLabelColor
+            label.lineBreakMode = .byTruncatingTail
+            label.toolTip = title
+            label.translatesAutoresizingMaskIntoConstraints = false
+            label.widthAnchor.constraint(equalToConstant: 30).isActive = true
+            let s = NSStackView(views: [label, field])
+            s.orientation = .horizontal
+            s.spacing = 4
+            s.alignment = .centerY
+            return s
+        }
+        let lockW: CGFloat = 26
+        let cellW = floor((width - lockW - 12) / 2)
+        func spacer() -> NSView {
+            let v = NSView()
+            v.translatesAutoresizingMaskIntoConstraints = false
+            v.widthAnchor.constraint(equalToConstant: lockW).isActive = true
+            v.heightAnchor.constraint(equalToConstant: 1).isActive = true
+            return v
+        }
+        let lockTip = sizeRatioLocked ? L10n.t("collage.insp.unlockRatio", "已锁定宽高比，点击解除")
+                                      : L10n.t("collage.insp.lockRatio", "锁定宽高比")
+        let lock = makeIconButton(symbol: sizeRatioLocked ? "lock.fill" : "lock.open", fallback: "=", tip: lockTip) { [weak self] in
+            guard let self else { return }
+            self.sizeRatioLocked.toggle()
+            if !self.sizeRatioLocked, let it = self.selectedFreeformItems().first, self.selectedFreeformItems().count == 1,
+               it.aspectLock != .free, let idx = self.selectedIndex {
+                self.applyFrameAspect(.free, at: idx)
+            } else {
+                self.rebuildRightInspector()
+            }
+        }
+        lock.identifier = NSUserInterfaceItemIdentifier("collage.insp.lockRatio")
+        lock.setAccessibilityValue(sizeRatioLocked)
+        lock.widthAnchor.constraint(equalToConstant: lockW).isActive = true
+        let row1 = NSStackView(views: [cell(.x, cellW), spacer(), cell(.y, cellW)])
+        let row2 = NSStackView(views: [cell(.w, cellW), lock, cell(.h, cellW)])
+        for r in [row1, row2] {
+            r.orientation = .horizontal
+            r.spacing = 6
+            r.alignment = .centerY
+            r.widthAnchor.constraint(equalToConstant: width).isActive = true
+            rightStack.addArrangedSubview(r)
+        }
+    }
+
+    private func refreshPositionFields() {
+        guard !positionFields.isEmpty,
+              let b = CollageInspectorGeometry.selectionBounds(in: state, ids: selectedIDs) else { return }
+        for (f, field) in positionFields where field.currentEditor() == nil {
+            field.displayValue(pixelValue(of: f, in: b))
+        }
+    }
+
+    /// 改选区的 X / Y / 宽 / 高。拖动或方向键期间只预览，commit 时合并成一次撤销。
+    func setSelectionBounds(_ field: CollagePositionField, value: CGFloat, commit: Bool) {
+        guard state.mode == .freeform, !selectedIDs.isEmpty else { return }
+        if sliderDragStartState == nil && !commit { sliderDragStartState = state }
+        let base = sliderDragStartState ?? state
+        let next = CollageInspectorGeometry.apply(field, value: value, to: base, ids: selectedIDs, lockRatio: sizeRatioLocked)
+        if commit {
+            sliderDragStartState = nil
+            commitTransition(from: base, to: next, actionName: L10n.t("collage.insp.undoGeometry", "调整位置与大小"))
+        } else {
+            state = next
+            canvasView.state = next
+            refreshPositionFields()
+        }
     }
 
     private func buildFreeformRightInspector(width innerW: CGFloat) {
@@ -2576,7 +2812,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
             lbl.font = .systemFont(ofSize: 11.5, weight: .semibold)
             lbl.textColor = .white
             lbl.lineBreakMode = .byTruncatingTail
-            let exitBtn = makeMiniActionButton(L10n.t("collage.group.exitEsc", "退出组合 (Esc)"), active: false) { [weak self] in
+            let exitBtn = makeMiniActionButton(L10n.t("collage.insp.exitGroup", "退出组合编辑 (Esc)"), active: false) { [weak self] in
                 self?.exitGroupEdit()
             }
             let bStack = NSStackView(views: [lbl, exitBtn])
@@ -2597,7 +2833,30 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
 
         let selected = selectedFreeformItems()
 
-        // ---- 场景 1：多选照片 或 选中完整组合（核心批量排版 + 局部套用模板 + 编组 + 对齐分布）----
+        if !selected.isEmpty {
+            let drag = CollagePNGDragButton(title: L10n.t("collage.flow.drag", "拖出透明 PNG"),
+                                           target: self, action: #selector(canvasDidRequestExportSelection))
+            drag.bezelStyle = .rounded
+            drag.controlSize = .small
+            drag.image = NSImage(systemSymbolName: "arrow.up.right.square", accessibilityDescription: nil)
+            drag.imagePosition = .imageLeading
+            drag.toolTip = L10n.t("collage.flow.dragTip", "拖到访达或其他软件，点击可另存为 PNG")
+            drag.widthAnchor.constraint(equalToConstant: innerW).isActive = true
+            drag.makeDrag = { [weak self] in
+                guard let self else { return nil }
+                let items = self.selectedFreeformItems()
+                guard !items.isEmpty else { return nil }
+                let missing = CollageRenderer.missingSourceURLs(for: items)
+                guard missing.isEmpty else { self.showMissingSourceToast(missing); return nil }
+                let snapshot = self.state
+                return CollagePNGDrag(state: snapshot, selection: items) { [weak self] in
+                    self?.showRenderError(snapshot, scope: .selection(items))
+                }
+            }
+            rightStack.addArrangedSubview(drag)
+        }
+
+        // ---- 多选或选中完整组合 ----
         if selected.count >= 2 || fullMemberSelectedGroup() != nil {
             let activeGrp = activeSelectedGroup()
             let liveGrp = fullMemberSelectedGroup()
@@ -2606,132 +2865,112 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
                 : L10n.f("collage.sec.multiSelected", "已选中 %d 张照片", selected.count)
             rightStack.addArrangedSubview(sectionHeader(titleText))
 
-            // 1. 编组 / 取消编组 / 进入编辑 + 存入成品盒
-            let grpRow = NSStackView()
-            grpRow.orientation = .horizontal
-            grpRow.distribution = .fillEqually
-            grpRow.spacing = 5
-            grpRow.widthAnchor.constraint(equalToConstant: innerW).isActive = true
+            // 主操作：组合 / 进入组合编辑 / 取消组合 / 存为可复用组合
+            var grpButtons: [NSView] = []
             if let g = activeGrp {
-                grpRow.addArrangedSubview(makeMiniActionButton(L10n.t("collage.ctx.enterGroup", "进入编辑"), active: true) { [weak self] in
+                grpButtons.append(makeMiniActionButton(L10n.t("collage.insp.enterGroup", "进入组合编辑"), active: true) { [weak self] in
                     self?.enterGroupEdit(g.id)
                 })
-                grpRow.addArrangedSubview(makeMiniActionButton(L10n.t("collage.btn.ungroup", "取消编组"), active: false) { [weak self] in
+                grpButtons.append(makeMiniActionButton(L10n.t("collage.insp.ungroup", "取消组合"), active: false) { [weak self] in
                     self?.ungroupSelectedItems()
                 })
             } else {
-                grpRow.addArrangedSubview(makeMiniActionButton(L10n.t("collage.btn.groupCmd", "编组 (⌘G)"), active: true) { [weak self] in
+                grpButtons.append(makeMiniActionButton(L10n.t("collage.insp.group", "组合 (⌘G)"), active: true) { [weak self] in
                     self?.groupSelectedItems()
                 })
                 if selected.contains(where: { $0.groupID != nil }) {
-                    grpRow.addArrangedSubview(makeMiniActionButton(L10n.t("collage.btn.ungroup", "取消编组"), active: false) { [weak self] in
+                    grpButtons.append(makeMiniActionButton(L10n.t("collage.insp.ungroup", "取消组合"), active: false) { [weak self] in
                         self?.ungroupSelectedItems()
                     })
                 }
             }
-            rightStack.addArrangedSubview(grpRow)
-
-            let saveSelBtn = makeMiniActionButton(L10n.t("collage.btn.saveSelBox", "存入成品盒（可复用组合）"), active: false) { [weak self] in
+            rightStack.addArrangedSubview(makeButtonRow(grpButtons, width: innerW))
+            let saveSelBtn = makeMiniActionButton(L10n.t("collage.insp.saveGroup", "存为可复用组合"), active: false) { [weak self] in
                 self?.saveSelectionToOutputBox()
             }
+            saveSelBtn.toolTip = L10n.t("collage.btn.saveSelBox", "存入成品盒（可复用组合）")
             saveSelBtn.widthAnchor.constraint(equalToConstant: innerW).isActive = true
             rightStack.addArrangedSubview(saveSelBtn)
 
+            inspectorSection("multi.position", L10n.t("collage.insp.position", "位置与大小"), width: innerW) {
+                addPositionFields(width: innerW)
+            }
+
+            inspectorSection("multi.align", L10n.t("collage.sec.alignDist", "对齐与等距分布"), width: innerW) {
+                let alignRow = makeButtonRow([
+                    makeIconButton(symbol: "align.horizontal.left", fallback: "L", tip: L10n.t("collage.align.left", "左对齐")) { [weak self] in self?.applyAlignAction(.left) },
+                    makeIconButton(symbol: "align.horizontal.center", fallback: "C", tip: L10n.t("collage.align.midH", "水平居中")) { [weak self] in self?.applyAlignAction(.centerH) },
+                    makeIconButton(symbol: "align.horizontal.right", fallback: "R", tip: L10n.t("collage.align.right", "右对齐")) { [weak self] in self?.applyAlignAction(.right) },
+                    makeIconButton(symbol: "align.vertical.top", fallback: "T", tip: L10n.t("collage.align.top", "顶对齐")) { [weak self] in self?.applyAlignAction(.top) },
+                    makeIconButton(symbol: "align.vertical.center", fallback: "M", tip: L10n.t("collage.align.midV", "垂直居中")) { [weak self] in self?.applyAlignAction(.centerV) },
+                    makeIconButton(symbol: "align.vertical.bottom", fallback: "B", tip: L10n.t("collage.align.bottom", "底对齐")) { [weak self] in self?.applyAlignAction(.bottom) },
+                ], spacing: 3, width: innerW)
+                rightStack.addArrangedSubview(alignRow)
+                let unitCount = CollageTemplates.selectionUnits(in: state, selectedIDs: selectedIDs, editingGroupID: editingGroupID).count
+                let distTip = unitCount >= 3 ? "" : "  (" + L10n.t("collage.toast.needThreeDist", "等距分布需要选中至少 3 张照片或组合") + ")"
+                let distRow = makeButtonRow([
+                    makeIconButton(symbol: "distribute.horizontal.center", fallback: "H", tip: L10n.t("collage.dist.h", "水平等距") + distTip, enabled: unitCount >= 3) { [weak self] in self?.applyDistributeAction(.horizontal) },
+                    makeIconButton(symbol: "distribute.vertical.center", fallback: "V", tip: L10n.t("collage.dist.v", "垂直等距") + distTip, enabled: unitCount >= 3) { [weak self] in self?.applyDistributeAction(.vertical) },
+                    makeIconButton(symbol: "arrow.left.and.right", fallback: "W", tip: L10n.t("collage.size.sameW", "同宽")) { [weak self] in self?.applyUniformSizeAction(.width) },
+                    makeIconButton(symbol: "arrow.up.and.down", fallback: "H", tip: L10n.t("collage.size.sameH", "同高")) { [weak self] in self?.applyUniformSizeAction(.height) },
+                    makeIconButton(symbol: "square.on.square", fallback: "WH", tip: L10n.t("collage.size.sameBoth", "同尺寸")) { [weak self] in self?.applyUniformSizeAction(.both) },
+                ], spacing: 3, width: innerW)
+                rightStack.addArrangedSubview(distRow)
+            }
+
             if selected.allSatisfy({ $0.textLayer == nil }) {
-                addLocalLayoutCard(selected: selected, liveGrp: liveGrp, innerW: innerW)
-                addCellControls(selected: selected, width: innerW)
-            }
-            addScaleControls(width: innerW)
-
-            // 3. 批量描边 / 圆角 / 投影
-            addPhotoEffects(items: selected, width: innerW)
-            rightStack.addArrangedSubview(sectionHeader(L10n.t("collage.sec.batchStyle", "统一描边与样式")))
-            let firstItem = selected[0]
-            rightStack.addArrangedSubview(buildStrokeControls(
-                preset: firstItem.strokePreset,
-                colorHex: firstItem.strokeColorHex,
-                width: innerW,
-                onPreset: { [weak self] p in
-                    self?.applyBatchStyleToSelection(actionName: L10n.t("collage.undo.stroke", "调整描边")) { $0.strokePreset = p }
-                },
-                onColor: { [weak self] hex in
-                    self?.applyBatchStyleToSelection(actionName: L10n.t("collage.undo.stroke", "调整描边")) {
-                        $0.strokeColorHex = hex
-                        if $0.strokePreset == .none { $0.strokePreset = .thin }
-                    }
+                inspectorSection("multi.local", L10n.t("collage.sec.localTemplate", "局部套用模板（不改其他照片）"), width: innerW) {
+                    addLocalLayoutCard(selected: selected, liveGrp: liveGrp, innerW: innerW)
                 }
-            ))
-            rightStack.addArrangedSubview(makeSliderRow(title: L10n.t("collage.param.radius", "统一圆角"), value: firstItem.cornerRadius, range: 0...120, unit: "px", width: innerW) { [weak self] v, done in
-                self?.applyBatchStyleToSelection(actionName: L10n.t("collage.param.radius", "圆角"), commit: done) { $0.cornerRadius = v }
-            })
-            let shadowCheck = NSButton(checkboxWithTitle: L10n.t("collage.param.shadow", "柔和展陈投影"), target: nil, action: nil)
-            shadowCheck.state = selected.allSatisfy(\.shadowEnabled) ? .on : .off
-            shadowCheck.font = .systemFont(ofSize: 12)
-            shadowCheck.onClick { [weak self] btn in
-                let on = (btn.state == .on)
-                self?.applyBatchStyleToSelection(actionName: L10n.t("collage.param.shadow", "柔和展陈投影")) { $0.shadowEnabled = on }
+                let current = selected.first?.aspectLock
+                let uniform = selected.allSatisfy { $0.aspectLock == current }
+                let cellTitle = L10n.t("collage.layoutFix.aspect", "每格比例") + (uniform ? " · " + (current?.label ?? "") : "")
+                inspectorSection("multi.cells", cellTitle, width: innerW) {
+                    addCellControls(selected: selected, width: innerW)
+                }
             }
-            rightStack.addArrangedSubview(shadowCheck)
+            inspectorSection("multi.scale", L10n.t("collage.layoutFix.scale", "整体大小"), open: false, width: innerW) {
+                addScaleControls(width: innerW)
+            }
 
-            // 4. 多选对齐、等距分布与统一尺寸（P0 #4）
+            let firstItem = selected[0]
+            inspectorSection("multi.style", L10n.t("collage.sec.batchStyle", "统一描边与样式"), open: false, width: innerW) {
+                addPhotoEffects(items: selected, width: innerW)
+                rightStack.addArrangedSubview(buildStrokeControls(
+                    preset: firstItem.strokePreset,
+                    colorHex: firstItem.strokeColorHex,
+                    width: innerW,
+                    onPreset: { [weak self] p in
+                        self?.applyBatchStyleToSelection(actionName: L10n.t("collage.undo.stroke", "调整描边")) { $0.strokePreset = p }
+                    },
+                    onColor: { [weak self] hex in
+                        self?.applyBatchStyleToSelection(actionName: L10n.t("collage.undo.stroke", "调整描边")) {
+                            $0.strokeColorHex = hex
+                            if $0.strokePreset == .none { $0.strokePreset = .thin }
+                        }
+                    }
+                ))
+                rightStack.addArrangedSubview(makeSliderRow(title: L10n.t("collage.param.radius", "统一圆角"), value: firstItem.cornerRadius, range: 0...120, unit: "px", width: innerW) { [weak self] v, done in
+                    self?.applyBatchStyleToSelection(actionName: L10n.t("collage.param.radius", "圆角"), commit: done) { $0.cornerRadius = v }
+                })
+                let shadowCheck = NSButton(checkboxWithTitle: L10n.t("collage.param.shadow", "柔和展陈投影"), target: nil, action: nil)
+                shadowCheck.state = selected.allSatisfy(\.shadowEnabled) ? .on : .off
+                shadowCheck.font = .systemFont(ofSize: 12)
+                shadowCheck.onClick { [weak self] btn in
+                    let on = (btn.state == .on)
+                    self?.applyBatchStyleToSelection(actionName: L10n.t("collage.param.shadow", "柔和展陈投影")) { $0.shadowEnabled = on }
+                }
+                rightStack.addArrangedSubview(shadowCheck)
+            }
+
             rightStack.addArrangedSubview(makeSpacerDivider(width: innerW))
-            rightStack.addArrangedSubview(sectionHeader(L10n.t("collage.sec.alignDist", "对齐与等距分布")))
-
-            let alignHRow = NSStackView()
-            alignHRow.orientation = .horizontal
-            alignHRow.distribution = .fillEqually
-            alignHRow.spacing = 4
-            alignHRow.widthAnchor.constraint(equalToConstant: innerW).isActive = true
-            alignHRow.addArrangedSubview(makeMiniActionButton(L10n.t("collage.align.left", "左对齐"), active: false) { [weak self] in self?.applyAlignAction(.left) })
-            alignHRow.addArrangedSubview(makeMiniActionButton(L10n.t("collage.align.midH", "水平中"), active: false) { [weak self] in self?.applyAlignAction(.centerH) })
-            alignHRow.addArrangedSubview(makeMiniActionButton(L10n.t("collage.align.right", "右对齐"), active: false) { [weak self] in self?.applyAlignAction(.right) })
-            rightStack.addArrangedSubview(alignHRow)
-
-            let alignVRow = NSStackView()
-            alignVRow.orientation = .horizontal
-            alignVRow.distribution = .fillEqually
-            alignVRow.spacing = 4
-            alignVRow.widthAnchor.constraint(equalToConstant: innerW).isActive = true
-            alignVRow.addArrangedSubview(makeMiniActionButton(L10n.t("collage.align.top", "顶对齐"), active: false) { [weak self] in self?.applyAlignAction(.top) })
-            alignVRow.addArrangedSubview(makeMiniActionButton(L10n.t("collage.align.midV", "垂直中"), active: false) { [weak self] in self?.applyAlignAction(.centerV) })
-            alignVRow.addArrangedSubview(makeMiniActionButton(L10n.t("collage.align.bottom", "底对齐"), active: false) { [weak self] in self?.applyAlignAction(.bottom) })
-            rightStack.addArrangedSubview(alignVRow)
-
-            let distRow = NSStackView()
-            distRow.orientation = .horizontal
-            distRow.distribution = .fillEqually
-            distRow.spacing = 5
-            distRow.widthAnchor.constraint(equalToConstant: innerW).isActive = true
-            let unitCount = CollageTemplates.selectionUnits(in: state, selectedIDs: selectedIDs, editingGroupID: editingGroupID).count
-            let distHBtn = makeMiniActionButton(L10n.t("collage.dist.h", "水平等距"), active: false) { [weak self] in self?.applyDistributeAction(.horizontal) }
-            let distVBtn = makeMiniActionButton(L10n.t("collage.dist.v", "垂直等距"), active: false) { [weak self] in self?.applyDistributeAction(.vertical) }
-            distHBtn.isEnabled = (unitCount >= 3)
-            distVBtn.isEnabled = (unitCount >= 3)
-            distRow.addArrangedSubview(distHBtn)
-            distRow.addArrangedSubview(distVBtn)
-            rightStack.addArrangedSubview(distRow)
-
-            let sizeRow = NSStackView()
-            sizeRow.orientation = .horizontal
-            sizeRow.distribution = .fillEqually
-            sizeRow.spacing = 4
-            sizeRow.widthAnchor.constraint(equalToConstant: innerW).isActive = true
-            sizeRow.addArrangedSubview(makeMiniActionButton(L10n.t("collage.size.sameW", "同宽"), active: false) { [weak self] in self?.applyUniformSizeAction(.width) })
-            sizeRow.addArrangedSubview(makeMiniActionButton(L10n.t("collage.size.sameH", "同高"), active: false) { [weak self] in self?.applyUniformSizeAction(.height) })
-            sizeRow.addArrangedSubview(makeMiniActionButton(L10n.t("collage.size.sameBoth", "同尺寸"), active: false) { [weak self] in self?.applyUniformSizeAction(.both) })
-            rightStack.addArrangedSubview(sizeRow)
-
-            // 5. 批量删除
-            rightStack.addArrangedSubview(makeSpacerDivider(width: innerW))
-            let delBtn = makeMiniActionButton(L10n.f("collage.btn.delN", "删除选中 (%d 张)", selected.count), active: false) { [weak self] in
+            rightStack.addArrangedSubview(makeDangerButton(L10n.f("collage.btn.delN", "删除选中 (%d 张)", selected.count), width: innerW) { [weak self] in
                 self?.canvasView.deleteSelectedItems()
-            }
-            delBtn.widthAnchor.constraint(equalToConstant: innerW).isActive = true
-            rightStack.addArrangedSubview(delBtn)
+            })
             return
         }
 
-        // ---- 场景 2：单选照片（含组合内部单选成员）----
+        // ---- 单选照片（含组合内部单选成员）----
         if let sel = selectedIndex, sel < state.freeformItems.count {
             let item = state.freeformItems[sel]
             if item.textLayer != nil {
@@ -2739,130 +2978,175 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
                 return
             }
             rightStack.addArrangedSubview(sectionHeader(L10n.t("collage.sec.selectedFrame", "选中相框")))
-
-            let actRow = NSStackView()
-            actRow.orientation = .horizontal
-            actRow.distribution = .fillEqually
-            actRow.spacing = 5
-            actRow.widthAnchor.constraint(equalToConstant: innerW).isActive = true
-            actRow.addArrangedSubview(makeMiniActionButton(L10n.t("collage.btn.replace", "更换照片…"), active: false) { [weak self] in
-                self?.promptReplacePhoto(at: sel)
-            })
-            actRow.addArrangedSubview(makeMiniActionButton(L10n.t("collage.btn.dup", "复制"), active: false) { [weak self] in
-                self?.duplicateFreeform(at: sel)
-            })
-            actRow.addArrangedSubview(makeMiniActionButton(L10n.t("collage.btn.del", "删除"), active: false) { [weak self] in
-                self?.canvasView.deleteSelectedItems()
-            })
-            rightStack.addArrangedSubview(actRow)
-
-            rightStack.addArrangedSubview(sectionHeader(L10n.t("collage.sec.frameAspect", "相框比例")))
-            let allAspects = CollageFrameAspect.allCases
-            for r in stride(from: 0, to: allAspects.count, by: 3) {
-                let row = NSStackView()
-                row.orientation = .horizontal
-                row.distribution = .fillEqually
-                row.spacing = 4
-                row.widthAnchor.constraint(equalToConstant: innerW).isActive = true
-                for c in 0..<3 where r + c < allAspects.count {
-                    let asp = allAspects[r + c]
-                    row.addArrangedSubview(makeMiniActionButton(asp.label, active: item.aspectLock == asp) { [weak self] in
-                        self?.applyFrameAspect(asp, at: sel)
-                    })
-                }
-                rightStack.addArrangedSubview(row)
-            }
-
-            addScaleControls(width: innerW)
-            rightStack.addArrangedSubview(sectionHeader(L10n.t("collage.sec.alignLayer", "对齐与层级")))
-            let alignRow = NSStackView()
-            alignRow.orientation = .horizontal
-            alignRow.distribution = .fillEqually
-            alignRow.spacing = 5
-            alignRow.widthAnchor.constraint(equalToConstant: innerW).isActive = true
-            alignRow.addArrangedSubview(makeMiniActionButton(L10n.t("collage.align.centerH", "水平居中"), active: false) { [weak self] in
-                self?.alignFreeform(at: sel, horizontal: true)
-            })
-            alignRow.addArrangedSubview(makeMiniActionButton(L10n.t("collage.align.centerV", "垂直居中"), active: false) { [weak self] in
-                self?.alignFreeform(at: sel, horizontal: false)
-            })
-            rightStack.addArrangedSubview(alignRow)
-
-            let layerRow = NSStackView()
-            layerRow.orientation = .horizontal
-            layerRow.distribution = .fillEqually
-            layerRow.spacing = 5
-            layerRow.widthAnchor.constraint(equalToConstant: innerW).isActive = true
-            layerRow.addArrangedSubview(makeMiniActionButton(L10n.t("collage.layer.up", "上移一层"), active: false) { [weak self] in
-                self?.moveLayer(at: sel, delta: 1)
-            })
-            layerRow.addArrangedSubview(makeMiniActionButton(L10n.t("collage.layer.down", "下移一层"), active: false) { [weak self] in
-                self?.moveLayer(at: sel, delta: -1)
-            })
-            rightStack.addArrangedSubview(layerRow)
-            if item.groupID == nil {
-                let fill = makeMiniActionButton(L10n.t("collage.layers.fill", "铺满画布并置底"), active: false) { [weak self] in
-                    self?.canvasView.fillAndSendToBack()
-                }
-                fill.widthAnchor.constraint(equalToConstant: innerW).isActive = true
-                rightStack.addArrangedSubview(fill)
-            }
-
-            rightStack.addArrangedSubview(sectionHeader(L10n.t("collage.sec.stroke", "细描边（常用黑/白边）")))
-            rightStack.addArrangedSubview(buildStrokeControls(
-                preset: item.strokePreset,
-                colorHex: item.strokeColorHex,
-                width: innerW,
-                onPreset: { [weak self] p in
-                    guard let self, sel < self.state.freeformItems.count else { return }
-                    var next = self.state; next.freeformItems[sel].strokePreset = p
-                    self.commitState(next, actionName: L10n.t("collage.undo.stroke", "调整描边"))
+            rightStack.addArrangedSubview(makeButtonRow([
+                makeMiniActionButton(L10n.t("collage.btn.replace", "更换照片…"), active: false) { [weak self] in
+                    self?.promptReplacePhoto(at: sel)
                 },
-                onColor: { [weak self] hex in
-                    guard let self, sel < self.state.freeformItems.count else { return }
-                    var next = self.state
-                    next.freeformItems[sel].strokeColorHex = hex
-                    if next.freeformItems[sel].strokePreset == .none { next.freeformItems[sel].strokePreset = .thin }
-                    self.commitState(next, actionName: L10n.t("collage.undo.stroke", "调整描边"))
-                }
-            ))
+                makeMiniActionButton(L10n.t("collage.btn.dup", "复制"), active: false) { [weak self] in
+                    self?.duplicateFreeform(at: sel)
+                },
+            ], width: innerW))
 
-            rightStack.addArrangedSubview(makeSliderRow(title: L10n.t("collage.param.radius", "圆角"), value: item.cornerRadius, range: 0...120, unit: "px", width: innerW) { [weak self] v, done in
-                self?.updateFreeformItem(at: sel, commit: done) { $0.cornerRadius = v }
-            })
-
-            rightStack.addArrangedSubview(makeSliderRow(title: L10n.t("collage.param.rotate", "旋转"), value: item.rotationDegrees, range: -30...30, unit: "°", width: innerW) { [weak self] v, done in
-                let snapped = abs(v) < 1.2 ? 0 : v
-                self?.updateFreeformItem(at: sel, commit: done) { $0.rotationDegrees = snapped }
-            })
-
-            let shadowCheck = NSButton(checkboxWithTitle: L10n.t("collage.param.shadow", "柔和展陈投影"), target: nil, action: nil)
-            shadowCheck.state = item.shadowEnabled ? .on : .off
-            shadowCheck.font = .systemFont(ofSize: 12)
-            shadowCheck.onClick { [weak self] btn in
-                guard let self, sel < self.state.freeformItems.count else { return }
-                var next = self.state; next.freeformItems[sel].shadowEnabled = (btn.state == .on)
-                self.commitState(next, actionName: L10n.t("collage.param.shadow", "柔和展陈投影"))
+            inspectorSection("photo.position", L10n.t("collage.insp.position", "位置与大小"), width: innerW) {
+                addPositionFields(width: innerW)
+                rightStack.addArrangedSubview(makeSliderRow(title: L10n.t("collage.param.rotate", "旋转"), value: item.rotationDegrees, range: -30...30, unit: "°", width: innerW) { [weak self] v, done in
+                    let snapped = abs(v) < 1.2 ? 0 : v
+                    self?.updateFreeformItem(at: sel, commit: done) { $0.rotationDegrees = snapped }
+                })
             }
-            rightStack.addArrangedSubview(shadowCheck)
+
+            inspectorSection("photo.crop", L10n.t("collage.insp.crop", "裁剪与填充"), width: innerW) {
+                rightStack.addArrangedSubview(buildSelectedPhotoCropControls(item: item, index: sel, isFreeform: true, width: innerW))
+            }
+
+            inspectorSection("photo.aspect", L10n.t("collage.sec.frameAspect", "相框比例"), width: innerW) {
+                let allAspects = CollageFrameAspect.allCases
+                for r in stride(from: 0, to: allAspects.count, by: 3) {
+                    var buttons: [NSView] = []
+                    for c in 0..<3 where r + c < allAspects.count {
+                        let asp = allAspects[r + c]
+                        buttons.append(makeMiniActionButton(asp.label, active: item.aspectLock == asp) { [weak self] in
+                            self?.applyFrameAspect(asp, at: sel)
+                        })
+                    }
+                    rightStack.addArrangedSubview(makeButtonRow(buttons, spacing: 4, width: innerW))
+                }
+            }
+
+            inspectorSection("photo.look", L10n.t("collage.insp.appearance", "外观"), width: innerW) {
+                addPhotoEffects(items: [item], width: innerW)
+                rightStack.addArrangedSubview(makeSliderRow(title: L10n.t("collage.param.radius", "圆角"), value: item.cornerRadius, range: 0...120, unit: "px", width: innerW) { [weak self] v, done in
+                    self?.updateFreeformItem(at: sel, commit: done) { $0.cornerRadius = v }
+                })
+                let shadowCheck = NSButton(checkboxWithTitle: L10n.t("collage.param.shadow", "柔和展陈投影"), target: nil, action: nil)
+                shadowCheck.state = item.shadowEnabled ? .on : .off
+                shadowCheck.font = .systemFont(ofSize: 12)
+                shadowCheck.onClick { [weak self] btn in
+                    guard let self, sel < self.state.freeformItems.count else { return }
+                    var next = self.state; next.freeformItems[sel].shadowEnabled = (btn.state == .on)
+                    self.commitState(next, actionName: L10n.t("collage.param.shadow", "柔和展陈投影"))
+                }
+                rightStack.addArrangedSubview(shadowCheck)
+            }
+
+            inspectorSection("photo.stroke", L10n.t("collage.sec.stroke", "细描边（常用黑/白边）"), open: false, width: innerW) {
+                rightStack.addArrangedSubview(buildStrokeControls(
+                    preset: item.strokePreset,
+                    colorHex: item.strokeColorHex,
+                    width: innerW,
+                    onPreset: { [weak self] p in
+                        guard let self, sel < self.state.freeformItems.count else { return }
+                        var next = self.state; next.freeformItems[sel].strokePreset = p
+                        self.commitState(next, actionName: L10n.t("collage.undo.stroke", "调整描边"))
+                    },
+                    onColor: { [weak self] hex in
+                        guard let self, sel < self.state.freeformItems.count else { return }
+                        var next = self.state
+                        next.freeformItems[sel].strokeColorHex = hex
+                        if next.freeformItems[sel].strokePreset == .none { next.freeformItems[sel].strokePreset = .thin }
+                        self.commitState(next, actionName: L10n.t("collage.undo.stroke", "调整描边"))
+                    }
+                ))
+            }
+
+            inspectorSection("photo.layer", L10n.t("collage.sec.alignLayer", "对齐与层级"), open: false, width: innerW) {
+                rightStack.addArrangedSubview(makeButtonRow([
+                    makeMiniActionButton(L10n.t("collage.align.centerH", "水平居中"), active: false) { [weak self] in
+                        self?.alignFreeform(at: sel, horizontal: true)
+                    },
+                    makeMiniActionButton(L10n.t("collage.align.centerV", "垂直居中"), active: false) { [weak self] in
+                        self?.alignFreeform(at: sel, horizontal: false)
+                    },
+                ], width: innerW))
+                rightStack.addArrangedSubview(makeButtonRow([
+                    makeMiniActionButton(L10n.t("collage.layer.up", "上移一层"), active: false) { [weak self] in
+                        self?.moveLayer(at: sel, delta: 1)
+                    },
+                    makeMiniActionButton(L10n.t("collage.layer.down", "下移一层"), active: false) { [weak self] in
+                        self?.moveLayer(at: sel, delta: -1)
+                    },
+                ], width: innerW))
+                if item.groupID == nil {
+                    let fill = makeMiniActionButton(L10n.t("collage.layers.fill", "铺满画布并置底"), active: false) { [weak self] in
+                        self?.canvasView.fillAndSendToBack()
+                    }
+                    fill.widthAnchor.constraint(equalToConstant: innerW).isActive = true
+                    rightStack.addArrangedSubview(fill)
+                }
+            }
 
             rightStack.addArrangedSubview(makeSpacerDivider(width: innerW))
-            rightStack.addArrangedSubview(sectionHeader(L10n.t("collage.sec.innerCrop", "框内构图（防脱框）")))
-            addPhotoEffects(items: [item], width: innerW)
-            rightStack.addArrangedSubview(buildSelectedPhotoCropControls(item: item, index: sel, isFreeform: true, width: innerW))
+            rightStack.addArrangedSubview(makeDangerButton(L10n.t("collage.btn.del", "删除"), width: innerW) { [weak self] in
+                self?.canvasView.deleteSelectedItems()
+            })
             return
         }
 
-        // ---- 场景 3：未选中任何照片 ----
-        rightStack.addArrangedSubview(sectionHeader(L10n.t("collage.sec.freeformTips", "自由画布高效技巧")))
-        let tip = NSTextField(wrappingLabelWithString: L10n.t(
-            "collage.freeform.noSelHintV2",
-            "• 空白处拖动：框选多张照片（⇧/⌘/⌃ 点选追加，⌘A 全选）\n• 局部排版：框选几张照片后，右侧一键套用 2×2 / 3×3 或自定义网格，保留底图和其他照片不动\n• 编组编辑：⌘G 编组、⇧⌘G 取消编组；双击组合进入内部编辑，Esc 退出\n• 框内构图：双击照片进入构图态（滚轮缩放，拖图防脱框）\n• 画布浏览：按住空格拖动平移，双指捏合缩放，⌘0 适合窗口"
-        ))
-        tip.font = .systemFont(ofSize: 11.5)
-        tip.textColor = .secondaryLabelColor
-        tip.preferredMaxLayoutWidth = innerW
-        rightStack.addArrangedSubview(tip)
+        // ---- 未选中任何照片：整张画布 ----
+        let canvasPx = CollageRenderer.canvasPixelSize(for: state)
+        inspectorSection("canvas.page", L10n.t("collage.insp.canvas", "画布"), width: innerW) {
+            let size = NSTextField(labelWithString: L10n.t("collage.insp.outputSize", "输出尺寸") + "  "
+                                   + String(Int(canvasPx.width.rounded())) + " × " + String(Int(canvasPx.height.rounded())) + " px")
+            size.font = .monospacedDigitSystemFont(ofSize: 11.5, weight: .medium)
+            size.textColor = .labelColor
+            size.lineBreakMode = .byTruncatingTail
+            size.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+            size.setAccessibilityLabel(size.stringValue)
+            rightStack.addArrangedSubview(size)
+            let presets = CollageCanvasPreset.allCases
+            for r in stride(from: 0, to: presets.count, by: 4) {
+                var buttons: [NSView] = []
+                for c in 0..<4 where r + c < presets.count {
+                    let p = presets[r + c]
+                    let b = makeMiniActionButton(p.label, active: state.canvasPreset == p) { [weak self] in
+                        self?.setCanvasPreset(p)
+                    }
+                    b.toolTip = p.subtitle
+                    buttons.append(b)
+                }
+                rightStack.addArrangedSubview(makeButtonRow(buttons, spacing: 4, width: innerW))
+            }
+        }
+        inspectorSection("canvas.relayout", L10n.t("collage.layoutFix.pageLayout", "整页重排"), width: innerW) {
+            rightStack.addArrangedSubview(makeButtonRow([
+                makeMiniActionButton(L10n.t("collage.auto.portrait", "竖版排版"), active: false) { [weak self] in
+                    self?.runAutoLayout(landscape: false)
+                },
+                makeMiniActionButton(L10n.t("collage.auto.landscape", "横版排版"), active: false) { [weak self] in
+                    self?.runAutoLayout(landscape: true)
+                },
+            ], width: innerW))
+        }
+        inspectorSection("canvas.bg", L10n.t("collage.insp.background", "背景"), width: innerW) {
+            let swatches = NSStackView()
+            swatches.orientation = .horizontal
+            swatches.spacing = 6
+            for preset in CollageBackgrounds.solidPresets.prefix(6) {
+                let isSel: Bool = {
+                    if case .solid(let h) = state.background { return h.caseInsensitiveCompare(preset.hex) == .orderedSame }
+                    return false
+                }()
+                swatches.addArrangedSubview(makeColorDot(hex: preset.hex, selected: isSel, tooltip: preset.name) { [weak self] in
+                    self?.chooseSolid(preset.hex)
+                })
+            }
+            rightStack.addArrangedSubview(swatches)
+            let hint = NSTextField(wrappingLabelWithString: L10n.t("collage.insp.bgHint", "纸纹、渐变和底图库在左侧栏。"))
+            hint.font = .systemFont(ofSize: 10.5)
+            hint.textColor = .tertiaryLabelColor
+            hint.preferredMaxLayoutWidth = innerW
+            rightStack.addArrangedSubview(hint)
+        }
+        inspectorSection("canvas.tips", L10n.t("collage.sec.freeformTips", "自由画布高效技巧"), open: false, width: innerW) {
+            let tip = NSTextField(wrappingLabelWithString: L10n.t(
+                "collage.freeform.noSelHintV3",
+                "• 空白处拖动：框选多张照片（⇧/⌘/⌃ 点选追加，⌘A 全选）\n• 局部排版：框选几张照片后，右侧一键套用 2×2 / 3×3 或自定义网格，保留底图和其他照片不动\n• 组合编辑：⌘G 组合、⇧⌘G 取消组合；双击组合进入组合编辑，Esc 退出\n• 框内构图：双击照片进入构图态（滚轮缩放，拖图防脱框）\n• 画布浏览：按住空格拖动平移，双指捏合缩放，⌘0 适合窗口"
+            ))
+            tip.font = .systemFont(ofSize: 11.5)
+            tip.textColor = .secondaryLabelColor
+            tip.preferredMaxLayoutWidth = innerW
+            rightStack.addArrangedSubview(tip)
+        }
     }
 
     private func buildStrokeControls(
@@ -3619,36 +3903,104 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         showToast(L10n.f("collage.toast.missingSource", "导出已取消：%d 张素材原文件缺失（%@）", missing.count, firstName))
     }
 
-    @objc func copyCollageImage() {
+    @objc func copyCollageImage() { copyCurrentImage(to: imagePasteboard) }
+
+    // 编辑菜单的「拷贝」也走同一条路径。文字输入框和保存对话框仍由系统处理。
+    @objc func copy(_ sender: Any?) {
+        guard !(window?.firstResponder is NSTextView), window?.attachedSheet == nil else { return }
+        copyCollageImage()
+    }
+
+    @objc func paste(_ sender: Any?) {
+        guard !(window?.firstResponder is NSTextView), window?.attachedSheet == nil else { return }
+        pasteImages(from: imagePasteboard)
+    }
+
+    @objc private func copyTransparentCanvas() { copyImage(.transparentCanvas, to: imagePasteboard) }
+    @objc private func copyWithBackground() { copyImage(.canvas, to: imagePasteboard) }
+
+    private func copyCurrentImage(to board: NSPasteboard) {
+        copyImage(outputScope, to: board, editable: true)
+    }
+
+    func canvasDidRequestCopySelection(asJPEG: Bool) {
+        let selection = selectedFreeformItems()
+        guard !selection.isEmpty else { return }
+        copyImage(.selection(selection, white: asJPEG), to: imagePasteboard)
+    }
+
+    private func copyImage(_ scope: CollageRenderer.OutputScope, to board: NSPasteboard, editable: Bool = false) {
+        copyQueue.cancelAllOperations()
+        copyRequest += 1
+        let request = copyRequest
+        pendingCopy = nil
+        pendingPaste = nil
+        if copyProgressVisible { toastLabel.isHidden = true; copyProgressVisible = false }
+        copyBtn.isEnabled = true
         let snapshot = state
-        let missing = CollageRenderer.missingSourceURLs(in: snapshot)
-        if !missing.isEmpty {
-            showMissingSourceToast(missing)
-            return
-        }
+        let missing = CollageRenderer.missingSourceURLs(in: snapshot, scope: scope)
+        guard missing.isEmpty else { showMissingSourceToast(missing); return }
+        let asJPEG: Bool
+        if case .selection(_, let white) = scope { asJPEG = white } else { asJPEG = false }
+        let initialChange = board.changeCount
+        let selected: [CollageItem]
+        if case .selection(let items, _) = scope { selected = items } else { selected = [] }
+        let layers = editable ? CollageSelection(selected, in: snapshot) : nil
+        pendingCopy = (board.name, initialChange)
         copyBtn.isEnabled = false
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let cg = CollageRenderer.renderFinalCGImage(state: snapshot, highResScale: 1.0)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.20) { [weak self] in
+            guard let self, self.copyRequest == request, self.copyInProgress else { return }
+            self.showToast(selected.isEmpty ? L10n.t("collage.flow.copyingPage", "正在复制画布…")
+                                            : L10n.t("collage.flow.copyingSel", "正在复制选区…"), progress: true)
+        }
+        copyQueue.addOperation { [weak self] in
+            let image = CollageRenderer.renderFinalCGImage(state: snapshot, scope: scope)
+                .flatMap { CollageRenderer.ClipboardImage($0, jpeg: asJPEG) }
             DispatchQueue.main.async {
-                guard let self else { return }
+                guard let self, self.copyRequest == request else { return }
                 self.copyBtn.isEnabled = true
-                if let cg, CollageRenderer.copyToPasteboard(cgImage: cg) {
-                    self.showToast(L10n.f("collage.toast.copied", "已复制高清成品（%d×%d）到剪贴板", cg.width, cg.height))
-                } else {
-                    let missNow = CollageRenderer.missingSourceURLs(in: snapshot)
-                    if !missNow.isEmpty {
-                        self.showMissingSourceToast(missNow)
+                let paste = self.pendingPaste
+                self.pendingCopy = nil
+                self.pendingPaste = nil
+                // 不覆盖渲染期间用户从其他软件新复制的内容。
+                guard board.changeCount == initialChange else {
+                    if self.copyProgressVisible { self.toastLabel.isHidden = true; self.copyProgressVisible = false }
+                    return
+                }
+                if let image, image.write(to: board) {
+                    self.localCopy = layers.map { CollageLocalCopy(selection: $0, board: board, change: board.changeCount) }
+                    if case .selection = scope {
+                        self.showToast(L10n.f("collage.flow.copied", "已复制选区 (%d) · %@ · %d × %d px",
+                                              selected.count, asJPEG ? "JPG" : "PNG", image.width, image.height))
                     } else {
-                        self.showToast(L10n.t("collage.toast.exportFailed", "导出失败，请检查源图与写入权限"))
+                        self.showToast(L10n.f("collage.toast.copied", "已复制高清成品（%d×%d）到剪贴板", image.width, image.height))
                     }
+                    if let paste { self.pasteImages(from: board, directory: paste) }
+                } else {
+                    let missing = CollageRenderer.missingSourceURLs(in: snapshot, scope: scope)
+                    if missing.isEmpty { self.showToast(L10n.t("collage.flow.copyError", "复制失败，请按 ⌘C 重试或导出 PNG")) }
+                    else { self.showMissingSourceToast(missing) }
                 }
             }
         }
     }
 
+    private func showRenderError(_ snapshot: CollageDocumentState, scope: CollageRenderer.OutputScope) {
+        let missing = CollageRenderer.missingSourceURLs(in: snapshot, scope: scope)
+        if !missing.isEmpty { showMissingSourceToast(missing) }
+        else { showToast(L10n.t("collage.toast.exportFailed", "导出失败，请检查源图与写入权限")) }
+    }
+
     @objc func saveToOutputBox() {
+        if case .selection = outputScope {
+            if CollageProGate.isUnlocked { saveSelectionToOutputBox() }
+            else { CollageProGate.require(in: window) { [weak self] in self?.saveSelectionToOutputBox() } }
+        } else { savePageToBox() }
+    }
+
+    @objc private func savePageToBox() {
         let action = { [weak self] in
-            guard let self else { return }
+            guard let self, self.toOutputBoxBtn.isEnabled else { return }
             let snapshot = self.state
             let missing = CollageRenderer.missingSourceURLs(in: snapshot)
             if !missing.isEmpty {
@@ -3682,82 +4034,52 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
     }
 
     @objc func exportCollage() {
-        guard let win = window else { return }
-        let missing = CollageRenderer.missingSourceURLs(in: state)
-        if !missing.isEmpty {
-            showMissingSourceToast(missing)
-            return
-        }
-        let panel = NSSavePanel()
-        panel.title = L10n.t("collage.export.title", "导出拼图成品")
-        let df = DateFormatter()
-        df.dateFormat = "yyyyMMdd-HHmmss"
-        panel.nameFieldStringValue = "Flipic-Collage-\(df.string(from: Date())).jpg"
-        let source = CollageDestinations.source(photoBoxURLs) ?? CollageDestinations.source(currentCanvasPhotoURLs())
-        let last = CollageDestinations.last
-        panel.directoryURL = source ?? last
-        panel.canCreateDirectories = true
-        let destinations = makeDestinationPicker(panel, source: source, last: last)
-        let acc = NSView(frame: NSRect(x: 0, y: 0, width: 470, height: 110))
-        let fmtLbl = NSTextField(labelWithString: L10n.t("collage.export.format", "格式："))
-        let fmtPop = NSPopUpButton(frame: .zero, pullsDown: false)
-        for f in CollageRenderer.ExportFormat.allCases { fmtPop.addItem(withTitle: f.title) }
-        fmtPop.onSelect { [weak panel] p in
-            let f = CollageRenderer.ExportFormat(rawValue: p.indexOfSelectedItem) ?? .jpeg
-            if let cur = panel?.nameFieldStringValue {
-                let base = (cur as NSString).deletingPathExtension
-                panel?.nameFieldStringValue = "\(base).\(f.fileExtension)"
-            }
-        }
+        let selected = selectedFreeformItems()
+        presentExportPanel(selection: selected.isEmpty ? nil : selected)
+    }
 
-        let scaleLbl = NSTextField(labelWithString: L10n.t("collage.export.res", "清晰度："))
-        let scalePop = NSPopUpButton(frame: .zero, pullsDown: false)
-        scalePop.addItems(withTitles: [
-            L10n.t("collage.export.res1x", "高清 1×（社媒/朋友圈推荐）"),
-            L10n.t("collage.export.res15x", "超清 1.5×（印刷/大屏推荐）"),
-        ])
+    @objc func canvasDidRequestExportSelection() {
+        let selected = selectedFreeformItems()
+        guard !selected.isEmpty else { return }
+        presentExportPanel(selection: selected)
+    }
 
-        let addBoxCheck = NSButton(checkboxWithTitle: L10n.t("collage.export.alsoAddBox", "导出后同时加入成品盒（便于继续拼接）"), target: nil, action: nil)
-        addBoxCheck.state = CollageProGate.isUnlocked ? .on : .off
-        addBoxCheck.isEnabled = CollageProGate.isUnlocked
-
-        exportFormatPopup = fmtPop
-        exportScalePopup = scalePop
-        exportAddOutputCheck = addBoxCheck
-
-        let r1 = NSStackView(views: [fmtLbl, fmtPop, scaleLbl, scalePop])
-        r1.orientation = .horizontal
-        r1.spacing = 8
-        let st = NSStackView(views: [destinations, r1, addBoxCheck])
-        st.orientation = .vertical
-        st.alignment = .leading
-        st.spacing = 10
-        st.translatesAutoresizingMaskIntoConstraints = false
-        acc.addSubview(st)
-        NSLayoutConstraint.activate([
-            st.centerYAnchor.constraint(equalTo: acc.centerYAnchor),
-            st.leadingAnchor.constraint(equalTo: acc.leadingAnchor, constant: 12),
-            st.trailingAnchor.constraint(equalTo: acc.trailingAnchor, constant: -12),
-        ])
-        panel.accessoryView = acc
-
-        panel.beginSheetModal(for: win) { [weak self] resp in
-            guard resp == .OK, let dst = panel.url, let self else { return }
-            self.writeExport(to: dst)
+    private func presentExportPanel(selection: [CollageItem]?) {
+        guard let win = window, win.attachedSheet == nil, activeExportPanel == nil, exportBtn.isEnabled else { return }
+        let snapshot = state
+        // 底图可能已经移走。先检查必需项，用户选择含底图的格式后再检查底图。
+        let required = selection.map { CollageRenderer.OutputScope.selection($0) } ?? .transparentCanvas
+        let missing = CollageRenderer.missingSourceURLs(in: snapshot, scope: required)
+        guard missing.isEmpty else { showMissingSourceToast(missing); return }
+        let urls = selection?.filter { $0.textLayer == nil }.map(\.url) ?? photoBoxURLs
+        let source = CollageDestinations.source(urls) ?? CollageDestinations.source(currentCanvasPhotoURLs())
+        let options = CollageExportPanel(selection: selection, source: source, last: CollageDestinations.last, controller: self)
+        activeExportPanel = options
+        options.panel.beginSheetModal(for: win) { [weak self, weak options] response in
+            defer { self?.activeExportPanel = nil }
+            guard response == .OK, let options, let dst = options.panel.url else { return }
+            self?.writeExport(to: dst, snapshot: snapshot, options: options)
         }
     }
 
     /// 保存面板确认后的写入操作。只有成功完成写盘才更新上次位置。
-    func writeExport(to dst: URL) {
-        let fmt = CollageRenderer.ExportFormat(rawValue: self.exportFormatPopup?.indexOfSelectedItem ?? 0) ?? .jpeg
-        let resScale: CGFloat = (self.exportScalePopup?.indexOfSelectedItem == 1) ? 1.5 : 1.0
-        let alsoAddBox = (self.exportAddOutputCheck?.state == .on) && CollageProGate.isUnlocked
-        let snapshot = self.state
-
-        self.exportBtn.isEnabled = false
-        let effInfo = CollageRenderer.effectiveExportSize(for: snapshot, highResScale: resScale)
+    func writeExport(to dst: URL, snapshot: CollageDocumentState, options: CollageExportPanel) {
+        let fmt = options.format
+        let scope = options.scope
+        guard options.validSize else { return }
+        let resScale = options.scale, target = options.targetSize
+        let effInfo = options.output
+        let alsoAddBox = options.addToBox.state == .on && CollageProGate.isUnlocked
+        let missing = CollageRenderer.missingSourceURLs(in: snapshot, scope: scope)
+        guard missing.isEmpty else { showMissingSourceToast(missing); return }
+        let payload: CollageReusableGroupPayload?
+        if alsoAddBox, case .selection(let items, _) = scope {
+            payload = CollageSelection(items, in: snapshot)?.reusableGroup()
+        } else { payload = nil }
+        exportBtn.isEnabled = false
         DispatchQueue.global(qos: .userInitiated).async {
-            let cg = CollageRenderer.renderFinalCGImage(state: snapshot, highResScale: resScale)
+            let cg = CollageRenderer.renderFinalCGImage(state: snapshot, highResScale: resScale,
+                                                       scope: scope, targetSize: target)
             var ok = false
             if let cg {
                 ok = CollageRenderer.write(cgImage: cg, to: dst, format: fmt)
@@ -3767,8 +4089,8 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
                 if ok, let cg {
                     CollageDestinations.remember(dst)
                     if alsoAddBox {
-                        guard CollageOutputStore.shared.save(cgImage: cg, preferredName: dst.deletingPathExtension().lastPathComponent) != nil else {
-                            self.showToast(L10n.f("collage.toast.exported", "已导出 %@", dst.lastPathComponent) + " · " +
+                        guard CollageOutputStore.shared.save(cgImage: cg, preferredName: dst.deletingPathExtension().lastPathComponent, reusableGroup: payload) != nil else {
+                            self.showToast(L10n.f("collage.toast.exported", "已导出 %@（%d×%d）", dst.lastPathComponent, cg.width, cg.height) + " · " +
                                 L10n.t("collage.outputs.writeError", "无法更新成品盒，请检查磁盘空间与权限"))
                             return
                         }
@@ -3780,12 +4102,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
                         self.showToast(L10n.f("collage.toast.exported", "已导出 %@（%d×%d）", dst.lastPathComponent, cg.width, cg.height))
                     }
                 } else {
-                    let missNow = CollageRenderer.missingSourceURLs(in: snapshot)
-                    if !missNow.isEmpty {
-                        self.showMissingSourceToast(missNow)
-                    } else {
-                        self.showToast(L10n.t("collage.toast.exportFailed", "导出失败，请检查源图与写入权限"))
-                    }
+                    self.showRenderError(snapshot, scope: scope)
                 }
             }
         }
@@ -3795,6 +4112,23 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
     // MARK: - 剪贴板、颜色和导出位置
     @discardableResult
     func pasteImages(from board: NSPasteboard, directory: URL = CollagePaste.directory) -> Bool {
+        // 快速 ⌘C → ⌘V 不能粘出上一次的图片。
+        if let pendingCopy, pendingCopy.name == board.name, pendingCopy.change == board.changeCount {
+            pendingPaste = directory
+            return true
+        }
+        var fallback = false
+        if state.mode == .freeform, let copy = localCopy, copy.matches(board) {
+            if CollageRenderer.missingSourceURLs(for: copy.selection.items).isEmpty {
+                var next = state
+                selectedIDs = copy.selection.paste(into: &next, index: copy.pastes)
+                localCopy?.pastes += 1
+                editingGroupID = nil
+                commitState(next, actionName: L10n.t("menu.paste", "粘贴"), photosMutated: true)
+                return true
+            }
+            fallback = true
+        }
         do {
             let urls = try CollagePaste.images(from: board, directory: directory)
             guard !urls.isEmpty else {
@@ -3803,6 +4137,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
             }
             trayDock.switchTab(.photoBox)
             canvasDidDropFiles(urls, outputEntryID: nil, at: nil, insertIndex: nil, canvasNormalizedPoint: nil)
+            if fallback { showToast(L10n.t("collage.flow.fallback", "原片不可用，已粘贴为一张图片")) }
             return true
         } catch {
             showToast(error.localizedDescription)
@@ -3810,9 +4145,10 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         }
     }
 
-    private func applyBackground(_ background: CollageBackground) {
-        guard background != state.background else { return }
+    private func applyBackground(_ background: CollageBackground, choseColor: Bool = false) {
+        guard background != state.background || (choseColor && state.choseSolidColor != true) else { return }
         var next = state
+        if choseColor { next.choseSolidColor = true }
         if case .solid(let hex) = state.background { next.underlyingSolidHex = hex }
         if case .solid = background { next.underlyingSolidHex = nil }
         next.background = background
@@ -3842,7 +4178,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
             return
         }
         CollagePalette.remember(hex)
-        applyBackground(.solid(hex))
+        applyBackground(.solid(hex), choseColor: true)
     }
 
     private func paletteTools() -> NSStackView {
@@ -4130,6 +4466,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
     func canvasDidPreviewState(_ transientState: CollageDocumentState) {
         state = transientState
         refreshTopBar()
+        refreshPositionFields()
     }
 
     func canvasDidDropFiles(_ urls: [URL], outputEntryID: UUID?, at targetIndex: Int?, insertIndex: Int?, canvasNormalizedPoint: CGPoint?) {
@@ -4198,10 +4535,12 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
 
     // MARK: - 轻量 UI 工厂控件
 
-    private func showToast(_ text: String) {
+    private func showToast(_ text: String, progress: Bool = false) {
         toastTimer?.invalidate()
+        copyProgressVisible = progress
         toastLabel.stringValue = "  \(text)  "
         toastLabel.isHidden = false
+        guard !progress else { return }
         toastTimer = Timer.scheduledTimer(withTimeInterval: 2.6, repeats: false) { [weak self] _ in
             self?.toastLabel.isHidden = true
         }
@@ -4233,6 +4572,9 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         let b = NSButton(title: title, target: nil, action: nil)
         b.bezelStyle = .rounded
         b.controlSize = .small
+        b.lineBreakMode = .byTruncatingTail
+        b.toolTip = title
+        b.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         b.font = .systemFont(ofSize: 11.5, weight: active ? .semibold : .regular)
         if active {
             b.bezelColor = .controlAccentColor
@@ -4277,15 +4619,17 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         top.distribution = .equalSpacing
         top.widthAnchor.constraint(equalToConstant: width).isActive = true
 
-        let tLbl = NSTextField(labelWithString: title)
+        var sliderRef: NSSlider?
+        let vLbl = CollageNumericField(title: title, value: value, range: range, unit: unit) { v, done in
+            sliderRef?.doubleValue = Double(v)
+            onChange(v, done)
+        }
+        let tLbl = CollageScrubLabel(title: title, field: vLbl)
         tLbl.font = .systemFont(ofSize: 11.5)
         tLbl.textColor = .labelColor
         tLbl.lineBreakMode = .byTruncatingTail
         tLbl.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         tLbl.toolTip = title
-        let vLbl = CollageNumericField(title: title, value: value, range: range, unit: unit) { v in
-            onChange(v, true)
-        }
         top.addArrangedSubview(tLbl)
         top.addArrangedSubview(vLbl)
 
@@ -4294,6 +4638,8 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         slider.isContinuous = true
         slider.translatesAutoresizingMaskIntoConstraints = false
         slider.widthAnchor.constraint(equalToConstant: width).isActive = true
+        slider.setAccessibilityLabel(title)
+        sliderRef = slider
         slider.onSlide { sl in
             let v = CGFloat(sl.doubleValue)
             vLbl.displayValue(v)
@@ -4635,19 +4981,13 @@ private extension NSSegmentedControl {
     }
 }
 
-private extension NSPopUpButton {
-    func onSelect(_ block: @escaping (NSPopUpButton) -> Void) {
-        bindClosure { if let p = $0 as? NSPopUpButton { block(p) } }
-    }
-}
-
 /// 拼图工作台专用窗口：在主菜单抢占前优先分发 ⌘A / ⌘0 / ⌘+ / ⌘- / ⌘G / ⇧⌘G / ⌘Z 快捷键
 private final class CollageWindow: NSWindow {
     weak var collageController: CollageWindowController?
 
     override func sendEvent(_ event: NSEvent) {
         // 无 ⌘ 的按键也可能直接进入首响应者。文字编辑和弹窗仍交给系统。
-        if CollageWindowController.isControlPaste(event),
+        if CollageWindowController.isControlPaste(event) || CollageWindowController.isControlCopy(event),
            collageController?.handleWindowKeyEquivalent(event) == true { return }
         super.sendEvent(event)
     }

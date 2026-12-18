@@ -1230,6 +1230,11 @@ struct CollageDocumentState: Equatable, Codable {
     var background: CollageBackground = .solid("#FFFFFF")
     // 随文档撤销、存草稿。旧草稿没有这两项时，按白色和原有的默认比例处理。
     var underlyingSolidHex: String?
+    // nil 兼容旧稿。主动选择白色也算设计的一部分，切换纸纹再移除时保留这个决定。
+    var choseSolidColor: Bool?
+    var prefersClearPNG: Bool {
+        background == .solid("#FFFFFF") && choseSolidColor != true
+    }
     var retainedBackgroundAspect: CGFloat?
 
     // ---- 模板网格模式（真实 1× 导出像素）----

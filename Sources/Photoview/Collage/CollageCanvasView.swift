@@ -18,6 +18,8 @@ struct CollageSpacingGuide {
     let cross: CGFloat
     let exportPixels: Int
     let isEqualMatch: Bool
+    /// 非空时胶囊里显示这段文字（如「等宽」），否则显示像素数。
+    var label: String? = nil
 }
 
 /// 拼图画布代理
@@ -34,13 +36,15 @@ protocol CollageCanvasViewDelegate: AnyObject {
     func canvasDidRequestGroup()
     func canvasDidRequestUngroup()
     func canvasDidRequestSaveSelectionToOutputBox()
+    func canvasDidRequestCopySelection(asJPEG: Bool)
+    func canvasDidRequestExportSelection()
     func canvasDidChangeZoom(_ zoom: CGFloat)
     func canvasDidRequestToast(_ message: String)
 }
 
 /// 原生 60fps 交互画布（Figma + InDesign 融合交互）：
 /// - 空白处拖拽默认框选多张照片；⇧/⌘/⌃ 追加/取消多选；⌘A 全选；整体移动、等比缩放、批量删除
-/// - ⌘G 编组 / ⇧⌘G 取消编组；单击选整组、双击进入组合内部编辑、Esc 逐层退出
+/// - ⌘G 组合 / ⇧⌘G 取消组合；单击选整组、双击进入组合内部编辑、Esc 逐层退出
 /// - InDesign「框是框、图是图」：中心圆环/双击/⌥ 拖框内图 + 滚轮缩放 + 数学防脱框 + 贴合时提示先放大
 /// - 磁吸参考线 + 实时像素间距标注 + 两边等距自动吸附
 /// - 空格+拖动平移画布、触控板双指捏合缩放画布、⌘0 一键恢复适合窗口
@@ -62,7 +66,7 @@ final class CollageCanvasView: NSView {
         }
     }
 
-    /// 自由拼模式下的多选集合（以 UUID 为键，重排/编组/删除不漂移）
+    /// 自由拼模式下的多选集合（以 UUID 为键，重排/组合/删除不漂移）
     var selectedIDs: Set<UUID> = [] {
         didSet {
             if selectedIDs != oldValue {
@@ -143,6 +147,8 @@ final class CollageCanvasView: NSView {
     private var snapLinesX: [CGFloat] = []
     private var snapLinesY: [CGFloat] = []
     private var spacingGuides: [CollageSpacingGuide] = []
+    /// 自测读取：当前拖动中显示的参考线和间距标注（松开鼠标后为空）。
+    var activeGuides: (linesX: [CGFloat], linesY: [CGFloat], spacing: [CollageSpacingGuide]) { (snapLinesX, snapLinesY, spacingGuides) }
 
     // 外部/托盘拖放悬停反馈
     private var dropHighlightIndex: Int? = nil
@@ -679,7 +685,7 @@ final class CollageCanvasView: NSView {
 
         // 绘制磁吸对齐参考线 + 间距数值标注线
         drawSnapGuides(in: ctx, canvasRect: cr)
-        drawSpacingGuides(in: ctx, canvasRect: cr)
+        overlayHandlePoints.removeAll(keepingCapacity: true)
 
         // 绘制选中覆盖层（单选 / 多选整体框 / 组合框 / InDesign 甜甜圈）
         if state.mode == .freeform {
@@ -700,7 +706,7 @@ final class CollageCanvasView: NSView {
 
                 let isSingleGroup = singleSelectedGroupID() != nil
                 let badge: String? = isSingleGroup
-                    ? L10n.f("collage.badge.groupCount", "组合 · %d 张（双击进入编辑）", selIndices.count)
+                    ? L10n.f("collage.badge.groupCount", "组合 · %d 张（双击进入组合编辑）", selIndices.count)
                     : L10n.f("collage.badge.multi", "已选 %d 张", selIndices.count)
                 let uvr = canvasTopLeftToView(unionCanvas)
                 drawSelectionOverlay(in: ctx, viewRect: uvr, hasPhoto: false, isGroup: isSingleGroup, badge: badge)
@@ -716,6 +722,9 @@ final class CollageCanvasView: NSView {
         } else if let hov = hoveredIndex, hov >= 0, hov < itemRects.count {
             drawHoverOutline(in: ctx, index: hov, itemRects: itemRects)
         }
+
+        // 间距胶囊画在选中控制柄之后，并主动避开柄，不被缩放手柄盖住
+        drawSpacingGuides(in: ctx, canvasRect: cr)
 
         // 框选矩形（Marquee）
         if case .marquee(let sPt, let cPt, _) = dragOp {
@@ -848,6 +857,7 @@ final class CollageCanvasView: NSView {
                                      width: vr.width, height: vr.height)
             for (_, hp) in handlePoints(forCanvasRect: topLeftRect) {
                 let vp = CGPoint(x: canvasRectInView.minX + hp.x, y: canvasRectInView.maxY - hp.y)
+                overlayHandlePoints.append(vp)
                 let hr = CGRect(x: vp.x - 4.5, y: vp.y - 4.5, width: 9, height: 9)
                 ctx.setFillColor(NSColor.white.cgColor)
                 ctx.fillEllipse(in: hr)
@@ -933,6 +943,9 @@ final class CollageCanvasView: NSView {
     }
 
     /// 绘制 Figma 风格间距标注线与真实像素胶囊（等距吸附时亮粉红双线提示）
+    /// 本帧选中覆盖层画出的缩放手柄中心（视图坐标），间距胶囊据此避让。
+    private var overlayHandlePoints: [CGPoint] = []
+
     private func drawSpacingGuides(in ctx: CGContext, canvasRect cr: CGRect) {
         guard !spacingGuides.isEmpty else { return }
         let lineColor = NSColor(srgbRed: 1.0, green: 0.27, blue: 0.52, alpha: 0.96)
@@ -966,12 +979,33 @@ final class CollageCanvasView: NSView {
             ctx.strokePath()
             ctx.restoreGState()
 
-            let label = "\(g.exportPixels) px"
+            let label = g.label ?? "\(g.exportPixels) px"
             let sz = (label as NSString).size(withAttributes: attrs)
             let pw = sz.width + 10, ph: CGFloat = 16
             let mx = (p1.x + p2.x) * 0.5
             let my = (p1.y + p2.y) * 0.5
-            let pr = CGRect(x: mx - pw * 0.5, y: my - ph * 0.5, width: pw, height: ph)
+            var pr = CGRect(x: mx - pw * 0.5, y: my - ph * 0.5, width: pw, height: ph)
+            // 胶囊与任一缩放手柄（半径 9.5 命中区 + 余量）相碰时，先垂直于标注线、再沿线方向挪开。
+            func hitsHandle(_ r: CGRect) -> Bool {
+                let zone = r.insetBy(dx: -12, dy: -12)
+                return overlayHandlePoints.contains { zone.contains($0) }
+            }
+            if hitsHandle(pr) {
+                var offsets: [CGPoint] = []
+                if g.isHorizontal {
+                    // 水平标注线：先上下挪，再沿线左右挪
+                    for d in [ph + 6, -(ph + 6), 2 * ph + 10, -(2 * ph + 10)] { offsets.append(CGPoint(x: 0, y: d)) }
+                    for d in [pw * 0.5 + 16, -(pw * 0.5 + 16)] { offsets.append(CGPoint(x: d, y: 0)) }
+                } else {
+                    // 垂直标注线：先左右挪，再沿线上下挪
+                    for d in [pw * 0.5 + 12, -(pw * 0.5 + 12)] { offsets.append(CGPoint(x: d, y: 0)) }
+                    for d in [ph + 10, -(ph + 10)] { offsets.append(CGPoint(x: 0, y: d)) }
+                }
+                for o in offsets {
+                    let cand = pr.offsetBy(dx: o.x, dy: o.y)
+                    if !hitsHandle(cand) && cand.minX >= 2 && cand.maxX <= bounds.width - 2 { pr = cand; break }
+                }
+            }
             let path = CGPath(roundedRect: pr, cornerWidth: 8, cornerHeight: 8, transform: nil)
             ctx.saveGState()
             ctx.setFillColor(lineColor.cgColor)
@@ -1391,7 +1425,8 @@ final class CollageCanvasView: NSView {
             let centered = event.modifierFlags.contains(.option)
             let lock = centered ? startFrame.width * canvasAR / max(0.001, startFrame.height) : lockedRatio
             let nf = resizeToPaper(start: startFrame, handle: handle, event: event, rect: computeResizedFrame(start: startFrame, handle: handle, dx: dxNorm, dy: dyNorm,
-                                         lockedRatio: stretch ? nil : lock, canvasAspect: canvasAR, centered: centered), proportional: !stretch && lock != nil)
+                                         lockedRatio: stretch ? nil : lock, canvasAspect: canvasAR, centered: centered), proportional: !stretch && lock != nil,
+                                excluding: [itemID])
             next.freeformItems[idx].frame = nf
             if stretch && nf != startFrame { next.freeformItems[idx].aspectLock = .free }
             if let egid = editingGroupID, let gIdx = next.freeformGroups.firstIndex(where: { $0.id == egid }) {
@@ -1410,7 +1445,8 @@ final class CollageCanvasView: NSView {
             let lock: CGFloat? = stretch ? nil : unionAR
             let newUnion = resizeToPaper(start: startUnion, handle: handle, event: event, rect: computeResizedFrame(start: startUnion, handle: handle, dx: dxNorm, dy: dyNorm,
                                                lockedRatio: lock, canvasAspect: canvasAR,
-                                               centered: event.modifierFlags.contains(.option)), proportional: !stretch)
+                                               centered: event.modifierFlags.contains(.option)), proportional: !stretch,
+                                      excluding: itemIDs)
             let sx = newUnion.width / max(0.001, startUnion.width)
             let sy = newUnion.height / max(0.001, startUnion.height)
 
@@ -1638,7 +1674,7 @@ final class CollageCanvasView: NSView {
         delegate?.canvasDidCommitState(from: before, to: next, actionName: L10n.t("collage.undo.zoom", "缩放框内照片"))
     }
 
-    // MARK: - 键盘快捷键（空格平移、⌘A 全选、⌘G/⇧⌘G 编组、⌘0 适合窗口、Delete 删除、Esc 逐层退出）
+    // MARK: - 键盘快捷键（空格平移、⌘A 全选、⌘G/⇧⌘G 组合、⌘0 适合窗口、Delete 删除、Esc 逐层退出）
 
     override func keyDown(with event: NSEvent) {
         let mods = event.modifierFlags.intersection([.command, .shift, .option, .control])
@@ -1659,13 +1695,13 @@ final class CollageCanvasView: NSView {
             return
         }
 
-        // ⌘G：编组
+        // ⌘G：组合
         if mods == .command && chars == "g" && state.mode == .freeform {
             delegate?.canvasDidRequestGroup()
             return
         }
 
-        // ⇧⌘G：取消编组
+        // ⇧⌘G：取消组合
         if mods == [.command, .shift] && chars == "g" && state.mode == .freeform {
             delegate?.canvasDidRequestUngroup()
             return
@@ -1715,7 +1751,8 @@ final class CollageCanvasView: NSView {
         }
 
         // 方向键微调
-        let step: CGFloat = event.modifierFlags.contains(.shift) ? 10.0 : 1.5
+        // 步长是输出像素，与缩放无关：方向键 1 px，⇧ + 方向键 10 px。
+        let step: CGFloat = event.modifierFlags.contains(.shift) ? 10.0 : 1.0
         var delta: CGPoint? = nil
         switch event.keyCode {
         case 123: delta = CGPoint(x: -step, y: 0)
@@ -1725,7 +1762,7 @@ final class CollageCanvasView: NSView {
         default: break
         }
         if let d = delta {
-            nudgeSelected(deltaPt: d)
+            nudgeSelected(deltaPx: d)
             return
         }
         super.keyDown(with: event)
@@ -1825,9 +1862,13 @@ final class CollageCanvasView: NSView {
         delegate?.canvasDidCommitState(from: before, to: next, actionName: L10n.t("collage.undo.delete", "删除照片"))
     }
 
-    private func nudgeSelected(deltaPt: CGPoint) {
+    /// deltaPx 是输出像素（1× 导出画布）。预览缩放不同，位移的屏幕点数不同，结果相同。
+    func nudgeSelected(deltaPx: CGPoint) {
         let before = state
         let cr = canvasRectInView
+        let exportPx = CollageRenderer.canvasPixelSize(for: state)
+        let deltaPt = CGPoint(x: deltaPx.x * cr.width / max(1, exportPx.width),
+                              y: deltaPx.y * cr.height / max(1, exportPx.height))
         let rects = currentItemRectsInCanvas()
         var next = state
 
@@ -1895,7 +1936,13 @@ final class CollageCanvasView: NSView {
             m.items.last?.keyEquivalent = "l"
             m.items.last?.keyEquivalentModifierMask = [.command, .option]
         }
-        guard let hit = hitTestItemIndex(atCanvasPt: cpt, includeLocked: true) else {
+        var targetIndex = hitTestItemIndex(atCanvasPt: cpt, includeLocked: true)
+        // 组合里也有缝隙和空格。在选框内右键时，优先操作组合，避免错选垫在下面的照片。
+        if singleSelectedGroupID() != nil, selectedUnionCanvasRect()?.contains(cpt) == true,
+           let first = freeformSelectedIndices.first, (targetIndex ?? -1) < first {
+            targetIndex = first
+        }
+        guard let hit = targetIndex else {
             addUnlockAll()
             return locked ? m : nil
         }
@@ -1921,6 +1968,12 @@ final class CollageCanvasView: NSView {
 
         if state.mode == .freeform {
             let sels = freeformSelectedIndices
+            add(L10n.t("collage.png.copy", "复制选区为透明 PNG"), #selector(ctxCopyPNG))
+            m.items.last?.keyEquivalent = "c"
+            m.items.last?.keyEquivalentModifierMask = .command
+            add(L10n.t("collage.png.copyJPG", "复制选区为白底 JPG"), #selector(ctxCopyJPEG))
+            add(L10n.t("collage.png.export", "导出选区为透明 PNG…"), #selector(ctxExportPNG))
+            m.addItem(.separator())
             add(L10n.t("collage.layers.front", "置于顶层"), #selector(bringToFront))
             add(L10n.t("collage.layers.back", "置于底层"), #selector(sendToBack))
             if sels.count == 1, state.freeformItems[hit].groupID == nil, state.freeformItems[hit].textLayer == nil {
@@ -1942,14 +1995,15 @@ final class CollageCanvasView: NSView {
                 if singleSelectedGroupID() != nil {
                     let enter = NSMenuItem(title: L10n.t("collage.ctx.enterGroup", "进入组合编辑"), action: #selector(ctxEnterGroup), keyEquivalent: "")
                     enter.target = self; m.addItem(enter)
-                    let ungrp = NSMenuItem(title: L10n.t("collage.ctx.ungroup", "取消编组"), action: #selector(ctxUngroup), keyEquivalent: "G")
+                    let ungrp = NSMenuItem(title: L10n.t("collage.ctx.ungroup", "取消组合"), action: #selector(ctxUngroup), keyEquivalent: "G")
                     ungrp.keyEquivalentModifierMask = [.command, .shift]
                     ungrp.target = self; m.addItem(ungrp)
                 } else {
-                    let grp = NSMenuItem(title: L10n.t("collage.ctx.group", "编组"), action: #selector(ctxGroup), keyEquivalent: "g")
+                    let grp = NSMenuItem(title: L10n.t("collage.ctx.group", "组合"), action: #selector(ctxGroup), keyEquivalent: "g")
                     grp.keyEquivalentModifierMask = [.command]
                     grp.target = self; m.addItem(grp)
                 }
+                if let arrange = arrangeSubmenuItem() { m.addItem(arrange) }
                 let saveSel = NSMenuItem(title: L10n.t("collage.ctx.saveSelToBox", "将选中存入成品盒"), action: #selector(ctxSaveSelToBox), keyEquivalent: "")
                 saveSel.target = self; m.addItem(saveSel)
                 m.addItem(.separator())
@@ -2057,6 +2111,9 @@ final class CollageCanvasView: NSView {
     @objc private func ctxGroup() { delegate?.canvasDidRequestGroup() }
     @objc private func ctxUngroup() { delegate?.canvasDidRequestUngroup() }
     @objc private func ctxSaveSelToBox() { delegate?.canvasDidRequestSaveSelectionToOutputBox() }
+    @objc private func ctxCopyPNG() { delegate?.canvasDidRequestCopySelection(asJPEG: false) }
+    @objc private func ctxCopyJPEG() { delegate?.canvasDidRequestCopySelection(asJPEG: true) }
+    @objc private func ctxExportPNG() { delegate?.canvasDidRequestExportSelection() }
     @objc private func ctxEnterGroup() {
         if let gid = singleSelectedGroupID(), let first = state.freeformItems.first(where: { $0.groupID == gid }) {
             editingGroupID = gid
@@ -2087,151 +2144,83 @@ final class CollageCanvasView: NSView {
         canvasSize: CGSize
     ) -> CGRect {
         let exportSize = CollageRenderer.canvasPixelSize(for: state)
-        let threshX = 7.5 / max(1, canvasSize.width)
-        let threshY = 7.5 / max(1, canvasSize.height)
+        let thresholds = (x: 7.5 / max(1, canvasSize.width), y: 7.5 / max(1, canvasSize.height))
         var out = frame
         var linesX: [CGFloat] = []
         var linesY: [CGFloat] = []
-        var guides: [CollageSpacingGuide] = []
-
         let others = state.freeformItems.compactMap { it -> CGRect? in
             excludingIDs.contains(it.id) ? nil : it.frame
         }
 
-        // 1. 先检查「两边等距自动吸附」（X 轴：落在左邻 L 与右邻 R 中间，且纵向上有交叠）
-        let horizNeighbors = others.filter { min($0.maxY, out.maxY) - max($0.minY, out.minY) > 0.01 }
-        let leftN = horizNeighbors.filter { $0.maxX <= out.minX + threshX }.max(by: { $0.maxX < $1.maxX })
-        let rightN = horizNeighbors.filter { $0.minX >= out.maxX - threshX }.min(by: { $0.minX < $1.minX })
-        var snappedEqualX = false
-        if let delta = [out.minX, out.maxX-1].min(by: { abs($0) < abs($1) }), abs(delta) <= threshX {
-            out.origin.x -= delta
-            linesX.append(abs(out.minX) < 0.000001 ? 0 : 1)
-            snappedEqualX = true
-        } else if let l = leftN, let r = rightN, r.minX - l.maxX > out.width {
-            let targetX = (l.maxX + r.minX - out.width) * 0.5
-            if abs(targetX - out.origin.x) <= threshX * 1.4 {
-                out.origin.x = targetX
-                snappedEqualX = true
-                let gapPx = Int(((out.minX - l.maxX) * exportSize.width).rounded())
-                let cy = out.midY
-                guides.append(CollageSpacingGuide(isHorizontal: true, start: l.maxX, end: out.minX, cross: cy, exportPixels: gapPx, isEqualMatch: true))
-                guides.append(CollageSpacingGuide(isHorizontal: true, start: out.maxX, end: r.minX, cross: cy, exportPixels: gapPx, isEqualMatch: true))
-            }
-        }
+        /// 一个轴上的吸附，优先级：画布边 > 两侧等距居中 > 与别处相同的间距 / 边与中心对齐（取最近的）。
+        func snapAxis(axisX: Bool) -> (shift: CGFloat, lines: [CGFloat]) {
+            let thresh = axisX ? thresholds.x : thresholds.y
+            let lo = axisX ? out.minX : out.minY
+            let hi = axisX ? out.maxX : out.maxY
+            let size = hi - lo
+            let toLow = -lo, toHigh = 1 - hi
+            let edge = abs(toLow) <= abs(toHigh) ? toLow : toHigh
+            if abs(edge) <= thresh { return (edge, [abs(toLow) <= abs(toHigh) ? 0 : 1]) }
 
-        // 2. 常规 X 轴边缘/中心磁吸
-        if !snappedEqualX {
-            var xTargets: [CGFloat] = [0.05, 0.5, 0.95]
-            for o in others { xTargets += [o.minX, o.midX, o.maxX] }
-            var bestDX = threshX + 1
-            var snappedX: CGFloat? = nil
-            for t in xTargets {
-                for edge in [out.minX, out.midX, out.maxX] {
-                    let d = t - edge
-                    if abs(d) < abs(bestDX) && abs(d) <= threshX {
-                        bestDX = d; snappedX = t
-                    }
+            let n = CollageSnapEngine.neighbours(of: out, in: others, axisX: axisX, slack: thresh)
+            if let b = n.before, let a = n.after {
+                let b1 = axisX ? b.maxX : b.maxY, a0 = axisX ? a.minX : a.minY
+                if a0 - b1 > size {
+                    let target = (b1 + a0 - size) * 0.5
+                    if abs(target - lo) <= thresh * 1.4 { return (target - lo, []) }
                 }
             }
-            if let sx = snappedX {
-                out.origin.x += bestDX
-                linesX.append(sx)
-            }
-            // 显示到最近水平邻框的实时像素间距
-            if let l = leftN, out.minX > l.maxX + 0.002 {
-                let px = Int(((out.minX - l.maxX) * exportSize.width).rounded())
-                guides.append(CollageSpacingGuide(isHorizontal: true, start: l.maxX, end: out.minX, cross: out.midY, exportPixels: px, isEqualMatch: false))
-            }
-            if let r = rightN, r.minX > out.maxX + 0.002 {
-                let px = Int(((r.minX - out.maxX) * exportSize.width).rounded())
-                guides.append(CollageSpacingGuide(isHorizontal: true, start: out.maxX, end: r.minX, cross: out.midY, exportPixels: px, isEqualMatch: false))
-            }
-        }
 
-        // 3. Y 轴「上下等距自动吸附」
-        let vertNeighbors = others.filter { min($0.maxX, out.maxX) - max($0.minX, out.minX) > 0.01 }
-        let topN = vertNeighbors.filter { $0.maxY <= out.minY + threshY }.max(by: { $0.maxY < $1.maxY })
-        let botN = vertNeighbors.filter { $0.minY >= out.maxY - threshY }.min(by: { $0.minY < $1.minY })
-        var snappedEqualY = false
-        if let delta = [out.minY, out.maxY-1].min(by: { abs($0) < abs($1) }), abs(delta) <= threshY {
-            out.origin.y -= delta
-            linesY.append(abs(out.minY) < 0.000001 ? 0 : 1)
-            snappedEqualY = true
-        } else if let t = topN, let b = botN, b.minY - t.maxY > out.height {
-            let targetY = (t.maxY + b.minY - out.height) * 0.5
-            if abs(targetY - out.origin.y) <= threshY * 1.4 {
-                out.origin.y = targetY
-                snappedEqualY = true
-                let gapPx = Int(((out.minY - t.maxY) * exportSize.height).rounded())
-                let cx = out.midX
-                guides.append(CollageSpacingGuide(isHorizontal: false, start: t.maxY, end: out.minY, cross: cx, exportPixels: gapPx, isEqualMatch: true))
-                guides.append(CollageSpacingGuide(isHorizontal: false, start: out.maxY, end: b.minY, cross: cx, exportPixels: gapPx, isEqualMatch: true))
-            }
-        }
-
-        // 4. 常规 Y 轴边缘/中心磁吸
-        if !snappedEqualY {
-            var yTargets: [CGFloat] = [0.05, 0.5, 0.95]
-            for o in others { yTargets += [o.minY, o.midY, o.maxY] }
-            var bestDY = threshY + 1
-            var snappedY: CGFloat? = nil
-            for t in yTargets {
-                for edge in [out.minY, out.midY, out.maxY] {
-                    let d = t - edge
-                    if abs(d) < abs(bestDY) && abs(d) <= threshY {
-                        bestDY = d; snappedY = t
-                    }
+            var regular: (d: CGFloat, line: CGFloat)?
+            var targets = CollageSnapEngine.canvasLines(axisX: axisX, state: state)
+            for o in others { targets += axisX ? [o.minX, o.midX, o.maxX] : [o.minY, o.midY, o.maxY] }
+            for t in targets {
+                for e in [lo, (lo + hi) / 2, hi] {
+                    let d = t - e
+                    if abs(d) <= thresh, regular == nil || abs(d) < abs(regular!.d) { regular = (d, t) }
                 }
             }
-            if let sy = snappedY {
-                out.origin.y += bestDY
-                linesY.append(sy)
-            }
-            if let t = topN, out.minY > t.maxY + 0.002 {
-                let px = Int(((out.minY - t.maxY) * exportSize.height).rounded())
-                guides.append(CollageSpacingGuide(isHorizontal: false, start: t.maxY, end: out.minY, cross: out.midX, exportPixels: px, isEqualMatch: false))
-            }
-            if let b = botN, b.minY > out.maxY + 0.002 {
-                let px = Int(((b.minY - out.maxY) * exportSize.height).rounded())
-                guides.append(CollageSpacingGuide(isHorizontal: false, start: out.maxY, end: b.minY, cross: out.midX, exportPixels: px, isEqualMatch: false))
-            }
+            let gap = CollageSnapEngine.equalGapOffset(frame: out, others: others, axisX: axisX, threshold: thresh)
+            if let g = gap, regular == nil || abs(g) <= abs(regular!.d) { return (g, []) }
+            if let r = regular { return (r.d, [r.line]) }
+            return (0, [])
         }
+
+        let sx = snapAxis(axisX: true)
+        out.origin.x += sx.shift
+        linesX = sx.lines
+        let sy = snapAxis(axisX: false)
+        out.origin.y += sy.shift
+        linesY = sy.lines
 
         snapLinesX = linesX
         snapLinesY = linesY
-        spacingGuides = guides
+        spacingGuides = CollageSnapEngine.spacingGuides(frame: out, others: others, exportPx: exportSize)
         return out
     }
 
-    /// 对实际拖动的边做屏幕点吸附。等比拖角时只取最近的一轴，以对角为锚点。
-    private func resizeToPaper(start: CGRect, handle: Handle, event: NSEvent, rect: CGRect, proportional: Bool) -> CGRect {
+    /// 对实际拖动的边做屏幕点吸附：画布边、中心、页边距、其他框的边与中心，以及与邻居同宽、同高。
+    /// ⌘ 关闭吸附；⌥ 以中心缩放时不吸附。等比拖角时只取最近的一轴，以对角为锚点。
+    private func resizeToPaper(start: CGRect, handle: Handle, event: NSEvent, rect: CGRect, proportional: Bool,
+                               excluding: Set<UUID>) -> CGRect {
         snapLinesX = []
         snapLinesY = []
+        spacingGuides = []
         guard event.modifierFlags.intersection([.option, .command]).isEmpty else { return rect }
-        let left = [.left, .topLeft, .bottomLeft].contains(handle)
-        let top = [.top, .topLeft, .topRight].contains(handle)
-        let changeX = handle != .top && handle != .bottom
-        let changeY = handle != .left && handle != .right
-        let view = canvasRectInView
-        let dx = left ? rect.minX : 1-rect.maxX
-        let dy = top ? rect.minY : 1-rect.maxY
-        let distanceX = changeX ? abs(dx)*view.width : .infinity
-        let distanceY = changeY ? abs(dy)*view.height : .infinity
-        let snapX = distanceX <= 7.5 && (!proportional || distanceX <= distanceY)
-        let snapY = distanceY <= 7.5 && (!proportional || distanceY < distanceX)
-        guard snapX || snapY else { return rect }
-        var w = rect.width + (snapX ? dx : 0)
-        var h = rect.height + (snapY ? dy : 0)
-        if proportional {
-            if snapX { h = w * rect.height / rect.width }
-            else { w = h * rect.width / rect.height }
-        }
-        guard w >= min(start.width, 0.06), h >= min(start.height, 0.06) else { return rect }
-        if snapX { snapLinesX = [left ? 0 : 1] }
-        if snapY { snapLinesY = [top ? 0 : 1] }
-        let x = !changeX ? rect.midX-w/2 : (left ? rect.maxX-w : rect.minX)
-        let y = !changeY ? rect.midY-h/2 : (top ? rect.maxY-h : rect.minY)
-        return CGRect(x: x, y: y, width: w, height: h)
+        let others = state.mode == .freeform
+            ? state.freeformItems.compactMap { excluding.contains($0.id) ? nil : $0.frame } : []
+        let result = CollageSnapEngine.resizeSnap(
+            rect: rect, start: start,
+            left: [.left, .topLeft, .bottomLeft].contains(handle),
+            top: [.top, .topLeft, .topRight].contains(handle),
+            changeX: handle != .top && handle != .bottom,
+            changeY: handle != .left && handle != .right,
+            proportional: proportional, viewSize: canvasRectInView.size, threshold: 7.5,
+            others: others, state: state)
+        snapLinesX = result.linesX
+        snapLinesY = result.linesY
+        spacingGuides = result.guides
+        return result.rect
     }
 
     private func computeResizedFrame(
