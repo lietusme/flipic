@@ -278,9 +278,168 @@ enum CollageSelfTest {
             return
         }
 
+        if QuietTest.on && CommandLine.arguments.contains("--tray-only") {
+            ctrl.present(photoURLs: ninePhotos)
+            Task { @MainActor in
+                await verifyTraySort(ctrl, ninePhotos, out)
+                ctrl.window?.close()
+                CollageOutputStore.finishTesting()
+                restoreTrial()
+                NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
+                NSApp.terminate(nil)
+                exit(failCount == 0 ? 0 : 1)
+            }
+            return
+        }
+
+        if QuietTest.on && CommandLine.arguments.contains("--pages-only") {
+            ctrl.present(photoURLs: ninePhotos)
+            Task { @MainActor in
+                resetCollageTestState(ctrl, ninePhotos)
+                await verifyPages(ctrl, ninePhotos, out)
+                resetCollageTestState(ctrl, ninePhotos)
+                await verifyApplyMaster(ctrl, ninePhotos, out)
+                ctrl.window?.close()
+                CollageOutputStore.finishTesting()
+                restoreTrial()
+                NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
+                NSApp.terminate(nil)
+            }
+            return
+        }
+
         if QuietTest.on && CommandLine.arguments.contains("--inspector-only") {
             ctrl.present(photoURLs: ninePhotos)
+            resetCollageTestState(ctrl, ninePhotos)
             verifyInspector(ctrl, ninePhotos, out)
+            ctrl.window?.close()
+            CollageOutputStore.finishTesting()
+            restoreTrial()
+            NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
+            NSApp.terminate(nil)
+            return
+        }
+
+        if QuietTest.on && CommandLine.arguments.contains("--chain-tail") {
+            ctrl.present(photoURLs: ninePhotos)
+            let withPrecision = CommandLine.arguments.contains("--with-precision")
+            let tail = {
+                Task { @MainActor in
+                    CollageCopyScale.current = 1
+                    if !CommandLine.arguments.contains("--no-png") { resetCollageTestState(ctrl, ninePhotos); await verifyPNG(ctrl, ninePhotos, out) }
+                    if !CommandLine.arguments.contains("--no-tray") { resetCollageTestState(ctrl, ninePhotos); await verifyTraySort(ctrl, ninePhotos, out) }
+                    verifyEditingFeedback(ctrl, ninePhotos, out) {
+                        resetCollageTestState(ctrl, ninePhotos)
+                        verifyInspector(ctrl, ninePhotos, out)
+                        resetCollageTestState(ctrl, ninePhotos)
+                        verifyText(ctrl, ninePhotos, out)
+                        ctrl.window?.close()
+                        CollageOutputStore.finishTesting()
+                        restoreTrial()
+                        NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
+                        NSApp.terminate(nil)
+                    }
+                }
+            }
+            if withPrecision { verifyPrecision(ctrl, ninePhotos, out) { _ = tail() } } else { _ = tail() }
+            return
+        }
+
+        if QuietTest.on && CommandLine.arguments.contains("--editing-only") {
+            ctrl.present(photoURLs: ninePhotos)
+            resetCollageTestState(ctrl, ninePhotos)
+            verifyEditingFeedback(ctrl, ninePhotos, out) {
+                resetCollageTestState(ctrl, ninePhotos)
+                verifyText(ctrl, ninePhotos, out)
+                ctrl.window?.close()
+                CollageOutputStore.finishTesting()
+                restoreTrial()
+                NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
+                NSApp.terminate(nil)
+            }
+            return
+        }
+
+        if QuietTest.on && CommandLine.arguments.contains("--textflow-only") {
+            ctrl.present(photoURLs: ninePhotos)
+            verifyTextFlow(ctrl, ninePhotos, out)
+            ctrl.window?.close()
+            CollageOutputStore.finishTesting()
+            restoreTrial()
+            NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
+            NSApp.terminate(nil)
+            return
+        }
+
+        if QuietTest.on && CommandLine.arguments.contains("--text-only") {
+            ctrl.present(photoURLs: ninePhotos)
+            if CommandLine.arguments.contains("--with-inspector") { verifyInspector(ctrl, ninePhotos, out) }
+            resetCollageTestState(ctrl, ninePhotos)
+            verifyText(ctrl, ninePhotos, out)
+            if CommandLine.arguments.contains("--then-pages") {
+                Task { @MainActor in
+                    resetCollageTestState(ctrl, ninePhotos)
+                    await verifyPages(ctrl, ninePhotos, out)
+                    resetCollageTestState(ctrl, ninePhotos)
+                    await verifyApplyMaster(ctrl, ninePhotos, out)
+                    resetCollageTestState(ctrl, ninePhotos)
+                    verifyPreview(ctrl, ninePhotos, out)
+                    resetCollageTestState(ctrl, ninePhotos)
+                    verifyRotateFlip(ctrl, out)
+                    ctrl.window?.close()
+                    CollageOutputStore.finishTesting()
+                    restoreTrial()
+                    NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
+                    NSApp.terminate(nil)
+                }
+                return
+            }
+            ctrl.window?.close()
+            CollageOutputStore.finishTesting()
+            restoreTrial()
+            NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
+            NSApp.terminate(nil)
+            return
+        }
+
+        if QuietTest.on && CommandLine.arguments.contains("--groupnest-only") {
+            ctrl.present(photoURLs: ninePhotos)
+            resetCollageTestState(ctrl, ninePhotos)
+            verifyGroupNesting(ctrl, ninePhotos, out)
+            ctrl.window?.close()
+            CollageOutputStore.finishTesting()
+            restoreTrial()
+            NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
+            NSApp.terminate(nil)
+            return
+        }
+
+        if QuietTest.on && CommandLine.arguments.contains("--template-only") {
+            resetCollageTestState(ctrl, ninePhotos)
+            verifyTemplates(ctrl, ninePhotos, out)
+            ctrl.window?.close()
+            CollageOutputStore.finishTesting()
+            restoreTrial()
+            NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
+            NSApp.terminate(nil)
+            exit(failCount == 0 ? 0 : 1)
+        }
+
+        if QuietTest.on && CommandLine.arguments.contains("--preview-only") {
+            resetCollageTestState(ctrl, ninePhotos)
+            verifyPreview(ctrl, ninePhotos, out)
+            ctrl.window?.close()
+            CollageOutputStore.finishTesting()
+            restoreTrial()
+            NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
+            NSApp.terminate(nil)
+            return
+        }
+
+        if QuietTest.on && CommandLine.arguments.contains("--rotate-only") {
+            ctrl.present(photoURLs: ninePhotos)
+            resetCollageTestState(ctrl, ninePhotos)
+            verifyRotateFlip(ctrl, out)
             ctrl.window?.close()
             CollageOutputStore.finishTesting()
             restoreTrial()
@@ -678,17 +837,42 @@ enum CollageSelfTest {
                                 verifyTrayFeedback(ctrl, ninePhotos, out) {
                                     verifyLayoutFeedback(ctrl, ninePhotos, out)
                                     verifyCanvasSnap(ctrl, ninePhotos, out)
+                                    resetCollageTestState(ctrl, ninePhotos)
+                                    verifyGroupNesting(ctrl, ninePhotos, out)
                                     verifyPrecision(ctrl, ninePhotos, out) {
                                         Task { @MainActor in
+                                            // 导出面板自测会记住 1.5×，复制自测按默认 1× 比对像素。
+                                            CollageCopyScale.current = 1
+                                            resetCollageTestState(ctrl, ninePhotos)
                                             await verifyPNG(ctrl, ninePhotos, out)
+                                            resetCollageTestState(ctrl, ninePhotos)
+                                            await verifyTraySort(ctrl, ninePhotos, out)
+                                            resetCollageTestState(ctrl, ninePhotos)
                                             verifyEditingFeedback(ctrl, ninePhotos, out) {
+                                                resetCollageTestState(ctrl, ninePhotos)
                                                 verifyInspector(ctrl, ninePhotos, out)
-                                                ctrl.window?.close()
-                                                CollageOutputStore.finishTesting()
-                                                restoreTrial()
-                                                NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
-                                                NSApp.terminate(nil)
-                                                exit(failCount == 0 ? 0 : 1)
+                                                resetCollageTestState(ctrl, ninePhotos)
+                                                verifyText(ctrl, ninePhotos, out)
+                                                resetCollageTestState(ctrl, ninePhotos)
+                                                verifyTextFlow(ctrl, ninePhotos, out)
+                                                Task { @MainActor in
+                                                    resetCollageTestState(ctrl, ninePhotos)
+                                                    await verifyPages(ctrl, ninePhotos, out)
+                                                    resetCollageTestState(ctrl, ninePhotos)
+                                                    await verifyApplyMaster(ctrl, ninePhotos, out)
+                                                    resetCollageTestState(ctrl, ninePhotos)
+                                                    verifyPreview(ctrl, ninePhotos, out)
+                                                    resetCollageTestState(ctrl, ninePhotos)
+                                                    verifyRotateFlip(ctrl, out)
+                                                    resetCollageTestState(ctrl, ninePhotos)
+                                                    verifyTemplates(ctrl, ninePhotos, out)
+                                                    ctrl.window?.close()
+                                                    CollageOutputStore.finishTesting()
+                                                    restoreTrial()
+                                                    NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
+                                                    NSApp.terminate(nil)
+                                                    exit(failCount == 0 ? 0 : 1)
+                                                }
                                             }
                                         }
                                     }

@@ -3433,6 +3433,18 @@ def render_changelog(lang):
     desc = ("查看 Flipic Lens 更新记录，了解拼图工作台、专业 EXIF、打印等新功能，下载 Mac 最新版或历史版本安装包。" if is_zh
             else "Read about Collage Studio, Pro EXIF, printing and other changes to Flipic Lens. Download current and previous Mac versions.")
     entries_zh = [
+        ("1.0.97", "2026-12-19", [
+            "新增：拼图支持多页面。一个项目里可以建很多页，每页单独编辑，可以复制、拖动排序、改名，还能切到全部页面一起看。导出时可以选当前页、选中的页或全部页面，每页存成一个文件。",
+            "新增：模板页。把底图、logo、标题放在模板页里，右键应用到选中的页或全部页面；改一次模板页，所有用到它的页面一起更新。某一页要单独改模板里的元素，按住 ⌥⌘ 点它或右键「在此页解除锁定」，随时可以恢复。",
+            "新增：我的模板。做好的拼图（或最近在拼里的任一份）可以存成模板，照片变成带编号的空相框，排版、文字、底图都保留。下次用模板新建，选好照片点「按顺序填入」就自动放好，可选横竖匹配。模板能导出成文件备份或发给同事，文件里不含客户照片。最近在拼里也能右键「创建副本」或「用这个排版新建」。",
+            "新增：文字支持字间距、竖排、弧形排列；可以直接输入色号，最近用过的颜色和常用色会保存下来；在画布上双击就能直接改字，长文字不再自动换行；同一个文本框里可以给某一行或几个字单独设字体、字号和颜色。",
+            "新增：照片和文字可以旋转到任意角度，有向左、向右 90° 和水平、垂直翻转，选中后拖动上方的旋转手柄也能转，按住 Shift 每次 15°。",
+            "改进：组合可以嵌套，拆开大组合后会回到原来的小组合；双击进入组合后先选中里面的小组合。拖动时按住 Shift 只能水平或垂直移动。组合的每格比例和单张一样多。",
+            "改进：照片盒可以按文件名、拍摄时间、加入顺序排序，可以往上拉大，按空格看大图。复制 PNG 可以选 1×、2×、3×。",
+            "新增：预览成品（⇧⌘P），只显示最终导出的效果；画布外的背景可以右键换成深灰、灰、浅灰或白色。",
+            "新增：「应用模板页…」窗口，可以把模板页应用到所有页、奇数页、偶数页或指定页码（比如 1-3, 5），可选替换现有、清除或迁移已解除锁定的内容、把页面尺寸调成和模板页一致。字体菜单最上面显示最近用过的字体，字体名用字体本身显示。",
+            "修复：在拼图里按住空格拖动画面时切到别处，之后点画布一直只能拖动画面、选不中东西的问题。",
+        ]),
         ("1.0.96", "2026-12-18", [
             "改进：拼图导出前可以选「选区」或「整张画布」，保存窗口里能看到预览和实际尺寸，透明的地方显示棋盘格。选中照片时，顶部按钮直接写明「复制选区」「导出选区」。",
             "改进：拼图导出 PNG 时，默认白底会变透明；特意选的纸纹、喜庆底图和底图库照片默认保留，不会被去掉。",
@@ -3629,6 +3641,18 @@ def render_changelog(lang):
         ]),
     ]
     entries_en = [
+        ("1.0.97", "2026-12-19", [
+            "New: multi-page collages. Add as many pages as you need, edit each on its own, duplicate, reorder, rename, and see all pages at once. Export the current page, selected pages or all pages, one file per page.",
+            "New: master pages. Put backgrounds, logos and titles on a master and apply it to selected or all pages; edit the master once and every page using it updates. Override a master item on one page with Option-Command-click or right-click, and restore it any time.",
+            "New: My Templates. Save any collage, or any recent collage, as a template: photos become numbered empty frames while layout, text and backgrounds stay. Start a new collage from it, then Fill in Order places the selected photos automatically, optionally matching orientation. Export templates as files to back up or share; they contain no client photos. Recent collages also offer Make a Copy and New from This Layout.",
+            "New: text letter spacing, vertical text and arc text; type a hex colour, with recent and saved colours kept; edit text directly on the canvas, long lines no longer wrap on their own; style part of a text box (a line or a few characters) with its own font, size and colour.",
+            "New: rotate photos and text to any angle, rotate 90° left or right, flip horizontally or vertically, or drag the rotation handle (Shift snaps to 15°).",
+            "Improved: groups can be nested and ungrouping restores the inner groups; double-clicking into a group selects its inner groups first. Shift-drag moves only horizontally or vertically. Groups get the same cell ratios as single photos.",
+            "Improved: the photo tray sorts by file name, capture time or order added, can be dragged taller, and previews large with Space. Copy PNG at 1×, 2× or 3×.",
+            "New: Preview Final (Shift-Command-P) shows exactly what will be exported; right-click outside the canvas to change the surround to dark grey, grey, light grey or white.",
+            "New: an Apply Master Page dialog applies a master to all, odd, even or specific pages (like 1-3, 5), with options to replace existing masters, clear or keep overridden items, and match the page size. The font menu lists recently used fonts at the top and shows each name in its own typeface.",
+            "Fixed: after holding Space to pan and switching focus, clicks on the collage canvas could keep panning instead of selecting.",
+        ]),
         ("1.0.96", "2026-12-18", [
             "Improved: before exporting a collage you can choose Selection or Entire Canvas, with a preview, the real pixel size and a checkerboard for transparent areas. With photos selected, the toolbar says Copy Selection and Export Selection.",
             "Improved: when exporting a collage as PNG, the default white background becomes transparent, while paper textures, festive backgrounds and library backgrounds you chose are kept.",

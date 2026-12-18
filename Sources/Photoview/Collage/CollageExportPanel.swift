@@ -41,6 +41,14 @@ final class CollageExportPanel: NSObject, NSTextFieldDelegate, NSOpenSavePanelDe
     let heightField = NSTextField(string: "")
     let transparent = NSButton(checkboxWithTitle: L10n.t("collage.flow.clear", "透明背景"), target: nil, action: nil)
     let addToBox = NSButton(checkboxWithTitle: L10n.t("collage.btn.saveToBox", "存入成品盒"), target: nil, action: nil)
+    /// 多页项目才有：当前页 / 选中的页 / 全部页面。
+    let pageScopePopup = NSPopUpButton(frame: .zero, pullsDown: false)
+    let pagesHint = NSTextField(wrappingLabelWithString: "")
+    /// 还有空相框（我的模板）时的提醒，不阻止导出。
+    let emptyHint = NSTextField(wrappingLabelWithString: "")
+    private var pageScopes: [CollagePageManager.Scope] = []
+    private var scopedPages: [CollagePageManager.Scope: [CollagePageManager.ExportPage]] = [:]
+    private let defaultStem: String
     private let sourceState: CollageDocumentState
     private let selection: [CollageItem]?
     private var clearPage: Bool
@@ -53,7 +61,18 @@ final class CollageExportPanel: NSObject, NSTextFieldDelegate, NSOpenSavePanelDe
     private(set) var validSize = true
     private let renderQueue = OperationQueue()
 
-    var usesSelection: Bool { selection != nil && rangePicker.selectedSegment == 0 }
+    var pageScope: CollagePageManager.Scope {
+        pageScopes.indices.contains(pageScopePopup.indexOfSelectedItem) ? pageScopes[pageScopePopup.indexOfSelectedItem] : .current
+    }
+    /// 一次写出多个页面：每页一个文件，写进所选文件夹。
+    var exportsMultiplePages: Bool { pageScope != .current && (scopedPages[pageScope]?.count ?? 0) > 1 }
+    var targetPages: [CollagePageManager.ExportPage] { scopedPages[pageScope] ?? [] }
+    /// 预览和尺寸以第一个目标页为准。
+    private var previewState: CollageDocumentState { exportsMultiplePages ? (targetPages.first?.state ?? sourceState) : sourceState }
+    /// 多页时每页统一的输出范围：PNG 勾透明背景就去底，否则带背景。
+    var pageOutputScope: CollageRenderer.OutputScope { format == .png && transparent.state == .on ? .transparentCanvas : .canvas }
+
+    var usesSelection: Bool { selection != nil && rangePicker.selectedSegment == 0 && !exportsMultiplePages }
     var format: CollageRenderer.ExportFormat {
         CollageRenderer.ExportFormat(rawValue: formatPopup.indexOfSelectedItem) ?? .jpeg
     }
@@ -64,12 +83,18 @@ final class CollageExportPanel: NSObject, NSTextFieldDelegate, NSOpenSavePanelDe
     }
     var scale: CGFloat { scalePopup.indexOfSelectedItem == 1 ? 1.5 : 1 }
     var output: (size: CGSize, scaleFactor: CGFloat, wasCapped: Bool) {
-        CollageRenderer.outputSize(for: sourceState, scope: scope, highResScale: scale, targetSize: targetSize)
+        CollageRenderer.outputSize(for: previewState, scope: scope, highResScale: scale, targetSize: targetSize)
     }
 
     init(selection: [CollageItem]?, source: URL?, last: URL?, controller: CollageWindowController) {
         self.selection = selection
         sourceState = controller.state
+        let pages = controller.pages
+        defaultStem = pages.projectName
+        if pages.pageCount > 1 && !pages.editingMaster {
+            pageScopes = [.current] + (pages.selectedPageCount >= 2 ? [.selected] : []) + [.all]
+            for scope in pageScopes where scope != .current { scopedPages[scope] = pages.exportPages(scope) }
+        }
         clearPage = sourceState.prefersClearPNG
         let page = L10n.t("collage.flow.page", "整张画布")
         let labels = selection.map { [L10n.f("collage.flow.selection", "选区 (%d)", $0.count), page] } ?? [page]
@@ -90,6 +115,25 @@ final class CollageExportPanel: NSObject, NSTextFieldDelegate, NSOpenSavePanelDe
         rangePicker.selectedSegment = 0
         rangePicker.target = self
         rangePicker.action = #selector(rangeChanged)
+        pageScopePopup.addItems(withTitles: pageScopes.map { scope in
+            switch scope {
+            case .current: return L10n.t("collage.pages.scopeCurrent", "当前页")
+            case .selected: return L10n.f("collage.pages.scopeSelected", "选中的页 (%d)", pages.selectedPageCount)
+            case .all: return L10n.f("collage.pages.scopeAll", "全部页面 (%d)", pages.pageCount)
+            }
+        })
+        pageScopePopup.target = self
+        pageScopePopup.action = #selector(pageScopeChanged)
+        pageScopePopup.setAccessibilityLabel(L10n.t("collage.pages.scopeLabel", "页面范围"))
+        pageScopePopup.setAccessibilityIdentifier("collage.export.pageScope")
+        pagesHint.font = .systemFont(ofSize: 11)
+        pagesHint.textColor = .secondaryLabelColor
+        pagesHint.preferredMaxLayoutWidth = 250
+        pagesHint.isHidden = true
+        emptyHint.font = .systemFont(ofSize: 11)
+        emptyHint.textColor = .systemOrange
+        emptyHint.preferredMaxLayoutWidth = 250
+        emptyHint.isHidden = true
         formatPopup.addItems(withTitles: CollageRenderer.ExportFormat.allCases.map(\.title))
         formatPopup.selectItem(at: selection != nil ? CollageRenderer.ExportFormat.png.rawValue : 0)
         formatPopup.target = self
@@ -99,6 +143,7 @@ final class CollageExportPanel: NSObject, NSTextFieldDelegate, NSOpenSavePanelDe
         scalePopup.item(at: 1)?.toolTip = L10n.t("collage.export.res15x", "超清 1.5×（印刷/大屏推荐）")
         scalePopup.target = self
         scalePopup.action = #selector(scaleChanged)
+        if CollageCopyScale.current == 1.5 { scalePopup.selectItem(at: 1) }
         transparent.target = self
         transparent.action = #selector(clearChanged)
         addToBox.state = selection == nil && CollageProGate.isUnlocked ? .on : .off
@@ -130,7 +175,14 @@ final class CollageExportPanel: NSObject, NSTextFieldDelegate, NSOpenSavePanelDe
         }
         let first: NSView = selection == nil ? NSTextField(labelWithString: page) : rangePicker
         let sizeRow = row([widthField, lock, heightField, units])
-        let options = NSStackView(views: [first, row([formatPopup, scalePopup]), sizeRow, transparent, addToBox, jump])
+        var optionViews: [NSView] = [first, row([formatPopup, scalePopup]), sizeRow, transparent, addToBox, jump]
+        if !pageScopes.isEmpty {
+            let scopeRow = row([NSTextField(labelWithString: L10n.t("collage.pages.scopeLabel", "页面范围")), pageScopePopup])
+            optionViews.insert(scopeRow, at: 0)
+            optionViews.insert(pagesHint, at: optionViews.count - 1)
+        }
+        optionViews.insert(emptyHint, at: optionViews.count - 1)
+        let options = NSStackView(views: optionViews)
         for button in [transparent, addToBox] {
             button.controlSize = .small
             button.font = .systemFont(ofSize: 12)
@@ -140,10 +192,13 @@ final class CollageExportPanel: NSObject, NSTextFieldDelegate, NSOpenSavePanelDe
         options.alignment = .leading
         dimensions.font = .monospacedDigitSystemFont(ofSize: 11, weight: .medium)
         dimensions.alignment = .center
+        dimensions.lineBreakMode = .byWordWrapping
+        dimensions.maximumNumberOfLines = 2
+        dimensions.preferredMaxLayoutWidth = 144
         let sample = NSStackView(views: [preview, dimensions])
         sample.orientation = .vertical
         sample.spacing = 5
-        let accessory = NSView(frame: NSRect(x: 0, y: 0, width: 425, height: 184))
+        let accessory = NSView(frame: NSRect(x: 0, y: 0, width: 425, height: pageScopes.isEmpty ? 184 : 232))
         for view in [sample, options] {
             view.translatesAutoresizingMaskIntoConstraints = false
             accessory.addSubview(view)
@@ -162,6 +217,25 @@ final class CollageExportPanel: NSObject, NSTextFieldDelegate, NSOpenSavePanelDe
         rangeChanged()
     }
 
+    @objc private func pageScopeChanged() {
+        let multi = exportsMultiplePages
+        rangePicker.isEnabled = !multi
+        if multi { rangePicker.selectedSegment = selection == nil ? 0 : 1 }
+        addToBox.isEnabled = !multi && CollageProGate.isUnlocked
+        if multi { addToBox.state = .off }
+        scalePopup.item(at: 2)?.isEnabled = !multi
+        if multi && scalePopup.indexOfSelectedItem == 2 { scalePopup.selectItem(at: 0) }
+        rangeChanged()
+    }
+
+    private func fileNameSample() -> String {
+        let stem = (panel.nameFieldStringValue as NSString).deletingPathExtension
+        let first = targetPages.first?.number ?? 1
+        let width = max(2, String(sourcePageCount).count)
+        return stem + "-" + String(format: "%0\(width)d", first) + "." + format.fileExtension
+    }
+    private var sourcePageCount: Int { scopedPages[.all]?.count ?? 1 }
+
     @objc private func rangeChanged() {
         transparent.state = (usesSelection ? clearSelection : clearPage) ? .on : .off
         transparent.toolTip = usesSelection ? L10n.t("collage.flow.clear", "透明背景")
@@ -173,7 +247,11 @@ final class CollageExportPanel: NSObject, NSTextFieldDelegate, NSOpenSavePanelDe
         // 系统保存面板显示后会忽略程序对文件名主干的改动（实测 panel.url 仍是旧名），
         // 所以主干不随范围变化：选区和整张画布共用同一个不会说谎的名字，只让面板自己按类型改后缀。
         var stem = (panel.nameFieldStringValue as NSString).deletingPathExtension
-        if generatedStem.isEmpty { generatedStem = "Flipic-Collage-" + stamp; stem = generatedStem }
+        if generatedStem.isEmpty {
+            // 多页项目用项目名做主干，页面文件名就是「项目名-01」。
+            generatedStem = pageScopes.isEmpty ? "Flipic-Collage-" + stamp : defaultStem
+            stem = generatedStem
+        }
         panel.nameFieldStringValue = stem + "." + format.fileExtension
         switch format {
         case .jpeg: panel.allowedContentTypes = [.jpeg]
@@ -191,6 +269,8 @@ final class CollageExportPanel: NSObject, NSTextFieldDelegate, NSOpenSavePanelDe
     }
 
     @objc private func scaleChanged() {
+        // 复制和拖出 PNG 沿用最近一次选的清晰度。
+        if scalePopup.indexOfSelectedItem < 2 { CollageCopyScale.current = scale }
         updateSize()
         if scalePopup.indexOfSelectedItem == 2 { widthField.selectText(nil) }
     }
@@ -208,7 +288,14 @@ final class CollageExportPanel: NSObject, NSTextFieldDelegate, NSOpenSavePanelDe
                 NSLocalizedDescriptionKey: L10n.t("collage.flow.sizeError", "请输入有效的像素尺寸")
             ])
         }
-        let missing = CollageRenderer.missingSourceURLs(in: sourceState, scope: scope)
+        var missing = [URL]()
+        if exportsMultiplePages {
+            for page in targetPages {
+                for url in CollageRenderer.missingSourceURLs(in: page.state, scope: pageOutputScope) where !missing.contains(url) { missing.append(url) }
+            }
+        } else {
+            missing = CollageRenderer.missingSourceURLs(in: sourceState, scope: scope)
+        }
         if let first = missing.first {
             throw NSError(domain: "Flipic.Collage", code: 2, userInfo: [
                 NSLocalizedDescriptionKey: L10n.f("collage.toast.missingSource", "导出已取消：%d 张素材原文件缺失（%@）",
@@ -217,7 +304,21 @@ final class CollageExportPanel: NSObject, NSTextFieldDelegate, NSOpenSavePanelDe
         }
     }
 
+    /// 这次导出会带出的空相框数。
+    var emptyFramesInOutput: Int {
+        if exportsMultiplePages { return targetPages.reduce(0) { $0 + $1.state.emptyFrameCount } }
+        if usesSelection, let selection { return selection.filter(\.isPlaceholder).count }
+        return sourceState.emptyFrameCount
+    }
+
     private func updateSize() {
+        let empty = emptyFramesInOutput
+        emptyHint.isHidden = empty == 0
+        if empty > 0 { emptyHint.stringValue = L10n.f("tpl.emptyWarn", "还有 %d 个空相框，导出后这些位置是空的。", empty) }
+        pagesHint.isHidden = !exportsMultiplePages
+        if exportsMultiplePages {
+            pagesHint.stringValue = L10n.f("collage.pages.exportHint", "每页存为一个文件，如 %@，写入所选文件夹。", fileNameSample())
+        }
         generation += 1
         renderQueue.cancelAllOperations()
         targetSize = nil
@@ -248,9 +349,11 @@ final class CollageExportPanel: NSObject, NSTextFieldDelegate, NSOpenSavePanelDe
             preview.image = nil
             return
         }
-        dimensions.stringValue = "\(Int(size.width)) × \(Int(size.height)) px"
+        dimensions.stringValue = exportsMultiplePages
+            ? L10n.f("collage.pages.exportDims", "%d 页 · 首页 %d × %d px", targetPages.count, Int(size.width), Int(size.height))
+            : "\(Int(size.width)) × \(Int(size.height)) px"
         let version = generation
-        let state = sourceState, scope = scope, scale = scale, target = targetSize
+        let state = previewState, scope = scope, scale = scale, target = targetSize
         preview.image = nil
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.09) { [weak self] in
             guard let self, self.generation == version else { return }

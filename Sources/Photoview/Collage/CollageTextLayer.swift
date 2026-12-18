@@ -2,6 +2,10 @@ import AppKit
 import CoreText
 
 /// 以输出像素排字，保留原始文字和段落属性。画面缩放与成品盒复用不栅格化文字。
+///
+/// 一个文本框 = 一份原始文字 + 一套基础样式 + 可选的分段样式（runs）。
+/// 段落级设置（对齐、段间距、首行缩进）属于整个文本框。
+/// 画布、导出、复制、透明 PNG 都走同一个 `attributedString()`，所以画面逐像素一致。
 struct CollageTextLayer: Equatable, Codable {
     var text: String
     var fontName: String = NSFont.systemFont(ofSize: 72, weight: .semibold).fontName
@@ -11,28 +15,227 @@ struct CollageTextLayer: Equatable, Codable {
     var firstLineIndent: CGFloat = 0
     var alignment: Int = 1
     var lineWidth: CGFloat = 1600
+    /// 字间距（输出像素）。负值收紧。
+    var tracking: CGFloat = 0
+    /// true：不换行，框随文字变宽；false：按 lineWidth 换行。旧草稿缺省为 false。
+    var autoWidth: Bool = false
+    /// 分段样式。nil 表示整段文字都是基础样式。所有 length 之和等于 text 的 UTF-16 长度，否则忽略。
+    var runs: [Run]? = nil
+    /// 竖排：从上到下排列，列从右到左。竖排时 autoWidth 表示列高自动，columnHeight 是固定列高。
+    var vertical: Bool = false
+    /// 竖排固定列高（输出像素）。
+    var columnHeight: CGFloat = 1600
+    /// 弧形弯曲度 -100...100（百分比）。0 = 直排；正值向上拱，负值向下弯；100 = 绕满一圈。竖排时无效。
+    var arc: CGFloat = 0
 
-    private func typesetter() -> CTFramesetter {
+    /// 相对基础样式的覆盖。nil = 沿用基础样式。
+    struct Run: Equatable, Codable {
+        var length: Int
+        var fontName: String?
+        var fontSize: CGFloat?
+        var colorHex: String?
+        var tracking: CGFloat?
+        var isPlain: Bool { fontName == nil && fontSize == nil && colorHex == nil && tracking == nil }
+        func sameStyle(_ o: Run) -> Bool {
+            fontName == o.fontName && fontSize == o.fontSize && colorHex == o.colorHex && tracking == o.tracking
+        }
+    }
+
+    /// 一段字符最终生效的样式。
+    struct Style: Equatable {
+        var fontName: String
+        var fontSize: CGFloat
+        var colorHex: String
+        var tracking: CGFloat
+    }
+
+    enum Attr {
+        case fontName(String), fontSize(CGFloat), colorHex(String), tracking(CGFloat)
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case text, fontName, fontSize, colorHex, paragraphSpacing, firstLineIndent, alignment, lineWidth
+        case tracking, autoWidth, runs, vertical, columnHeight, arc
+    }
+
+    // MARK: 样式查询与修改
+
+    var utf16Count: Int { text.utf16.count }
+
+    var baseStyle: Style { Style(fontName: fontName, fontSize: fontSize, colorHex: colorHex, tracking: tracking) }
+
+    /// 与文字等长的样式分段。runs 不合法时退回单段基础样式。
+    var resolvedRuns: [(length: Int, style: Style)] {
+        let n = utf16Count
+        guard let runs, !runs.isEmpty, runs.reduce(0, { $0 + $1.length }) == n else {
+            return n == 0 ? [] : [(n, baseStyle)]
+        }
+        return runs.map { run in
+            (run.length, Style(fontName: run.fontName ?? fontName, fontSize: run.fontSize ?? fontSize,
+                               colorHex: run.colorHex ?? colorHex, tracking: run.tracking ?? tracking))
+        }
+    }
+
+    var hasRichRuns: Bool {
+        guard let runs else { return false }
+        return runs.contains { !$0.isPlain } && runs.reduce(0, { $0 + $1.length }) == utf16Count
+    }
+
+    func style(at index: Int) -> Style {
+        var cursor = 0
+        for (length, style) in resolvedRuns {
+            if index < cursor + length { return style }
+            cursor += length
+        }
+        return baseStyle
+    }
+
+    var maxFontSize: CGFloat { resolvedRuns.map(\.style.fontSize).max() ?? fontSize }
+
+    /// 样式作用到一段范围；range 为 nil 或覆盖全文时改基础样式并清掉分段里同一属性的覆盖。
+    mutating func apply(_ attr: Attr, to range: NSRange?) {
+        let n = utf16Count
+        func set(_ run: inout Run, _ attr: Attr, base: Style) {
+            switch attr {
+            case .fontName(let v): run.fontName = v == base.fontName ? nil : v
+            case .fontSize(let v): run.fontSize = v == base.fontSize ? nil : v
+            case .colorHex(let v): run.colorHex = v.uppercased() == base.colorHex.uppercased() ? nil : v.uppercased()
+            case .tracking(let v): run.tracking = v == base.tracking ? nil : v
+            }
+        }
+        if let range, range.length > 0, !(range.location <= 0 && range.length >= n), n > 0 {
+            let lo = max(0, min(n, range.location)), hi = max(lo, min(n, range.location + range.length))
+            guard hi > lo else { return }
+            var list = runs.flatMap { r in r.reduce(0, { $0 + $1.length }) == n ? r : nil } ?? [Run(length: n)]
+            // 在 lo、hi 处切开
+            func split(at offset: Int) {
+                var cursor = 0
+                for i in list.indices {
+                    if offset > cursor && offset < cursor + list[i].length {
+                        var tail = list[i]
+                        tail.length = cursor + list[i].length - offset
+                        list[i].length = offset - cursor
+                        list.insert(tail, at: i + 1)
+                        return
+                    }
+                    cursor += list[i].length
+                }
+            }
+            split(at: lo); split(at: hi)
+            var cursor = 0
+            for i in list.indices {
+                if cursor >= lo && cursor + list[i].length <= hi { set(&list[i], attr, base: baseStyle) }
+                cursor += list[i].length
+            }
+            runs = Self.merged(list)
+            return
+        }
+        switch attr {
+        case .fontName(let v): fontName = v
+        case .fontSize(let v): fontSize = v
+        case .colorHex(let v): colorHex = v.uppercased()
+        case .tracking(let v): tracking = v
+        }
+        // 覆盖全文：清掉分段里同一属性的覆盖
+        if var list = runs {
+            for i in list.indices {
+                switch attr {
+                case .fontName: list[i].fontName = nil
+                case .fontSize: list[i].fontSize = nil
+                case .colorHex: list[i].colorHex = nil
+                case .tracking: list[i].tracking = nil
+                }
+            }
+            runs = Self.merged(list)
+        }
+    }
+
+    /// 合并相邻同样式分段。全部是基础样式时回到 nil，保持旧格式。
+    static func merged(_ list: [Run]) -> [Run]? {
+        var out: [Run] = []
+        for run in list where run.length > 0 {
+            if var last = out.last, last.sameStyle(run) {
+                last.length += run.length
+                out[out.count - 1] = last
+            } else { out.append(run) }
+        }
+        return out.allSatisfy(\.isPlain) ? nil : out
+    }
+
+    /// 文字改了之后，把旧分段按新字符串长度尽量保留。仅用于程序化改 text（编辑器内改字走 NSTextView 的属性）。
+    mutating func setText(_ new: String) {
+        let old = utf16Count
+        text = new
+        let n = utf16Count
+        guard var list = runs, old != n else { return }
+        if n > old, var last = list.popLast() { last.length += n - old; list.append(last) }
+        else {
+            var drop = old - n
+            while drop > 0, var last = list.popLast() {
+                if last.length > drop { last.length -= drop; drop = 0; list.append(last) } else { drop -= last.length }
+            }
+        }
+        runs = Self.merged(list)
+    }
+
+    // MARK: 排字
+
+    /// 唯一的富文本入口：画布、导出、复制、PNG 都从这里取字。
+    func attributedString(alignmentOverride: Int? = nil) -> NSAttributedString {
         let paragraph = NSMutableParagraphStyle()
-        paragraph.alignment = alignment == 1 ? .center : (alignment == 2 ? .right : .left)
+        let align = alignmentOverride ?? alignment
+        paragraph.alignment = align == 1 ? .center : (align == 2 ? .right : .left)
         paragraph.paragraphSpacing = paragraphSpacing
         paragraph.firstLineHeadIndent = firstLineIndent
-        let font = NSFont(name: fontName, size: fontSize) ?? NSFont.systemFont(ofSize: fontSize, weight: .semibold)
-        let source = NSAttributedString(string: text, attributes: [
-            .font: font, .foregroundColor: CollageColorHex.color(colorHex), .paragraphStyle: paragraph
-        ])
-        return CTFramesetterCreateWithAttributedString(source)
+        let whole = text as NSString
+        let result = NSMutableAttributedString()
+        var cursor = 0
+        func append(_ length: Int, _ style: Style) {
+            guard length > 0, cursor + length <= whole.length else { return }
+            let font = NSFont(name: style.fontName, size: style.fontSize)
+                ?? NSFont.systemFont(ofSize: style.fontSize, weight: .semibold)
+            var attrs: [NSAttributedString.Key: Any] = [
+                .font: font, .foregroundColor: CollageColorHex.color(style.colorHex), .paragraphStyle: paragraph
+            ]
+            if style.tracking != 0 { attrs[.kern] = style.tracking }
+            result.append(NSAttributedString(string: whole.substring(with: NSRange(location: cursor, length: length)), attributes: attrs))
+            cursor += length
+        }
+        for (length, style) in resolvedRuns { append(length, style) }
+        if cursor < whole.length { append(whole.length - cursor, baseStyle) }
+        return result
+    }
+
+    private func typesetter(alignmentOverride: Int? = nil) -> CTFramesetter {
+        CTFramesetterCreateWithAttributedString(attributedString(alignmentOverride: alignmentOverride))
     }
 
     private func size(_ setter: CTFramesetter) -> CGSize {
+        let top = maxFontSize
+        if autoWidth {
+            // 不换行：先按左对齐量出最长一行，再给一点余量防止四舍五入把末字挤到下一行。
+            let probe = typesetter(alignmentOverride: 0)
+            let fit = CTFramesetterSuggestFrameSizeWithConstraints(probe, CFRange(), nil,
+                CGSize(width: 100_000, height: CGFloat.greatestFiniteMagnitude), nil)
+            let width = max(ceil(fit.width) + ceil(top * 0.08) + 2, ceil(top * 0.5))
+            let height = CTFramesetterSuggestFrameSizeWithConstraints(setter, CFRange(), nil,
+                CGSize(width: width, height: CGFloat.greatestFiniteMagnitude), nil).height
+            return CGSize(width: width, height: max(ceil(height + top * 0.25), ceil(top * 1.45)))
+        }
         let fit = CTFramesetterSuggestFrameSizeWithConstraints(setter, CFRange(), nil,
-            CGSize(width: lineWidth, height: .greatestFiniteMagnitude), nil)
-        return CGSize(width: lineWidth, height: max(ceil(fit.height + fontSize * 0.25), ceil(fontSize * 1.45)))
+            CGSize(width: lineWidth, height: CGFloat.greatestFiniteMagnitude), nil)
+        return CGSize(width: lineWidth, height: max(ceil(fit.height + top * 0.25), ceil(top * 1.45)))
     }
 
-    var naturalSize: CGSize { size(typesetter()) }
+    var naturalSize: CGSize {
+        if isArc { return arcLayout().size }
+        if vertical { return verticalLayout().size }
+        return size(typesetter())
+    }
 
     func draw(in ctx: CGContext, rect: CGRect) {
+        if isArc { drawArc(in: ctx, rect: rect); return }
+        if vertical { drawVertical(in: ctx, rect: rect); return }
         let setter = typesetter()
         let natural = size(setter)
         let scale = min(rect.width / natural.width, rect.height / natural.height)
@@ -47,229 +250,72 @@ struct CollageTextLayer: Equatable, Codable {
         ctx.textMatrix = oldMatrix
         ctx.restoreGState()
     }
+
+    /// 每个字符串里用到的颜色（基础色 + 分段色），用于记入最近用色。
+    var usedColorHexes: [String] {
+        var seen: [String] = []
+        for (_, s) in resolvedRuns where !seen.contains(s.colorHex.uppercased()) { seen.append(s.colorHex.uppercased()) }
+        return seen
+    }
 }
 
-/// 直接嵌入检查器。只在切换选区时重建，输入法组字期间不改变第一响应者。
-final class CollageTextEditor: NSStackView, NSTextViewDelegate, NSTextFieldDelegate {
-    let input = NSTextView()
-    let fontPicker = NSPopUpButton()
-    private let face = NSPopUpButton()
-    let size = NSTextField()
-    let paragraph = NSTextField()
-    let indent = NSTextField()
-    let color = NSColorWell()
-    let align = NSSegmentedControl(frame: .zero)
-    private let original: CollageTextLayer
-    private var postScriptName: String
-    private let done = NSButton(title: L10n.t("collage.text.done", "完成"), target: nil, action: nil)
-    var itemID: UUID?
-    var changed = false
-    var onChange: ((CollageTextLayer) -> Void)?
-    var onFinish: ((Bool) -> Void)?
-
-    init(_ value: CollageTextLayer?, width: CGFloat = 242) {
-        let model = value ?? CollageTextLayer(text: "")
-        original = model
-        postScriptName = model.fontName
-        super.init(frame: .zero)
-        orientation = .vertical
-        alignment = .leading
-        configure(width, model)
+// 旧草稿没有 tracking / autoWidth / runs：缺省值保持原来的换行排版。
+extension CollageTextLayer {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let defaults = CollageTextLayer(text: "")
+        text = try c.decode(String.self, forKey: .text)
+        fontName = try c.decodeIfPresent(String.self, forKey: .fontName) ?? defaults.fontName
+        fontSize = try c.decodeIfPresent(CGFloat.self, forKey: .fontSize) ?? defaults.fontSize
+        colorHex = try c.decodeIfPresent(String.self, forKey: .colorHex) ?? defaults.colorHex
+        paragraphSpacing = try c.decodeIfPresent(CGFloat.self, forKey: .paragraphSpacing) ?? defaults.paragraphSpacing
+        firstLineIndent = try c.decodeIfPresent(CGFloat.self, forKey: .firstLineIndent) ?? defaults.firstLineIndent
+        alignment = try c.decodeIfPresent(Int.self, forKey: .alignment) ?? defaults.alignment
+        lineWidth = try c.decodeIfPresent(CGFloat.self, forKey: .lineWidth) ?? defaults.lineWidth
+        tracking = try c.decodeIfPresent(CGFloat.self, forKey: .tracking) ?? 0
+        autoWidth = try c.decodeIfPresent(Bool.self, forKey: .autoWidth) ?? false
+        runs = try c.decodeIfPresent([Run].self, forKey: .runs)
+        vertical = try c.decodeIfPresent(Bool.self, forKey: .vertical) ?? false
+        columnHeight = try c.decodeIfPresent(CGFloat.self, forKey: .columnHeight) ?? defaults.columnHeight
+        arc = try c.decodeIfPresent(CGFloat.self, forKey: .arc) ?? 0
     }
 
-    required init?(coder: NSCoder) { fatalError() }
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(text, forKey: .text)
+        try c.encode(fontName, forKey: .fontName)
+        try c.encode(fontSize, forKey: .fontSize)
+        try c.encode(colorHex, forKey: .colorHex)
+        try c.encode(paragraphSpacing, forKey: .paragraphSpacing)
+        try c.encode(firstLineIndent, forKey: .firstLineIndent)
+        try c.encode(alignment, forKey: .alignment)
+        try c.encode(lineWidth, forKey: .lineWidth)
+        if tracking != 0 { try c.encode(tracking, forKey: .tracking) }
+        if autoWidth { try c.encode(autoWidth, forKey: .autoWidth) }
+        try c.encodeIfPresent(runs, forKey: .runs)
+        if vertical { try c.encode(vertical, forKey: .vertical); try c.encode(columnHeight, forKey: .columnHeight) }
+        if arc != 0 { try c.encode(arc, forKey: .arc) }
+    }
+}
 
-    private func configure(_ width: CGFloat, _ model: CollageTextLayer) {
-        spacing = 7
-        widthAnchor.constraint(equalToConstant: width).isActive = true
-        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: width, height: 84))
-        scroll.hasVerticalScroller = true
-        scroll.borderType = .bezelBorder
-        input.frame = NSRect(origin: .zero, size: scroll.contentSize)
-        input.isRichText = false
-        input.isHorizontallyResizable = false
-        input.isVerticallyResizable = true
-        input.autoresizingMask = [.width]
-        input.textContainer?.widthTracksTextView = true
-        input.textContainerInset = NSSize(width: 4, height: 5)
-        input.string = model.text
-        input.isAutomaticQuoteSubstitutionEnabled = false
-        input.font = .systemFont(ofSize: 14)
-        input.allowsUndo = true
-        input.delegate = self
-        input.setAccessibilityLabel(L10n.t("collage.edit.textEdit", "编辑文字…"))
-        scroll.documentView = input
-        addArrangedSubview(scroll)
-        scroll.widthAnchor.constraint(equalToConstant: width).isActive = true
-        scroll.heightAnchor.constraint(equalToConstant: 84).isActive = true
-
-        let labelFont = NSFont.systemFont(ofSize: 11.5)
-        let sizeLabel = L10n.t("collage.edit.fontSize", "字号")
-        let spacingLabel = L10n.t("collage.edit.spacing", "段落间距")
-        let indentLabel = L10n.t("collage.edit.indent", "首行缩进")
-        // 对齐数值输入栏。长标签用掉单位右侧的空余空间，字体菜单仍保留完整宽度。
-        let longest = [sizeLabel, spacingLabel, indentLabel].map {
-            ceil(($0 as NSString).size(withAttributes: [.font: labelFont]).width) + 4
-        }.max() ?? 86
-        let numberLabelWidth = min(width - 102, max(86, longest))
-        func add(_ name: String, _ control: NSControl, _ suffix: String = "") {
-            let label = NSTextField(labelWithString: name)
-            label.font = labelFont
-            label.lineBreakMode = .byTruncatingTail
-            label.toolTip = name
-            label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-            label.widthAnchor.constraint(equalToConstant: suffix.isEmpty ? 86 : numberLabelWidth).isActive = true
-            let row = NSStackView(views: [label, control])
-            control.controlSize = .small
-            control.setAccessibilityLabel(name)
-            row.spacing = 6
-            if !suffix.isEmpty {
-                let unit = NSTextField(labelWithString: suffix)
-                unit.font = labelFont
-                row.addArrangedSubview(unit)
-            }
-            addArrangedSubview(row)
-        }
-        let manager = NSFontManager.shared
-        let families = manager.availableFontFamilies.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
-        fontPicker.addItem(withTitle: L10n.t("collage.edit.systemFont", "系统字体"))
-        fontPicker.addItems(withTitles: families)
-        if let family = NSFont(name: model.fontName, size: model.fontSize)?.familyName, families.contains(family) {
-            fontPicker.selectItem(withTitle: family)
-        }
-        fontPicker.target = self
-        fontPicker.action = #selector(familyChanged)
-        face.target = self
-        face.action = #selector(faceChanged)
-        for popup in [fontPicker, face] {
-            popup.widthAnchor.constraint(equalToConstant: width-92).isActive = true
-            popup.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-            popup.cell?.lineBreakMode = .byTruncatingTail
-        }
-        populateFaces()
-        add(L10n.t("wm.f.font", "字体"), fontPicker)
-        add(L10n.t("collage.text.face", "字形"), face)
-
-        func number(_ name: String, _ field: NSTextField, _ v: CGFloat) {
-            field.integerValue = Int(v)
-            field.widthAnchor.constraint(equalToConstant: 74).isActive = true
-            field.delegate = self
-            add(name, field, "px")
-        }
-        number(sizeLabel, size, model.fontSize)
-        number(spacingLabel, paragraph, model.paragraphSpacing)
-        number(indentLabel, indent, model.firstLineIndent)
-        align.segmentCount = 3
-        for (i, symbol) in ["text.alignleft","text.aligncenter","text.alignright"].enumerated() {
-            align.setImage(NSImage(systemSymbolName: symbol, accessibilityDescription: nil), forSegment: i)
-            align.setWidth(38, forSegment: i)
-        }
-        align.selectedSegment = model.alignment
-        align.target = self
-        align.action = #selector(update)
-        add(L10n.t("collage.edit.align", "文字对齐"), align)
-        color.color = CollageColorHex.color(model.colorHex)
-        color.widthAnchor.constraint(equalToConstant: 74).isActive = true
-        color.target = self
-        color.action = #selector(update)
-        color.isContinuous = true
-        add(L10n.t("border.color", "颜色"), color)
-        let cancel = NSButton(title: L10n.t("alert.cancel", "取消"), target: self, action: #selector(discard))
-        done.target = self
-        done.action = #selector(finish)
-        done.isEnabled = !input.string.isEmpty
-        done.bezelColor = .controlAccentColor
-        let row = NSStackView(views: [cancel, done])
-        row.distribution = .fillEqually
-        row.widthAnchor.constraint(equalToConstant: width).isActive = true
-        for b in [cancel, done] { b.controlSize = .small; b.bezelStyle = .rounded }
-        addArrangedSubview(row)
-    }
-
-    private func populateFaces() {
-        face.removeAllItems()
-        if fontPicker.indexOfSelectedItem > 0, let family = fontPicker.titleOfSelectedItem {
-            for member in NSFontManager.shared.availableMembers(ofFontFamily: family) ?? [] {
-                guard let name = member.first as? String,
-                      let font = NSFont(name: name, size: 14) else { continue }
-                let title = member.count > 1 ? member[1] as? String : nil
-                face.addItem(withTitle: title ?? font.displayName ?? name)
-                face.lastItem?.representedObject = name
-            }
-        }
-        if let item = face.itemArray.first(where: { $0.representedObject as? String == postScriptName }) {
-            face.select(item)
-        } else {
-            let font = NSFont(name: postScriptName, size: 14)
-            let style = font?.fontDescriptor.object(forKey: .face) as? String
-            face.insertItem(withTitle: style ?? font?.displayName ?? postScriptName, at: 0)
-            face.item(at: 0)?.representedObject = postScriptName
-            face.selectItem(at: 0)
-        }
-        face.isEnabled = face.numberOfItems > 1
-        fontPicker.toolTip = fontPicker.titleOfSelectedItem
-        face.toolTip = face.titleOfSelectedItem
-    }
-
-    @objc private func familyChanged() {
-        let family = fontPicker.titleOfSelectedItem ?? ""
-        let manager = NSFontManager.shared
-        if fontPicker.indexOfSelectedItem == 0 {
-            postScriptName = NSFont.systemFont(ofSize: 24, weight: .semibold).fontName
-        } else if let font = manager.font(withFamily: family, traits: [], weight: 5, size: 24) {
-            postScriptName = font.fontName
-        } else if let name = manager.availableMembers(ofFontFamily: family)?.first?.first as? String {
-            postScriptName = name
-        }
-        populateFaces()
-        update()
-    }
-
-    @objc private func faceChanged() {
-        guard let name = face.selectedItem?.representedObject as? String else { return }
-        postScriptName = name
-        face.toolTip = face.titleOfSelectedItem
-        update()
-    }
-
-    func value() -> CollageTextLayer? {
-        guard !input.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
-        var result = original
-        result.text = input.string
-        result.fontName = postScriptName
-        result.fontSize = CGFloat(min(500, max(8, size.integerValue)))
-        result.colorHex = CollageColorHex.hex(of: color.color)
-        result.alignment = align.selectedSegment
-        result.paragraphSpacing = CGFloat(min(500, max(0, paragraph.integerValue)))
-        result.firstLineIndent = CGFloat(min(700, max(0, indent.integerValue)))
-        return result
-    }
-
-    func textDidChange(_ notification: Notification) {
-        if !input.hasMarkedText() { update() }
-    }
-    func controlTextDidChange(_ notification: Notification) {
-        if let field = notification.object as? NSTextField, Int(field.stringValue) != nil { update() }
-    }
-    func controlTextDidEndEditing(_ notification: Notification) {
-        guard let field = notification.object as? NSTextField else { return }
-        let limit = field === indent ? 700 : 500
-        field.integerValue = min(limit, max(field === size ? 8 : 0, field.integerValue))
-        update()
-    }
-    func textView(_ textView: NSTextView, doCommandBy selector: Selector) -> Bool {
-        if selector == #selector(cancelOperation(_:)) { discard(); return true }
-        return false
-    }
-    @objc func update() {
-        guard let value = value() else { done.isEnabled = false; return }
-        done.isEnabled = true
-        onChange?(value)
-    }
-    @objc func discard() { onFinish?(false) }
-    @objc func finish() { onFinish?(true) }
-    override func viewWillMove(toWindow newWindow: NSWindow?) {
-        if newWindow == nil { color.deactivate() }
-        super.viewWillMove(toWindow: newWindow)
+/// 拖文字框左右边柄：变成固定宽度并重新换行，文字大小不变。
+enum CollageTextReflow {
+    /// - Parameters:
+    ///   - fromLeft: 拖的是左边柄
+    ///   - dx: 归一化横向位移
+    static func widthDrag(layer: CollageTextLayer, startFrame: CGRect, fromLeft: Bool, dx: CGFloat,
+                          canvasPx: CGSize) -> (layer: CollageTextLayer, frame: CGRect, aspect: CGFloat)? {
+        let natural = layer.naturalSize
+        guard natural.width > 0, natural.height > 0, startFrame.width > 0 else { return nil }
+        let scale = startFrame.width * canvasPx.width / natural.width       // 画布像素 / 排字单位
+        let minWidth = max(0.03, layer.maxFontSize * scale * 0.8 / canvasPx.width)
+        let width = max(minWidth, fromLeft ? startFrame.width - dx : startFrame.width + dx)
+        var next = layer
+        next.autoWidth = false
+        next.lineWidth = max(layer.maxFontSize * 0.8, width * canvasPx.width / scale)
+        let nat = next.naturalSize
+        let height = scale * nat.height / canvasPx.height
+        let x = fromLeft ? startFrame.maxX - width : startFrame.minX
+        return (next, CGRect(x: x, y: startFrame.minY, width: width, height: height), nat.width / nat.height)
     }
 }

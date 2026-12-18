@@ -88,7 +88,7 @@ enum CollagePalette {
         let wasPinned = pin && values.contains(hex)
         values.removeAll { $0 == hex }
         if !wasPinned { values.insert(hex, at: 0) }
-        UserDefaults.standard.set(pin ? values : Array(values.prefix(7)), forKey: key)
+        UserDefaults.standard.set(pin ? values : Array(values.prefix(CollageColorLibrary.recentLimit)), forKey: key)
     }
 }
 

@@ -331,6 +331,9 @@ struct CollageGroup: Equatable, Codable, Identifiable {
     var id: UUID = UUID()
     var name: String
     var layoutMeta: CollageGroupLayoutMeta? = nil
+    /// 外层组合 ID。nil = 顶层组合（旧草稿没有这个字段，按单层组合读入）。
+    /// 照片的 `groupID` 始终指向最内层组合；层级关系只由这里表达。
+    var parentID: UUID? = nil
 }
 
 /// 存入成品盒的可复用非破坏性组合载荷（拖回自由画布直接还原为可编辑组合！）
@@ -342,6 +345,8 @@ struct CollageReusableGroupPayload: Equatable, Codable {
     var aspectRatio: CGFloat
     /// 原始参数化局部网格信息（bounds 已归一化为 (0,0,1,1)）
     var layoutMeta: CollageGroupLayoutMeta?
+    /// 嵌套组合的完整层级（含最外层，bounds 已归一化到外框）。旧成品盒条目没有此项，按单层组合还原。
+    var nestedGroups: [CollageGroup]? = nil
 }
 
 /// 画布上的单个照片相框项（自由拼、模板格、长图条目统一使用）
@@ -372,10 +377,19 @@ struct CollageItem: Equatable, Codable, Identifiable {
     /// 真实 1× 导出画布圆角像素（0...120 px，界面显示与实际导出 1:1 一致！）
     var cornerRadius: CGFloat = 0
     var shadowEnabled: Bool = false
-    var rotationDegrees: CGFloat = 0  // -45...45
+    var rotationDegrees: CGFloat = 0  // -180...180，自由拼整体旋转（顺时针为正）
+    /// 水平 / 垂直翻转（框内内容或文字镜像）。nil 兼容旧草稿，等同未翻转。
+    var flipH: Bool?
+    var flipV: Bool?
+    /// 模板格 / 长图条目的框内内容顺时针 90° 旋转次数（0...3）。nil 兼容旧草稿。自由拼用 rotationDegrees。
+    var contentTurns: Int?
+    /// 多页项目：此图层是从模板页的哪个图层解除锁定而来（页面自己的副本）。nil 表示普通图层。
+    var masterSourceID: UUID?
     var imageAspect: CGFloat = 1.5    // 图片自然宽高比（加载后实时更新）
     /// 所属非破坏性组合 ID（nil 表示独立相框）
     var groupID: UUID? = nil
+    /// 空相框的编号（我的模板）。只在 url 是占位地址时有意义，旧草稿没有这一项。
+    var placeholderNumber: Int? = nil
 }
 
 /// 数学防脱框引擎（InDesign "框是框，图是图" 核心数学保证）
@@ -1038,20 +1052,14 @@ enum CollageTemplates {
         let selIndices = state.freeformItems.indices.filter { selectedIDs.contains(state.freeformItems[$0].id) }
         guard !selIndices.isEmpty else { return [] }
 
-        if editingGroupID != nil {
-            // 正在组合内部编辑时，每张照片单独作为一个单元
-            return selIndices.map { i in
-                SelectionUnit(groupID: nil, indices: [i], bounds: state.freeformItems[i].frame)
-            }
-        }
-
         var units: [SelectionUnit] = []
         var visitedGroups = Set<UUID>()
         for i in selIndices {
             let item = state.freeformItems[i]
-            if let gid = item.groupID {
+            // 当前层的整体：编辑中的组合下，子组合算一个整体，其余照片各算一个。
+            if let gid = state.unitGroupID(of: item, editing: editingGroupID) {
                 guard visitedGroups.insert(gid).inserted else { continue }
-                let members = state.freeformItems.indices.filter { state.freeformItems[$0].groupID == gid }
+                let members = state.itemIndices(inGroup: gid)
                 var b = state.freeformItems[members[0]].frame
                 for m in members.dropFirst() { b = b.union(state.freeformItems[m].frame) }
                 units.append(SelectionUnit(groupID: gid, indices: members, bounds: b))
@@ -1091,10 +1099,7 @@ enum CollageTemplates {
                 next.freeformItems[i].frame.origin.x += dx
                 next.freeformItems[i].frame.origin.y += dy
             }
-            if let gid = unit.groupID, let gIdx = next.freeformGroups.firstIndex(where: { $0.id == gid }) {
-                next.freeformGroups[gIdx].layoutMeta?.bounds.origin.x += dx
-                next.freeformGroups[gIdx].layoutMeta?.bounds.origin.y += dy
-            }
+            if let gid = unit.groupID { next.shiftGroupBounds(in: gid, dx: dx, dy: dy) }
         }
         return next
     }
@@ -1115,9 +1120,7 @@ enum CollageTemplates {
             for u in sorted {
                 let dx = cursor - u.bounds.minX
                 for i in u.indices { next.freeformItems[i].frame.origin.x += dx }
-                if let gid = u.groupID, let gIdx = next.freeformGroups.firstIndex(where: { $0.id == gid }) {
-                    next.freeformGroups[gIdx].layoutMeta?.bounds.origin.x += dx
-                }
+                if let gid = u.groupID { next.shiftGroupBounds(in: gid, dx: dx, dy: 0) }
                 cursor += u.bounds.width + gap
             }
 
@@ -1131,9 +1134,7 @@ enum CollageTemplates {
             for u in sorted {
                 let dy = cursor - u.bounds.minY
                 for i in u.indices { next.freeformItems[i].frame.origin.y += dy }
-                if let gid = u.groupID, let gIdx = next.freeformGroups.firstIndex(where: { $0.id == gid }) {
-                    next.freeformGroups[gIdx].layoutMeta?.bounds.origin.y += dy
-                }
+                if let gid = u.groupID { next.shiftGroupBounds(in: gid, dx: 0, dy: dy) }
                 cursor += u.bounds.height + gap
             }
         }
@@ -1271,6 +1272,10 @@ struct CollageDocumentState: Equatable, Codable {
     var photoSlots: [CollagePhotoSlot] = []
     /// 用户是否显式清空过画布（区分「首次空白」与「主动清空」，切换模式后绝不擅自拉回照片盒或改底色！）
     var userClearedCanvas: Bool = false
+    /// 多页项目：当前页所链接模板页的渲染期副本，只在内存里。由 CollagePageManager 维护，不写入草稿，也不参与撤销。
+    var masterLayer: CollageMasterLayer?
+    /// 多页项目：此页上已解除锁定的模板页图层 ID。模板页里这些图层在本页不再显示，由页面自己的副本代替。
+    var hiddenMasterItems: [UUID]?
 
     var activeTemplateSpec: CollageTemplateSpec {
         if useCustomGrid {
@@ -1353,12 +1358,32 @@ struct CollageDocumentState: Equatable, Codable {
         for it in templateItems.compactMap({ $0 }) { paths.insert(it.url.path) }
         for it in freeformItems { paths.insert(it.url.path) }
         for it in stripItems { paths.insert(it.url.path) }
+        if let master = masterLayer?.state { paths.formUnion(master.allReferencedFilePaths()) }
         return paths
     }
 
     /// 自动清理已无成员的空组合
     mutating func pruneEmptyGroups() {
-        let activeIDs = Set(freeformItems.compactMap(\.groupID))
-        freeformGroups.removeAll { !activeIDs.contains($0.id) }
+        var active = Set<UUID>()
+        for gid in Set(freeformItems.compactMap(\.groupID)) { active.formUnion(groupChain(ofGroup: gid)) }
+        freeformGroups.removeAll { !active.contains($0.id) }
+        let known = Set(freeformGroups.map(\.id))
+        for i in freeformGroups.indices {
+            if let p = freeformGroups[i].parentID, !known.contains(p) { freeformGroups[i].parentID = nil }
+        }
+        // 只剩一个子组合、自己没有直属照片的外层组合没有意义，收起这一层。
+        var changed = true
+        while changed {
+            changed = false
+            let direct = Set(freeformItems.compactMap(\.groupID))
+            for g in freeformGroups where !direct.contains(g.id) {
+                let kids = freeformGroups.filter { $0.parentID == g.id }
+                guard kids.count == 1, let ki = freeformGroups.firstIndex(where: { $0.id == kids[0].id }) else { continue }
+                freeformGroups[ki].parentID = g.parentID
+                freeformGroups.removeAll { $0.id == g.id }
+                changed = true
+                break
+            }
+        }
     }
 }

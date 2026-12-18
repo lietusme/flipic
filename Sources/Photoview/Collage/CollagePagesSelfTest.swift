@@ -1,0 +1,744 @@
+import AppKit
+import CoreGraphics
+import Foundation
+
+/// 多页项目与模板页：页面增删复制排序改名、撤销、页内编辑互不影响、模板页应用与传播、
+/// 多页导出的文件和像素、草稿保存与旧草稿兼容、20 页切换速度，以及三张验收截图。
+extension CollageSelfTest {
+    /// 用 Task.sleep 让出主队列：自测可能跑在 Task { @MainActor } 里，同步地转 RunLoop 不会执行主队列上的回调。
+    @MainActor private static func spin(_ t: TimeInterval = 0.12) async {
+        try? await Task.sleep(nanoseconds: UInt64(t * 1_000_000_000))
+    }
+
+    @MainActor private static func wait(_ seconds: TimeInterval = 10, until condition: () -> Bool) async -> Bool {
+        let deadline = Date().addingTimeInterval(seconds)
+        while Date() < deadline {
+            if condition() { return true }
+            await spin(0.05)
+        }
+        return condition()
+    }
+
+    private static func rgba(_ image: CGImage, _ x: Int, _ y: Int) -> [Int] {
+        var px = [UInt8](repeating: 0, count: 4)
+        guard let ctx = CGContext(data: &px, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                  space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return [] }
+        ctx.draw(image, in: CGRect(x: -x, y: -(image.height - 1 - y), width: image.width, height: image.height))
+        return px.map(Int.init)
+    }
+
+    private static func near(_ a: [Int], _ r: Int, _ g: Int, _ b: Int, _ tol: Int = 3) -> Bool {
+        a.count == 4 && abs(a[0] - r) <= tol && abs(a[1] - g) <= tol && abs(a[2] - b) <= tol
+    }
+
+    private static func bytes(_ image: CGImage) -> Data {
+        let w = image.width, h = image.height
+        var data = Data(count: w * h * 4)
+        data.withUnsafeMutableBytes { raw in
+            if let ctx = CGContext(data: raw.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                   space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                   bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) {
+                ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+            }
+        }
+        return data
+    }
+
+    private static func load(_ url: URL) -> CGImage? {
+        guard let src = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        return CGImageSourceCreateImageAtIndex(src, 0, nil)
+    }
+
+    private static func residentMegabytes() -> Double {
+        var info = mach_task_basic_info()
+        var count = mach_msg_type_number_t(MemoryLayout<mach_task_basic_info>.size / MemoryLayout<natural_t>.size)
+        let kr = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                task_info(mach_task_self_, task_flavor_t(MACH_TASK_BASIC_INFO), $0, &count)
+            }
+        }
+        return kr == KERN_SUCCESS ? Double(info.resident_size) / 1_048_576 : 0
+    }
+
+    @MainActor static func verifyPages(_ ctrl: CollageWindowController, _ urls: [URL], _ out: URL) async {
+        guard let window = ctrl.window, urls.count >= 9 else { check(false, "Pages: fixtures"); return }
+        let pages = ctrl.pages
+        let lang = (Locale.preferredLanguages.first ?? "xx").replacingOccurrences(of: "-", with: "_")
+        let fm = FileManager.default
+        let work = out.appendingPathComponent("pages-work-\(lang)", isDirectory: true)
+        try? fm.removeItem(at: work)
+        try? fm.createDirectory(at: work, withIntermediateDirectories: true)
+        window.setContentSize(NSSize(width: 1320, height: 840))
+        func title(_ id: UUID) -> String { pages.project.title(of: id) }
+        func pageState(_ id: UUID) -> CollageDocumentState? { pages.project.entry(id)?.state }
+        func render(_ state: CollageDocumentState, scale: CGFloat = 1) -> CGImage? {
+            CollageRenderer.renderFinalCGImage(state: state, highResScale: scale)
+        }
+        func fileSize(_ url: URL) -> CGSize? { load(url).map { CGSize(width: $0.width, height: $0.height) } }
+
+        // ---- 1. 新文档就是一页 ----
+        ctrl.present(photoURLs: Array(urls.prefix(6)))
+        ctrl.switchMode(to: .freeform)
+        await spin(0.3)
+        check(pages.pageCount == 1 && pages.project.masters.isEmpty && !pages.hasMultiplePages && pages.persistableProject() == nil,
+              "Pages: a new document is a one-page project and stays in the old draft format")
+        let first = pages.currentID
+        let firstItems = ctrl.state.freeformItems.count
+        let basePreset = ctrl.state.canvasPreset
+        check(firstItems == 6, "Pages: first page holds the six seeded photos")
+
+        // ---- 2. 新建页面继承比例和版式，内容为空；编辑只落在当前页 ----
+        pages.addPage()
+        await spin()
+        let second = pages.currentID
+        check(pages.pageCount == 2 && pages.currentPageIndex == 1 && second != first, "Pages: add page appends and selects it")
+        check(ctrl.state.freeformItems.isEmpty && ctrl.state.canvasPreset == basePreset && ctrl.state.mode == .freeform
+              && ctrl.state.photoSlots.isEmpty, "Pages: new page inherits ratio and mode but starts empty")
+        ctrl.placePhotosOnCanvas([urls[6]], replaceIndex: nil, insertIndex: nil, dropNormCenter: CGPoint(x: 0.5, y: 0.5))
+        await spin()
+        check(ctrl.state.freeformItems.count == 1, "Pages: a photo placed on page 2 lands on page 2")
+        pages.select(first)
+        await spin()
+        check(ctrl.state.freeformItems.count == firstItems && pageState(second)?.freeformItems.count == 1,
+              "Pages: page 1 is untouched by page 2 edits")
+        var bg = ctrl.state
+        bg.background = .solid("#C0D0E0")
+        bg.choseSolidColor = true
+        ctrl.commitState(bg, actionName: "bg")
+        pages.select(second)
+        await spin()
+        check(ctrl.state.background == .solid("#FFFFFF") && pageState(first)?.background == .solid("#C0D0E0"),
+              "Pages: background change on page 1 does not reach page 2")
+        check(ctrl.selectedIDs.isEmpty, "Pages: switching pages clears the selection")
+
+        // ---- 3. 页内编辑与页面操作共用一条撤销时间线 ----
+        ctrl.performUndo()
+        await spin()
+        check(pages.currentID == first && ctrl.state.background == .solid("#FFFFFF"), "Pages: undo reverts the page-1 edit and opens that page")
+        ctrl.performUndo()
+        await spin()
+        check(pages.currentID == second && ctrl.state.freeformItems.isEmpty, "Pages: undo reverts the photo on page 2")
+        ctrl.performUndo()
+        await spin()
+        check(pages.pageCount == 1 && pages.currentID == first, "Pages: undo removes the added page")
+        for _ in 0..<3 { ctrl.performRedo(); await spin() }
+        check(pages.pageCount == 2 && pageState(second)?.freeformItems.count == 1 && pageState(first)?.background == .solid("#C0D0E0"),
+              "Pages: three redos replay add, photo and background in order")
+        pages.select(second)
+        // ---- 4. 复制 ----
+        pages.select(first)
+        pages.duplicatePages([first])
+        await spin()
+        check(pages.pageCount == 3 && pages.project.pages[1].id == pages.currentID, "Pages: duplicate inserts the copy after the source and opens it")
+        let copyID = pages.currentID
+        check(ctrl.state.freeformItems == pageState(first)?.freeformItems && ctrl.state.background == pageState(first)?.background,
+              "Pages: duplicate has the same content")
+        var trimmed = ctrl.state
+        trimmed.freeformItems.removeLast()
+        ctrl.commitState(trimmed, actionName: "trim")
+        check(pageState(first)?.freeformItems.count == firstItems && ctrl.state.freeformItems.count == firstItems - 1,
+              "Pages: editing the duplicate leaves the original alone")
+        ctrl.performUndo()
+        ctrl.performUndo()
+        check(pages.pageCount == 2 && !pages.project.pages.contains { $0.id == copyID }, "Pages: undo walks back through the edit and the duplicate")
+        for _ in 0..<2 { ctrl.performRedo() }
+        await spin()
+
+        // ---- 5. 改名、排序、删除，都能撤销 ----
+        pages.rename(copyID, to: "Ceremony")
+        check(title(copyID) == "Ceremony", "Pages: rename")
+        ctrl.performUndo()
+        check(title(copyID) == L10n.f("collage.pages.pageN", "页面 %d", 2), "Pages: rename is undoable")
+        ctrl.performRedo()
+        check(title(copyID) == "Ceremony", "Pages: rename redo")
+        let orderBefore = pages.project.pages.map(\.id)
+        pages.movePages([second], toIndex: 0)
+        check(pages.project.pages.first?.id == second && pages.project.pages.count == 3, "Pages: reorder moves a page to the front")
+        ctrl.performUndo()
+        check(pages.project.pages.map(\.id) == orderBefore, "Pages: reorder is undoable")
+        pages.movePages([first], toIndex: 3)
+        check(pages.project.pages.last?.id == first, "Pages: reorder to the end")
+        ctrl.performUndo()
+        let snapshotBeforeDelete = pages.project.pages
+        pages.select(copyID)
+        pages.deletePages([copyID])
+        check(pages.pageCount == 2 && pages.project.entry(copyID) == nil && pages.project.entry(pages.currentID) != nil, "Pages: delete")
+        ctrl.performUndo()
+        await spin()
+        check(pages.project.pages.map(\.id) == snapshotBeforeDelete.map(\.id) && pageState(copyID) == snapshotBeforeDelete[1].state,
+              "Pages: delete is undoable and restores the page content")
+        ctrl.performRedo()
+        ctrl.performUndo()
+        pages.deletePages(Set(pages.project.pages.map(\.id)))
+        check(pages.pageCount == 3, "Pages: the last page cannot be deleted")
+
+        // ---- 6. 模板页 ----
+        // 用一张留白的页面做模板页的受体，保证页面自己的内容不遮住模板页。
+        pages.select(second)
+        let blank = second
+        var blankState = ctrl.state
+        blankState.freeformItems = []
+        blankState.photoSlots = []
+        ctrl.commitState(blankState, actionName: "blank")
+        pages.newMaster()
+        await spin()
+        check(pages.editingMaster && pages.project.masters.count == 1 && pages.pageCount == 3, "Master: new master opens for editing")
+        let masterID = pages.currentID
+        check(title(masterID) == L10n.f("collage.pages.masterN", "%@-模板", "A"), "Master: automatic name A")
+        var m = ctrl.state
+        m.background = .solid("#336699")
+        m.choseSolidColor = true
+        var decor = CollageItem(url: urls[7], frame: CGRect(x: 0.08, y: 0.08, width: 0.34, height: 0.26))
+        decor.imageAspect = CollageRenderer.imageAspect(for: urls[7])
+        m.freeformItems = [decor]
+        m.photoSlots = []
+        ctrl.commitState(m, actionName: "master")
+        pages.leaveMaster()
+        await spin()
+        check(!pages.editingMaster && pages.currentID == second, "Master: finishing returns to the previous page")
+        func pageImage(_ id: UUID) -> CGImage? {
+            guard let entry = pages.project.entry(id) else { return nil }
+            return render(pages.renderable(entry))
+        }
+        let masterOnly = render(pages.project.masters[0].state)
+        let before = pageImage(blank)
+        check(before.map { near(rgba($0, 4, 4), 255, 255, 255) } == true, "Master: page is white before applying")
+        pages.applyMaster(masterID, to: [blank])
+        await spin(0.4)
+        let after = pageImage(blank)
+        let size = CollageRenderer.canvasPixelSize(for: ctrl.state)
+        let cx = Int(size.width * 0.25), cy = Int(size.height * 0.20)
+        check(after.map { near(rgba($0, 4, 4), 0x33, 0x66, 0x99) } == true, "Master: master background shows on a page with the default background")
+        if let after, let masterOnly {
+            check(rgba(after, cx, cy) == rgba(masterOnly, cx, cy) && rgba(after, cx, cy) != rgba(masterOnly, 3, 3),
+                  "Master: master photo is drawn on the page")
+        } else { check(false, "Master: render") }
+        check(ctrl.state.masterLayer != nil && ctrl.state.freeformItems.isEmpty, "Master: the page itself holds none of the master items")
+        // 页面自己的底色优先；模板页的内容仍然显示。
+        ctrl.chooseSolid("#FFCC00")
+        await spin(0.3)
+        let own = pageImage(blank)
+        if let own, let masterOnly {
+            check(near(rgba(own, 4, size.height > 10 ? Int(size.height) - 6 : 0), 255, 0xCC, 0x00)
+                  && rgba(own, cx, cy) == rgba(masterOnly, cx, cy), "Master: page background wins, master content stays")
+        } else { check(false, "Master: own background render") }
+        ctrl.performUndo()
+        await spin(0.3)
+        // 模板页不能在页面上被选中。
+        window.layoutIfNeeded()
+        let p = canvasNormToWindowPt(CGPoint(x: 0.25, y: 0.20), canvas: ctrl.canvasView)
+        let down = NSEvent.mouseEvent(with: .leftMouseDown, location: p, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                      windowNumber: window.windowNumber, context: nil, eventNumber: 31, clickCount: 1, pressure: 1)!
+        let up = NSEvent.mouseEvent(with: .leftMouseUp, location: p, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                    windowNumber: window.windowNumber, context: nil, eventNumber: 31, clickCount: 1, pressure: 1)!
+        ctrl.canvasView.mouseDown(with: down)
+        ctrl.canvasView.mouseUp(with: up)
+        await spin()
+        check(ctrl.selectedIDs.isEmpty && ctrl.state.freeformItems.isEmpty, "Master: master items cannot be selected on the page")
+        ctrl.canvasView.selectAllFreeformItems()
+        check(ctrl.selectedIDs.isEmpty, "Master: select all on the page does not grab master items")
+
+        // 修改模板页：所有链接页面都跟着变。
+        pages.applyMasterToAll(masterID)
+        check(pages.project.pages.allSatisfy { $0.masterID == masterID }, "Master: apply to all pages links every page")
+        pages.switchTo(masterID)
+        await spin()
+        var red = ctrl.state
+        red.background = .solid("#CC3333")
+        ctrl.commitState(red, actionName: "master red")
+        pages.leaveMaster()
+        await spin(0.3)
+        let linked = pageImage(blank)
+        check(linked.map { near(rgba($0, 4, 4), 0xCC, 0x33, 0x33) } == true, "Master: editing the master updates a linked page")
+        ctrl.canvasView.hideChromeForSnapshot = true
+        func forceDraw() {
+            let v = ctrl.canvasView
+            if let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) { v.cacheDisplay(in: v.bounds, to: rep) }
+        }
+        check(await wait(8) { forceDraw(); return ctrl.canvasView.masterLayerReady }, "Master: canvas draws the master layer")
+        await spin(0.2)
+        if let rep = ctrl.canvasView.bitmapImageRepForCachingDisplay(in: ctrl.canvasView.bounds) {
+            ctrl.canvasView.cacheDisplay(in: ctrl.canvasView.bounds, to: rep)
+            let r = ctrl.canvasView.canvasRectInView
+            let sx = Int((r.minX + 6) * CGFloat(rep.pixelsWide) / ctrl.canvasView.bounds.width)
+            let sy = Int((ctrl.canvasView.bounds.height - r.maxY + 6) * CGFloat(rep.pixelsHigh) / ctrl.canvasView.bounds.height)
+            let c = rep.colorAt(x: sx, y: sy)?.usingColorSpace(.sRGB)
+            NSLog("PAGES canvas sample at (%d,%d) of %dx%d: %@", sx, sy, rep.pixelsWide, rep.pixelsHigh, String(describing: c))
+            // 截图经显示色彩空间转换，只判断是红色而不是白色。
+            check(c != nil && (c?.redComponent ?? 0) > 0.7 && (c?.greenComponent ?? 1) < 0.45 && (c?.blueComponent ?? 1) < 0.4,
+                  "Master: live canvas shows the master background")
+        } else { check(false, "Master: canvas snapshot") }
+        ctrl.canvasView.hideChromeForSnapshot = false
+        pages.applyMaster(nil, to: [blank])
+        await spin(0.3)
+        check(pageImage(blank).map { near(rgba($0, 4, 4), 255, 255, 255) } == true && ctrl.state.masterLayer == nil,
+              "Master: choosing none unlinks the page")
+        ctrl.performUndo()
+        check(pages.project.pages.first { $0.id == blank }?.masterID == masterID, "Master: unlink is undoable")
+        ctrl.performUndo()
+        check(pages.editingMaster && ctrl.state.background == .solid("#336699"), "Master: undo reaches the master edit and opens the master")
+        ctrl.performUndo()
+        check(!pages.editingMaster && pages.project.pages.contains { $0.masterID == nil }, "Master: apply-to-all is undoable")
+        pages.applyMasterToAll(masterID)
+
+        // 删除模板页：页面解除链接；撤销后恢复。
+        pages.deleteMaster(masterID)
+        check(pages.project.masters.isEmpty && pages.project.pages.allSatisfy { $0.masterID == nil }, "Master: deleting a master unlinks its pages")
+        ctrl.performUndo()
+        check(pages.project.masters.count == 1 && pages.project.pages.allSatisfy { $0.masterID == masterID }, "Master: deleting a master is undoable")
+
+
+        // ---- 6b. 解除锁定模板页图层（页面级覆盖） ----
+        pages.select(blank)
+        await spin(0.3)
+        let overridePage = blank
+        let decorID = pages.project.masters[0].state.freeformItems[0].id
+        let decorFrame = pages.project.masters[0].state.freeformItems[0].frame
+        func clickEvent(_ type: NSEvent.EventType, _ norm: CGPoint, _ flags: NSEvent.ModifierFlags = []) -> NSEvent {
+            NSEvent.mouseEvent(with: type, location: canvasNormToWindowPt(norm, canvas: ctrl.canvasView), modifierFlags: flags,
+                               timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                               eventNumber: 41, clickCount: 1, pressure: 1)!
+        }
+        func menuTitles(_ norm: CGPoint) -> [String] {
+            ctrl.canvasView.menu(for: clickEvent(.rightMouseDown, norm))?.items.map(\.title) ?? []
+        }
+        let hitPoint = CGPoint(x: decorFrame.midX, y: decorFrame.midY)
+        check(pages.visibleMasterItem(atNormalized: hitPoint)?.id == decorID && pages.visibleMasterItem(atNormalized: CGPoint(x: 0.9, y: 0.9)) == nil,
+              "Override: master item is found under the pointer, nothing elsewhere")
+        check(menuTitles(hitPoint) == [L10n.t("collage.pages.override", "在此页解除锁定")],
+              "Override: right-click on a master item offers to override it on this page")
+        let beforeOverride = pageImage(overridePage)
+        let pageStateBefore = ctrl.state
+        // ⌥⌘ 点按：模板页图层变成本页的副本。
+        window.layoutIfNeeded()
+        ctrl.canvasView.mouseDown(with: clickEvent(.leftMouseDown, hitPoint, [.command, .option]))
+        ctrl.canvasView.mouseUp(with: clickEvent(.leftMouseUp, hitPoint, [.command, .option]))
+        await spin(0.3)
+        let local = ctrl.state.freeformItems.first
+        check(ctrl.state.freeformItems.count == 1 && local?.masterSourceID == decorID && local?.id != decorID
+              && ctrl.state.hiddenMasterItems == [decorID] && ctrl.selectedIDs == [local?.id ?? UUID()],
+              "Override: command-option click makes a page copy that remembers its master item, hides the original and selects the copy")
+        check(local.map { abs($0.frame.minX - decorFrame.minX) < 1e-6 && abs($0.frame.width - decorFrame.width) < 1e-6 && $0.url == urls[7] } == true,
+              "Override: the copy keeps position and content")
+        let afterOverride = pageImage(overridePage)
+        check(beforeOverride != nil && afterOverride != nil && bytes(beforeOverride!) == bytes(afterOverride!),
+              "Override: page renders identically before and after, the master item is not drawn twice")
+        check(pages.visibleMasterItem(atNormalized: hitPoint) == nil, "Override: the hidden master item can no longer be picked on this page")
+        check(await wait(3) { menuTitles(hitPoint).contains(L10n.t("collage.pages.restoreItem", "恢复为模板页内容")) },
+              "Override: right-click on the copy offers to restore the master content")
+        // 检查器里的提示。
+        func allViews(_ v: NSView) -> [NSView] { [v] + v.subviews.flatMap(allViews) }
+        let indicator = window.contentView.map { allViews($0).contains { ($0 as? NSTextField)?.stringValue == L10n.t("collage.pages.overridden", "已从模板页解除锁定") } } ?? false
+        check(indicator, "Override: inspector shows that the item was unlocked from the master page")
+        // 只改本页：把副本挪开，本页原位置露出模板页底色；其他页的模板页图层不受影响。
+        var moved = ctrl.state
+        moved.freeformItems[0].frame.origin.x += 0.4
+        ctrl.commitState(moved, actionName: "move override")
+        let movedImage = pageImage(overridePage)
+        check(movedImage.map { near(rgba($0, Int(size.width * 0.25), Int(size.height * 0.20)), 0x33, 0x66, 0x99) } == true,
+              "Override: editing the copy changes this page only; its old spot shows the master background")
+        if let other = pages.project.pages.first(where: { $0.id != overridePage && $0.masterID == masterID }), let layer = pages.renderable(other).masterLayer {
+            check(CollageRenderer.visibleMaster(layer, page: pages.renderable(other)).freeformItems.contains { $0.id == decorID } && other.state.hiddenMasterItems == nil,
+                  "Override: other pages still show the master item")
+        } else { check(false, "Override: other page") }
+        // 模板页之后再改：新图层更新，解除锁定的保持本页版本。
+        let keptCopy = ctrl.state.freeformItems[0]
+        pages.switchTo(masterID)
+        await spin(0.2)
+        var master2 = ctrl.state
+        var extra = CollageItem(url: urls[8], frame: CGRect(x: 0.55, y: 0.6, width: 0.3, height: 0.25))
+        extra.imageAspect = CollageRenderer.imageAspect(for: urls[8])
+        master2.freeformItems.append(extra)
+        master2.freeformItems[0].frame.origin.y += 0.1
+        ctrl.commitState(master2, actionName: "master edit")
+        pages.leaveMaster()
+        await spin(0.3)
+        check(ctrl.state.freeformItems.first == keptCopy, "Override: master edit leaves the overridden copy as the page had it")
+        if let layer = ctrl.state.masterLayer {
+            let visible = CollageRenderer.visibleMaster(layer, page: ctrl.state).freeformItems.map(\.id)
+            check(visible == [extra.id], "Override: master edit still reaches the items that were not overridden")
+        } else { check(false, "Override: master layer") }
+        // 恢复单个。
+        pages.restoreMasterItem(localID: keptCopy.id)
+        await spin(0.2)
+        check(ctrl.state.freeformItems.isEmpty && ctrl.state.hiddenMasterItems == nil && ctrl.state.photoSlots.isEmpty,
+              "Override: restoring one item removes the copy and shows the master item again")
+        ctrl.performUndo()
+        check(ctrl.state.freeformItems.count == 1 && ctrl.state.hiddenMasterItems == [decorID], "Override: restore is undoable")
+        pages.restoreMasterItem(localID: keptCopy.id)
+        check(ctrl.state.freeformItems.isEmpty && ctrl.state.hiddenMasterItems == nil, "Override: restored again after the undo check")
+        // 恢复全部。
+        pages.overrideMasterItem(decorID)
+        pages.overrideMasterItem(extra.id)
+        check(ctrl.state.freeformItems.count == 2 && Set(ctrl.state.hiddenMasterItems ?? []) == [decorID, extra.id], "Override: two items overridden")
+        let twoOverrides = ctrl.state
+        let menuHasAll = pages.strip?.listView.pageMenu([overridePage]).items.contains {
+            $0.title == L10n.t("collage.pages.restoreAll", "恢复全部模板页内容") && $0.isEnabled } ?? false
+        check(menuHasAll, "Override: page right-click offers to restore all master content")
+        pages.restoreAllOverrides(on: [overridePage])
+        await spin(0.2)
+        check(ctrl.state.freeformItems.isEmpty && ctrl.state.hiddenMasterItems == nil, "Override: restore all resets the page")
+        ctrl.performUndo()
+        check(ctrl.state.freeformItems == twoOverrides.freeformItems && ctrl.state.hiddenMasterItems == twoOverrides.hiddenMasterItems
+              && ctrl.state.photoSlots == twoOverrides.photoSlots, "Override: restore all is undoable")
+        // 草稿往返：隐藏表和图层来源保存下来，渲染一致。
+        let overrideRender = pageImage(overridePage)
+        let overrideStore = CollageDraftStore(root: work.appendingPathComponent("override-drafts"), imports: work.appendingPathComponent("override-imports"))
+        let overrideInfo = CollageDraftInfo(id: UUID(), name: "Override", edited: Date(), mode: ctrl.state.mode)
+        var overrideDraft = CollageDraft(info: overrideInfo, state: ctrl.state, photos: [])
+        overrideDraft.state.masterLayer = nil
+        overrideDraft.project = pages.persistableProject()
+        var overrideSaved = false
+        overrideStore.save(overrideDraft) { _ in overrideSaved = true }
+        _ = await wait(10) { overrideSaved }
+        let overrideLoaded = try? overrideStore.load(overrideInfo.id).draft
+        let loadedPage = overrideLoaded?.project?.pages.first { $0.id == overridePage }
+        check(loadedPage?.state.hiddenMasterItems?.count == 2 && loadedPage?.state.freeformItems.filter { $0.masterSourceID != nil }.count == 2
+              && overrideLoaded?.project == overrideDraft.project, "Override: drafts keep hidden master items and the copies' source ids")
+        pages.load(overrideLoaded?.project, fallback: overrideLoaded?.state ?? ctrl.state)
+        await spin(0.3)
+        check(pages.currentID == overridePage && ctrl.state.hiddenMasterItems?.count == 2, "Override: reopened draft restores the overrides")
+        let reopened = pageImage(overridePage)
+        check(overrideRender != nil && reopened != nil && bytes(overrideRender!) == bytes(reopened!), "Override: reopened draft renders pixel for pixel the same")
+        // 换模板页清掉覆盖，可撤销。
+        pages.newMaster()
+        let masterB = pages.currentID
+        pages.leaveMaster()
+        pages.select(overridePage)
+        let withOverrides = ctrl.state
+        pages.applyMaster(masterB, to: [overridePage])
+        await spin(0.3)
+        check(ctrl.state.freeformItems.isEmpty && ctrl.state.hiddenMasterItems == nil && ctrl.state.masterLayer != nil,
+              "Override: replacing the master clears the page's overrides")
+        ctrl.performUndo()
+        await spin(0.3)
+        check(ctrl.state.hiddenMasterItems?.count == 2 && ctrl.state.freeformItems.count == 2 && pages.masterID(of: overridePage) == masterID,
+              "Override: replacing the master is undoable and brings the overrides back")
+        _ = withOverrides
+        pages.applyMaster(nil, to: [overridePage])
+        check(ctrl.state.freeformItems.isEmpty && ctrl.state.hiddenMasterItems == nil && ctrl.state.masterLayer == nil, "Override: removing the master clears the overrides")
+        ctrl.performUndo()
+        check(ctrl.state.freeformItems.count == 2, "Override: removing the master is undoable")
+        // 换模板页后，这一页撤销栈里更早的状态也不能带着旧覆盖图层回来。
+        func hasOverrides(_ s: CollageDocumentState) -> Bool {
+            s.freeformItems.contains { $0.masterSourceID != nil } || !(s.hiddenMasterItems ?? []).isEmpty
+        }
+        check(ctrl.undoStack.contains(where: hasOverrides), "Override: fixture history holds older states with overrides")
+        pages.applyMaster(masterB, to: [overridePage])
+        var afterSwap = ctrl.state
+        afterSwap.background = .solid("#445566")
+        afterSwap.choseSolidColor = true
+        ctrl.commitState(afterSwap, actionName: "after master swap")
+        check(!ctrl.undoStack.contains(where: hasOverrides) && !ctrl.redoStack.contains(where: hasOverrides),
+              "Override: history of a page whose master was replaced holds no stale override items")
+        ctrl.performUndo()
+        check(!hasOverrides(ctrl.state) && ctrl.state.background != .solid("#445566"),
+              "Override: undoing the next edit does not resurrect overrides")
+        ctrl.performUndo()
+        await spin(0.3)
+        check(ctrl.state.freeformItems.count == 2 && pages.masterID(of: overridePage) == masterID,
+              "Override: undoing the master swap itself still brings the overrides back")
+        pages.deleteMaster(masterB)
+        // 还原到测试前的状态，后面的导出和草稿检查不受影响。
+        pages.restoreAllOverrides(on: [overridePage])
+        var cleanup = ctrl.state
+        cleanup.masterLayer = nil
+        check(pages.project.masters.count == 1 && ctrl.state.hiddenMasterItems == nil, "Override: cleaned up")
+        _ = (cleanup, pageStateBefore)
+
+        // ---- 7. 导出 ----
+        // 页面 2 换成 1:1 的另一尺寸，确认逐页尺寸。
+        pages.select(second)
+        var squareState = ctrl.state
+        squareState.canvasPreset = .r1x1
+        ctrl.commitState(squareState, actionName: "square")
+        pages.select(first)
+        pages.select(copyID, toggle: true)
+        await spin(0.2)
+        check(pages.selectedPageCount == 2 && pages.selection.contains(first), "Export: command-click builds a multi-page selection")
+        let panel = CollageExportPanel(selection: nil, source: work, last: nil, controller: ctrl)
+        check(panel.pageScopePopup.numberOfItems == 3 && !panel.exportsMultiplePages, "Export: sheet lists current, selected and all pages")
+        panel.formatPopup.selectItem(at: CollageRenderer.ExportFormat.png.rawValue)
+        _ = panel.formatPopup.sendAction(panel.formatPopup.action, to: panel.formatPopup.target)
+        panel.transparent.state = .off
+        _ = panel.transparent.sendAction(panel.transparent.action, to: panel.transparent.target)
+        panel.pageScopePopup.selectItem(at: 1)
+        _ = panel.pageScopePopup.sendAction(panel.pageScopePopup.action, to: panel.pageScopePopup.target)
+        check(panel.exportsMultiplePages && panel.targetPages.count == 2 && !panel.rangePicker.isEnabled, "Export: selected-pages scope")
+        let selectedDst = work.appendingPathComponent("Wedding.png")
+        ctrl.writeExport(to: selectedDst, snapshot: ctrl.state, options: panel)
+        let selectedNames = panel.targetPages.map { "Wedding-" + String(format: "%02d", $0.number) + ".png" }
+        _ = await wait(30) { selectedNames.allSatisfy { fm.fileExists(atPath: work.appendingPathComponent($0).path) } }
+        check(await wait(1) { selectedNames.allSatisfy { fm.fileExists(atPath: work.appendingPathComponent($0).path) } },
+              "Export: selected pages write one file each")
+        let writtenSelected = (try? fm.contentsOfDirectory(atPath: work.path).filter { $0.hasPrefix("Wedding-") }.sorted()) ?? []
+        check(writtenSelected == ["Wedding-01.png", "Wedding-02.png"] && selectedNames == writtenSelected,
+              "Export: only the selected pages are written, named project-01, project-02")
+        for page in panel.targetPages {
+            let url = work.appendingPathComponent("Wedding-" + String(format: "%02d", page.number) + ".png")
+            if let img = load(url), let expected = render(page.state) {
+                check(img.width == expected.width && img.height == expected.height && bytes(img) == bytes(expected),
+                      "Export: \(url.lastPathComponent) matches the rendered page pixel for pixel")
+            } else { check(false, "Export: read \(url.lastPathComponent)") }
+        }
+        // 全部页面：每页一个文件，尺寸各自对应。
+        let all = CollageExportPanel(selection: nil, source: work, last: nil, controller: ctrl)
+        all.formatPopup.selectItem(at: CollageRenderer.ExportFormat.png.rawValue)
+        _ = all.formatPopup.sendAction(all.formatPopup.action, to: all.formatPopup.target)
+        all.transparent.state = .off
+        all.pageScopePopup.selectItem(at: all.pageScopePopup.numberOfItems - 1)
+        _ = all.pageScopePopup.sendAction(all.pageScopePopup.action, to: all.pageScopePopup.target)
+        let allDst = work.appendingPathComponent("Album.png")
+        ctrl.writeExport(to: allDst, snapshot: ctrl.state, options: all)
+        let allNames = all.targetPages.map { "Album-" + String(format: "%02d", $0.number) + ".png" }
+        check(await wait(40) { allNames.allSatisfy { fm.fileExists(atPath: work.appendingPathComponent($0).path) } },
+              "Export: all pages write one file each")
+        var sizesOK = true
+        for page in all.targetPages {
+            let url = work.appendingPathComponent("Album-" + String(format: "%02d", page.number) + ".png")
+            if fileSize(url) != CollageRenderer.canvasPixelSize(for: page.state) { sizesOK = false }
+        }
+        check(allNames.count == pages.pageCount && sizesOK, "Export: each file has its own page size (3:4 and 1:1)")
+        // 当前页：只写一个文件，走原来的单文件路径。
+        let current = CollageExportPanel(selection: nil, source: work, last: nil, controller: ctrl)
+        current.formatPopup.selectItem(at: CollageRenderer.ExportFormat.png.rawValue)
+        _ = current.formatPopup.sendAction(current.formatPopup.action, to: current.formatPopup.target)
+        current.transparent.state = .off
+        let currentDst = work.appendingPathComponent("Only.png")
+        ctrl.writeExport(to: currentDst, snapshot: ctrl.state, options: current)
+        check(await wait(20) { fm.fileExists(atPath: currentDst.path) }
+              && !current.exportsMultiplePages && fileSize(currentDst) == CollageRenderer.canvasPixelSize(for: ctrl.state),
+              "Export: current page keeps the single-file path")
+        // 同名文件要先问：导出面板自己不覆盖。再导一次到同一名称，不确认就不改动。
+        let stamp = (try? fm.attributesOfItem(atPath: work.appendingPathComponent(allNames[0]).path)[.modificationDate]) as? Date
+        await spin(0.1)
+        ctrl.writeExport(to: allDst, snapshot: ctrl.state, options: all)
+        await spin(0.5)
+        check(window.attachedSheet != nil, "Export: existing files raise a replace confirmation")
+        if let sheet = window.attachedSheet {
+            let cancel = sheet.contentView.flatMap { v -> NSButton? in
+                func find(_ view: NSView) -> NSButton? {
+                    if let b = view as? NSButton, b.title == L10n.t("alert.cancel", "取消") { return b }
+                    for s in view.subviews { if let f = find(s) { return f } }
+                    return nil
+                }
+                return find(v)
+            }
+            cancel?.performClick(nil)
+            await spin(0.4)
+        }
+        let stampAfter = (try? fm.attributesOfItem(atPath: work.appendingPathComponent(allNames[0]).path)[.modificationDate]) as? Date
+        check(window.attachedSheet == nil && stamp == stampAfter, "Export: cancelling the confirmation leaves files untouched")
+
+        // 复制和存入成品盒只处理当前页。
+        pages.select(second)
+        await spin(0.3)
+        let board = ctrl.imagePasteboard
+        board.clearContents()
+        ctrl.copyCollageImage()
+        _ = await wait(20) { !ctrl.copyInProgress }
+        let pngData = board.data(forType: .png)
+        let copied = pngData.flatMap { NSBitmapImageRep(data: $0) }
+        let want = CollageRenderer.canvasPixelSize(for: ctrl.state)
+        check(copied?.pixelsWide == Int(want.width) && copied?.pixelsHigh == Int(want.height),
+              "Copy: command-C copies only the current page (\(Int(want.width))x\(Int(want.height)))")
+        let boxBefore = CollageOutputStore.shared.entries.count
+        ctrl.saveToOutputBox()
+        let saved = await wait(20) { CollageOutputStore.shared.entries.count > boxBefore }
+        check(saved && CollageOutputStore.shared.entries.first?.pixelSize == want, "Output box: saves the current page only")
+
+        // ---- 8. 草稿：保存全部页面和模板页，旧草稿读成一页 ----
+        let store = CollageDraftStore(root: work.appendingPathComponent("drafts"), imports: work.appendingPathComponent("imports"))
+        pages.select(first)
+        pages.select(copyID)
+        let info = CollageDraftInfo(id: UUID(), name: "Wedding set", edited: Date(), mode: ctrl.state.mode)
+        var draft = CollageDraft(info: info, state: ctrl.state, photos: Array(urls.prefix(4)))
+        draft.state.masterLayer = nil
+        draft.project = pages.persistableProject()
+        let savedProject = draft.project
+        var finished = false
+        store.save(draft) { _ in finished = true }
+        _ = await wait(10) { finished }
+        let loaded = try? store.load(info.id).draft
+        check(loaded?.project == savedProject && loaded?.project?.pages.count == pages.pageCount
+              && loaded?.project?.masters.count == 1 && loaded?.state == draft.state,
+              "Drafts: pages, masters, links and the current page round-trip through the store")
+        check(loaded?.project?.allStates.allSatisfy { $0.masterLayer == nil } == true, "Drafts: the render-time master copy is never written")
+        let rows = (try? store.rows(active: nil)) ?? []
+        check(await wait(10) { ((try? store.rows(active: nil))?.first?.thumbnail) != nil }, "Drafts: list thumbnail is rendered")
+        if let thumb = ((try? store.rows(active: nil))?.first?.thumbnail).flatMap(load), let first = pages.project.pages.first {
+            let page1 = CollageRenderer.canvasPixelSize(for: pages.renderable(first))
+            check(abs(CGFloat(thumb.width) / CGFloat(thumb.height) - page1.width / page1.height) < 0.02, "Drafts: thumbnail is page 1")
+        } else { check(false, "Drafts: thumbnail file") }
+        _ = rows
+        // 重新装入：状态完全一致，页面历史清空，当前页是保存时的那一页。
+        let reopenFrom = pages.project
+        pages.load(loaded?.project, fallback: loaded?.state ?? ctrl.state)
+        await spin(0.3)
+        check(pages.project.pages == reopenFrom.pages && pages.project.masters == reopenFrom.masters && pages.currentID == copyID
+              && ctrl.state.masterLayer != nil && ctrl.state.freeformItems == pageState(copyID)?.freeformItems,
+              "Drafts: reopening restores every page, master and the current page")
+        // 旧草稿（没有 project 这一项）：一页。
+        var old = CollageDraft(info: CollageDraftInfo(id: UUID(), name: "Old", edited: Date(), mode: .template),
+                               state: CollageDocumentState(), photos: [])
+        old.project = nil
+        var oldSaved = false
+        store.save(old) { _ in oldSaved = true }
+        _ = await wait(10) { oldSaved }
+        let oldFile = work.appendingPathComponent("drafts/\(old.info.id.uuidString)/draft.plist")
+        let plist = (try? Data(contentsOf: oldFile)).flatMap { try? PropertyListSerialization.propertyList(from: $0, format: nil) } as? [String: Any]
+        check(plist != nil && plist?["project"] == nil && plist?["masterLayer"] == nil, "Drafts: a one-page draft keeps the old file layout")
+        let oldLoaded = try? store.load(old.info.id).draft
+        pages.load(oldLoaded?.project, fallback: oldLoaded?.state ?? CollageDocumentState())
+        await spin(0.2)
+        check(oldLoaded?.project == nil && oldLoaded?.state == old.state && pages.pageCount == 1 && pages.project.masters.isEmpty,
+              "Drafts: an old single-canvas draft has no project and opens as one page, unchanged")
+        // 带有 masterLayer 的恶意或损坏 project 也能读（修复链接和当前页）。
+        var broken = savedProject
+        broken?.currentID = UUID()
+        if var b = broken, !b.pages.isEmpty {
+            b.pages[0].masterID = UUID()
+            let fixed = b.repaired(fallback: CollageDocumentState())
+            check(fixed.entry(fixed.currentID) != nil && fixed.pages[0].masterID == nil, "Drafts: broken current page and master links are repaired")
+        }
+
+        // ---- 9. 20 页，每页 9 张照片：切换速度、内存、缩略图 ----
+        ctrl.present(photoURLs: Array(urls.prefix(9)))
+        ctrl.switchMode(to: .freeform)
+        await spin(0.3)
+        let seed = pages.currentID
+        let memoryStart = residentMegabytes()
+        for _ in 0..<19 { pages.duplicatePages([seed]) }
+        await spin(0.3)
+        NSLog("PAGES perf: after 19 duplicates resident +%.0f MB", residentMegabytes() - memoryStart)
+        check(pages.pageCount == 20 && pages.project.pages.allSatisfy { $0.state.freeformItems.count == 9 }, "Perf: 20 pages with 9 photos each")
+        let ids = pages.project.pages.map(\.id)
+        var times: [Double] = []
+        for round in 0..<2 {
+            for id in (round == 0 ? ids : ids.reversed()) {
+                let t0 = CFAbsoluteTimeGetCurrent()
+                pages.select(id)
+                times.append(CFAbsoluteTimeGetCurrent() - t0)
+            }
+        }
+        NSLog("PAGES perf: after 40 switches resident +%.0f MB", residentMegabytes() - memoryStart)
+        let average = times.reduce(0, +) / Double(times.count)
+        NSLog("PAGES perf: %d switches, average %.1f ms, max %.1f ms", times.count, average * 1000, (times.max() ?? 0) * 1000)
+        check(average < 0.08 && (times.max() ?? 1) < 0.35, String(format: "Perf: switching 20 pages averages %.1f ms (max %.1f ms)", average * 1000, (times.max() ?? 0) * 1000))
+        let key0 = CFAbsoluteTimeGetCurrent()
+        pages.step(-1); pages.step(1)
+        check(CFAbsoluteTimeGetCurrent() - key0 < 0.2 && pages.currentID == ids[1], "Perf: command-arrow page keys step forward and back")
+        pages.refreshThumbs()
+        let settled = await wait(60) { pages.thumbnailsSettled }
+        if !settled { NSLog("PAGES thumbnails stuck: %@", pages.debugThumbState) }
+        check(settled, "Perf: thumbnails for 20 pages render off the main thread")
+        let thumbBytes = pages.thumbs.values.reduce(0) { $0 + Int($1.size.width * $1.size.height * 4) }
+        let memoryGrowth = residentMegabytes() - memoryStart
+        NSLog("PAGES perf: resident growth %.0f MB, thumbnails %d (%.1f MB)", memoryGrowth, pages.thumbs.count, Double(thumbBytes) / 1_048_576)
+        check(memoryGrowth < 400 && Double(thumbBytes) / 1_048_576 < 40, String(format: "Perf: memory stays sane (+%.0f MB resident, thumbnails %.1f MB)", memoryGrowth, Double(thumbBytes) / 1_048_576))
+        // 编辑后缩略图跟着更新。
+        let target = ids[7]
+        pages.select(target)
+        let oldThumb = pages.thumbs[target]?.tiffRepresentation
+        var tweaked = ctrl.state
+        tweaked.background = .solid("#223344")
+        tweaked.choseSolidColor = true
+        tweaked.freeformItems = Array(tweaked.freeformItems.prefix(2))
+        ctrl.commitState(tweaked, actionName: "tweak")
+        _ = await wait(10) { pages.thumbs[target]?.tiffRepresentation != oldThumb }
+        check(pages.thumbs[target]?.tiffRepresentation != oldThumb, "Perf: the edited page thumbnail refreshes after a pause")
+
+        // ---- 10. 三张验收截图 ----
+        NSLog("PAGES showcase begin")
+        await buildShowcase(ctrl, urls, lang: lang, out: out)
+        pages.reloadUI()
+    }
+
+    private static func forceDrawView(_ ctrl: CollageWindowController) {
+        let v = ctrl.canvasView
+        if let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) { v.cacheDisplay(in: v.bounds, to: rep) }
+    }
+
+    @MainActor private static func buildShowcase(_ ctrl: CollageWindowController, _ urls: [URL], lang: String, out: URL) async {
+        guard let window = ctrl.window else { return }
+        let pages = ctrl.pages
+        ctrl.present(photoURLs: Array(urls.prefix(4)))
+        ctrl.applyCustomGrid(cols: 2, rows: 2, alsoRatio: .r3x4)
+        await spin(0.2)
+        var s = ctrl.state
+        s.templateMarginV = 150
+        s.templateMarginH = 70
+        s.templateSpacingH = 22
+        s.templateSpacingV = 22
+        ctrl.commitState(s, actionName: "layout")
+        let p1 = pages.currentID
+        let groups: [[URL]] = [Array(urls[4..<8]), [urls[8], urls[0], urls[2], urls[5]], [urls[3], urls[1], urls[7], urls[6]]]
+        for group in groups {
+            pages.addPage()
+            ctrl.placePhotosOnCanvas(group, replaceIndex: nil, insertIndex: nil)
+            await spin(0.1)
+        }
+        pages.rename(pages.project.pages[0].id, to: lang.hasPrefix("zh") ? "合影" : "Family")
+        pages.newMaster()
+        var master = ctrl.state
+        master.templateItems = Array(repeating: nil, count: master.activeTemplateSpec.count)
+        master.background = .solid("#F3EDE2")
+        master.choseSolidColor = true
+        ctrl.commitState(master, actionName: "master")
+        // 模板页上的标题。直接写入文字图层，不经过文字检查器。
+        var titled = ctrl.state
+        let layer = CollageTextLayer(text: "SMITH  &  JONES", fontSize: 64, colorHex: "#4A3F35")
+        let natural = layer.naturalSize
+        let canvas = CollageRenderer.canvasPixelSize(for: titled)
+        let width = min(0.6, natural.width / canvas.width)
+        var title = CollageItem(url: URL(string: "flipic-text://local/" + UUID().uuidString)!,
+                                frame: CGRect(x: 0.5 - width / 2, y: 0.012,
+                                              width: width, height: width * canvas.width / canvas.height * natural.height / natural.width))
+        title.textLayer = layer
+        title.imageAspect = natural.width / natural.height
+        title.aspectLock = .original
+        titled.freeformItems.append(title)
+        ctrl.commitState(titled, actionName: "title")
+        let masterA = pages.currentID
+        pages.leaveMaster()
+        pages.newMaster()
+        var second = ctrl.state
+        second.background = .solid("#1F2A36")
+        second.choseSolidColor = true
+        ctrl.commitState(second, actionName: "master b")
+        let masterB = pages.currentID
+        pages.leaveMaster()
+        pages.applyMaster(masterA, to: Set(pages.project.pages.prefix(3).map(\.id)))
+        pages.applyMaster(masterB, to: Set(pages.project.pages.suffix(1).map(\.id)))
+        pages.select(pages.project.pages[1].id)
+        pages.select(pages.project.pages[2].id, toggle: true)
+        _ = p1
+        window.setContentSize(NSSize(width: 1320, height: 840))
+        NSLog("PAGES showcase built pages=%d masters=%d", pages.pageCount, pages.project.masters.count)
+        _ = await wait(30) { forceDrawView(ctrl); return pages.thumbnailsSettled && ctrl.canvasView.masterLayerReady }
+        await spin(0.5)
+        snapshotWindow(window, to: out.appendingPathComponent("pages-editor-\(lang).png"))
+        pages.overview?.open()
+        await spin(0.5)
+        snapshotWindow(window, to: out.appendingPathComponent("pages-overview-\(lang).png"))
+        pages.overview?.close()
+        await spin(0.2)
+        ctrl.exportCollage()
+        _ = await wait(5) { ctrl.activeExportPanel != nil }
+        if let export = ctrl.activeExportPanel {
+            export.panel.directoryURL = out
+            export.pageScopePopup.selectItem(at: export.pageScopePopup.numberOfItems - 1)
+            _ = export.pageScopePopup.sendAction(export.pageScopePopup.action, to: export.pageScopePopup.target)
+            export.formatPopup.selectItem(at: CollageRenderer.ExportFormat.png.rawValue)
+            _ = export.formatPopup.sendAction(export.formatPopup.action, to: export.formatPopup.target)
+            await spin(1.2)
+            if let accessory = export.panel.accessoryView {
+                snapshotView(accessory, to: out.appendingPathComponent("pages-export-\(lang).png"))
+            }
+            check(export.exportsMultiplePages, "Screens: export sheet shows the page scopes")
+            export.panel.cancel(nil)
+            _ = await wait(5) { ctrl.activeExportPanel == nil }
+        } else { check(false, "Screens: export sheet did not open") }
+    }
+}

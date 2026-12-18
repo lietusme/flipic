@@ -88,22 +88,25 @@ extension CollageDocumentState {
     func arrangeUnits(for ids: Set<UUID>) -> [CollageArrangeUnit] {
         guard mode == .freeform else { return [] }
         var units: [CollageArrangeUnit] = []
-        var doneGroups = Set<UUID>()
-        for item in freeformItems where ids.contains(item.id) && !item.isLocked {
-            if let gid = item.groupID {
-                if doneGroups.contains(gid) { continue }
-                let members = freeformItems.filter { $0.groupID == gid }
-                if members.allSatisfy({ ids.contains($0.id) && !$0.isLocked }) {
-                    doneGroups.insert(gid)
-                    let rect = members.dropFirst().reduce(members[0].frame) { $0.union($1.frame) }
-                    units.append(CollageArrangeUnit(ids: members.map(\.id), groupID: gid, wholeGroup: true,
-                                                    rect: rect, isText: false, keepsAspect: true))
-                    continue
-                }
+        var covered = Set<UUID>()
+        // 旋转过的照片按旋转后的轴对齐外框参与对齐与分布。
+        let px = CollageRenderer.canvasPixelSize(for: self)
+        for item in freeformItems where ids.contains(item.id) && !item.isLocked && !covered.contains(item.id) {
+            // 从最外层往里找第一个「成员全在选区内」的组合，当作一张。嵌套组合因此整体对齐。
+            let whole = groupChain(of: item).first { gid in
+                itemIndices(inGroup: gid).allSatisfy { ids.contains(freeformItems[$0].id) && !freeformItems[$0].isLocked }
+            }
+            if let gid = whole {
+                let members = itemIndices(inGroup: gid).map { freeformItems[$0] }
+                covered.formUnion(members.map(\.id))
+                let rect = members.dropFirst().reduce(members[0].visualFrame(canvasPx: px)) { $0.union($1.visualFrame(canvasPx: px)) }
+                units.append(CollageArrangeUnit(ids: members.map(\.id), groupID: gid, wholeGroup: true,
+                                                rect: rect, isText: false, keepsAspect: true))
+                continue
             }
             units.append(CollageArrangeUnit(ids: [item.id], groupID: item.groupID, wholeGroup: false,
-                                            rect: item.frame, isText: item.textLayer != nil,
-                                            keepsAspect: item.aspectLock != .free))
+                                            rect: item.visualFrame(canvasPx: px), isText: item.textLayer != nil,
+                                            keepsAspect: item.aspectLock != .free || abs(item.rotationDegrees) > 0.05))
         }
         return units
     }
@@ -124,10 +127,7 @@ extension CollageDocumentState {
             }
             if let gid = u.groupID {
                 if u.wholeGroup {
-                    if let g = next.freeformGroups.firstIndex(where: { $0.id == gid }) {
-                        next.freeformGroups[g].layoutMeta?.bounds.origin.x += dx
-                        next.freeformGroups[g].layoutMeta?.bounds.origin.y += dy
-                    }
+                    next.shiftGroupBounds(in: gid, dx: dx, dy: dy)
                 } else { detached.insert(gid) }
             }
         }
@@ -183,10 +183,12 @@ extension CollageDocumentState {
                     next.freeformItems[i].frame = mapped(next.freeformItems[i].frame)
                 }
                 if let gid = u.groupID {
-                    if u.wholeGroup, let g = next.freeformGroups.firstIndex(where: { $0.id == gid }),
-                       let b = next.freeformGroups[g].layoutMeta?.bounds {
-                        next.freeformGroups[g].layoutMeta?.bounds = mapped(b)
-                    } else if !u.wholeGroup { detached.insert(gid) }
+                    if u.wholeGroup {
+                        let tree = next.groupSubtree(gid)
+                        for g in next.freeformGroups.indices where tree.contains(next.freeformGroups[g].id) {
+                            if let b = next.freeformGroups[g].layoutMeta?.bounds { next.freeformGroups[g].layoutMeta?.bounds = mapped(b) }
+                        }
+                    } else { detached.insert(gid) }
                 }
             }
         }

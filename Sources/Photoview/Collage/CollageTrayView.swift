@@ -18,6 +18,9 @@ final class CollageTrayItemView: NSView, NSDraggingSource {
     var onDelete: (() -> Void)?
     var onSelect: ((NSEvent.ModifierFlags) -> Void)?
     var onUseAsBackground: (() -> Void)?
+    /// 有空相框时，右键菜单里的「按顺序填入」。标题由托盘按当前选中张数给出，nil 表示不显示。
+    var fillMenuTitle: (() -> String?)?
+    var onFillInOrder: (() -> Void)?
     var dragURLs: (() -> [URL])?
     private var pendingSingleClick = false
     private(set) var selected = false
@@ -151,16 +154,29 @@ final class CollageTrayItemView: NSView, NSDraggingSource {
         return NSColor(white: 1, alpha: 0.12)
     }
 
+    private(set) var thumbPixel = 200
+
+    /// 托盘拉高后缩略图跟着放大，只升不降。
+    func raiseThumbPixel(_ pixel: Int) {
+        guard pixel > thumbPixel else { return }
+        thumbPixel = pixel
+        loadThumbAsync()
+    }
+
     private func loadThumbAsync() {
-        let u = url
-        if let cg = CollageRenderer.cachedThumbnail(for: u) {
+        let u = url, px = thumbPixel
+        thumbOp?.cancel()
+        if let cg = CollageRenderer.cachedPreview(url: u, minPixel: px) {
             imageView.image = NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
             return
+        }
+        if imageView.image == nil, let cg = CollageRenderer.cachedThumbnail(for: u) {
+            imageView.image = NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
         }
         let op = BlockOperation()
         op.addExecutionBlock { [weak self, weak op] in
             guard op?.isCancelled == false,
-                  let cg = CollageRenderer.loadCGImage(url: u, maxPixel: 200, useCache: true) else { return }
+                  let cg = CollageRenderer.loadCGImage(url: u, maxPixel: px, useCache: true) else { return }
             DispatchQueue.main.async { [weak self] in
                 self?.imageView.image = NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
             }
@@ -193,10 +209,16 @@ final class CollageTrayItemView: NSView, NSDraggingSource {
         if event.type == .leftMouseDown && event.modifierFlags.contains(.control) { return nil }
         guard !isOutput, onUseAsBackground != nil else { return nil }
         let menu = NSMenu()
+        if let title = fillMenuTitle?() {
+            menu.addItem(withTitle: title, action: #selector(fillInOrder), keyEquivalent: "").target = self
+            menu.addItem(.separator())
+        }
         let action = menu.addItem(withTitle: L10n.t("collage.trayFix.backdrop", "设为底图"), action: #selector(useAsBackdrop), keyEquivalent: "")
         action.target = self
         return menu
     }
+
+    @objc private func fillInOrder() { onFillInOrder?() }
 
     @objc private func useAsBackdrop() { onUseAsBackground?() }
 
@@ -272,7 +294,9 @@ final class CollageTrayItemView: NSView, NSDraggingSource {
 
 private final class CollageTrayScrollView: NSScrollView {
     let inset: CGFloat = 12
-    let cardWidth: CGFloat = 78
+    var cardWidth: CGFloat = CollageTrayScrollView.baseCardWidth
+    static let baseCardWidth: CGFloat = 78
+    static let baseCardHeight: CGFloat = 74
     let spacing: CGFloat = 8
     var pitch: CGFloat { cardWidth + spacing }
 
@@ -301,9 +325,28 @@ final class CollageTrayDockView: NSView {
     var onDeleteOutputID: ((UUID) -> Void)?
     var onDropExternalToPhotoBox: (([URL]) -> Void)?
     var onSelectTab: ((Tab) -> Void)?
+    /// 按顺序填入空相框（我的模板）。有选中的照片就只用选中的，否则用盒里还没上画布的全部照片。
+    var onFillInOrder: (() -> Void)?
+    /// 当前项目里的空相框数。大于 0 时托盘才显示「按顺序填入」。
+    var emptyFrameCount = 0 {
+        didSet { if emptyFrameCount != oldValue { updateHeader() } }
+    }
+    private let fillBtn = NSButton()
+    private let matchBtn = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+    private let fillGroup = NSStackView()
 
     private(set) var activeTab: Tab = .photoBox
-    private var photoURLs: [URL] = []
+    /// 当前显示顺序（已按排序方式排好）。
+    private(set) var photoURLs: [URL] = []
+    /// 照片盒里的原始加入顺序。
+    private var rawPhotoURLs: [URL] = []
+    private(set) var sortMode: CollageTraySort = CollageTraySort.saved.sort
+    private(set) var sortAscending: Bool = CollageTraySort.saved.ascending
+    private var captureDates: [URL: Date] = [:]
+    private var dateRequest = UUID()
+    /// 拍摄时间正在后台读取。
+    private(set) var datesPending = false
+    var onSortResolved: (() -> Void)?
     private var outputs: [CollageOutputEntry] = []
 
     private let tabSeg = NSSegmentedControl(labels: ["", ""], trackingMode: .selectOne, target: nil, action: nil)
@@ -316,6 +359,20 @@ final class CollageTrayDockView: NSView {
     private let content = NSView()
     private let counts = NSTextField(labelWithString: "")
     private let sourceBtn = NSPopUpButton(frame: .zero, pullsDown: true)
+    private let sortPopup = NSPopUpButton(frame: .zero, pullsDown: false)
+    private let sortDirBtn = NSButton()
+    private let divider = CollageTrayDivider()
+    private(set) var previewView: CollageTrayPreviewView?
+    /// 由窗口控制器设置，拖动分隔条时修改。
+    var heightConstraint: NSLayoutConstraint?
+    static let minHeight: CGFloat = 118
+    static let maxHeight: CGFloat = 300
+    static let minCanvasHeight: CGFloat = 280
+    static let toolbarInset: CGFloat = 48
+    private(set) var heightPreference: CGFloat = {
+        let saved = CGFloat(UserDefaults.standard.double(forKey: CollageTraySort.heightKey))
+        return saved >= CollageTrayDockView.minHeight ? min(saved, CollageTrayDockView.maxHeight) : CollageTrayDockView.minHeight
+    }()
     private var source: CollageTraySource?
     private var sourceRequest = UUID()
     private(set) var selectedIndices = IndexSet()
@@ -369,6 +426,22 @@ final class CollageTrayDockView: NSView {
         styleMiniBtn(addAllBtn, title: L10n.t("collage.tray.addAll", "全部放入画布"), action: #selector(clickedAddAll))
         styleMiniBtn(revealBtn, title: L10n.t("collage.tray.revealOutputs", "在 Finder 中显示"), action: #selector(clickedReveal))
         styleMiniBtn(clearBtn, title: L10n.t("collage.tray.clear", "清空"), action: #selector(clickedClear))
+        styleMiniBtn(fillBtn, title: L10n.t("tpl.fill", "按顺序填入"), action: #selector(clickedFill))
+        fillBtn.removeFromSuperview()
+        matchBtn.title = L10n.t("tpl.match", "横竖匹配")
+        matchBtn.controlSize = .small
+        matchBtn.font = .systemFont(ofSize: 11.5)
+        matchBtn.toolTip = L10n.t("tpl.match.tip", "横图优先放进横向相框，竖图优先放进竖向相框，其余按顺序")
+        matchBtn.state = CollageFillOrder.matchOrientation ? .on : .off
+        matchBtn.target = self
+        matchBtn.action = #selector(toggledMatch)
+        fillGroup.orientation = .horizontal
+        fillGroup.spacing = 8
+        fillGroup.alignment = .centerY
+        fillGroup.addArrangedSubview(matchBtn)
+        fillGroup.addArrangedSubview(fillBtn)
+        fillGroup.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(fillGroup)
 
         counts.font = .monospacedDigitSystemFont(ofSize: 11, weight: .medium)
         counts.textColor = .secondaryLabelColor
@@ -392,6 +465,29 @@ final class CollageTrayDockView: NSView {
         }
         sourceBtn.translatesAutoresizingMaskIntoConstraints = false
         addSubview(sourceBtn)
+
+        sortPopup.controlSize = .small
+        sortPopup.font = .systemFont(ofSize: 11.5, weight: .medium)
+        sortPopup.addItems(withTitles: CollageTraySort.allCases.map(\.title))
+        sortPopup.selectItem(at: sortMode.rawValue)
+        sortPopup.target = self
+        sortPopup.action = #selector(sortPopupChanged)
+        sortPopup.toolTip = L10n.t("collage.tray.sort.tip", "照片盒排序")
+        sortPopup.setAccessibilityLabel(sortPopup.toolTip)
+        sortPopup.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(sortPopup)
+        sortDirBtn.bezelStyle = .rounded
+        sortDirBtn.controlSize = .small
+        sortDirBtn.imagePosition = .imageOnly
+        sortDirBtn.target = self
+        sortDirBtn.action = #selector(sortDirectionToggled)
+        sortDirBtn.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(sortDirBtn)
+        updateSortControls()
+
+        divider.onDrag = { [weak self] delta, ended in self?.dragHeight(delta: delta, ended: ended) }
+        divider.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(divider)
 
         scrollView.drawsBackground = false
         scrollView.hasHorizontalScroller = true
@@ -432,7 +528,9 @@ final class CollageTrayDockView: NSView {
             addAllBtn.trailingAnchor.constraint(equalTo: clearBtn.leadingAnchor, constant: -6),
 
             importBtn.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
-            importBtn.trailingAnchor.constraint(equalTo: addAllBtn.leadingAnchor, constant: -6),
+            fillGroup.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
+            fillGroup.trailingAnchor.constraint(equalTo: addAllBtn.leadingAnchor, constant: -6),
+            importBtn.trailingAnchor.constraint(equalTo: fillGroup.leadingAnchor, constant: -6),
 
             scrollView.topAnchor.constraint(equalTo: tabSeg.bottomAnchor, constant: 4),
             scrollView.leadingAnchor.constraint(equalTo: leadingAnchor),
@@ -441,9 +539,19 @@ final class CollageTrayDockView: NSView {
 
             sourceBtn.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
             sourceBtn.trailingAnchor.constraint(equalTo: importBtn.leadingAnchor, constant: -6),
+            sortDirBtn.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
+            sortDirBtn.trailingAnchor.constraint(equalTo: sourceBtn.leadingAnchor, constant: -6),
+            sortDirBtn.widthAnchor.constraint(equalToConstant: 28),
+            sortPopup.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
+            sortPopup.trailingAnchor.constraint(equalTo: sortDirBtn.leadingAnchor, constant: -2),
             counts.leadingAnchor.constraint(equalTo: tabSeg.trailingAnchor, constant: 12),
             counts.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
-            counts.trailingAnchor.constraint(lessThanOrEqualTo: sourceBtn.leadingAnchor, constant: -6),
+            counts.trailingAnchor.constraint(lessThanOrEqualTo: sortPopup.leadingAnchor, constant: -6),
+
+            divider.topAnchor.constraint(equalTo: topAnchor),
+            divider.leadingAnchor.constraint(equalTo: leadingAnchor),
+            divider.trailingAnchor.constraint(equalTo: trailingAnchor),
+            divider.heightAnchor.constraint(equalToConstant: 7),
 
             emptyLabel.centerXAnchor.constraint(equalTo: scrollView.centerXAnchor),
             emptyLabel.centerYAnchor.constraint(equalTo: scrollView.centerYAnchor),
@@ -468,7 +576,8 @@ final class CollageTrayDockView: NSView {
         sourceBtn.isEnabled = true
     }
 
-    func update(photoURLs: [URL], outputs: [CollageOutputEntry], canvas: [URL], selectionCount: Int) {
+    func update(photoURLs rawURLs: [URL], outputs: [CollageOutputEntry], canvas: [URL], selectionCount: Int) {
+        let photoURLs = orderedForDisplay(rawURLs)
         let changed = activeTab == .photoBox ? photoURLs != self.photoURLs : outputs != self.outputs
         if photoURLs != self.photoURLs, !selectedIndices.isEmpty {
             let prior = Set(selectedURLs)
@@ -479,11 +588,96 @@ final class CollageTrayDockView: NSView {
             anchor = nil
         }
         self.photoURLs = photoURLs
+        self.rawPhotoURLs = rawURLs
         self.outputs = outputs
         usedURLs = Set(canvas)
         canvasCount = canvas.count
         canvasSelectionCount = selectionCount
         refreshUI(reset: changed || visibleCards.values.first.map { $0.isOutput != (activeTab == .outputBox) } == true)
+        if previewView != nil { refreshPreview() }
+        loadCaptureDatesIfNeeded()
+    }
+
+    // MARK: - 排序
+
+    /// 按当前排序方式排列一份照片列表。
+    func orderedForDisplay(_ raw: [URL]) -> [URL] {
+        if !orderDirty, raw == rawPhotoURLs { return photoURLs }
+        orderDirty = false
+        return CollageTraySort.sorted(raw, by: sortMode, ascending: sortAscending, dates: captureDates)
+    }
+    private var orderDirty = false
+
+    func setSort(_ mode: CollageTraySort, ascending: Bool) {
+        guard mode != sortMode || ascending != sortAscending else { return }
+        sortMode = mode
+        sortAscending = ascending
+        CollageTraySort.save(mode, ascending: ascending)
+        updateSortControls()
+        reorder()
+        loadCaptureDatesIfNeeded()
+    }
+
+    /// 按新顺序重排，选中项按文件保留。
+    private func reorder() {
+        orderDirty = true
+        let list = orderedForDisplay(rawPhotoURLs)
+        guard list != photoURLs else { return }
+        let prior = Set(selectedURLs)
+        let anchorURL = anchor.flatMap { photoURLs.indices.contains($0) ? photoURLs[$0] : nil }
+        selectedIndices = IndexSet(list.indices.filter { prior.contains(list[$0]) })
+        anchor = anchorURL.flatMap { list.firstIndex(of: $0) }
+        photoURLs = list
+        refreshUI(reset: true)
+        if previewView != nil { refreshPreview() }
+        // 选中项排序后可能跑出可见范围，滚回去。
+        if let first = anchor ?? selectedIndices.first { scrollIndexIntoView(first) }
+    }
+
+    private func updateSortControls() {
+        sortPopup.selectItem(at: sortMode.rawValue)
+        let name = sortAscending ? "arrow.up" : "arrow.down"
+        sortDirBtn.image = NSImage(systemSymbolName: name, accessibilityDescription: nil)
+        sortDirBtn.toolTip = sortAscending ? L10n.t("collage.tray.sort.asc", "升序，点按改为降序")
+                                           : L10n.t("collage.tray.sort.desc", "降序，点按改为升序")
+        sortDirBtn.setAccessibilityLabel(sortDirBtn.toolTip)
+    }
+
+    @objc private func sortPopupChanged() {
+        setSort(CollageTraySort(rawValue: sortPopup.indexOfSelectedItem) ?? .name, ascending: sortAscending)
+    }
+
+    @objc private func sortDirectionToggled() {
+        setSort(sortMode, ascending: !sortAscending)
+    }
+
+    /// 拍摄时间在后台读（EXIF，缺省用文件日期），读完再按时间重排。
+    private func loadCaptureDatesIfNeeded() {
+        guard sortMode == .captureDate else { return }
+        let missing = rawPhotoURLs.filter { captureDates[$0] == nil }
+        guard !missing.isEmpty else {
+            datesPending = false
+            return
+        }
+        let request = UUID()
+        dateRequest = request
+        datesPending = true
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            var found = [URL: Date](minimumCapacity: missing.count)
+            let lock = NSLock()
+            DispatchQueue.concurrentPerform(iterations: missing.count) { i in
+                let date = CollageTraySort.captureDate(of: missing[i]) ?? Date(timeIntervalSince1970: 0)
+                lock.lock(); found[missing[i]] = date; lock.unlock()
+            }
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.captureDates.merge(found) { _, new in new }
+                guard self.dateRequest == request else { return }
+                self.datesPending = false
+                if self.sortMode == .captureDate { self.reorder() }
+                self.onSortResolved?()
+            }
+        }
     }
 
     func updateSelectionCount(_ n: Int) {
@@ -493,6 +687,7 @@ final class CollageTrayDockView: NSView {
 
     func switchTab(_ tab: Tab) {
         let changed = activeTab != tab
+        if changed { closePreview() }
         if changed && hasPhotoFocus { window?.makeFirstResponder(nil) }
         activeTab = tab
         tabSeg.selectedSegment = tab.rawValue
@@ -508,6 +703,8 @@ final class CollageTrayDockView: NSView {
         addAllBtn.isHidden = activeTab != .photoBox
         revealBtn.isHidden = activeTab != .outputBox || outputs.isEmpty
         counts.isHidden = activeTab != .photoBox
+        sortPopup.isHidden = activeTab != .photoBox
+        sortDirBtn.isHidden = activeTab != .photoBox
         emptyLabel.isHidden = activeTab == .photoBox ? !photoURLs.isEmpty : !outputs.isEmpty
         emptyLabel.stringValue = activeTab == .photoBox
             ? L10n.t("collage.tray.emptyPhotos", "把照片从访达拖到这里，或点右上角「+ 导入照片…」")
@@ -527,6 +724,14 @@ final class CollageTrayDockView: NSView {
             ? L10n.t("collage.tray.addAll", "全部放入画布")
             : L10n.f("collage.trayFix.place", "放入选中 %d 张", selectedIndices.count)
         addAllBtn.isEnabled = !photoURLs.isEmpty
+        let canFill = activeTab == .photoBox && emptyFrameCount > 0
+        fillBtn.isHidden = !canFill
+        matchBtn.isHidden = !canFill
+        fillBtn.title = selectedIndices.isEmpty
+            ? L10n.t("tpl.fill", "按顺序填入")
+            : L10n.f("tpl.fill.selected", "按顺序填入选中 %d 张", selectedIndices.count)
+        fillBtn.isEnabled = !photoURLs.isEmpty
+        fillBtn.toolTip = L10n.f("tpl.fill.tip", "还有 %d 个空相框，按编号依次放入照片", emptyFrameCount)
     }
 
     override func layout() {
@@ -542,16 +747,29 @@ final class CollageTrayDockView: NSView {
         defer { adjustingStrip = false }
         let n = activeTab == .photoBox ? photoURLs.count : outputs.count
         let edge = scrollView.inset
+        // 托盘拉高后卡片按高度放大，宽度不小于原来的 78。
+        let height = min(280, max(1, clip.bounds.height - 4))
+        let newCardWidth = max(CollageTrayScrollView.baseCardWidth,
+                               (height * CollageTrayScrollView.baseCardWidth / CollageTrayScrollView.baseCardHeight).rounded())
+        var scrollRatio: CGFloat?
+        if abs(newCardWidth - scrollView.cardWidth) > 0.5 {
+            scrollRatio = (newCardWidth + scrollView.spacing) / strideWidth
+            scrollView.cardWidth = newCardWidth
+        }
+        let thumbPixel = newCardWidth * 2 > 420 ? 640 : (newCardWidth * 2 > 200 ? 400 : 200)
         let width = CGFloat(n) * strideWidth - scrollView.spacing + 2 * edge
         let size = NSSize(width: max(clip.bounds.width, width), height: clip.bounds.height)
         if content.frame.size != size { content.setFrameSize(size) }
+        if let scrollRatio {
+            clip.scroll(to: NSPoint(x: max(0, clip.bounds.minX * scrollRatio), y: clip.bounds.minY))
+            scrollView.reflectScrolledClipView(clip)
+        }
         let lo = max(0, min(n, Int((clip.bounds.minX - edge) / strideWidth) - 2))
         let hi = max(lo, min(n, Int(clip.bounds.maxX / strideWidth) + 3))
         let range = lo..<hi
         for i in visibleCards.keys where !range.contains(i) {
             visibleCards.removeValue(forKey: i)?.removeFromSuperview()
         }
-        let height = min(74, max(1, size.height - 4))
         for i in range {
             let card: CollageTrayItemView
             if let existing = visibleCards[i] { card = existing }
@@ -563,6 +781,7 @@ final class CollageTrayDockView: NSView {
             let frame = NSRect(x: edge + CGFloat(i) * strideWidth, y: floor((size.height - height) / 2),
                                width: scrollView.cardWidth, height: height)
             if card.frame != frame { card.frame = frame }
+            card.raiseThumbPixel(thumbPixel)
             card.setState(selected: activeTab == .photoBox && selectedIndices.contains(i),
                           used: activeTab == .photoBox && usedURLs.contains(card.url))
         }
@@ -582,6 +801,15 @@ final class CollageTrayDockView: NSView {
         card.onDoubleClick = { [weak self] in self?.onDoubleClickItem?(url, nil) }
         card.onDelete = { [weak self] in self?.onDeletePhotoBoxURL?(url) }
         card.onUseAsBackground = { [weak self] in self?.onUseAsBackground?(url) }
+        card.fillMenuTitle = { [weak self] in
+            guard let self, self.emptyFrameCount > 0 else { return nil }
+            return L10n.t("tpl.fill", "按顺序填入")
+        }
+        card.onFillInOrder = { [weak self] in
+            guard let self else { return }
+            if !self.selectedIndices.contains(index) { self.selectPhoto(index, modifiers: []) }
+            self.onFillInOrder?()
+        }
         card.onSelect = { [weak self] modifiers in self?.selectPhoto(index, modifiers: modifiers) }
         card.dragURLs = { [weak self] in
             guard let self, self.selectedIndices.contains(index) else { return [url] }
@@ -605,6 +833,7 @@ final class CollageTrayDockView: NSView {
         }
         updateHeader()
         updateVisibleCards()
+        if previewView != nil { refreshPreview() }
     }
 
     func selectAllPhotos() {
@@ -617,7 +846,9 @@ final class CollageTrayDockView: NSView {
     private func movePhotoSelection(right: Bool) {
         guard !photoURLs.isEmpty else { return }
         let index: Int
-        if let current = right ? selectedIndices.last : selectedIndices.first {
+        if previewView != nil, let current = previewIndex {
+            index = current + (right ? 1 : -1)
+        } else if let current = right ? selectedIndices.last : selectedIndices.first {
             index = current + (right ? 1 : -1)
         } else {
             // Esc 清空选区后，从当前可见的照片开始，不跳回列表开头。
@@ -628,14 +859,112 @@ final class CollageTrayDockView: NSView {
         }
         let target = min(photoURLs.count - 1, max(0, index))
         selectPhoto(target, modifiers: [])
+        scrollIndexIntoView(target)
+    }
+
+    private func scrollIndexIntoView(_ target: Int) {
         // 目标可能在虚拟化范围外，用文档坐标滚动并给选中框留出间距。
         let x = scrollView.inset + CGFloat(target) * strideWidth - scrollView.spacing / 2
         content.scrollToVisible(NSRect(x: x, y: 0,
                                        width: strideWidth, height: content.bounds.height))
     }
 
+    // MARK: - 大图预览（空格）
+
+    var isPreviewOpen: Bool { previewView != nil }
+    var previewURL: URL? { previewView?.url }
+
+    private var previewIndex: Int? {
+        if let anchor, photoURLs.indices.contains(anchor), selectedIndices.contains(anchor) { return anchor }
+        return selectedIndices.first(where: { photoURLs.indices.contains($0) })
+    }
+
+    func togglePreview() { previewView == nil ? openPreview() : closePreview() }
+
+    func openPreview() {
+        guard previewView == nil, activeTab == .photoBox, !photoURLs.isEmpty, let host = superview else { return }
+        if selectedIndices.isEmpty {
+            window?.makeFirstResponder(self)
+            movePhotoSelection(right: true)
+        }
+        guard previewIndex != nil else { return }
+        let view = CollageTrayPreviewView()
+        view.onClose = { [weak self] in self?.closePreview() }
+        view.translatesAutoresizingMaskIntoConstraints = false
+        host.addSubview(view, positioned: .above, relativeTo: nil)
+        NSLayoutConstraint.activate([
+            view.topAnchor.constraint(equalTo: host.topAnchor, constant: Self.toolbarInset),
+            view.leadingAnchor.constraint(equalTo: host.leadingAnchor),
+            view.trailingAnchor.constraint(equalTo: host.trailingAnchor),
+            view.bottomAnchor.constraint(equalTo: topAnchor),
+        ])
+        previewView = view
+        refreshPreview()
+    }
+
+    func closePreview() {
+        guard let view = previewView else { return }
+        previewView = nil
+        view.cancel()
+        view.removeFromSuperview()
+    }
+
+    private func refreshPreview() {
+        guard let view = previewView else { return }
+        guard let index = previewIndex else { closePreview(); return }
+        view.show(url: photoURLs[index], position: index + 1, total: photoURLs.count)
+        view.prefetch([index + 1, index - 1].filter { photoURLs.indices.contains($0) }.map { photoURLs[$0] })
+    }
+
+    override func resignFirstResponder() -> Bool {
+        closePreview()
+        return super.resignFirstResponder()
+    }
+
+    // MARK: - 拖动分隔条调整托盘高度
+
+    /// 当前窗口允许的最大高度，保证画布区至少还剩 minCanvasHeight。
+    var maxAllowedHeight: CGFloat {
+        let content = window?.contentView?.bounds.height ?? 900
+        return max(Self.minHeight, min(Self.maxHeight, content - Self.toolbarInset - Self.minCanvasHeight))
+    }
+
+    /// 偏好高度夹在当前窗口允许范围内后应用。
+    func applyHeightPreference() {
+        let h = min(max(Self.minHeight, heightPreference), maxAllowedHeight)
+        if let c = heightConstraint, abs(c.constant - h) > 0.5 { c.constant = h }
+    }
+
+    func setTrayHeight(_ height: CGFloat) {
+        heightPreference = min(max(Self.minHeight, height), Self.maxHeight)
+        UserDefaults.standard.set(Double(heightPreference), forKey: CollageTraySort.heightKey)
+        applyHeightPreference()
+    }
+
+    private var dragStartHeight: CGFloat = 0
+    private func dragHeight(delta: CGFloat, ended: Bool) {
+        if delta == 0, !ended { dragStartHeight = heightConstraint?.constant ?? bounds.height; return }
+        setTrayHeight(min(dragStartHeight + delta, maxAllowedHeight))
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        NotificationCenter.default.removeObserver(self, name: NSWindow.didResizeNotification, object: nil)
+        guard let window else { return }
+        NotificationCenter.default.addObserver(self, selector: #selector(windowResized),
+                                               name: NSWindow.didResizeNotification, object: window)
+        applyHeightPreference()
+    }
+
+    @objc private func windowResized() { applyHeightPreference() }
+
     override func keyDown(with event: NSEvent) {
-        if hasPhotoFocus, event.keyCode == 123 || event.keyCode == 124,
+        let plain = event.modifierFlags.intersection([.shift, .control, .option, .command]).isEmpty
+        if event.keyCode == 49, plain, hasPhotoFocus, !event.isARepeat {
+            togglePreview()
+        } else if event.keyCode == 53, previewView != nil {
+            closePreview()
+        } else if hasPhotoFocus, event.keyCode == 123 || event.keyCode == 124,
            event.modifierFlags.intersection([.shift, .control, .option, .command]).isEmpty {
             movePhotoSelection(right: event.keyCode == 124)
         } else if event.keyCode == 53 {
@@ -674,6 +1003,8 @@ final class CollageTrayDockView: NSView {
         if selectedIndices.isEmpty { onAddAllToCanvas?() }
         else { onAddSelected?(selectedURLs) }
     }
+    @objc private func clickedFill() { onFillInOrder?() }
+    @objc private func toggledMatch() { CollageFillOrder.matchOrientation = matchBtn.state == .on }
     @objc private func clickedReveal() { onRevealOutputs?() }
     @objc private func clickedClear() { onClearCurrentTab?() }
 
@@ -708,5 +1039,29 @@ final class CollageTrayDockView: NSView {
             var isDir: ObjCBool = false
             return !Video.isVideo(u) && FileManager.default.fileExists(atPath: u.path, isDirectory: &isDir) && !isDir.boolValue
         }
+    }
+}
+
+/// 画布与托盘之间的分隔条，上下拖动调整托盘高度。
+final class CollageTrayDivider: NSView {
+    /// (相对按下位置向上的位移, 是否结束)。按下时回调 (0, false)。
+    var onDrag: ((CGFloat, Bool) -> Void)?
+    private var startY: CGFloat = 0
+
+    override var acceptsFirstResponder: Bool { false }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    override func resetCursorRects() { addCursorRect(bounds, cursor: .resizeUpDown) }
+
+    override func mouseDown(with event: NSEvent) {
+        startY = event.locationInWindow.y
+        onDrag?(0, false)
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        onDrag?(event.locationInWindow.y - startY, false)
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        onDrag?(event.locationInWindow.y - startY, true)
     }
 }

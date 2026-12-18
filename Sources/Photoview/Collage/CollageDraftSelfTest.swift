@@ -21,6 +21,9 @@ enum CollageDraftSelfTest {
 
     private static func views(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(views) }
 
+    /// 模板页的渲染期副本不写入草稿，比较时去掉。
+    private static func plain(_ s: CollageDocumentState) -> CollageDocumentState { var s = s; s.masterLayer = nil; return s }
+
     static func run(phase: String, path: String) {
         do {
             let dir = URL(fileURLWithPath: path, isDirectory: true).resolvingSymlinksInPath()
@@ -114,13 +117,24 @@ enum CollageDraftSelfTest {
         }
         func saveExpected() throws {
             guard let info = editor.draftInfo else { throw Failure(reason: "inactive") }
-            let doc = CollageDraft(info: info, state: editor.state, photos: editor.photoBoxURLs)
+            var doc = CollageDraft(info: info, state: editor.state, photos: editor.photoBoxURLs)
+            doc.state.masterLayer = nil
+            doc.project = editor.pages.persistableProject()
             try PropertyListEncoder().encode(doc).write(to: expected, options: .atomic)
+        }
+        /// 每一页的成品像素，跨强制退出前后逐字节比较。
+        func pagePNGs() throws -> [Data] {
+            try editor.pages.exportPages(.all).map { page in
+                guard let image = CollageRenderer.renderFinalCGImage(state: page.state),
+                      let data = CollageRenderer.encoded(image, as: "public.png" as CFString) else { throw Failure(reason: "render page \(page.number)") }
+                return data
+            }
         }
         func verifyExpected() throws {
             let ref = try PropertyListDecoder().decode(CollageDraft.self, from: Data(contentsOf: expected))
             try check(editor.draftInfo == ref.info, "same document and revision")
-            try check(editor.state == ref.state, "all layouts, source slots, layers, group geometry, crops and background equal")
+            try check(plain(editor.state) == ref.state, "all layouts, source slots, layers, group geometry, crops and background equal")
+            try check(editor.pages.persistableProject() == ref.project, "every page, master page and link equal")
             try check(editor.photoBoxURLs == ref.photos, "photo tray order equal, including unused photos")
             try check(editor.undoCount == 0 && editor.redoCount == 0, "no cross-document undo")
         }
@@ -233,6 +247,24 @@ enum CollageDraftSelfTest {
             capture(browser.window, "library")
             browser.window?.orderOut(nil)
             editor.applyTextLayer(CollageTextLayer(text: "EXPLORE     THE     HILLS", fontSize: 68), replacing: editor.state.freeformItems.last!.id)
+            // 多页：第二页加文字，建一张模板页并应用到全部页面，回到第一页。
+            let firstPage = editor.pages.currentID
+            editor.pages.addPage()
+            var pageTwo = editor.state
+            pageTwo.background = .solid("#C9D6C5")
+            pageTwo.choseSolidColor = true
+            editor.commitState(pageTwo, actionName: "page two")
+            editor.pages.newMaster()
+            var master = editor.state
+            master.background = .solid("#E8DFD0")
+            master.choseSolidColor = true
+            editor.commitState(master, actionName: "master")
+            let masterID = editor.pages.currentID
+            editor.pages.leaveMaster()
+            editor.pages.applyMasterToAll(masterID)
+            editor.pages.select(firstPage)
+            try check(editor.pages.pageCount == 2 && editor.pages.project.masters.count == 1 && editor.pages.currentID == firstPage,
+                      "project with two pages and a master page before the abrupt exit")
             try saveExpected() // Terminate immediately after an edit; no explicit store flush.
         case "crash", "recover":
             let recovery = phase == "recover"
@@ -253,7 +285,18 @@ enum CollageDraftSelfTest {
             try verifyExpected()
             if !recovery {
                 editor.applyTextLayer(CollageTextLayer(text: "山野  /  THE HILLS", fontSize: 118), replacing: editor.state.freeformItems.last!.id)
+                try check(editor.pages.pageCount == 2 && editor.pages.project.masters.count == 1 && editor.undoCount == 1,
+                          "relaunched draft opens with both pages and the master page")
+                // 重开后再加一页，它也必须撑过 SIGKILL。
+                let firstPage = editor.pages.currentID
+                editor.pages.addPage()
+                var pageThree = editor.state
+                pageThree.background = .solid("#D8C9C0")
+                pageThree.choseSolidColor = true
+                editor.commitState(pageThree, actionName: "page three")
+                editor.pages.select(firstPage)
                 try saveExpected()
+                for (n, data) in try pagePNGs().enumerated() { try data.write(to: dir.appendingPathComponent("before-page\(n + 1).png")) }
                 wait(5) { editor.window?.subtitle == L10n.t("draft.saved", "已存到本机") }
                 try check(editor.window?.subtitle == L10n.t("draft.saved", "已存到本机"), "autosave completed without closing")
                 try render("before.png")
@@ -262,20 +305,27 @@ enum CollageDraftSelfTest {
                 throw Failure(reason: "driver did not interrupt the test copy")
             }
             try render("after.png")
+            try check(editor.pages.pageCount == 3 && editor.pages.project.masters.count == 1, "SIGKILL keeps all three pages and the master page")
+            let afterPages = try pagePNGs()
+            for (n, data) in afterPages.enumerated() {
+                try check(try Data(contentsOf: dir.appendingPathComponent("before-page\(n + 1).png")) == data, "page \(n + 1) pixels identical across SIGKILL")
+            }
+            try check(Set(afterPages).count == 3, "pages render differently from each other")
+            try check(editor.pages.project.pages.allSatisfy { $0.masterID != nil }, "master links survive SIGKILL")
             try check(try Data(contentsOf: dir.appendingPathComponent("before.png")) == Data(contentsOf: dir.appendingPathComponent("after.png")), "pixel export identical across SIGKILL")
             capture(editor.window, "restored")
             try openList()
             try action(id, 1)
             guard let copy = browser.rows.first, copy.info.id != id else { throw Failure(reason: "copy") }
-            try check(try store.load(copy.info.id).draft.state == editor.state, "duplicate with all layers")
+            try check(try store.load(copy.info.id).draft.state == plain(editor.state), "duplicate with all layers")
             try cell(copy.info.id).resume.performClick(nil)
             editor.applyTextLayer(CollageTextLayer(text: "COPY ONLY"), replacing: editor.state.freeformItems.last!.id)
-            try check(try store.load(id).draft.state != editor.state, "changes to duplicate isolated")
+            try check(try store.load(id).draft.state != plain(editor.state), "changes to duplicate isolated")
             try openList()
-            try action(copy.info.id, 3)
+            try action(copy.info.id, 5)
             try sheetButton(L10n.t("alert.cancel", "取消"))
             try check(browser.rows.count == 4, "cancel delete")
-            try action(copy.info.id, 3)
+            try action(copy.info.id, 5)
             try sheetButton(L10n.t("draft.delete", "删除草稿"))
             try check(editor.draftInfo == nil && browser.rows.count == 3 && !store.hasInterruptedDraft, "delete active draft closes and detaches editor")
             try cell(id).resume.performClick(nil)
@@ -283,8 +333,10 @@ enum CollageDraftSelfTest {
             for entry in browser.rows where entry.info.id != id {
                 let saved = try store.load(entry.info.id).draft
                 try editor.resumeDraft(entry.info.id, from: nil)
-                try check(editor.state == saved.state && editor.photoBoxURLs == saved.photos,
+                try check(plain(editor.state) == saved.state && editor.photoBoxURLs == saved.photos,
                           "reopen original " + saved.state.mode.title)
+                try check(saved.project == nil && editor.pages.pageCount == 1 && editor.pages.project.masters.isEmpty,
+                          "old single-canvas draft opens as a one-page project " + saved.state.mode.title)
                 if saved.state.mode == .template {
                     editor.applyCustomGrid(cols: 3, rows: 2, alsoRatio: nil)
                     try check(editor.state.templateItems.compactMap { $0?.url } == Array(files.prefix(5)), "expand grid restores hidden photos")

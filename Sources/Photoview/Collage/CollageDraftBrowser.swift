@@ -141,7 +141,8 @@ final class CollageDraftBrowser: NSWindowController, NSTableViewDataSource, NSTa
         cell.name.toolTip = entry.info.name
         cell.preview.image = entry.thumbnail.flatMap { NSImage(contentsOf: $0) }
             ?? NSImage(systemSymbolName: "square.grid.2x2", accessibilityDescription: nil)
-        cell.detail.stringValue = entry.damaged ? "" : entry.info.mode.title + "  ·  " + dateFormatter.string(from: entry.info.edited)
+        let pageText = (entry.info.pageCount ?? 1) > 1 ? "  ·  " + L10n.f("collage.pages.countShort", "%d 页", entry.info.pageCount ?? 1) : ""
+        cell.detail.stringValue = entry.damaged ? "" : entry.info.mode.title + pageText + "  ·  " + dateFormatter.string(from: entry.info.edited)
         cell.detail.toolTip = cell.detail.stringValue
         cell.resume.title = entry.interrupted ? L10n.t("draft.restore", "恢复") : L10n.t("draft.resume", "继续编辑")
         cell.resume.isEnabled = !entry.damaged
@@ -158,7 +159,9 @@ final class CollageDraftBrowser: NSWindowController, NSTableViewDataSource, NSTa
         }
         menu.autoenablesItems = false
         add(L10n.t("menu.rename", "重命名…"), #selector(rename(_:)), enabled: !entry.damaged)
-        add(L10n.t("draft.duplicate", "复制草稿"), #selector(duplicate(_:)), enabled: !entry.damaged)
+        add(L10n.t("draft.makeCopy", "创建副本"), #selector(makeCopy(_:)), enabled: !entry.damaged)
+        add(L10n.t("tpl.useLayout", "用这个排版新建"), #selector(useLayout(_:)), enabled: !entry.damaged)
+        add(L10n.t("tpl.save", "存为我的模板…"), #selector(saveAsTemplate(_:)), enabled: !entry.damaged && CollageTemplateStore.shared != nil)
         menu.addItem(.separator())
         add(L10n.t("draft.delete", "删除草稿"), #selector(deleteDraft(_:)), enabled: true)
         cell.menu = menu
@@ -216,9 +219,47 @@ final class CollageDraftBrowser: NSWindowController, NSTableViewDataSource, NSTa
         }
     }
 
-    @objc private func duplicate(_ sender: NSMenuItem) {
+    /// 复制一份带照片的草稿并直接打开它，原草稿不动。
+    @objc private func makeCopy(_ sender: NSMenuItem) {
         guard let id = sender.representedObject as? UUID, let store else { return }
-        do { reload(select: try store.duplicate(id).id) } catch { present(error) }
+        do {
+            let copy = try store.duplicate(id)
+            reload(select: copy.id)
+            resume(copy.id)
+        } catch { present(error) }
+    }
+
+    private func layoutProject(of id: UUID) throws -> (name: String, project: CollageProject) {
+        guard let store else { throw CocoaError(.fileNoSuchFile) }
+        let draft = try store.load(id).draft
+        return (draft.info.name, draft.project ?? CollageProject(state: draft.state))
+    }
+
+    /// 只要这个排版：照片变成空相框，在新项目里打开，不进模板库。
+    @objc private func useLayout(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? UUID else { return }
+        do {
+            let layout = try layoutProject(of: id)
+            if CollageWindowController.shared.newProject(layoutOf: layout.project, name: layout.name) { window?.orderOut(nil) }
+        } catch { present(error) }
+    }
+
+    @objc private func saveAsTemplate(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? UUID, let window, let library = CollageTemplateStore.shared else { return }
+        do {
+            let layout = try layoutProject(of: id)
+            let build = CollageTemplateMaker.make(from: layout.project)
+            guard build.frameCount > 0 else { throw CollageTemplateIssue.noFrames }
+            CollageTemplatePrompts.askName(in: window, title: L10n.t("tpl.save.title", "存为我的模板"),
+                                           message: L10n.f("tpl.save.info", "只保存版式（%d 个相框），不包含你的照片。", build.frameCount),
+                                           initial: L10n.f("tpl.save.defaultName", "%@ 版式", layout.name),
+                                           button: L10n.t("tpl.save.button", "保存")) { [weak self] name in
+                do {
+                    let info = try library.add(build, name: name)
+                    CollageWindowController.shared.showToast(L10n.f("tpl.saved", "已存为模板「%@」（%d 个相框）", info.name, info.frameCount))
+                } catch { self?.present(error) }
+            }
+        } catch { present(error) }
     }
 
     @objc private func deleteDraft(_ sender: NSMenuItem) {

@@ -220,8 +220,11 @@ extension CollageSelfTest {
                 } else { record(false, "caption not created") }
             }
             editor.finish()
-            record(ctrl.state.freeformItems.count == page.freeformItems.count + 1 && ctrl.undoCount == before+1,
-                   "typing and choosing a font create only one undo")
+            record(ctrl.state.freeformItems.count == page.freeformItems.count + 1 && ctrl.undoCount == before+2,
+                   "typing is one undo and choosing a font is another")
+            ctrl.performUndo()
+            record(ctrl.state.freeformItems.count == page.freeformItems.count + 1 &&
+                   ctrl.state.freeformItems.last?.textLayer?.text == editor.input.string, "undo reverts only the font choice")
             ctrl.performUndo()
             record(ctrl.state.freeformItems.count == page.freeformItems.count, "undo removes added text")
         } else { record(false, "new inline text editor missing") }

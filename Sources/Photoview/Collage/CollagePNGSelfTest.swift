@@ -12,6 +12,8 @@ extension CollageSelfTest {
         let last = UserDefaults.standard.object(forKey: CollageDestinations.lastKey)
         defer { UserDefaults.standard.set(last, forKey: CollageDestinations.lastKey); board.clearContents() }
         let canvas = ctrl.canvasView
+        UserDefaults.standard.removeObject(forKey: CollageCopyScale.key)
+        check(CollageCopyScale.current == 1, "PNG: a fresh install copies at 1x by default")
         func record(_ pass: Bool, _ name: String) { check(pass, "PNG: " + name) }
         func wait(_ ready: () -> Bool) async -> Bool {
             let limit = Date().addingTimeInterval(8)

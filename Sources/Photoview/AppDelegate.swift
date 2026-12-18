@@ -1781,6 +1781,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func showCollageDrafts(_ sender: Any?) { CollageDraftBrowser.shared.show() }
+    @objc private func saveCollageTemplate(_ sender: Any?) {
+        guard CollageWindowController.shared.window?.isVisible == true else { NSSound.beep(); return }
+        CollageWindowController.shared.promptSaveAsTemplate()
+    }
 
     @objc func openRecent(_ sender: NSMenuItem) {
         guard let u = sender.representedObject as? URL else { return }
@@ -2090,6 +2094,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             recent.submenu = recentMenu
             m.addItem(recent)
             item(m, CollageDraftBrowser.title + "…", #selector(showCollageDrafts(_:))).target = self
+            item(m, L10n.t("tpl.save", "存为我的模板…"), #selector(saveCollageTemplate(_:))).target = self
             let openWith = NSMenuItem(title: L10n.t("menu.openWith", "打开方式"), action: nil, keyEquivalent: "")
             let openWithMenu = NSMenu(title: openWith.title)
             openWithMenu.delegate = self
@@ -2170,6 +2175,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             item(m, L10n.t("wb.menu.hideSidebar", "隐藏边栏"), #selector(WorkbenchViewController.toggleSidebar(_:)), "s", [.control, .command])
             #endif
             item(m, L10n.t("menu.toolbar", "工具条"), #selector(ViewerViewController.toggleToolbar(_:)))
+            m.addItem(.separator())
+            item(m, L10n.t("collage.preview.title", "预览成品"), Selector(("toggleFinalPreview:")), "p", [.command, .shift])
+            item(m, L10n.t("collage.applyMaster.menu", "应用模板页…"), Selector(("showApplyMasterSheet:")))
+            m.addItem(CollagePasteboard.makeMenuItem(target: nil, action: Selector(("setPasteboardColor:"))))
             m.addItem(.separator())
             let sortItem = NSMenuItem(title: L10n.t("menu.sort", "排序方式"), action: nil, keyEquivalent: "")
             let sortMenu = NSMenu(title: sortItem.title)

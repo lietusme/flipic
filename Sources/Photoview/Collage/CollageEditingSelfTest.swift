@@ -24,7 +24,7 @@ extension CollageSelfTest {
         ctrl.chooseSolid("#EDDCC1")
         ctrl.chooseSolid("#EEE5D6")
         let recent = CollagePalette.colors(CollagePalette.recentKey)
-        check(recent.count == 7 && Array(recent.prefix(3)) == ["#EEE5D6", "#EDDCC1", "#AABBCC"]
+        check(recent.count == CollageColorLibrary.recentLimit && Array(recent.prefix(3)) == ["#EEE5D6", "#EDDCC1", "#AABBCC"]
               && CollagePalette.colors(CollagePalette.pinsKey) == ["#AABBCC"]
               && CollagePalette.normalized("GGGGGG") == nil, "Editing: normalize, deduplicate, limit recent and pin color")
         snapshotWindow(window, to: out.appendingPathComponent("edit-palette.png"))
@@ -117,7 +117,7 @@ extension CollageSelfTest {
                   ctrl.state.freeformItems.last?.textLayer?.alignment == 2 &&
                   ctrl.state.freeformItems.last?.textLayer?.colorHex == "#AF372D" &&
                   ctrl.undoCount == count + 1 && ctrl.canvasView.state == ctrl.state,
-                  "Editing: live typing, size, color and alignment update in one undo")
+                  "Editing: live typing, size, color and alignment update in one undo \(String(describing: ctrl.state.freeformItems.last?.textLayer)) undo=\(ctrl.undoCount)/\(count)")
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.40) {
                 snapshotWindow(window, to: out.appendingPathComponent("edit-live.png"))
                 check(window.attachedSheet == nil && editor.window === window,

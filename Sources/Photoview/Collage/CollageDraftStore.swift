@@ -8,6 +8,8 @@ struct CollageDraftInfo: Codable, Equatable {
     var edited: Date
     var mode: CollageMode
     var revision = UUID()
+    /// 多页项目的页数。单页草稿没有这一项。
+    var pageCount: Int? = nil
 }
 
 struct CollageDraft: Codable, Equatable {
@@ -15,6 +17,9 @@ struct CollageDraft: Codable, Equatable {
     var state: CollageDocumentState
     var photos: [URL]
     var bookmarks: [String: Data]? = nil
+    /// 多页项目（所有页面与模板页）。旧草稿和只有一页的草稿没有这一项，打开就是一页。
+    /// state 始终是正在编辑的那一页，旧版本也能读出一页，不会丢稿。
+    var project: CollageProject? = nil
     let format: Int
 
     init(info: CollageDraftInfo, state: CollageDocumentState, photos: [URL]) {
@@ -26,16 +31,35 @@ struct CollageDraft: Codable, Equatable {
 
     /// Keep every reference to the same file in sync, including hidden template slots.
     mutating func mapFiles(_ transform: (URL) throws -> URL) rethrows {
+        try Self.mapFiles(in: &state, transform)
+        if var project {
+            for i in project.pages.indices { try Self.mapFiles(in: &project.pages[i].state, transform) }
+            for i in project.masters.indices { try Self.mapFiles(in: &project.masters[i].state, transform) }
+            self.project = project
+        }
+        for i in photos.indices { photos[i] = try transform(photos[i]) }
+    }
+
+    static func mapFiles(in state: inout CollageDocumentState, _ transform: (URL) throws -> URL) rethrows {
         if case .image(let url) = state.background { state.background = .image(try transform(url)) }
         for i in state.photoSlots.indices { state.photoSlots[i].url = try transform(state.photoSlots[i].url) }
         for i in state.templateItems.indices {
-            if let item = state.templateItems[i] { state.templateItems[i]?.url = try transform(item.url) }
+            if let item = state.templateItems[i], !item.isPlaceholder { state.templateItems[i]?.url = try transform(item.url) }
         }
-        for i in state.freeformItems.indices where state.freeformItems[i].textLayer == nil {
+        for i in state.freeformItems.indices where state.freeformItems[i].textLayer == nil && !state.freeformItems[i].isPlaceholder {
             state.freeformItems[i].url = try transform(state.freeformItems[i].url)
         }
-        for i in state.stripItems.indices { state.stripItems[i].url = try transform(state.stripItems[i].url) }
-        for i in photos.indices { photos[i] = try transform(photos[i]) }
+        for i in state.stripItems.indices where !state.stripItems[i].isPlaceholder {
+            state.stripItems[i].url = try transform(state.stripItems[i].url)
+        }
+    }
+
+    /// 草稿里第一页的状态（草稿列表缩略图用）。
+    var firstPageState: CollageDocumentState {
+        guard let project, let first = project.pages.first else { return state }
+        var page = first.state
+        page.masterLayer = first.masterID.flatMap { id in project.masters.first { $0.id == id } }.map { CollageMasterLayer($0.state) }
+        return page
     }
 }
 
@@ -136,6 +160,15 @@ final class CollageDraftStore {
               (1...6).contains(draft.state.customCols), (1...6).contains(draft.state.customRows)
         else { throw CocoaError(.fileReadCorruptFile) }
         if case let .image(url) = draft.state.background, !url.isFileURL { throw CocoaError(.fileReadCorruptFile) }
+        for page in draft.project?.allStates ?? [] {
+            guard page.photoSlots.allSatisfy({ $0.url.isFileURL }),
+                  page.freeformItems.allSatisfy({ $0.textLayer != nil || $0.url.isFileURL }),
+                  page.stripItems.allSatisfy({ $0.url.isFileURL }),
+                  page.templateItems.allSatisfy({ $0?.url.isFileURL != false }),
+                  (1...6).contains(page.customCols), (1...6).contains(page.customRows)
+            else { throw CocoaError(.fileReadCorruptFile) }
+            if case let .image(url) = page.background, !url.isFileURL { throw CocoaError(.fileReadCorruptFile) }
+        }
         return draft
     }
 
@@ -246,7 +279,7 @@ final class CollageDraftStore {
         try io.sync {
             var copy = try read(id).draft
             copy.info = CollageDraftInfo(id: UUID(), name: L10n.f("draft.copyName", "%@ 副本", copy.info.name),
-                                         edited: Date(), mode: copy.state.mode)
+                                         edited: Date(), mode: copy.state.mode, pageCount: copy.info.pageCount)
             try write(copy, editing: false)
             return copy.info
         }
@@ -272,7 +305,7 @@ final class CollageDraftStore {
             }
             guard let draft else { return }
             let data = autoreleasepool { () -> Data? in
-                guard let image = CollageRenderer.renderFinalCGImage(state: draft.state, allowMissingFallback: true, thumbnail: true) else { return nil }
+                guard let image = CollageRenderer.renderFinalCGImage(state: draft.firstPageState, allowMissingFallback: true, thumbnail: true, showPlaceholders: true) else { return nil }
                 let bytes = NSMutableData()
                 guard let dest = CGImageDestinationCreateWithData(bytes, "public.jpeg" as CFString, 1, nil) else { return nil }
                 CGImageDestinationAddImage(dest, image, [kCGImageDestinationLossyCompressionQuality: 0.84] as CFDictionary)

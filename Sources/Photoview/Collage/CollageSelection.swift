@@ -12,9 +12,15 @@ struct CollageSelection {
         self.items = items
         let ids = Set(items.map(\.id))
         // 组内只选一张时不能把未选的成员或原组的网格信息带入副本。
-        let partial = Set(state.freeformItems.compactMap { ids.contains($0.id) ? nil : $0.groupID })
-        let complete = Set(items.compactMap(\.groupID)).subtracting(partial)
-        groups = state.freeformGroups.filter { complete.contains($0.id) }
+        // 嵌套时只带走「成员全部入选」的组合（含外层），其余层级在副本里不存在。
+        var candidates = Set<UUID>()
+        for item in items { candidates.formUnion(state.groupChain(of: item)) }
+        let complete = candidates.filter { state.itemIDs(inGroup: $0).isSubset(of: ids) }
+        groups = state.freeformGroups.filter { complete.contains($0.id) }.map { g in
+            var copy = g
+            if let p = g.parentID, !complete.contains(p) { copy.parentID = nil }
+            return copy
+        }
         bounds = items.reduce(CGRect.null) { $0.union($1.frame) }
         pixels = CollageRenderer.canvasPixelSize(for: state)
         guard !bounds.isEmpty, bounds.width.isFinite, bounds.height.isFinite else { return nil }
@@ -22,20 +28,48 @@ struct CollageSelection {
 
     /// 成品盒使用相对坐标，与原画布大小无关。
     func reusableGroup(named name: String? = nil) -> CollageReusableGroupPayload {
-        let group = groups.count == 1 && items.allSatisfy({ $0.groupID == groups[0].id }) ? groups[0] : nil
+        // 只有一个最外层组合且包含全部照片：沿用它的名称和网格；否则只带层级，名称取默认。
+        let roots = groups.filter { $0.parentID == nil }
+        let group: CollageGroup? = {
+            guard roots.count == 1, let root = roots.first else { return nil }
+            let leaf = Set(items.compactMap(\.groupID))
+            let members = Set(groups.filter { $0.id == root.id || isDescendant($0, of: root.id) }.map(\.id))
+            return items.allSatisfy { $0.groupID.map(members.contains) == true } && leaf.isSubset(of: members) ? root : nil
+        }()
+        func norm(_ r: CGRect) -> CGRect {
+            CGRect(x: (r.minX - bounds.minX) / bounds.width, y: (r.minY - bounds.minY) / bounds.height,
+                   width: r.width / bounds.width, height: r.height / bounds.height)
+        }
         let normalized = items.map { item -> CollageItem in
             var copy = item
-            copy.frame = CGRect(x: (item.frame.minX - bounds.minX) / bounds.width,
-                                y: (item.frame.minY - bounds.minY) / bounds.height,
-                                width: item.frame.width / bounds.width, height: item.frame.height / bounds.height)
+            copy.frame = norm(item.frame)
             return copy
         }
         var meta = group?.layoutMeta
         meta?.bounds = CGRect(x: 0, y: 0, width: 1, height: 1)
+        var nested: [CollageGroup]? = nil
+        if groups.contains(where: { $0.parentID != nil }) || (groups.count > 1) {
+            nested = groups.map { g in
+                var c = g
+                if var m = c.layoutMeta { m.bounds = norm(m.bounds); c.layoutMeta = m }
+                return c
+            }
+        }
         return CollageReusableGroupPayload(
             groupName: name ?? group?.name ?? L10n.f("collage.group.savedFmt", "组合 %d图", items.count),
             items: normalized, aspectRatio: (bounds.width * pixels.width) / (bounds.height * pixels.height),
-            layoutMeta: meta)
+            layoutMeta: meta, nestedGroups: nested)
+    }
+
+    private func isDescendant(_ g: CollageGroup, of rootID: UUID) -> Bool {
+        var cur = g.parentID
+        var guardN = 0
+        while let c = cur, guardN < 32 {
+            if c == rootID { return true }
+            cur = groups.first { $0.id == c }?.parentID
+            guardN += 1
+        }
+        return false
     }
 
     /// 原样保留层级、分组和网格，不执行会重排照片的「重新应用模板」。
@@ -59,16 +93,17 @@ struct CollageSelection {
                    width: r.width * sx, height: r.height * sy)
         }
         var groupsBySource = [UUID: UUID]()
+        for original in groups { groupsBySource[original.id] = UUID() }
         for original in groups {
             var copy = original
-            copy.id = UUID()
+            copy.id = groupsBySource[original.id]!
+            copy.parentID = original.parentID.flatMap { groupsBySource[$0] }
             if var meta = original.layoutMeta {
                 meta.bounds = place(meta.bounds)
                 meta.spacingH *= scale
                 meta.spacingV *= scale
                 copy.layoutMeta = meta
             }
-            groupsBySource[original.id] = copy.id
             state.freeformGroups.append(copy)
         }
         var ids = Set<UUID>()

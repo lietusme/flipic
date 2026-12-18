@@ -50,6 +50,10 @@ extension CollageSelfTest {
         picker.scalePopup.selectItem(at: 1)
         send(picker.scalePopup)
         record(picker.output.size == CGSize(width: 1656, height: 3717), "1.5x preview matches selection pixels")
+        // 导出面板选 1.5× 会记成复制清晰度（两者共用一个记忆值），这是产品行为；
+        // 后面的复制、拖出检查按出厂默认 1× 比对，所以这里还原，不让它漏给后面的步骤。
+        record(CollageCopyScale.current == 1.5, "export panel 1.5x is remembered as the copy scale")
+        CollageCopyScale.current = 1
         func input(_ field: NSTextField, _ text: String) {
             field.stringValue = text
             picker.controlTextDidChange(Notification(name: NSControl.textDidChangeNotification, object: field))

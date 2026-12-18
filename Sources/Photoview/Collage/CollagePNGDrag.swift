@@ -18,13 +18,15 @@ final class CollagePNGDrag: NSObject, NSPasteboardItemDataProvider {
     init(state: CollageDocumentState, selection: [CollageItem], onFailure: @escaping () -> Void) {
         super.init()
         let file = file
+        let plan = CollageCopyScale.plan(state: state, scope: .selection(selection))
         render.addExecutionBlock {
             let fm = FileManager.default
             do {
                 try fm.createDirectory(at: Self.directory, withIntermediateDirectories: true,
                                        attributes: [.posixPermissions: 0o700])
                 Self.cleanExpired()
-                guard let image = CollageRenderer.renderFinalCGImage(state: state, scope: .selection(selection)),
+                guard let image = CollageRenderer.renderFinalCGImage(state: state, highResScale: plan?.scale ?? 1,
+                                                          scope: .selection(selection), targetSize: plan?.targetSize),
                       let data = CollageRenderer.encoded(image, as: UTType.png.identifier as CFString) else {
                     throw CocoaError(.fileWriteUnknown)
                 }

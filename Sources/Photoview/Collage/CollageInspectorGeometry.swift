@@ -13,7 +13,8 @@ enum CollageInspectorGeometry {
         let items = doc.freeformItems.filter { ids.contains($0.id) }
         guard let first = items.first else { return nil }
         let px = CollageRenderer.canvasPixelSize(for: doc)
-        let union = items.dropFirst().reduce(first.frame) { $0.union($1.frame) }
+        // 旋转过的照片按旋转后的轴对齐外框计。
+        let union = items.dropFirst().reduce(first.visualFrame(canvasPx: px)) { $0.union($1.visualFrame(canvasPx: px)) }
         return CGRect(x: union.minX * px.width, y: union.minY * px.height,
                       width: union.width * px.width, height: union.height * px.height)
     }
@@ -60,7 +61,12 @@ enum CollageInspectorGeometry {
         let single = ids.count == 1
         for i in next.freeformItems.indices where ids.contains(next.freeformItems[i].id) {
             let f = next.freeformItems[i].frame
-            if single {
+            if single && abs(next.freeformItems[i].rotationDegrees) > 0.05 {
+                // 旋转过的单张照片：外框是旋转后的轴对齐框，相框本身绕新中心按同样比例缩放。
+                let w = f.width * sx, h = f.height * sy
+                let cx = new.midX / px.width, cy = new.midY / px.height
+                next.freeformItems[i].frame = CGRect(x: cx - w / 2, y: cy - h / 2, width: w, height: h)
+            } else if single {
                 next.freeformItems[i].frame = CGRect(x: new.minX / px.width, y: new.minY / px.height,
                                                      width: new.width / px.width, height: new.height / px.height)
             } else {
@@ -87,6 +93,20 @@ enum CollageInspectorGeometry {
                     spacingH: meta.spacingH, spacingV: meta.spacingV,
                     explicitBounds: bounds, existingGroupID: gid, bringToFront: false, cellAspect: meta.cellAspect)
                 next = res.newState
+            } else if members.allSatisfy(ids.contains) {
+                // 嵌套组合里的一个网格子组合：随外层整体移动或缩放。
+                let b = meta.bounds
+                let mapped = CGRect(x: (new.minX + (b.minX * px.width - old.minX) * sx) / px.width,
+                                    y: (new.minY + (b.minY * px.height - old.minY) * sy) / px.height,
+                                    width: b.width * sx, height: b.height * sy)
+                if sizeChanged {
+                    next = CollageTemplates.applyLocalTemplate(
+                        kind: meta.kind, to: members, in: next, canvasSize: px,
+                        spacingH: meta.spacingH, spacingV: meta.spacingV,
+                        explicitBounds: mapped, existingGroupID: gid, bringToFront: false, cellAspect: meta.cellAspect).newState
+                } else {
+                    next.freeformGroups[gi].layoutMeta?.bounds = mapped
+                }
             } else {
                 next.freeformGroups[gi].layoutMeta = nil
             }

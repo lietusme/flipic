@@ -81,6 +81,16 @@ enum CollageRenderer {
         previewCache.object(forKey: "\(url.path)#200" as NSString)?.cg
     }
 
+    /// 照片盒大缩略图：先找该档位，再退回 200 档。
+    static func cachedThumbnail(for url: URL, maxPixel: Int) -> CGImage? {
+        previewCache.object(forKey: "\(url.path)#\(maxPixel)" as NSString)?.cg ?? cachedThumbnail(for: url)
+    }
+
+    /// 取 loadCGImage(maxPixel:) 已缓存的指定档位大图。
+    static func cachedPreview(url: URL, minPixel: Int) -> CGImage? {
+        previewCache.object(forKey: "\(url.path)#\(minPixel)" as NSString)?.cg
+    }
+
     static func cachedPreview(for item: CollageItem) -> CGImage? {
         for size in [1200, 384, 200] {
             let key = "\(item.url.path)#\(size)" + (item.monochrome == true ? "#gray" : "")
@@ -296,7 +306,9 @@ enum CollageRenderer {
         case .freeform: items = state.freeformItems
         case .strip:    items = state.stripItems
         }
-        return missingSourceURLs(for: items, background: background)
+        var result = missingSourceURLs(for: items, background: background)
+        for url in missingMasterURLs(for: state, scope: scope) where !result.contains(url) { result.append(url) }
+        return result
     }
 
     static func missingSourceURLs(for items: [CollageItem], background: CollageBackground? = nil) -> [URL] {
@@ -306,7 +318,7 @@ enum CollageRenderer {
         if case .image(let bgURL)? = background, !fm.fileExists(atPath: bgURL.path) {
             if seen.insert(bgURL.path).inserted { missing.append(bgURL) }
         }
-        for it in items where it.textLayer == nil && !fm.fileExists(atPath: it.url.path) {
+        for it in items where it.textLayer == nil && !it.isPlaceholder && !fm.fileExists(atPath: it.url.path) {
             if seen.insert(it.url.path).inserted { missing.append(it.url) }
         }
         return missing
@@ -393,6 +405,7 @@ enum CollageRenderer {
         overrideStrokeHex: String? = nil,
         overrideCornerRadius: CGFloat? = nil,
         thumbnail: Bool = false,
+        showPlaceholder: Bool = false,
         didFailDecode: UnsafeMutablePointer<Bool>? = nil
     ) {
         let cgFrame = CGRect(
@@ -401,6 +414,14 @@ enum CollageRenderer {
             width: topLeftFrame.width,
             height: topLeftFrame.height
         )
+        // 空相框：导出、复制、预览里什么都不画；只有编辑画布和缩略图里画出编号。
+        if item.isPlaceholder {
+            if showPlaceholder {
+                drawPlaceholder(item, cgFrame: cgFrame, pxScale: pxScale,
+                                cornerRadius: overrideCornerRadius ?? item.cornerRadius, in: ctx, hint: !thumbnail)
+            }
+            return
+        }
         let cornerR = max(0, min(min(cgFrame.width, cgFrame.height) * 0.48,
                                  (overrideCornerRadius ?? item.cornerRadius) * pxScale))
         let strokePreset = overrideStroke ?? item.strokePreset
@@ -447,9 +468,20 @@ enum CollageRenderer {
         ctx.clip()
 
         if let layer = item.textLayer {
-            layer.draw(in: ctx, rect: cgFrame)
+            if item.isFlippedH || item.isFlippedV {
+                ctx.saveGState()
+                ctx.translateBy(x: cgFrame.midX, y: cgFrame.midY)
+                ctx.scaleBy(x: item.isFlippedH ? -1 : 1, y: item.isFlippedV ? -1 : 1)
+                ctx.translateBy(x: -cgFrame.midX, y: -cgFrame.midY)
+                layer.draw(in: ctx, rect: cgFrame)
+                ctx.restoreGState()
+            } else {
+                layer.draw(in: ctx, rect: cgFrame)
+            }
         } else if let img = cgImg {
-            let imgSize = CGSize(width: img.width, height: img.height)
+            let turns = item.turnsNormalized
+            let imgSize = turns % 2 == 1 ? CGSize(width: img.height, height: img.width)
+                : CGSize(width: img.width, height: img.height)
             let cgOffset = CGPoint(x: item.contentOffset.x, y: -item.contentOffset.y)
             let placement = CollageCropMath.placement(
                 imageSize: imgSize,
@@ -459,7 +491,20 @@ enum CollageRenderer {
                 contentOffset: cgOffset
             )
             ctx.interpolationQuality = .high
-            ctx.draw(img, in: placement.drawRect)
+            if turns == 0 && !item.isFlippedH && !item.isFlippedV {
+                ctx.draw(img, in: placement.drawRect)
+            } else {
+                // 翻转与 90° 旋转都绕照片自身的中心，平移构图仍按屏幕方向走。
+                let dr = placement.drawRect
+                ctx.saveGState()
+                ctx.translateBy(x: dr.midX, y: dr.midY)
+                ctx.scaleBy(x: item.isFlippedH ? -1 : 1, y: item.isFlippedV ? -1 : 1)
+                if turns != 0 { ctx.rotate(by: -CGFloat(turns) * .pi / 2) }
+                let w = turns % 2 == 1 ? dr.height : dr.width
+                let h = turns % 2 == 1 ? dr.width : dr.height
+                ctx.draw(img, in: CGRect(x: -w / 2, y: -h / 2, width: w, height: h))
+                ctx.restoreGState()
+            }
         } else {
             if forExport { didFailDecode?.pointee = true }
             ctx.setFillColor(NSColor(white: 0.18, alpha: 1).cgColor)
@@ -492,7 +537,8 @@ enum CollageRenderer {
         allowMissingFallback: Bool = false,
         thumbnail: Bool = false,
         scope: OutputScope = .canvas,
-        targetSize: CGSize? = nil
+        targetSize: CGSize? = nil,
+        showPlaceholders: Bool = false
     ) -> CGImage? {
         if !allowMissingFallback && !missingSourceURLs(in: state, scope: scope).isEmpty {
             return nil
@@ -531,6 +577,10 @@ enum CollageRenderer {
         } else {
             drawBackground(state.background, in: ctx, rect: fullRect, forExport: true, didFailDecode: &hadDecodeFailure)
         }
+        if let layer = state.masterLayer {
+            drawMasterLayer(layer, page: state, in: ctx, rect: fullRect, transparent: transparent,
+                            allowMissingFallback: allowMissingFallback, didFailDecode: &hadDecodeFailure)
+        }
 
         switch state.mode {
         case .template:
@@ -555,7 +605,7 @@ enum CollageRenderer {
                     overrideStroke: state.templateStroke,
                     overrideStrokeHex: state.templateStrokeColorHex,
                     overrideCornerRadius: state.templateCornerRadius,
-                    thumbnail: thumbnail, didFailDecode: &hadDecodeFailure
+                    thumbnail: thumbnail, showPlaceholder: showPlaceholders, didFailDecode: &hadDecodeFailure
                 )
             }
 
@@ -574,7 +624,7 @@ enum CollageRenderer {
                     pxScale: pxScale,
                     in: ctx,
                     forExport: true,
-                    thumbnail: thumbnail, didFailDecode: &hadDecodeFailure
+                    thumbnail: thumbnail, showPlaceholder: showPlaceholders, didFailDecode: &hadDecodeFailure
                 )
             }
 
@@ -601,7 +651,7 @@ enum CollageRenderer {
                     overrideStroke: state.stripStroke,
                     overrideStrokeHex: state.stripStrokeColorHex,
                     overrideCornerRadius: state.stripCornerRadius,
-                    thumbnail: thumbnail, didFailDecode: &hadDecodeFailure
+                    thumbnail: thumbnail, showPlaceholder: showPlaceholders, didFailDecode: &hadDecodeFailure
                 )
             }
         }
@@ -742,7 +792,8 @@ enum CollageRenderer {
             height = image.height
             type = NSPasteboard.PasteboardType(format.uti as String)
             data = bytes
-            tiff = encoded(image, as: "public.tiff" as CFString)
+            // 超大图只留 PNG，避免剪贴板里再放一份几百 MB 的 TIFF。
+            tiff = image.width * image.height <= 30_000_000 ? encoded(image, as: "public.tiff" as CFString) : nil
         }
 
         func write(to board: NSPasteboard) -> Bool {

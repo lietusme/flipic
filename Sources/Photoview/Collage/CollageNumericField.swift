@@ -23,6 +23,8 @@ final class CollageNumericField: NSTextField, NSTextFieldDelegate {
     private var flashing = false
     private var tracking: NSTrackingArea?
     private var tabForward: Bool?
+    /// 设了之后，输入与拖动不再夹到 range，而是交给它折算（角度用）。
+    var valueNormalizer: ((CGFloat) -> CGFloat)?
 
     /// 尚未落地的 Tab 焦点目标（提交可能重建右栏，重建后再恢复焦点）。
     private static var pendingFocus: (id: String, ordinal: Int)?
@@ -153,6 +155,8 @@ final class CollageNumericField: NSTextField, NSTextFieldDelegate {
     /// 取整到小数位并夹到范围；返回是否发生了夹取。
     private func normalized(_ v: CGFloat) -> (value: CGFloat, clamped: Bool) {
         let r = rounded(v)
+        // 角度这类可以绕圈的值：不夹取，折算到范围内（270 -> -90）。
+        if let valueNormalizer { return (valueNormalizer(r), false) }
         let c = min(limits.upperBound, max(limits.lowerBound, r))
         return (c, c != r)
     }
