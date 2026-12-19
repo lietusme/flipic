@@ -147,6 +147,8 @@ PAIRS = {
 APP_STORE_URL = "https://apps.apple.com/app/id6829623097"
 APP_STORE_REVIEW_URL = APP_STORE_URL + "?action=write-review"
 PRO_BUY_URL = "https://buy.stripe.com/9B66oI6Rg3uocmU2BAcbC02"
+# 官网标注为限时价（只在官网，软件里不显示价格）
+PRO_PRICE_NOTE = {"zh": "限时价 "}
 PRO_PRICE = {"zh": "¥68", "en": "$12.99", "ja": "$12.99", "zh-hant": "$12.99", "ko": "$12.99", "de": "$12.99", "fr": "$12.99", "es": "$12.99"}
 PRO_VALUE = {
     "zh": (68, "CNY"), "en": (12.99, "USD"), "ja": (12.99, "USD"),
@@ -548,7 +550,7 @@ HOME = {
                  ("⇧⌘K", "清理模式"), ("⇧F", "胶片滤镜与 .cube LUT"), ("⌘⌫", "移到废纸篓"), ("⌘,", "设置，快捷键都能改")],
         "guides_title": "指南",
         "faq": [
-            ("Flipic Lens 收费吗？", "看图、评星、标记、筛选、导出、清理、两款胶片滤镜这些都免费，没有广告，也不用注册账号，代码以 MIT 协议开源在 GitHub。另有可选的 <a href=\"/pro/\">Pro</a>，¥68 一次买断，下载后可以先试用 7 天，只加了批量处理、另外八款胶片滤镜和几个专业功能，大多数人用不上。"),
+            ("Flipic Lens 收费吗？", "看图、评星、标记、筛选、导出、清理、两款胶片滤镜这些都免费，没有广告，也不用注册账号，代码以 MIT 协议开源在 GitHub。另有可选的 <a href=\"/pro/\">Pro</a>，限时价 ¥68 一次买断，下载后可以先试用 7 天，只加了批量处理、另外八款胶片滤镜和几个专业功能，大多数人用不上。"),
             ("Flipic Lens 和 App Store 上的 Flipic 是同一个吗？", "不是。Flipic Lens 原名 Flipic（更早叫 PixDeck），是 Mac 看图挑片软件；App Store 上的「Flipic: Photo Organizer」是另一位开发者的 iPhone App。为了区分，2026 年 11 月起改名 Flipic Lens，下载地址、激活码和设置都不变。"),
             ("Mac App Store 上能下载吗？", "能，在 <a href=\"" + APP_STORE_URL + "\">Mac App Store</a> 搜 Flipic Lens" + (f"（上架时叫 {STORE_NAME}）" if STORE_NAME else "") + "，免费下载，中国大陆区暂未上架。App Store 版安装即享 7 天免绑卡 Pro 全功能免费体验，到期自动回到永久免费版、不会自动扣费；需要长期使用 Pro 时可在 App 内按月、按年订阅或一次买断，付款和续订由 Apple 处理。它和官网版是分开买的：官网的激活码在 App Store 版里用不了，App Store 里买的 Pro 也不能用在官网版上。"),
             ("从网上下载的安全吗？", "安装包用 Developer ID 签名，并通过了 Apple 公证，macOS 安装时会自动校验。Flipic Lens 没有账号，照片只在本机处理。"),
@@ -1936,7 +1938,7 @@ guide("zh", "/guides/match-client-photo-list-mac/", "客户发来一堆照片编
           ("客户清单里写的是 .jpg，能挑出文件夹里的 .ARW / .CR3 / .NEF / .RAF 吗？",
            "可以，这就是核心设计场景：匹配会自动跨扩展名对应到同名 RAW 原图，开启 RAW+JPG 合并显示时也不会算重。"),
           ("按客户文件名清单挑图是免费功能还是 Pro 功能？",
-           "属于 Flipic Lens Pro（官网 ¥68 一次买断），但每次下载安装包都自带 7 天完整免费试用，刚好有单子要交片可以直接先试。"),
+           "属于 Flipic Lens Pro（官网限时价 ¥68 一次买断），但每次下载安装包都自带 7 天完整免费试用，刚好有单子要交片可以直接先试。"),
       ], title_suffix=False, updated="2026-11-23", published="2026-11-23")
 
 guide("en", "/en/guides/match-client-photo-list-mac/", "Match Photos from a Client’s Filename List on Mac (JPG to RAW)",
@@ -3223,7 +3225,7 @@ def render_pro(lang):
     }
     schema = [crumbs_schema(lang, "Pro", path, parent_guides=False), pro_app_schema, faq_schema(p["faq"], lang)]
     out = head(lang, path, p["title"], p["desc"], schema) + header(lang, path)
-    buy_btn = f'<a class="btn" href="{PRO_BUY_URL}" data-value="{value}" data-currency="{currency}">{p["buy"]}{" · " + esc(price) if price else ""}</a>'
+    buy_btn = f'<a class="btn" href="{PRO_BUY_URL}" data-value="{value}" data-currency="{currency}">{p["buy"]}{" · " + esc(PRO_PRICE_NOTE.get(lang, "") + price) if price else ""}</a>'
     try_btn = f'<a class="btn line" href="/download/Flipic.dmg" download>{DOWNLOAD_ICON}{p["try"]}</a>'
     paras = lambda xs: "".join(f"<p>{x}</p>" for x in xs)
     wb, cmp_sec, ey, se, tx, ba, fl = p["workbench"], p["compare"], p["eyes"], p["search"], p["text"], p["ba"], p["film"]
