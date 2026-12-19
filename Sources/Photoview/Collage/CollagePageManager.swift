@@ -686,6 +686,7 @@ final class CollagePageManager {
             let id = page.id
             thumbQueue.addOperation { [weak self] in
                 let image = autoreleasepool { () -> NSImage? in
+                    CollageDiag.thumbRender()
                     guard let cg = CollageRenderer.renderFinalCGImage(state: state, allowMissingFallback: true, thumbnail: true, showPlaceholders: true) else { return nil }
                     let scale = min(1, 240 / CGFloat(max(cg.width, cg.height)))
                     return NSImage(cgImage: cg, size: NSSize(width: CGFloat(cg.width) * scale, height: CGFloat(cg.height) * scale))

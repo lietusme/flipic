@@ -939,6 +939,14 @@ final class CollageTrayDockView: NSView {
         if let c = heightConstraint, abs(c.constant - h) > 0.5 { c.constant = h }
     }
 
+    /// 自测用：把托盘横向滚到指定位置，等同用户拖滚动条。
+    func debugScroll(toX x: CGFloat) {
+        let clip = scrollView.contentView
+        clip.scroll(to: NSPoint(x: x, y: clip.bounds.origin.y))
+        scrollView.reflectScrolledClipView(clip)
+    }
+    var debugContentWidth: CGFloat { (scrollView.documentView?.frame.width ?? 0) - scrollView.contentView.bounds.width }
+
     func setTrayHeight(_ height: CGFloat) {
         heightPreference = min(max(Self.minHeight, height), Self.maxHeight)
         UserDefaults.standard.set(Double(heightPreference), forKey: CollageTraySort.heightKey)

@@ -278,6 +278,20 @@ enum CollageSelfTest {
             return
         }
 
+        if QuietTest.on && CommandLine.arguments.contains("--flicker-only") {
+            // 用传入文件夹里的全部照片（含横图和 HEIC），不是前 9 张。
+            let flickerPhotos = allFiles
+            runFlickerOnly(ctrl, flickerPhotos, out) {
+                ctrl.window?.close()
+                CollageOutputStore.finishTesting()
+                restoreTrial()
+                NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
+                NSApp.terminate(nil)
+                exit(failCount == 0 ? 0 : 1)
+            }
+            return
+        }
+
         if QuietTest.on && CommandLine.arguments.contains("--tray-only") {
             ctrl.present(photoURLs: ninePhotos)
             Task { @MainActor in
@@ -880,6 +894,8 @@ enum CollageSelfTest {
                                                     verifyTemplates(ctrl, ninePhotos, out)
                                                     resetCollageTestState(ctrl, ninePhotos)
                                                     verifyUndoDelete(ctrl, out)
+                                                    resetCollageTestState(ctrl, ninePhotos)
+                                                    await verifyIdleFlicker(ctrl, ninePhotos, out, inChain: true)
                                                     ctrl.window?.close()
                                                     CollageOutputStore.finishTesting()
                                                     restoreTrial()

@@ -3435,6 +3435,9 @@ def render_changelog(lang):
     desc = ("查看 Flipic Lens 更新记录，了解拼图工作台、专业 EXIF、打印等新功能，下载 Mac 最新版或历史版本安装包。" if is_zh
             else "Read about Collage Studio, Pro EXIF, printing and other changes to Flipic Lens. Download current and previous Mac versions.")
     entries_zh = [
+        ("1.0.99", "2026-12-19", [
+            "修复：拼图工作台里照片较多时，画布上的照片会轮流变成灰块又恢复，看起来像在闪。画布上正在显示的照片现在会一直保留，不再被照片盒等其他地方的加载挤掉。",
+        ]),
         ("1.0.98", "2026-12-19", [
             "改进：拼图里误删也能找回。照片盒删掉照片或清空、成品盒删除或清空，都可以按 ⌘Z 撤销，删除后弹出的提示里也有「撤销」按钮。",
             "改进：删除的草稿和模板先进「最近删除」，保留 30 天，可以恢复，也可以立即彻底删除。",
@@ -3648,6 +3651,9 @@ def render_changelog(lang):
         ]),
     ]
     entries_en = [
+        ("1.0.99", "2026-12-19", [
+            "Fixed: with many photos in a collage, canvas photos could briefly turn into grey blocks one after another, which looked like flickering. Photos shown on the canvas now stay loaded instead of being pushed out by the photo tray and other loading.",
+        ]),
         ("1.0.98", "2026-12-19", [
             "Improved: accidental deletes in collages can be undone. Removing or clearing photos in the photo tray and deleting or clearing the output box can be undone with Command-Z or the Undo button in the notice that appears.",
             "Improved: deleted drafts and templates go to Recently Deleted for 30 days, where you can restore them or delete them for good.",

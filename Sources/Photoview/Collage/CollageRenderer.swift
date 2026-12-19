@@ -50,8 +50,51 @@ enum CollageRenderer {
         let c = NSCache<NSString, ImageBox>()
         c.countLimit = 2048
         c.totalCostLimit = 192 * 1024 * 1024
+        c.delegate = CollageDiag.evictionObserver
         return c
     }()
+
+    // MARK: 画布正在显示的图：不受共享缓存淘汰影响
+    // previewCache 是缩略图、托盘、页面缩略图、草稿预览共用的按成本淘汰的缓存（近似最久未用先淘汰）。
+    // 画布闲着不重绘就不碰这些条目，别处一多解码它们就被挤掉，下一次重绘格子要么退回低清、要么一片灰，
+    // 重新解码又把别的格子挤掉，形成闪烁。这里单独强引用画布最近画过的图，只按「最近一次画布重绘用过没有」淘汰。
+    private struct Pinned { let image: CGImage; let cost: Int; var generation: Int }
+    private static var pinned: [String: Pinned] = [:]
+    private static var pinnedCost = 0
+    private static var drawGeneration = 0
+    /// 画布固定图的预算：物理内存的 1/16，夹在 160~384MB。本次重绘用到的图始终保留，超出只清更早的。
+    nonisolated(unsafe) static var pinnedBudget: Int = {
+        let mem = Int(min(ProcessInfo.processInfo.physicalMemory, UInt64(Int.max)))
+        return min(max(mem / 16, 160 << 20), 384 << 20)
+    }()
+
+    /// 画布每次重绘开头调用（主线程）。
+    static func beginCanvasDraw() { drawGeneration &+= 1 }
+
+    /// 自测对照用：关掉固定，等于修复前的行为。
+    nonisolated(unsafe) static var debugPinDisabled = false
+
+    private static func pin(_ name: String, _ image: CGImage) {
+        if debugPinDisabled { return }
+        let cost = image.height * image.bytesPerRow
+        if let old = pinned[name] { pinnedCost -= old.cost }
+        pinned[name] = Pinned(image: image, cost: cost, generation: drawGeneration)
+        pinnedCost += cost
+        guard pinnedCost > pinnedBudget else { return }
+        let victims = pinned.filter { $0.value.generation < drawGeneration }.sorted { $0.value.generation < $1.value.generation }
+        for (key, value) in victims where pinnedCost > pinnedBudget {
+            pinned.removeValue(forKey: key)
+            pinnedCost -= value.cost
+        }
+    }
+
+    /// 内存吃紧或关闭画布时释放。
+    static func releasePinned() { pinned.removeAll(); pinnedCost = 0 }
+
+    static var debugPinnedCount: Int { pinned.count }
+    static func debugSetPreviewCostLimit(_ bytes: Int) { previewCache.totalCostLimit = bytes }
+    static func debugEvictPreviewCache() { previewCache.removeAllObjects() }
+
     private static let aspectCache: NSCache<NSString, NSNumber> = {
         let c = NSCache<NSString, NSNumber>()
         c.countLimit = 2048
@@ -91,9 +134,12 @@ enum CollageRenderer {
         previewCache.object(forKey: "\(url.path)#\(minPixel)" as NSString)?.cg
     }
 
+    /// 画布要的档位还没好或被淘汰时，退而求其次用任何已有的档位（大的优先），宁可略糊也不要一片灰。
     static func cachedPreview(for item: CollageItem) -> CGImage? {
-        for size in [1200, 384, 200] {
-            let key = "\(item.url.path)#\(size)" + (item.monochrome == true ? "#gray" : "")
+        let suffix = item.monochrome == true ? "#gray" : ""
+        for size in [1200, 2000, 640, 512, 400, 384, 200] {
+            let key = "\(item.url.path)#\(size)" + suffix
+            if Thread.isMainThread, let held = pinned[key] { return held.image }
             if let box = previewCache.object(forKey: key as NSString) { return box.cg }
         }
         return nil
@@ -103,8 +149,20 @@ enum CollageRenderer {
         let base = "\(item.url.path)#\(maxPixel)"
         let mono = item.monochrome == true
         let name = mono ? base + "#gray" : base
-        if let cached = previewCache.object(forKey: name as NSString) { return cached.cg }
-        guard Thread.isMainThread else {
+        let onMain = Thread.isMainThread
+        if onMain, !debugPinDisabled, var held = pinned[name] {
+            held.generation = drawGeneration
+            pinned[name] = held
+            CollageDiag.sharp(name)
+            return held.image
+        }
+        if let cached = previewCache.object(forKey: name as NSString) {
+            CollageDiag.sharp(name)
+            if onMain { pin(name, cached.cg) }
+            return cached.cg
+        }
+        CollageDiag.miss(name)
+        guard onMain else {
             guard let cg = loadCGImage(url: item.url, maxPixel: maxPixel, useCache: true) else { return nil }
             return mono ? gray(cg) : cg
         }
@@ -120,6 +178,7 @@ enum CollageRenderer {
                 let success = image != nil
                 DispatchQueue.main.async {
                     pending.remove(name)
+                    if let image { pin(name, image) }
                     if !success { failed.insert(name) }
                     guard !pendingRefresh else { return }
                     pendingRefresh = true
@@ -138,6 +197,7 @@ enum CollageRenderer {
 
     static func clearPreviewCache() {
         previewCache.removeAllObjects()
+        releasePinned()
     }
 
     /// 读取照片自然宽高比（含 EXIF 方向），不解码整图像素
@@ -186,9 +246,23 @@ enum CollageRenderer {
         if result == nil {
             result = EmbeddedPreview.image(url, maxPixel: CGFloat(maxPixel))
         }
+        CollageDiag.decode(key as String)
         if result == nil, let ns = NSImage(contentsOf: url) {
             var r = NSRect(origin: .zero, size: ns.size)
             result = ns.cgImage(forProposedRect: &r, context: nil, hints: nil)
+        }
+        // 兜底路径解出的是原尺寸。预览档位必须按 maxPixel 缩小再入缓存，
+        // 否则一张 4000x6000 的图占 96MB，两三张就把整个共享缓存（192MB）占满、互相挤掉。
+        if useCache, let big = result, max(big.width, big.height) > maxPixel * 3 / 2 {
+            let scale = CGFloat(maxPixel) / CGFloat(max(big.width, big.height))
+            let w = max(1, Int((CGFloat(big.width) * scale).rounded())), h = max(1, Int((CGFloat(big.height) * scale).rounded()))
+            if let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
+                                   space: big.colorSpace ?? CGColorSpace(name: CGColorSpace.sRGB)!,
+                                   bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) {
+                ctx.interpolationQuality = .high
+                ctx.draw(big, in: CGRect(x: 0, y: 0, width: w, height: h))
+                result = ctx.makeImage() ?? big
+            }
         }
         if let cg = result, useCache {
             previewCache.setObject(ImageBox(cg), forKey: key, cost: cg.height * cg.bytesPerRow)

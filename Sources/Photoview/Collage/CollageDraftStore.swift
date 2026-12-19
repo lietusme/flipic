@@ -237,6 +237,7 @@ final class CollageDraftStore {
             do { try fm.linkItem(at: current, to: previous) }
             catch { try fm.copyItem(at: current, to: previous) }
         }
+        CollageDiag.autosave()
         try data.write(to: current, options: .atomic)
         lastWrite = id
         schedulePreview(draft.info)

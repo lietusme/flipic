@@ -53,6 +53,7 @@ final class CollageCanvasView: NSView {
 
     var state: CollageDocumentState = CollageDocumentState() {
         didSet {
+            CollageDiag.stateSet()
             if state.mode == .strip || oldValue.mode == .strip {
                 stripExportSize = nil
                 if state.mode != oldValue.mode || state.stripDirection != oldValue.stripDirection {
@@ -716,6 +717,8 @@ final class CollageCanvasView: NSView {
     // MARK: - 绘制
 
     override func draw(_ dirtyRect: NSRect) {
+        CollageDiag.draw()
+        CollageRenderer.beginCanvasDraw()
         guard let ctx = NSGraphicsContext.current?.cgContext else { return }
         viewportObserver?()
         // 中央视口是图像、阴影和编辑控件共同的硬边界。纸张范围可以比它更大。
