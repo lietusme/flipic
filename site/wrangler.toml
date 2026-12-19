@@ -20,3 +20,9 @@ html_handling = "auto-trailing-slash"
 binding = "STATS"
 database_name = "flipic-stats"
 database_id = "1a98403a-39c5-41bb-a5b9-9734cf7b41b7"
+
+# 渠道（分销）：查渠道、记点击/下载走 pay worker 的 /ch/lookup、/ch/track（见 pro-worker/src/channels.js）
+# 密钥 CHANNEL_TRACK_KEY 两边要一样：wrangler secret put CHANNEL_TRACK_KEY（pay 和 site 各设一次）
+[[services]]
+binding = "PAY"
+service = "flipic-pay"
