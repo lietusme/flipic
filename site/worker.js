@@ -289,7 +289,7 @@ const refCookie = (code) => `${REF_COOKIE}=${code}; Domain=.flipic.app; Path=/; 
 
 function buyUrl(base, info) {
   const u = new URL(base);
-  u.searchParams.set("prefilled_promo_code", info.promo);
+  if (info.promo) u.searchParams.set("prefilled_promo_code", info.promo); // 渠道暂时没有可用的码：只带渠道标记
   u.searchParams.set("client_reference_id", `ch_${info.code}`);
   return u.toString();
 }
@@ -297,10 +297,17 @@ function buyUrl(base, info) {
 const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 function bannerHtml(info, zh) {
-  const name = escHtml(info.name), code = escHtml(info.promo), pct = Number(info.discount);
-  const text = zh
-    ? `由 <b>${name}</b> 推荐 · 专属优惠码 <code>${code}</code> 购买 Pro 立减 ${pct}%`
-    : `Recommended by <b>${name}</b> · Use code <code>${code}</code> for ${pct}% off Pro`;
+  const name = escHtml(info.name), pct = Number(info.discount);
+  // 当前默认码到期日（北京时间 YYYY-MM-DD，pay worker 给的）；格式不对就不显示
+  const until = /^\d{4}-\d{2}-\d{2}$/.test(info.expires || "") ? info.expires : "";
+  let text;
+  if (!info.promo) text = zh ? `由 <b>${name}</b> 推荐` : `Recommended by <b>${name}</b>`;
+  else {
+    const code = escHtml(info.promo);
+    text = zh
+      ? `由 <b>${name}</b> 推荐 · 专属优惠码 <code>${code}</code> 购买 Pro 立减 ${pct}%${until ? ` · 截至 ${until}` : ""}`
+      : `Recommended by <b>${name}</b> · Use code <code>${code}</code> for ${pct}% off Pro${until ? ` until ${until}` : ""}`;
+  }
   const cta = zh ? "购买 Pro" : "Buy Pro";
   return `<div class="ref-bar" role="note"><style>
 .ref-bar{background:var(--bg-2);border-bottom:1px solid var(--rule);color:var(--ink-2);font-size:.875rem;line-height:1.5}
