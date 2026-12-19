@@ -322,6 +322,8 @@ final class CollageTrayDockView: NSView {
     /// (文件 URL, 成品盒条目 ID — nil 表示来自照片盒)
     var onDoubleClickItem: ((URL, UUID?) -> Void)?
     var onDeletePhotoBoxURL: ((URL) -> Void)?
+    /// 选中了照片时，按删除键一次删掉所有选中的。卡片上的删除按钮只删它自己。
+    var onDeletePhotoBoxURLs: (([URL]) -> Void)?
     var onDeleteOutputID: ((UUID) -> Void)?
     var onDropExternalToPhotoBox: (([URL]) -> Void)?
     var onSelectTab: ((Tab) -> Void)?
@@ -385,6 +387,8 @@ final class CollageTrayDockView: NSView {
     private var strideWidth: CGFloat { scrollView.pitch }
     var selectedURLs: [URL] { selectedIndices.map { photoURLs[$0] } }
     override var acceptsFirstResponder: Bool { activeTab == .photoBox }
+    /// 自测用：这张照片的卡片是否带「已放入画布」标记。
+    func debugIsUsed(_ url: URL) -> Bool { usedURLs.contains(url) }
     var hasPhotoFocus: Bool { activeTab == .photoBox && window?.firstResponder === self }
     private let emptyLabel = NSTextField(labelWithString: "")
 
@@ -973,6 +977,9 @@ final class CollageTrayDockView: NSView {
             updateHeader()
             updateVisibleCards()
         } else if event.keyCode == 36 && !selectedIndices.isEmpty { clickedAddAll() }
+        else if (event.keyCode == 51 || event.keyCode == 117), plain, hasPhotoFocus, !selectedIndices.isEmpty {
+            onDeletePhotoBoxURLs?(selectedURLs)
+        }
         else { super.keyDown(with: event) }
     }
 

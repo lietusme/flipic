@@ -43,8 +43,8 @@ extension CollageWindowController {
         guard let store else { return false }
         do {
             let made = try store.instantiate(id, assetsDirectory: assetsDirectory)
-            guard openProject(made.project, name: made.name) else { return false }
-            showToast(L10n.f("tpl.opened", "已用模板「%@」新建，共 %d 个空相框。拖入照片，或点「按顺序填入」", made.name, made.project.emptyFrameCount))
+            guard openProject(made.project, name: made.name, undoName: L10n.t("collage.undo.newFromTemplate", "用模板新建")) else { return false }
+            showDocumentUndoToast(L10n.f("tpl.opened", "已用模板「%@」新建，共 %d 个空相框。拖入照片，或点「按顺序填入」", made.name, made.project.emptyFrameCount))
             return true
         } catch {
             showToast(error.localizedDescription)
@@ -58,8 +58,8 @@ extension CollageWindowController {
         let build = CollageTemplateMaker.make(from: project)
         guard build.frameCount > 0 else { showToast(CollageTemplateIssue.noFrames.localizedDescription); return false }
         let fresh = CollageTemplateMaker.instantiate(build.project) { build.assets[$0] }
-        guard openProject(fresh, name: L10n.f("tpl.save.defaultName", "%@ 版式", name)) else { return false }
-        showToast(L10n.f("tpl.opened", "已用模板「%@」新建，共 %d 个空相框。拖入照片，或点「按顺序填入」", name, fresh.emptyFrameCount))
+        guard openProject(fresh, name: L10n.f("tpl.save.defaultName", "%@ 版式", name), undoName: L10n.t("collage.undo.newFromLayout", "用这个排版新建")) else { return false }
+        showDocumentUndoToast(L10n.f("tpl.opened", "已用模板「%@」新建，共 %d 个空相框。拖入照片，或点「按顺序填入」", name, fresh.emptyFrameCount))
         return true
     }
 
@@ -74,14 +74,34 @@ extension CollageWindowController {
         let build = CollageTemplateMaker.make(from: pages.project)
         guard build.frameCount > 0 else { showToast(CollageTemplateIssue.noFrames.localizedDescription); return false }
         do {
-            guard let info = try store?.update(id, with: build) else { return false }
-            showToast(L10n.f("tpl.updated", "已更新模板「%@」", info.name))
+            guard let store else { return false }
+            try store.backupBeforeUpdate(id)
+            let info = try store.update(id, with: build)
+            let step = CollageTrayStep(name: L10n.t("collage.undo.updateTemplate", "更新模板"), kind: .templateUpdate(id: id, store: store))
+            pages.recordTray(step)
+            showUndoToast(L10n.f("tpl.updated", "已更新模板「%@」", info.name)) { [weak self] in self?.pages.undoTray(stepID: step.id) }
             return true
         } catch { showToast(error.localizedDescription); return false }
     }
 
+    /// 移进「最近删除」（30 天内可恢复），并给出带「撤销」的提示条。
     func deleteTemplate(_ id: UUID, store: CollageTemplateStore? = CollageTemplateStore.shared) {
-        do { try store?.delete(id) } catch { showToast(error.localizedDescription) }
+        guard let store else { return }
+        let name = store.info(id)?.name ?? ""
+        do {
+            try store.trash(id)
+            showUndoToast(L10n.f("trash.tpl.deleted", "已删除模板「%@」", name)) { [weak self] in
+                self?.restoreTemplate(id, store: store)
+            }
+        } catch { showToast(error.localizedDescription) }
+    }
+
+    func restoreTemplate(_ id: UUID, store: CollageTemplateStore? = CollageTemplateStore.shared) {
+        do {
+            try store?.restore(id)
+            let name = store?.info(id)?.name ?? ""
+            showToast(L10n.f("trash.tpl.restored", "已恢复模板「%@」", name))
+        } catch { showToast(error.localizedDescription) }
     }
 
     func exportTemplate(_ id: UUID, to url: URL, store: CollageTemplateStore? = CollageTemplateStore.shared) throws {
@@ -94,7 +114,9 @@ extension CollageWindowController {
         do {
             guard let store else { return false }
             let info = try store.importFile(Data(contentsOf: url))
-            showToast(L10n.f("tpl.imported", "已导入模板「%@」", info.name))
+            let step = CollageTrayStep(name: L10n.t("collage.undo.importTemplate", "导入模板"), kind: .templateAdd(id: info.id, store: store))
+            pages.recordTray(step)
+            showUndoToast(L10n.f("tpl.imported", "已导入模板「%@」", info.name)) { [weak self] in self?.pages.undoTray(stepID: step.id) }
             return true
         } catch {
             showToast(error.localizedDescription)

@@ -430,12 +430,14 @@ final class CollageOutputStore {
                                                    createdAt: entry.createdAt, reusableGroup: entry.reusableGroup))
             }
         }
+        loadTrashManifest()
         var changed = false
         // 旧版只有图片没有索引。原文件保留在原处，记录已接收的文件，清空后不重复导入。
         // 写完图片但提交索引前退出时，补回没有记录的图片。待清理的文件不能重新进入成品盒。
         let sources = [directory, legacy].compactMap { $0 }
         var known = Set(entries.map { $0.url.lastPathComponent })
         known.formUnion(deferredDeleteURLs.map(\.lastPathComponent))
+        known.formUnion(trashed.map { $0.entry.url.lastPathComponent })
         for source in sources {
             let files = (try? fm.contentsOfDirectory(at: source, includingPropertiesForKeys: [.creationDateKey, .isRegularFileKey])) ?? []
             for url in files {
@@ -463,6 +465,7 @@ final class CollageOutputStore {
             entries.sort { $0.createdAt > $1.createdAt }
             try? persist()
         }
+        purgeExpiredTrash()
     }
 
     @discardableResult
@@ -544,6 +547,144 @@ final class CollageOutputStore {
         purgeUnreferencedDeferred(keepingInUsePaths: paths)
         NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
         return true
+    }
+
+    // MARK: - 最近删除（可恢复的暂存区）
+
+    /// 移出成品盒、但文件仍在 `.Trash` 里的条目。保留 30 天后在启动时清除。
+    struct TrashedOutput: Codable, Equatable {
+        var entry: CollageOutputEntry
+        /// 删除前在成品盒里的位置。
+        var index: Int
+        var trashedAt: Date
+    }
+    static let trashRetentionDays = 30
+    /// 测试可以替换时钟来验证 30 天清除。
+    var now: () -> Date = Date.init
+    private(set) var trashed: [TrashedOutput] = []
+    var trashURL: URL { dirURL.appendingPathComponent(".Trash", isDirectory: true) }
+    private var manifestURL: URL { trashURL.appendingPathComponent("manifest.plist") }
+
+    private func trashFile(for entry: CollageOutputEntry) -> URL? {
+        localFile(entry.url.lastPathComponent).map { trashURL.appendingPathComponent($0.lastPathComponent) }
+    }
+
+    private func persistTrash() throws {
+        if trashed.isEmpty {
+            try? FileManager.default.removeItem(at: manifestURL)
+            return
+        }
+        try FileManager.default.createDirectory(at: trashURL, withIntermediateDirectories: true)
+        try PropertyListEncoder().encode(trashed).write(to: manifestURL, options: .atomic)
+    }
+
+    private func loadTrashManifest() {
+        guard let data = try? Data(contentsOf: manifestURL),
+              let list = try? PropertyListDecoder().decode([TrashedOutput].self, from: data) else { return }
+        // 只认成品盒命名的文件，索引损坏也不会碰到目录外的东西。
+        trashed = list.filter { localFile($0.entry.url.lastPathComponent) != nil }
+    }
+
+    /// 把条目移进最近删除，文件不抹掉。画布、撤销栈还在用的文件留在原地，只在最近删除里放一份副本。
+    /// 返回实际移出的条目 ID（按原来的顺序）。
+    @discardableResult
+    func moveToTrash(ids: Set<UUID>, keepingInUsePaths: Set<String> = []) -> [UUID]? {
+        let fm = FileManager.default
+        let picked = entries.enumerated().filter { ids.contains($0.element.id) }
+        guard !picked.isEmpty else { return [] }
+        let protected = keepingInUsePaths.union(allReusableGroupDependencyPaths(excluding: ids))
+        do { try fm.createDirectory(at: trashURL, withIntermediateDirectories: true) } catch { return nil }
+        var done: [(from: URL, to: URL, copied: Bool)] = []
+        func rollback() {
+            for step in done.reversed() {
+                if step.copied { try? fm.removeItem(at: step.to) } else { try? fm.moveItem(at: step.to, to: step.from) }
+            }
+        }
+        for (_, entry) in picked {
+            guard let dest = trashFile(for: entry) else { continue }
+            let exists = fm.fileExists(atPath: entry.url.path)
+            if !exists { continue }
+            try? fm.removeItem(at: dest)
+            let keep = protected.contains(entry.url.path)
+            do {
+                if keep { try fm.copyItem(at: entry.url, to: dest) } else { try fm.moveItem(at: entry.url, to: dest) }
+                done.append((entry.url, dest, keep))
+            } catch { rollback(); return nil }
+        }
+        let oldEntries = entries, oldDeferred = deferredDeleteURLs, oldTrashed = trashed
+        let stamp = now()
+        trashed.removeAll { ids.contains($0.entry.id) }
+        for (offset, entry) in picked {
+            trashed.append(TrashedOutput(entry: entry, index: offset, trashedAt: stamp))
+        }
+        for step in done where step.copied { deferredDeleteURLs.append(step.from) }
+        entries.removeAll { ids.contains($0.id) }
+        do { try persistTrash(); try persist() } catch {
+            entries = oldEntries; deferredDeleteURLs = oldDeferred; trashed = oldTrashed
+            try? persistTrash()
+            rollback()
+            return nil
+        }
+        NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
+        return picked.map(\.element.id)
+    }
+
+    /// 从最近删除放回成品盒，回到原来的位置。
+    @discardableResult
+    func restoreFromTrash(ids: Set<UUID>) -> [CollageOutputEntry] {
+        let fm = FileManager.default
+        let picked = trashed.filter { ids.contains($0.entry.id) }.sorted { $0.index < $1.index }
+        guard !picked.isEmpty else { return [] }
+        var restored: [CollageOutputEntry] = []
+        let oldEntries = entries, oldDeferred = deferredDeleteURLs, oldTrashed = trashed
+        for record in picked {
+            let entry = record.entry
+            guard let src = trashFile(for: entry), let dest = localFile(entry.url.lastPathComponent) else { continue }
+            if fm.fileExists(atPath: dest.path) {
+                // 原文件因为还在使用而没有被移走，直接用它，副本丢掉。
+                try? fm.removeItem(at: src)
+            } else if fm.fileExists(atPath: src.path) {
+                do { try fm.moveItem(at: src, to: dest) } catch { continue }
+            } else { trashed.removeAll { $0.entry.id == entry.id }; continue }
+            deferredDeleteURLs.removeAll { $0.path == dest.path }
+            trashed.removeAll { $0.entry.id == entry.id }
+            entries.insert(entry, at: min(record.index, entries.count))
+            restored.append(entry)
+        }
+        do { try persist(); try persistTrash() } catch {
+            entries = oldEntries; deferredDeleteURLs = oldDeferred; trashed = oldTrashed
+            return []
+        }
+        NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
+        return restored
+    }
+
+    /// 清掉超过 30 天的条目和文件。返回清掉的数量。
+    @discardableResult
+    func purgeExpiredTrash() -> Int {
+        let limit = TimeInterval(Self.trashRetentionDays) * 86_400
+        let current = now()
+        let expired = trashed.filter { current.timeIntervalSince($0.trashedAt) > limit }
+        guard !expired.isEmpty else { return 0 }
+        for record in expired {
+            if let file = trashFile(for: record.entry),
+               let values = try? file.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey]),
+               values.isRegularFile == true, values.isSymbolicLink != true {
+                try? FileManager.default.removeItem(at: file)
+            }
+        }
+        let gone = Set(expired.map(\.entry.id))
+        trashed.removeAll { gone.contains($0.entry.id) }
+        try? persistTrash()
+        return expired.count
+    }
+
+    private func allReusableGroupDependencyPaths(excluding ids: Set<UUID>) -> Set<String> {
+        var paths = Set<String>()
+        for entry in entries where !ids.contains(entry.id) {
+            for item in entry.reusableGroup?.items ?? [] { paths.insert(item.url.path) }
+        }
+        return paths
     }
 
     func purgeUnreferencedDeferred(keepingInUsePaths: Set<String>) {

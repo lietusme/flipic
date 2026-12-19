@@ -84,6 +84,14 @@ extension CollageWindowController: NSMenuItemValidation {
             item.state = CollageCopyScale.choices.indices.contains(item.tag)
                 && CollageCopyScale.choices[item.tag] == CollageCopyScale.current ? .on : .off
         }
+        if item.action == #selector(undo(_:)) {
+            item.title = pages.nextUndoName.map { L10n.f("collage.menu.undoNamed", "撤销「%@」", $0) } ?? L10n.t("menu.undo", "撤销")
+            return pages.canUndo
+        }
+        if item.action == #selector(redo(_:)) {
+            item.title = pages.nextRedoName.map { L10n.f("collage.menu.redoNamed", "重做「%@」", $0) } ?? L10n.t("menu.redo", "重做")
+            return pages.canRedo
+        }
         if item.action == #selector(showApplyMasterSheet(_:)) {
             return !pages.project.masters.isEmpty && !pages.editingMaster
         }

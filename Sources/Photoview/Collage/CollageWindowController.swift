@@ -32,6 +32,8 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         didSet { pages.undoStackChanged(old: oldValue.count, new: undoStack.count) }
     }
     var redoStack: [CollageDocumentState] = []
+    /// 最近一次「用模板新建」记下的撤销步骤，提示条上的「撤销」用它。
+    var lastDocumentStepID: UUID?
     private(set) var photoBoxURLs: [URL] = []
     private var photoBoxPaths = Set<String>()
 
@@ -97,6 +99,8 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
     let canvasView = CollageCanvasView()
     private let canvasHintLabel = NSTextField(labelWithString: "")
     private let toastLabel = NSTextField(labelWithString: "")
+    /// 带「撤销」按钮的提示条，删除类操作用。
+    let undoToast = CollageUndoToastView()
     private var toastTimer: Timer?
 
     let trayDock = CollageTrayDockView()
@@ -296,6 +300,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         resetEditingState()
         toastTimer?.invalidate()
         toastLabel.isHidden = true
+        undoToast.hide()
         CollageRenderer.retryFailedPreviews()
         trayDock.beginSession(source: nil)
         state = doc
@@ -329,24 +334,27 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
     /// 装入一个现成的项目作为新文档（我的模板、用这个排版新建）。当前文档已自动保存，仍留在「最近在拼」。
     /// photos 为 nil 时保留照片盒里现有的照片，方便接着「按顺序填入」。
     @discardableResult
-    func openProject(_ project: CollageProject, name: String, photos: [URL]? = nil, from parent: NSWindow? = nil) -> Bool {
+    func openProject(_ project: CollageProject, name: String, photos: [URL]? = nil, from parent: NSWindow? = nil, undoName: String? = nil) -> Bool {
         guard let first = project.pages.first, window?.attachedSheet == nil else { return false }
         if !CollageProGate.isUnlocked && project.allStates.contains(where: {
             $0.mode.isPro || $0.background.isPro || ($0.mode == .template && $0.activeTemplateSpec.isPro)
         }) {
             CollageProGate.require(in: parent) { [weak self] in
                 guard CollageProGate.isUnlocked else { return }
-                self?.openProject(project, name: name, photos: photos, from: parent)
+                self?.openProject(project, name: name, photos: photos, from: parent, undoName: undoName)
             }
             return false
         }
         guard flushDraft() else { return false }
+        // 记下旧文档（所有页、模板页、历史、照片盒、草稿身份），撤销时原样换回。
+        let previous = undoName == nil ? nil : captureDocument()
         let tray = photos ?? photoBoxURLs
         cancelOpening()
         endDraft()
         resetEditingState()
         toastTimer?.invalidate()
         toastLabel.isHidden = true
+        undoToast.hide()
         CollageRenderer.retryFailedPreviews()
         trayDock.beginSession(source: nil)
         let repaired = project.repaired(fallback: first.state)
@@ -368,6 +376,11 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         window?.initialFirstResponder = canvasView
         window?.makeFirstResponder(canvasView)
         showWindowNear(parent)
+        if let previous, let undoName {
+            let step = CollageTrayStep(name: undoName, kind: .document(CollageDocumentSwap(before: previous)))
+            pages.recordTray(step)
+            lastDocumentStepID = step.id
+        }
         return true
     }
 
@@ -448,6 +461,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         toastTimer?.invalidate()
         toastTimer = nil
         toastLabel.isHidden = true
+        undoToast.hide()
 
         if !validBox.isEmpty {
             photoBoxURLs = validBox
@@ -827,6 +841,8 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         toastLabel.isHidden = true
         toastLabel.translatesAutoresizingMaskIntoConstraints = false
         content.addSubview(toastLabel)
+        undoToast.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(undoToast)
 
         // ---- 5. 底部共享素材坞（照片盒 + 成品盒）----
         trayDock.translatesAutoresizingMaskIntoConstraints = false
@@ -845,18 +861,9 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         trayDock.onClearCurrentTab = { [weak self] in self?.clearActiveTrayTab() }
         trayDock.onRevealOutputs = { [weak self] in self?.revealFirstOutputInFinder() }
         trayDock.onDoubleClickItem = { [weak self] url, outID in self?.handleTrayDoubleClick(url: url, outputEntryID: outID) }
-        trayDock.onDeletePhotoBoxURL = { [weak self] url in
-            self?.photoBoxURLs.removeAll { $0 == url }
-            self?.photoBoxPaths.remove(url.path)
-            self?.checkpoint()
-            self?.refreshTray()
-        }
-        trayDock.onDeleteOutputID = { [weak self] id in
-            guard let self else { return }
-            if !CollageOutputStore.shared.remove(id: id, keepingInUsePaths: self.allProtectedFilePaths()) {
-                self.showToast(L10n.t("collage.outputs.writeError", "无法更新成品盒，请检查磁盘空间与权限"))
-            }
-        }
+        trayDock.onDeletePhotoBoxURL = { [weak self] url in self?.removeFromPhotoBox([url]) }
+        trayDock.onDeletePhotoBoxURLs = { [weak self] urls in self?.removeFromPhotoBox(urls) }
+        trayDock.onDeleteOutputID = { [weak self] id in self?.removeFromOutputBox([id]) }
         trayDock.onDropExternalToPhotoBox = { [weak self] urls in
             guard let self else { return }
             let count = self.appendToPhotoBox(urls)
@@ -942,6 +949,8 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
             toastLabel.bottomAnchor.constraint(equalTo: canvasHintLabel.topAnchor, constant: -8),
             toastLabel.heightAnchor.constraint(equalToConstant: 28),
             toastLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: 180),
+            undoToast.centerXAnchor.constraint(equalTo: canvasView.centerXAnchor),
+            undoToast.bottomAnchor.constraint(equalTo: canvasHintLabel.topAnchor, constant: -8),
         ])
         for button in [undoBtn, redoBtn, copyBtn, toOutputBoxBtn] {
             toolbarTitleWidths[button] = button.intrinsicContentSize.width
@@ -3905,21 +3914,9 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
 
     private func clearActiveTrayTab() {
         if trayDock.activeTab == .photoBox {
-            trayDock.cancelSourceImport()
-            photoBoxURLs.removeAll()
-            photoBoxPaths.removeAll()
-            checkpoint()
-            refreshTray()
+            clearPhotoBox()
         } else {
-            guard let window, !CollageOutputStore.shared.entries.isEmpty else { return }
-            let alert = NSAlert()
-            alert.messageText = L10n.t("collage.outputs.confirm", "清空成品盒？")
-            alert.informativeText = L10n.t("collage.outputs.clearNote", "将移除所有已存成品和可复用组合，无法撤销。已导出到其他文件夹的图片会保留。")
-            alert.addButton(withTitle: L10n.t("alert.cancel", "取消"))
-            alert.addButton(withTitle: L10n.t("collage.tray.clear", "清空")).hasDestructiveAction = true
-            alert.beginSheetModal(for: window) { [weak self] response in
-                if response == .alertSecondButtonReturn { self?.clearOutputBoxSafely() }
-            }
+            removeFromOutputBox(CollageOutputStore.shared.entries.map(\.id), clearing: true)
         }
     }
 
@@ -4818,6 +4815,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
 
     func showToast(_ text: String, progress: Bool = false) {
         toastTimer?.invalidate()
+        undoToast.hide()
         copyProgressVisible = progress
         toastLabel.stringValue = "  \(text)  "
         toastLabel.isHidden = false
@@ -5313,5 +5311,136 @@ private final class CollageFolderButton: NSPopUpButton {
     @objc private func jump(_ sender: NSMenuItem) {
         guard let folder = sender.representedObject as? URL else { return }
         panel?.directoryURL = folder
+    }
+}
+
+
+// MARK: - 照片盒、成品盒的删除：可撤销
+
+extension CollageWindowController {
+    /// 照片盒整体换成这个顺序（撤销、重做、删除共用）。只改引用列表，不碰任何照片文件。
+    func setPhotoBox(_ urls: [URL]) {
+        photoBoxURLs = urls
+        photoBoxPaths = Set(urls.map(\.path))
+        checkpoint()
+        refreshTray()
+    }
+
+    func refreshTrayAfterOutputChange() { refreshTray() }
+
+    /// 照片盒、成品盒的步骤不走 refreshAllUI，工具栏的撤销、重做按钮要单独刷新。
+    var isUndoButtonEnabled: Bool { undoBtn.isEnabled }
+    func refreshUndoButtons() {
+        undoBtn.isEnabled = pages.canUndo
+        redoBtn.isEnabled = pages.canRedo
+    }
+
+    func showUndoToast(_ text: String, undo: @escaping () -> Void) {
+        toastTimer?.invalidate()
+        toastLabel.isHidden = true
+        copyProgressVisible = false
+        undoToast.show(text, action: undo)
+    }
+
+    private func showTrayUndoToast(_ text: String, step: CollageTrayStep) {
+        showUndoToast(text) { [weak self] in self?.pages.undoTray(stepID: step.id) }
+    }
+
+    /// 从照片盒移除一张或多张。进撤销时间线，提示条上也有「撤销」。
+    func removeFromPhotoBox(_ urls: [URL]) {
+        let gone = Set(urls.map(\.path))
+        let after = photoBoxURLs.filter { !gone.contains($0.path) }
+        let removed = photoBoxURLs.count - after.count
+        guard removed > 0 else { return }
+        let name = removed == 1 ? L10n.t("collage.undo.removePhoto", "移除照片")
+                                : L10n.t("collage.undo.removePhotos", "移除所选照片")
+        let step = CollageTrayStep(name: name, kind: .photoBox(before: photoBoxURLs, after: after))
+        setPhotoBox(after)
+        pages.recordTray(step)
+        showTrayUndoToast(L10n.f("collage.toast.removedPhotos", "已从照片盒移除 %d 张", removed), step: step)
+    }
+
+    func clearPhotoBox() {
+        guard !photoBoxURLs.isEmpty else { return }
+        trayDock.cancelSourceImport()
+        let count = photoBoxURLs.count
+        let step = CollageTrayStep(name: L10n.t("collage.undo.clearPhotoBox", "清空照片盒"),
+                                   kind: .photoBox(before: photoBoxURLs, after: []))
+        setPhotoBox([])
+        pages.recordTray(step)
+        showTrayUndoToast(L10n.f("collage.toast.clearedPhotoBox", "已清空照片盒（%d 张）", count), step: step)
+    }
+
+    /// 从成品盒移除。文件进成品盒的 `.Trash`，30 天内可以撤销回来。
+    func removeFromOutputBox(_ ids: [UUID], clearing: Bool = false) {
+        guard !ids.isEmpty else { return }
+        guard let moved = CollageOutputStore.shared.moveToTrash(ids: Set(ids), keepingInUsePaths: allProtectedFilePaths()) else {
+            showToast(L10n.t("collage.outputs.writeError", "无法更新成品盒，请检查磁盘空间与权限"))
+            return
+        }
+        refreshTray()
+        guard !moved.isEmpty else { return }
+        let name = clearing ? L10n.t("collage.undo.clearOutputBox", "清空成品盒")
+                            : (moved.count == 1 ? L10n.t("collage.undo.removeOutput", "移除成品")
+                                                : L10n.t("collage.undo.removeOutputs", "移除所选成品"))
+        let step = CollageTrayStep(name: name, kind: .outputs(ids: Set(moved)))
+        pages.recordTray(step)
+        let text = clearing ? L10n.f("collage.toast.clearedOutputBox", "已清空成品盒（%d 个），30 天内可撤销", moved.count)
+                            : L10n.f("collage.toast.removedOutputs", "已从成品盒移除 %d 个，30 天内可撤销", moved.count)
+        showTrayUndoToast(text, step: step)
+    }
+
+    @objc func undo(_ sender: Any?) { performUndo() }
+    @objc func redo(_ sender: Any?) { performRedo() }
+}
+
+
+// MARK: - 用模板新建可以撤销：整个文档换进换出
+
+extension CollageWindowController {
+    func captureDocument() -> CollageDocumentSnapshot {
+        CollageDocumentSnapshot(timeline: pages.captureTimeline(), photoBox: photoBoxURLs, draft: draftInfo,
+                                selectedIDs: selectedIDs, selectedIndex: selectedIndex)
+    }
+
+    func fitAfterDocumentSwap() { canvasView.fitCanvasToWindow() }
+
+    /// 当前文档换成 target。trashCurrent 为 true 时，当前文档的草稿进最近删除，否则留在最近在拼。
+    private func swapDocument(to target: CollageDocumentSnapshot, trashCurrent: Bool) {
+        closeCanvasTextEditor(refocusCanvas: false)
+        pendingPaste = nil
+        _ = flushDraft()
+        let leaving = draftInfo
+        endDraft()
+        if trashCurrent, let leaving { try? CollageDraftStore.shared?.trash(leaving.id) }
+        if let info = target.draft {
+            try? CollageDraftStore.shared?.restore(info.id)
+            beginDraft(info)
+        }
+        pages.restoreTimeline(target.timeline)
+        setPhotoBox(target.photoBox)
+        selectedIDs = target.selectedIDs
+        selectedIndex = target.selectedIndex
+        refreshAllUI()
+        checkpoint()
+        CollageDraftBrowser.refreshIfVisible()
+    }
+
+    func undoDocumentSwap(_ swap: CollageDocumentSwap) -> Bool {
+        swap.after = captureDocument()
+        swapDocument(to: swap.before, trashCurrent: true)
+        return true
+    }
+
+    func redoDocumentSwap(_ swap: CollageDocumentSwap) -> Bool {
+        guard let after = swap.after else { return false }
+        swapDocument(to: after, trashCurrent: false)
+        return true
+    }
+
+    /// 用模板新建之后的提示：带「撤销」，回到新建之前的文档。
+    func showDocumentUndoToast(_ text: String) {
+        guard let id = lastDocumentStepID else { showToast(text); return }
+        showUndoToast(text) { [weak self] in self?.pages.undoTray(stepID: id) }
     }
 }

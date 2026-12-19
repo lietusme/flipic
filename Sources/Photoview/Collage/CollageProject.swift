@@ -138,4 +138,6 @@ struct CollageProjectSnapshot {
 enum CollageUndoToken {
     case edit(UUID)
     case structure(CollageProjectSnapshot)
+    /// 照片盒、成品盒的删除。不属于某一页，页面切换不影响它。
+    case tray(CollageTrayStep)
 }

@@ -351,9 +351,10 @@ extension CollageSelfTest {
         let extra = ctrl.fillEmptyFramesInOrder(photos: [urls[0], urls[1], urls[2]], match: false)
         check(extra == CollageFillOrder.Result(filled: 2, leftoverPhotos: 1, leftoverFrames: 0) && ctrl.pages.project.emptyFrameCount == 0,
               "Template: an explicit selection can reuse photos; leftover photos are reported (\(extra))")
-        ctrl.performUndo(); ctrl.performUndo(); ctrl.performUndo()
+        // 两步填入，两次撤销。再撤销一次就会回到用模板新建之前的项目（见 UndoDelete 自测）。
+        ctrl.performUndo(); ctrl.performUndo()
         tspin(0.2)
-        check(ctrl.pages.project.emptyFrameCount == 11, "Template: three undos return to the untouched template")
+        check(ctrl.pages.project.emptyFrameCount == 11, "Template: two undos return to the untouched template")
 
         // ---- 7. 横竖匹配（纯排序逻辑，用已知比例） ----
         let slotsA: [CGFloat] = [1.5, 0.67, 1.5, 0.67]

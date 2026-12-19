@@ -16,7 +16,9 @@ final class CollageTemplateStore {
     static var shared: CollageTemplateStore? = {
         guard !QuietTest.on, !CommandLine.arguments.contains("--collagetest"),
               let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
-        return CollageTemplateStore(root: base.appendingPathComponent(AppInfo.dataFolderName + "/Collage Templates", isDirectory: true))
+        let store = CollageTemplateStore(root: base.appendingPathComponent(AppInfo.dataFolderName + "/Collage Templates", isDirectory: true))
+        store.purgeExpiredTrash()
+        return store
     }() {
         didSet { NotificationCenter.default.post(name: didChange, object: nil) }
     }
@@ -34,6 +36,9 @@ final class CollageTemplateStore {
 
     let root: URL
     private let fm = FileManager.default
+    /// 测试可以换时钟来验证 30 天清除。
+    var now: () -> Date = Date.init
+    private var bin: CollageFolderTrash { CollageFolderTrash(root: root) }
 
     init(root: URL) { self.root = root }
 
@@ -55,8 +60,9 @@ final class CollageTemplateStore {
         }.sorted { $0.info.updated > $1.info.updated }
     }
 
-    private func readRecord(_ id: UUID) throws -> Record {
-        let record = try PropertyListDecoder().decode(Record.self, from: Data(contentsOf: recordURL(id)))
+    private func readRecord(_ id: UUID, in dir: URL? = nil) throws -> Record {
+        let file = dir.map { $0.appendingPathComponent("template.plist") } ?? recordURL(id)
+        let record = try PropertyListDecoder().decode(Record.self, from: Data(contentsOf: file))
         guard record.format == 1, record.info.id == id, !record.project.pages.isEmpty else { throw CocoaError(.fileReadCorruptFile) }
         return record
     }
@@ -147,6 +153,78 @@ final class CollageTemplateStore {
     func delete(_ id: UUID) throws {
         try fm.removeItem(at: folder(id))
         changed()
+    }
+
+    // MARK: 更新前的备份（让「更新为当前拼图」可以撤销）
+
+    private func previousURL(_ id: UUID) -> URL {
+        root.appendingPathComponent(".Previous", isDirectory: true).appendingPathComponent(id.uuidString, isDirectory: true)
+    }
+
+    /// 更新之前把整个模板文件夹留一份。每个模板只留最近一次。
+    func backupBeforeUpdate(_ id: UUID) throws {
+        let dest = previousURL(id)
+        try fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? fm.removeItem(at: dest)
+        try fm.copyItem(at: folder(id), to: dest)
+    }
+
+    /// 当前内容与更新前的备份对调。撤销和重做都是这一个动作。
+    func swapWithPrevious(_ id: UUID) throws {
+        let prev = previousURL(id)
+        guard fm.fileExists(atPath: prev.path), fm.fileExists(atPath: folder(id).path) else { throw CocoaError(.fileNoSuchFile) }
+        let tmp = prev.deletingLastPathComponent().appendingPathComponent(id.uuidString + ".swap", isDirectory: true)
+        try? fm.removeItem(at: tmp)
+        try fm.moveItem(at: folder(id), to: tmp)
+        try fm.moveItem(at: prev, to: folder(id))
+        try fm.moveItem(at: tmp, to: prev)
+        changed()
+    }
+
+    // MARK: 最近删除
+
+    struct TrashRow: Equatable {
+        let info: CollageTemplateInfo
+        let thumbnail: URL?
+        let deletedAt: Date
+        let daysLeft: Int
+    }
+
+    /// 删除模板：整个文件夹移进 `.Trash`，30 天内可恢复。
+    func trash(_ id: UUID) throws {
+        try bin.move(id, from: folder(id), now: now())
+        changed()
+    }
+
+    func restore(_ id: UUID) throws {
+        try bin.restore(id, to: folder(id))
+        changed()
+    }
+
+    func purgeTrashed(_ id: UUID) {
+        bin.remove(id)
+        changed()
+    }
+
+    func clearTrash() {
+        for id in bin.ids { bin.remove(id) }
+        changed()
+    }
+
+    @discardableResult
+    func purgeExpiredTrash() -> [UUID] { bin.purgeExpired(now: now()) }
+
+    var trashedCount: Int { trashedRows().count }
+
+    func trashedRows() -> [TrashRow] {
+        let b = bin
+        return b.ids.compactMap { id -> TrashRow? in
+            let dir = b.folder(id)
+            guard let record = try? readRecord(id, in: dir) else { return nil }
+            let thumb = dir.appendingPathComponent("thumbnail.png")
+            return TrashRow(info: record.info, thumbnail: fm.fileExists(atPath: thumb.path) ? thumb : nil,
+                            deletedAt: b.deletedAt(id), daysLeft: b.daysLeft(id, now: now()))
+        }.sorted { $0.deletedAt > $1.deletedAt }
     }
 
     // MARK: 文件

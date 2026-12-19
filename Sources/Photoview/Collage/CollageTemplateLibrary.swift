@@ -3,6 +3,8 @@ import AppKit
 /// 左侧栏的「我的模板」：缩略图网格。点一下用它新建拼图，右键管理，也可以把 .flipiclayout 文件拖进来。
 final class CollageTemplateLibraryView: NSStackView {
     static var showAll = false
+    /// 正在看「最近删除」。
+    static var showingTrash = false
     private static let collapsedCount = 4
 
     private let innerWidth: CGFloat
@@ -41,14 +43,19 @@ final class CollageTemplateLibraryView: NSStackView {
         return b
     }
 
+    private(set) var trashRows: [CollageTemplateStore.TrashRow] = []
+
     func rebuild() {
         for v in arrangedSubviews { removeArrangedSubview(v); v.removeFromSuperview() }
         rows = CollageTemplateStore.shared?.rows() ?? []
+        trashRows = CollageTemplateStore.shared?.trashedRows() ?? []
+        if trashRows.isEmpty { Self.showingTrash = false }
         let header = NSTextField(labelWithString: L10n.t("tpl.section", "我的模板") + (rows.isEmpty ? "" : "  \(rows.count)"))
         header.font = .systemFont(ofSize: 11.5, weight: .semibold)
         header.textColor = .secondaryLabelColor
         addArrangedSubview(header)
         guard CollageTemplateStore.shared != nil else { return }
+        if Self.showingTrash { buildTrash(); return }
 
         let save = button(L10n.t("tpl.save", "存为我的模板…"), action: #selector(saveClicked))
         save.setAccessibilityIdentifier("collage.templates.save")
@@ -83,6 +90,120 @@ final class CollageTemplateLibraryView: NSStackView {
             }
         }
         addArrangedSubview(button(L10n.t("tpl.import", "导入模板…"), action: #selector(importClicked)))
+        if !trashRows.isEmpty {
+            let recent = button(L10n.f("trash.recent", "最近删除 (%d)", trashRows.count), action: #selector(openTrash))
+            recent.setAccessibilityIdentifier("collage.templates.trash")
+            addArrangedSubview(recent)
+        }
+    }
+
+    // MARK: 最近删除
+
+    private func buildTrash() {
+        let title = NSTextField(labelWithString: L10n.t("trash.title", "最近删除"))
+        title.font = .systemFont(ofSize: 12, weight: .semibold)
+        addArrangedSubview(title)
+        let note = NSTextField(wrappingLabelWithString: L10n.t("trash.tpl.hint", "删除的模板保留 30 天，之后自动清除。"))
+        note.font = .systemFont(ofSize: 11)
+        note.textColor = .secondaryLabelColor
+        note.preferredMaxLayoutWidth = innerWidth
+        note.translatesAutoresizingMaskIntoConstraints = false
+        note.widthAnchor.constraint(equalToConstant: innerWidth).isActive = true
+        addArrangedSubview(note)
+        if trashRows.isEmpty {
+            let empty = NSTextField(wrappingLabelWithString: L10n.t("trash.tpl.empty", "最近删除里没有模板。"))
+            empty.font = .systemFont(ofSize: 11)
+            empty.textColor = .secondaryLabelColor
+            empty.preferredMaxLayoutWidth = innerWidth
+            addArrangedSubview(empty)
+        }
+        for row in trashRows { addArrangedSubview(trashItem(row)) }
+        if !trashRows.isEmpty {
+            let clear = button(L10n.t("trash.clear", "清空最近删除"), action: #selector(clearTrashClicked))
+            clear.setAccessibilityIdentifier("collage.templates.trash.clear")
+            addArrangedSubview(clear)
+        }
+        let back = button(L10n.t("trash.backTemplates", "返回我的模板"), action: #selector(closeTrash))
+        back.setAccessibilityIdentifier("collage.templates.trash.back")
+        addArrangedSubview(back)
+    }
+
+    private func trashItem(_ row: CollageTemplateStore.TrashRow) -> NSView {
+        let card = NSView()
+        card.wantsLayer = true
+        card.layer?.cornerRadius = 6
+        card.layer?.backgroundColor = NSColor(white: 0.16, alpha: 1).cgColor
+        card.layer?.borderWidth = 1
+        card.layer?.borderColor = NSColor(white: 1, alpha: 0.08).cgColor
+        card.translatesAutoresizingMaskIntoConstraints = false
+        card.widthAnchor.constraint(equalToConstant: innerWidth).isActive = true
+        card.setAccessibilityIdentifier("collage.templates.trash.item")
+        let name = NSTextField(labelWithString: row.info.name)
+        name.font = .systemFont(ofSize: 11.5, weight: .medium)
+        name.lineBreakMode = .byTruncatingTail
+        name.toolTip = row.info.name
+        let detail = NSTextField(labelWithString: L10n.f("tpl.frames", "%d 格", row.info.frameCount) + "  ·  "
+                                 + L10n.f("trash.daysLeft", "还剩 %d 天", row.daysLeft))
+        detail.font = .systemFont(ofSize: 10)
+        detail.textColor = .secondaryLabelColor
+        detail.lineBreakMode = .byTruncatingTail
+        let restore = NSButton(title: L10n.t("trash.restore", "恢复"), target: self, action: #selector(restoreClicked(_:)))
+        let purge = NSButton(title: L10n.t("trash.deleteNow", "立即删除"), target: self, action: #selector(purgeClicked(_:)))
+        for b in [restore, purge] {
+            b.bezelStyle = .rounded
+            b.controlSize = .small
+            b.font = .systemFont(ofSize: 11)
+            b.identifier = NSUserInterfaceItemIdentifier(row.info.id.uuidString)
+            b.lineBreakMode = .byTruncatingTail
+        }
+        restore.setAccessibilityIdentifier("collage.templates.trash.restore")
+        purge.setAccessibilityIdentifier("collage.templates.trash.purge")
+        let buttons = NSStackView(views: [restore, purge])
+        buttons.orientation = .horizontal
+        buttons.distribution = .fillEqually
+        buttons.spacing = 6
+        let stack = NSStackView(views: [name, detail, buttons])
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 3
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        card.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: card.topAnchor, constant: 6),
+            stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -6),
+            stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 8),
+            stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -8),
+            buttons.widthAnchor.constraint(equalTo: stack.widthAnchor)
+        ])
+        return card
+    }
+
+    @objc private func openTrash() { Self.showingTrash = true; rebuild() }
+    @objc private func closeTrash() { Self.showingTrash = false; rebuild() }
+
+    private func trashID(_ sender: NSButton) -> UUID? { sender.identifier.flatMap { UUID(uuidString: $0.rawValue) } }
+
+    @objc private func restoreClicked(_ sender: NSButton) {
+        if let id = trashID(sender) { controller.restoreTemplate(id) }
+    }
+
+    @objc private func purgeClicked(_ sender: NSButton) {
+        guard let id = trashID(sender), let w = controller.window,
+              let row = trashRows.first(where: { $0.info.id == id }) else { return }
+        CollageTemplatePrompts.confirm(in: w, message: L10n.f("trash.deleteNow.confirm", "立即删除「%@」？", row.info.name),
+                                       info: L10n.t("trash.tpl.deleteNow.info", "删除后无法恢复。已经用它新建的拼图不受影响。"),
+                                       action: L10n.t("trash.deleteNow", "立即删除"), destructive: true) {
+            CollageTemplateStore.shared?.purgeTrashed(id)
+        }
+    }
+
+    @objc private func clearTrashClicked() {
+        guard let w = controller.window, !trashRows.isEmpty else { return }
+        CollageTemplatePrompts.confirm(in: w, message: L10n.t("trash.clear.confirm", "清空最近删除？"),
+                                       info: L10n.f("trash.clear.tplInfo", "里面的 %d 个模板将被永久删除，无法恢复。", trashRows.count),
+                                       action: L10n.t("trash.clear", "清空最近删除"), destructive: true) {
+            CollageTemplateStore.shared?.clearTrash()
+        }
     }
 
     private func makeCard(_ row: CollageTemplateStore.Row, width: CGFloat) -> NSView {
@@ -163,13 +284,9 @@ final class CollageTemplateLibraryView: NSStackView {
         if let w = controller.window { panel.beginSheetModal(for: w, completionHandler: finish) } else { finish(panel.runModal()) }
     }
 
+    /// 删除模板：不弹确认，移进「最近删除」，提示条上可以立刻撤销。
     @objc private func deleteTemplate(_ sender: NSMenuItem) {
-        guard let id = id(sender), let info = CollageTemplateStore.shared?.info(id), let w = controller.window else { return }
-        CollageTemplatePrompts.confirm(in: w, message: L10n.f("tpl.delete.confirm", "删除模板「%@」？", info.name),
-                                       info: L10n.t("tpl.delete.info", "已经用它新建的拼图不受影响。删除后无法撤销。"),
-                                       action: L10n.t("tpl.delete", "删除模板"), destructive: true) { [weak self] in
-            self?.controller.deleteTemplate(id)
-        }
+        if let id = id(sender) { controller.deleteTemplate(id) }
     }
 
     // MARK: 拖入模板文件

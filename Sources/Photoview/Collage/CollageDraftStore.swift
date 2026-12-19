@@ -69,7 +69,9 @@ final class CollageDraftStore {
         // Regular automated tests must never create drafts in the user's library.
         guard !QuietTest.on, !CommandLine.arguments.contains("--collagetest"),
               let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
-        return CollageDraftStore(root: base.appendingPathComponent(AppInfo.dataFolderName + "/Collage Drafts", isDirectory: true))
+        let store = CollageDraftStore(root: base.appendingPathComponent(AppInfo.dataFolderName + "/Collage Drafts", isDirectory: true))
+        store.purgeExpiredTrash()
+        return store
     }()
 
     struct Row {
@@ -85,6 +87,9 @@ final class CollageDraftStore {
     private let io = DispatchQueue(label: "flipic.collage.drafts", qos: .userInitiated)
     private let render = DispatchQueue(label: "flipic.collage.draft-preview", qos: .utility)
     private let fm = FileManager.default
+    /// 最近删除的草稿。测试可以换时钟。
+    var now: () -> Date = Date.init
+    private var bin: CollageFolderTrash { CollageFolderTrash(root: root) }
     // Accessed only on io. A slow RAW preview must never hold up a checkpoint or a quit.
     private var rendering: [UUID: UUID] = [:]
     private var failure: Error?
@@ -217,6 +222,8 @@ final class CollageDraftStore {
     private func write(_ snapshot: CollageDraft, editing: Bool) throws {
         let id = snapshot.info.id
         let dir = folder(id)
+        // 已经移进最近删除的草稿不再被自动保存写回草稿列表。
+        if bin.contains(id) && !exists(dir) { return }
         let current = dir.appendingPathComponent("draft.plist")
         let previous = dir.appendingPathComponent("previous.plist")
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -291,6 +298,59 @@ final class CollageDraftStore {
             rendering[id] = nil
             try? fm.removeItem(at: marker(id))
             if lastWrite == id { lastWrite = nil }
+        }
+    }
+
+    // MARK: 最近删除
+
+    struct TrashRow {
+        let row: Row
+        let deletedAt: Date
+        let daysLeft: Int
+    }
+
+    /// 删除草稿：整个文件夹（含素材副本）移进 `.Trash`，30 天内可恢复。原照片不动。
+    func trash(_ id: UUID) throws {
+        try io.sync {
+            try bin.move(id, from: folder(id), now: now())
+            rendering[id] = nil
+            try? fm.removeItem(at: marker(id))
+            if lastWrite == id { lastWrite = nil }
+        }
+    }
+
+    func restore(_ id: UUID) throws {
+        try io.sync { try bin.restore(id, to: folder(id)) }
+    }
+
+    func purgeTrashed(_ id: UUID) {
+        io.sync { bin.remove(id) }
+    }
+
+    func clearTrash() {
+        io.sync { for id in bin.ids { bin.remove(id) } }
+    }
+
+    @discardableResult
+    func purgeExpiredTrash() -> [UUID] {
+        io.sync { bin.purgeExpired(now: now()) }
+    }
+
+    var trashedCount: Int { io.sync { bin.ids.count } }
+
+    func trashedRows() -> [TrashRow] {
+        io.sync {
+            let t = bin
+            return t.ids.compactMap { id -> TrashRow? in
+                let dir = t.folder(id)
+                let file = dir.appendingPathComponent("draft.plist")
+                let backup = dir.appendingPathComponent("previous.plist")
+                let info = (try? header(file, id: id)) ?? (try? header(backup, id: id))
+                let thumb = dir.appendingPathComponent("preview.jpg")
+                let fallback = CollageDraftInfo(id: id, name: L10n.t("draft.unreadable", "无法读取草稿"), edited: .distantPast, mode: .template)
+                let row = Row(info: info ?? fallback, interrupted: false, damaged: info == nil, thumbnail: exists(thumb) ? thumb : nil)
+                return TrashRow(row: row, deletedAt: t.deletedAt(id), daysLeft: t.daysLeft(id, now: now()))
+            }.sorted { $0.deletedAt > $1.deletedAt }
         }
     }
 

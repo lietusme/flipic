@@ -414,6 +414,18 @@ enum CollageSelfTest {
             return
         }
 
+        if QuietTest.on && CommandLine.arguments.contains("--undodelete-only") {
+            ctrl.present(photoURLs: ninePhotos)
+            resetCollageTestState(ctrl, ninePhotos)
+            verifyUndoDelete(ctrl, out)
+            ctrl.window?.close()
+            CollageOutputStore.finishTesting()
+            restoreTrial()
+            NSLog("COLLAGETEST summary: pass=%d fail=%d", passCount, failCount)
+            NSApp.terminate(nil)
+            exit(failCount == 0 ? 0 : 1)
+        }
+
         if QuietTest.on && CommandLine.arguments.contains("--template-only") {
             resetCollageTestState(ctrl, ninePhotos)
             verifyTemplates(ctrl, ninePhotos, out)
@@ -866,6 +878,8 @@ enum CollageSelfTest {
                                                     verifyRotateFlip(ctrl, out)
                                                     resetCollageTestState(ctrl, ninePhotos)
                                                     verifyTemplates(ctrl, ninePhotos, out)
+                                                    resetCollageTestState(ctrl, ninePhotos)
+                                                    verifyUndoDelete(ctrl, out)
                                                     ctrl.window?.close()
                                                     CollageOutputStore.finishTesting()
                                                     restoreTrial()

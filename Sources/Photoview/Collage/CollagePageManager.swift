@@ -162,6 +162,7 @@ final class CollagePageManager {
         for (id, h) in histories where id != project.currentID {
             for s in h.undo + h.redo { paths.formUnion(s.allReferencedFilePaths()) }
         }
+        paths.formUnion(trayReferencedPaths())
         return paths
     }
 
@@ -229,6 +230,39 @@ final class CollagePageManager {
     private func snapshot(_ name: String) -> CollageProjectSnapshot {
         saveHistory()
         return CollageProjectSnapshot(project: project, histories: histories, selection: selection, name: name)
+    }
+
+    /// 整个文档的时间线：项目、各页历史、撤销与重做记录。用模板新建时存下旧文档，撤销后原样放回。
+    struct Timeline {
+        var snap: CollageProjectSnapshot
+        var undo: [CollageUndoToken]
+        var redo: [CollageUndoToken]
+        var state: CollageDocumentState
+
+        var referencedPaths: Set<String> {
+            var paths = state.allReferencedFilePaths()
+            for s in snap.project.allStates { paths.formUnion(s.allReferencedFilePaths()) }
+            for h in snap.histories.values { for s in h.undo + h.redo { paths.formUnion(s.allReferencedFilePaths()) } }
+            for token in undo + redo {
+                switch token {
+                case .tray(let step): paths.formUnion(step.referencedPaths)
+                case .structure(let s2): for s in s2.project.allStates { paths.formUnion(s.allReferencedFilePaths()) }
+                case .edit: break
+                }
+            }
+            return paths
+        }
+    }
+
+    func captureTimeline() -> Timeline {
+        Timeline(snap: snapshot(""), undo: undoTokens, redo: redoTokens, state: c.state)
+    }
+
+    func restoreTimeline(_ t: Timeline) {
+        undoTokens = t.undo
+        redoTokens = t.redo
+        restore(t.snap)
+        c.fitAfterDocumentSwap()
     }
 
     private func perform(_ name: String, _ change: () -> Void) {
@@ -494,6 +528,45 @@ final class CollagePageManager {
 
     // MARK: - 撤销与重做（页内编辑与页面级操作共用一条时间线）
 
+    /// 照片盒、成品盒的删除记入同一条撤销时间线。
+    func recordTray(_ step: CollageTrayStep) {
+        undoTokens.append(.tray(step))
+        if undoTokens.count > 400 { undoTokens.removeFirst(undoTokens.count - 400) }
+        redoTokens.removeAll()
+        c.refreshUndoButtons()
+    }
+
+    /// 下一步撤销（重做）的名字，给「编辑」菜单显示。页内编辑没有名字，返回 nil。
+    var nextUndoName: String? {
+        switch undoTokens.last {
+        case .tray(let step)?: return step.name
+        case .structure(let snap)?: return snap.name
+        default: return nil
+        }
+    }
+    var nextRedoName: String? {
+        switch redoTokens.last {
+        case .tray(let step)?: return step.name
+        case .structure(let snap)?: return snap.name
+        default: return nil
+        }
+    }
+
+    /// 提示条上的「撤销」：只有这一步还在时间线最顶才执行，别的操作已经叠上来就什么也不做。
+    @discardableResult
+    func undoTray(stepID: UUID) -> Bool {
+        guard case .tray(let step)? = undoTokens.last, step.id == stepID else { return false }
+        return undo()
+    }
+
+    func trayReferencedPaths() -> Set<String> {
+        var paths = Set<String>()
+        for token in undoTokens + redoTokens {
+            if case .tray(let step) = token { paths.formUnion(step.referencedPaths) }
+        }
+        return paths
+    }
+
     var canUndo: Bool { !undoTokens.isEmpty || !c.undoStack.isEmpty }
     var canRedo: Bool { !redoTokens.isEmpty || !c.redoStack.isEmpty }
 
@@ -512,6 +585,12 @@ final class CollagePageManager {
                 redoTokens.append(.structure(snapshot(snap.name)))
                 restore(snap)
                 c.showToast(L10n.f("collage.pages.undone", "已撤销：%@", snap.name))
+                return true
+            case .tray(let step):
+                guard step.undo(in: c) else { continue }
+                redoTokens.append(.tray(step))
+                c.refreshUndoButtons()
+                c.showToast(L10n.f("collage.pages.undone", "已撤销：%@", step.name))
                 return true
             }
         }
@@ -533,6 +612,12 @@ final class CollagePageManager {
                 undoTokens.append(.structure(snapshot(snap.name)))
                 restore(snap)
                 c.showToast(L10n.f("collage.pages.redone", "已重做：%@", snap.name))
+                return true
+            case .tray(let step):
+                guard step.redo(in: c) else { continue }
+                undoTokens.append(.tray(step))
+                c.refreshUndoButtons()
+                c.showToast(L10n.f("collage.pages.redone", "已重做：%@", step.name))
                 return true
             }
         }

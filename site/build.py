@@ -3433,6 +3433,11 @@ def render_changelog(lang):
     desc = ("查看 Flipic Lens 更新记录，了解拼图工作台、专业 EXIF、打印等新功能，下载 Mac 最新版或历史版本安装包。" if is_zh
             else "Read about Collage Studio, Pro EXIF, printing and other changes to Flipic Lens. Download current and previous Mac versions.")
     entries_zh = [
+        ("1.0.98", "2026-12-19", [
+            "改进：拼图里误删也能找回。照片盒删掉照片或清空、成品盒删除或清空，都可以按 ⌘Z 撤销，删除后弹出的提示里也有「撤销」按钮。",
+            "改进：删除的草稿和模板先进「最近删除」，保留 30 天，可以恢复，也可以立即彻底删除。",
+            "改进：用模板新建、「用这个排版新建」、导入模板、「更新为当前拼图」都能撤销，撤销后回到原来的拼图，所有页面、照片盒和顺序都原样恢复。",
+        ]),
         ("1.0.97", "2026-12-19", [
             "新增：拼图支持多页面。一个项目里可以建很多页，每页单独编辑，可以复制、拖动排序、改名，还能切到全部页面一起看。导出时可以选当前页、选中的页或全部页面，每页存成一个文件。",
             "新增：模板页。把底图、logo、标题放在模板页里，右键应用到选中的页或全部页面；改一次模板页，所有用到它的页面一起更新。某一页要单独改模板里的元素，按住 ⌥⌘ 点它或右键「在此页解除锁定」，随时可以恢复。",
@@ -3641,6 +3646,11 @@ def render_changelog(lang):
         ]),
     ]
     entries_en = [
+        ("1.0.98", "2026-12-19", [
+            "Improved: accidental deletes in collages can be undone. Removing or clearing photos in the photo tray and deleting or clearing the output box can be undone with Command-Z or the Undo button in the notice that appears.",
+            "Improved: deleted drafts and templates go to Recently Deleted for 30 days, where you can restore them or delete them for good.",
+            "Improved: starting from a template, New from This Layout, importing a template and Update to Current Collage can all be undone, returning to your previous collage with all pages and the photo tray intact.",
+        ]),
         ("1.0.97", "2026-12-19", [
             "New: multi-page collages. Add as many pages as you need, edit each on its own, duplicate, reorder, rename, and see all pages at once. Export the current page, selected pages or all pages, one file per page.",
             "New: master pages. Put backgrounds, logos and titles on a master and apply it to selected or all pages; edit the master once and every page using it updates. Override a master item on one page with Option-Command-click or right-click, and restore it any time.",

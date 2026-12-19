@@ -322,12 +322,12 @@ enum CollageDraftSelfTest {
             editor.applyTextLayer(CollageTextLayer(text: "COPY ONLY"), replacing: editor.state.freeformItems.last!.id)
             try check(try store.load(id).draft.state != plain(editor.state), "changes to duplicate isolated")
             try openList()
+            try check(browser.rows.count == 4, "four drafts before deleting")
             try action(copy.info.id, 5)
-            try sheetButton(L10n.t("alert.cancel", "取消"))
-            try check(browser.rows.count == 4, "cancel delete")
-            try action(copy.info.id, 5)
-            try sheetButton(L10n.t("draft.delete", "删除草稿"))
+            try check(browser.window?.attachedSheet == nil, "deleting a draft asks no confirmation")
             try check(editor.draftInfo == nil && browser.rows.count == 3 && !store.hasInterruptedDraft, "delete active draft closes and detaches editor")
+            try check(store.trashedCount == 1 && !browser.toast.isHidden, "deleted draft waits in Recently Deleted with an Undo toast")
+            try check(!store.hasInterruptedDraft && !browser.rows.contains { $0.info.id == copy.info.id }, "recovery ignores the deleted draft")
             try cell(id).resume.performClick(nil)
             try verifyExpected()
             for entry in browser.rows where entry.info.id != id {
@@ -358,21 +358,20 @@ enum CollageDraftSelfTest {
         let id = editor.draftInfo!.id
         editor.present(photoURLs: [files[1]])
         editor.trayDock.switchTab(.outputBox)
-        func clearOutputs(_ title: String) throws {
-            editor.trayDock.onClearCurrentTab?()
-            wait()
-            guard let view = editor.window?.attachedSheet?.contentView,
-                  let button = views(view).compactMap({ $0 as? NSButton }).first(where: { $0.title == title }) else {
-                throw Failure(reason: "clear output confirmation")
-            }
-            button.performClick(nil)
-            wait(0.36)
-        }
-        try clearOutputs(L10n.t("alert.cancel", "取消"))
+        // 清空成品盒不再弹确认：条目进最近删除，仍在画布上使用的文件留在原地。
+        editor.trayDock.onClearCurrentTab?()
+        wait(0.36)
+        try check(editor.window?.attachedSheet == nil, "clearing the output box asks no confirmation")
+        let trashedFile = CollageOutputStore.shared.trashURL.appendingPathComponent(output.url.lastPathComponent)
+        try check(CollageOutputStore.shared.entries.isEmpty && FileManager.default.fileExists(atPath: trashedFile.path),
+                  "cleared output moves to .Trash instead of being erased")
+        editor.performUndo()
+        wait(0.2)
         try check(CollageOutputStore.shared.entry(forID: output.id) != nil && FileManager.default.fileExists(atPath: output.url.path),
-                  "cancel preserves saved output")
-        try clearOutputs(L10n.t("collage.tray.clear", "清空"))
-        try check(CollageOutputStore.shared.entries.isEmpty, "confirmed clear empties output box")
+                  "undo restores the saved output")
+        editor.trayDock.onClearCurrentTab?()
+        wait(0.2)
+        try check(CollageOutputStore.shared.entries.isEmpty, "clear again empties the output box")
         editor.trayDock.switchTab(.photoBox)
         let copy = try store.duplicate(id)
         try store.delete(id)
