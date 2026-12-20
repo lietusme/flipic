@@ -39,7 +39,7 @@ After a shoot I wanted to go through the photos first, but Preview isn't built f
 2. Page with ← →. To check focus, point at the eyes and hold 0 to see that spot at 100%; let go and it fits again. Not sure which frame of a burst to keep? Press C to put two side by side.
 3. Rate with 1–5 (press the same number again to clear), mark keepers with P.
 4. For an event with hundreds of shots, press ⇧⌘K and let Cleanup Mode group similar bursts, closed eyes and blurry frames first; you decide what to delete.
-5. When you're done, ⇧P shows only marked photos (or show only a minimum rating) and ⇧⌘E copies them out. To edit a few, click the first one in the thumbnail strip and Shift-click the last (Command-click adds or removes one), then ⌘E opens them all in Lightroom or Capture One, where your ratings are already waiting; ⌘C copies the files.
+5. Press ⇧P to show marked photos or filter by rating. Press ⇧⌘E and choose Current filter results to copy the whole batch. To edit a few, click the first one in the thumbnail strip and Shift-click the last (Command-click adds or removes one), then ⌘E opens them all in Lightroom or Capture One, where your ratings are already waiting; ⌘C copies the files.
 
 ## Why it works this way
 
@@ -78,7 +78,7 @@ Then use it like Quick Look: select a photo in Finder, press ⌘↓ to open it, 
 **Viewing**
 
 - Culling: press P to mark the photos you want (a same-name RAW is marked too) and ⇧P to show only marked ones. Marks are a Finder tag named Flipic, so the photo files are not changed and the tag in the Finder sidebar lists them all, ready to select and drag.
-- Filter by rating: View › Show by Rating shows N stars and up, and File › Export to Folder… (⇧⌘E) copies or moves the photos shown in one go, numbering name clashes and taking RAW rating sidecars along.
+- Use File › Export to Folder… (⇧⌘E) to copy or move the current photo or selection. Choose Current filter results or Entire folder for a larger batch. Right-click a photo or thumbnail to send originals to a recent destination. Files keep their names unless a conflict requires a number. RAW ratings can travel with the .xmp sidecar.
 - Inspection overlays (all free): press H for a live RGB & luma histogram with shadow/highlight clipping %, J for red/blue highlight and shadow clipping zebras, K for cyan focus peaking, and A to show the camera AF point (EXIF SubjectArea, XMP MWG-RS, Sony and Fujifilm MakerNotes). Overlays stay aligned after 90° rotation.
 - Quick sort (`⇅`) & filmstrip wheel paging: click `⇅` at the top right of the viewer (or right-click › Sort By) to switch between Same as Finder, Name, Capture Date, Date Modified, Date Created, Date Added, Size, Kind or Rating without opening Settings. Hover over the bottom filmstrip and roll the mouse wheel vertically (or click mouse side buttons 3/4) to flip photos while two-finger horizontal swipe scrolls the strip.
 - Deep ExFAT & external drive acceleration: screen-sized previews and thumbnails for external hard drives, ExFAT SD cards and network shares cache automatically to your Mac's internal SSD (500 MB LRU cap; toggle or clear in Settings › Viewing), paired with POSIX sequential large-chunk reads, 4 MB prefix RAW embedded-preview scanning, single-lane per-volume I/O and zero Finder-tag/AppleDouble seeks on slow storage.

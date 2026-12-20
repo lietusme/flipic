@@ -387,7 +387,7 @@ Esc  先关掉右上角的照片信息
 "msg.compareSyncOff" = "各格单独缩放和拖动";
 "ui.compareUnsynced" = "未同步";
 "ui.compareAdjusted" = "单独调过";
-"tip.exportFolder" = "把当前显示的照片复制或移动到文件夹（⇧⌘E）";
+"tip.exportFolder" = "复制或移动当前照片或所选照片，可更改导出范围（⇧⌘E）";
 "menu.exportFolder" = "导出到文件夹…";
 "exp.f.prompt" = "导出到这里";
 "exp.f.copy" = "复制（原文件留在这里）";
@@ -1641,7 +1641,7 @@ Esc  先关掉右上角的照片信息
 "exp.transfer.splitPct" = "正在按星级分类 %1$d / %2$d（%3$d%%）";
 "set.ratingToggleClears" = "再按一次相同星级键时取消评分";
 "set.ratingToggleClearsNote" = "关闭后，再按一次当前星级键会保持原星级不变，避免误触清零；需要取消时按「0 星」快捷键（可在「快捷键」里自定义）或 ⌘Z 撤销。";
-"exp.files.label" = "导出哪些文件：";
+"exp.files.label" = "文件类型";
 "exp.files.all" = "全部";
 "exp.files.raw" = "只要 RAW";
 "exp.files.still" = "只要 JPG";
@@ -2540,3 +2540,20 @@ Esc  先关掉右上角的照片信息
 "collage.undo.newFromLayout" = "用这个排版新建";
 "collage.undo.updateTemplate" = "更新模板";
 "collage.undo.importTemplate" = "导入模板";
+
+"exp.scope.label" = "导出范围";
+"exp.scope.current" = "当前照片 · %@";
+"exp.scope.selection" = "选中的照片（%@ 张）";
+"exp.scope.filtered" = "当前筛选结果（%@ 张）";
+"exp.scope.folder" = "整个文件夹（%@ 张）";
+"exp.to.copy" = "复制到文件夹…";
+"exp.to.move" = "移动到文件夹…";
+"exp.to.choose" = "选择文件夹…";
+"exp.to.recent" = "最近使用的目标文件夹";
+"exp.to.copyHere" = "复制到这里";
+"exp.to.moveHere" = "移动到这里";
+"exp.to.unavailable" = "目标文件夹不可用或无法写入，请重新选择文件夹。";
+"exp.move.confirm" = "确定移动 %@ 张照片吗？";
+"exp.move.warning" = "照片将从原文件夹移至「%@」。";
+"exp.move.action" = "确认移动";
+"exp.files.unavailable" = "当前范围内没有这种文件，请更改文件类型或导出范围。";

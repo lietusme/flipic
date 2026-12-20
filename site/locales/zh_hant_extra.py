@@ -1205,7 +1205,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
             "desc": "直接從 LINE、WhatsApp 或 Email 貼上客戶傳來的雜亂檔名或末四碼清單，一鍵跨副檔名配對並匯出 .ARW、.CR3、.NEF、.RAF 等 RAW 原檔。",
             "summary": "直接貼上聊天軟體或信件裡的客戶選片清單，秒配對並抽取出對應 RAW 原檔",
             "published": UPDATED,
-            "updated": UPDATED,
+            "updated": "2026-12-20",
             "body": (
                 "<p>接婚禮、人像或商業案的攝影師一定遇過這個場景：先把帶浮水印的 JPG 小樣傳給客戶，客戶過幾天在 LINE、WhatsApp 或 Email 回覆一長串文字：「老師我要修 DSC04218、4252、4317.jpg 還有 IMG_0899（共 45 張）」。要在 Finder 或 Lightroom 裡一張一張手動搜尋挑出對應的 RAW 檔，不只耗時還極容易漏掉一兩張。</p>\n"
                 "<h2>為什麼手動搜尋檔名既慢又容易出錯？</h2>\n"
@@ -1221,7 +1221,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 "<li>從選單列選擇<strong>「照片 › 依檔名清單挑圖…」</strong>。</li>\n"
                 "<li>直接把客戶整段 LINE、WhatsApp 訊息或 Email 貼進輸入框——完全不用自己刪逗號、備註或 <code>.jpg</code> 副檔名。</li>\n"
                 "<li>Flipic Lens 會自動跨副檔名配對（<code>DSC04218.jpg</code> → <code>DSC04218.ARW</code>）、識別末幾碼編號與合併顯示的 RAW+JPG 成對檔案，並清楚列出「已配對」與「未找到或重名」清單。</li>\n"
-                "<li>一鍵篩選出所有命中照片後，可全選標記保留（<kbd>P</kbd>）、將 RAW 複製到待修圖資料夾（<kbd>⇧⌘E</kbd>），或直接整批送進 Lightroom／Capture One 開啟（<kbd>⌘E</kbd>）。</li>\n"
+                "<li>一鍵篩選出所有命中照片後，可全選標記保留（<kbd>P</kbd>）、將 RAW 複製到待修圖資料夾（<kbd>⇧⌘E</kbd> → 目前篩選結果），或直接整批送進 Lightroom／Capture One 開啟（<kbd>⌘E</kbd>）。</li>\n"
                 "</ol>\n"
                 "<h2>發送挑片樣圖前的兩個實用小撇步</h2>\n"
                 "<ul>\n"
@@ -1234,7 +1234,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 "在 Flipic Lens 開啟存放原始 RAW 檔的拍攝資料夾",
                 "點擊選單列「照片 › 依檔名清單挑圖…」",
                 "直接貼上客戶從 LINE、WhatsApp 或 Email 傳來的原始文字清單，無須手動刪除標點符號或 .jpg 副檔名",
-                "確認已配對與未配對項目並套用篩選，接著按 ⇧⌘E 複製 RAW 到精修資料夾，或按 ⌘E 直接送進 Lightroom / Capture One",
+                "確認已配對與未配對項目並套用篩選，接著按 ⇧⌘E 選擇「目前篩選結果」複製 RAW 到精修資料夾，或按 ⌘E 直接送進 Lightroom / Capture One",
             ],
             "faq": [
                 (

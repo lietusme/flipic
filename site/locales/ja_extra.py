@@ -1507,7 +1507,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
             ),
             "summary": "チャットの番号・ファイル名一覧を貼り付けて元 RAW ファイルを一括抽出",
             "published": UPDATED,
-            "updated": UPDATED,
+            "updated": "2026-12-20",
             "body": (
                 "<p>ウェディングやポートレート、商業撮影で透かし入り JPG 見本を納品したあと、クライアントからメールやチャットで"
                 "「レタッチ希望は DSC04218、4252、4317.jpg と IMG_0899（合計 45 枚）でお願いします」と返信が届くのはよくある流れです。"
@@ -1525,7 +1525,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 "<li>メニューバーから<strong>「写真 › ファイル名リストで絞り込み…」</strong>を選ぶ。</li>\n"
                 "<li>メールやチャットの文面を整形せずそのまま貼り付ける（カンマ・感想文・<code>.jpg</code> 拡張子を消す必要はありません）。</li>\n"
                 "<li>拡張子をまたいで自動照合（<code>DSC04218.jpg</code> → <code>DSC04218.ARW</code>）され、末尾番号や RAW+JPG ペアも認識したうえで「一致した写真」と「未一致（打ち間違い候補）」を明確に一覧表示します。</li>\n"
-                "<li>ワンクリックで一致ファイルだけに絞り込み、<kbd>P</kbd> で一括採用マーク、レタッチ用フォルダへコピー書き出し（<kbd>⇧⌘E</kbd>）、または Lightroom / Capture One でそのまま開く（<kbd>⌘E</kbd>）ことができます。</li>\n"
+                "<li>ワンクリックで一致ファイルだけに絞り込み、<kbd>P</kbd> で一括採用マーク、レタッチ用フォルダへコピー書き出し（<kbd>⇧⌘E</kbd> → 現在の絞り込み結果）、または Lightroom / Capture One でそのまま開く（<kbd>⌘E</kbd>）ことができます。</li>\n"
                 "</ol>\n"
                 "<h2>見本 JPG を送る前の 2 つの実務コツ</h2>\n"
                 "<ul>\n"
@@ -1538,7 +1538,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 "Flipic Lens で元の RAW ファイルが入っている撮影フォルダを開く",
                 "メニューバーの「写真 › ファイル名リストで絞り込み…」を選択する",
                 "メール・Slack・LINE などからクライアントの返信テキストを整形せずに貼り付ける",
-                "一致・未一致を確認して一致分だけ絞り込み、別フォルダへコピー（⇧⌘E）または Lightroom / Capture One で開く（⌘E）",
+                "一致・未一致を確認して一致分だけ絞り込み、別フォルダへコピー（⇧⌘E → 現在の絞り込み結果）または Lightroom / Capture One で開く（⌘E）",
             ],
             "faq": [
                 (

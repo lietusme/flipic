@@ -375,7 +375,7 @@ Return  表示中の画像を名称変更
 "msg.compareSyncOff" = "枠ごとにズーム・移動";
 "ui.compareUnsynced" = "同期なし";
 "ui.compareAdjusted" = "個別に調整済み";
-"tip.exportFolder" = "表示中の写真をフォルダにコピーまたは移動（⇧⌘E）";
+"tip.exportFolder" = "現在の写真または選択した写真をコピーまたは移動します。書き出す範囲も変更できます（⇧⌘E）";
 "menu.exportFolder" = "フォルダに書き出す…";
 "exp.f.prompt" = "ここに書き出す";
 "exp.f.copy" = "コピー（元のファイルは残す）";
@@ -1561,7 +1561,7 @@ Return  表示中の画像を名称変更
 "exp.transfer.splitPct" = "評価別に仕分け中 %1$d / %2$d（%3$d%%）";
 "set.ratingToggleClears" = "同じ星キーをもう一度押すと評価を解除";
 "set.ratingToggleClearsNote" = "オフにすると同じ星キーを誤って二度押しても評価が消えません。解除するには「0 星」ショートカット（ショートカット設定で変更可）または ⌘Z を使います。";
-"exp.files.label" = "書き出すファイル：";
+"exp.files.label" = "ファイルの種類";
 "exp.files.all" = "すべて";
 "exp.files.raw" = "RAW のみ";
 "exp.files.still" = "JPG のみ";
@@ -2525,3 +2525,20 @@ Return  表示中の画像を名称変更
 "si.later" = "今はしない";
 "si.make" = "デフォルトに設定";
 "si.message" = "Flipicをデフォルトの写真ビューアにしますか？写真をダブルクリックするとここで開きます。";
+
+"exp.scope.label" = "書き出す範囲";
+"exp.scope.current" = "現在の写真 · %@";
+"exp.scope.selection" = "選択した写真（%@ 枚）";
+"exp.scope.filtered" = "現在の絞り込み結果（%@ 枚）";
+"exp.scope.folder" = "フォルダ全体（%@ 枚）";
+"exp.to.copy" = "フォルダにコピー…";
+"exp.to.move" = "フォルダに移動…";
+"exp.to.choose" = "フォルダを選択…";
+"exp.to.recent" = "最近使用した保存先";
+"exp.to.copyHere" = "ここにコピー";
+"exp.to.moveHere" = "ここに移動";
+"exp.to.unavailable" = "保存先が利用できないか、書き込めません。別のフォルダを選択してください。";
+"exp.move.confirm" = "%@ 枚の写真を移動しますか？";
+"exp.move.warning" = "写真は元のフォルダから「%@」に移動します。";
+"exp.move.action" = "写真を移動";
+"exp.files.unavailable" = "この種類のファイルはありません。種類または書き出す範囲を変更してください。";

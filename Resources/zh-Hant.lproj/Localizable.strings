@@ -375,7 +375,7 @@ Return  重新命名目前圖片
 "msg.compareSyncOff" = "各格單獨縮放和拖動";
 "ui.compareUnsynced" = "未同步";
 "ui.compareAdjusted" = "單獨調過";
-"tip.exportFolder" = "把目前顯示的照片拷貝或搬移到資料夾（⇧⌘E）";
+"tip.exportFolder" = "拷貝或移動目前或所選照片，可變更輸出範圍（⇧⌘E）";
 "menu.exportFolder" = "匯出到資料夾…";
 "exp.f.prompt" = "匯出到這裡";
 "exp.f.copy" = "拷貝（原檔留在這裡）";
@@ -1629,7 +1629,7 @@ Return  重新命名目前圖片
 "exp.transfer.splitPct" = "正在依星級分類 %1$d / %2$d（%3$d%%）";
 "set.ratingToggleClears" = "再按一次相同星級鍵時取消評分";
 "set.ratingToggleClearsNote" = "關閉後，再按一次目前星級鍵會維持原星級不變，避免誤觸歸零；需要取消時按「0 星」快速鍵（可在「快速鍵」自訂）或 ⌘Z 還原。";
-"exp.files.label" = "要匯出哪些檔案：";
+"exp.files.label" = "檔案類型";
 "exp.files.all" = "全部";
 "exp.files.raw" = "只要 RAW";
 "exp.files.still" = "只要 JPG";
@@ -2528,3 +2528,20 @@ Return  重新命名目前圖片
 "collage.undo.newFromLayout" = "用這個排版新建";
 "collage.undo.updateTemplate" = "更新範本";
 "collage.undo.importTemplate" = "匯入範本";
+
+"exp.scope.label" = "輸出範圍";
+"exp.scope.current" = "目前照片 · %@";
+"exp.scope.selection" = "所選照片（%@ 張）";
+"exp.scope.filtered" = "目前篩選結果（%@ 張）";
+"exp.scope.folder" = "整個檔案夾（%@ 張）";
+"exp.to.copy" = "拷貝到檔案夾…";
+"exp.to.move" = "移動到檔案夾…";
+"exp.to.choose" = "選擇檔案夾…";
+"exp.to.recent" = "最近使用的目的地";
+"exp.to.copyHere" = "拷貝到這裡";
+"exp.to.moveHere" = "移動到這裡";
+"exp.to.unavailable" = "無法存取或寫入目的地檔案夾，請重新選擇。";
+"exp.move.confirm" = "確定要移動 %@ 張照片嗎？";
+"exp.move.warning" = "照片將從原檔案夾移至「%@」。";
+"exp.move.action" = "確認移動";
+"exp.files.unavailable" = "目前範圍內沒有這種檔案，請變更檔案類型或輸出範圍。";

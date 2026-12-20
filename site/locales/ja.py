@@ -154,7 +154,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                     "<kbd>6</kbd>〜<kbd>9</kbd> で赤・黄・緑・青のカラーラベル、<kbd>P</kbd> で採用マークを付けられます。"
                     "星評価とカラーラベルは標準 XMP（<code>xmp:Label</code> を含む）として保存されるため、Lightroom・Bridge・Capture One でそのまま認識されます。"
                     "JPEG / HEIC は再圧縮なしでメタデータのみ更新し、RAW の評価は同名の <code>.xmp</code> サイドカーに書き出します。</p>"
-                    "<p>セレクトが終わったら <kbd>⇧P</kbd> でマーク済みのみ表示、または指定した星数以上で絞り込み、<kbd>⇧⌘E</kbd> で別フォルダへ書き出せます。"
+                    "<p>セレクトが終わったら <kbd>⇧P</kbd> でマーク済みのみ表示、または指定した星数以上で絞り込み、<kbd>⇧⌘E</kbd> で「現在の絞り込み結果」を選ぶと、まとめて別のフォルダに書き出せます。"
                     "ショートカットはすべて設定画面からカスタマイズ可能です。</p>"
                 ),
             ],

@@ -120,7 +120,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "Flipic Lens 設定視窗與可自訂快速鍵介面",
                 "星等評分與色彩標籤，Lightroom 直接讀得到",
                 "<p>按 <kbd>1</kbd> 到 <kbd>5</kbd> 評星（預設再按一次相同數字可清除，亦可在設定中關閉以防誤觸），按 <kbd>6</kbd> 到 <kbd>9</kbd> 標記紅、黃、綠、藍色彩標籤，按 <kbd>P</kbd> 標記保留。星等與色彩標籤皆寫入標準 XMP（包含 <code>xmp:Label</code>），Lightroom、Adobe Bridge 與 Capture One 都能直接讀取；JPEG 與 HEIC 僅更新中繼資料而不重新壓縮，相機 RAW 則寫入同名的 .xmp 附屬檔。</p>"
-                "<p>挑完之後，按 <kbd>⇧P</kbd> 只顯示已標記照片，或篩選出特定星等以上，再按 <kbd>⇧⌘E</kbd> 複製到另一個資料夾。所有快速鍵都能在「設定」裡自由修改。</p>",
+                "<p>挑完之後，按 <kbd>⇧P</kbd> 只顯示已標記照片，或篩選出特定星等以上，再按 <kbd>⇧⌘E</kbd>，選擇「目前篩選結果」即可整批複製到另一個資料夾。所有快速鍵都能在「設定」裡自由修改。</p>",
             ),
             (
                 "cleanup-en.webp",

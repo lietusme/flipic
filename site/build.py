@@ -486,7 +486,7 @@ HOME = {
              "<p>支持 EXIF SubjectArea、XMP MWG-RS 以及索尼、富士机身 MakerNotes 对焦区域，旋转 90° 后叠加层自动跟着对齐。这四项摄影质检全部免费。</p>"),
             ("settings.webp", "Flipic Lens 设置窗口：快捷键可以自己改", "打的星 Lightroom 也认",
              "<p><kbd>1</kbd> 到 <kbd>5</kbd> 打星，再按一次同样的数字取消，<kbd>6</kbd> 到 <kbd>9</kbd> 打红黄绿蓝颜色标签，<kbd>P</kbd> 标记要留的。星级和颜色标签都按标准 XMP（含 <code>xmp:Label</code>）保存，Lightroom、Bridge、Capture One 全部读得到；JPEG 和 HEIC 只改元数据不重新压缩，RAW 写在旁边同名 .xmp 文件里。</p>"
-             "<p>挑完按 <kbd>⇧P</kbd> 只看标记过的，或者只看几星以上的，再按 <kbd>⇧⌘E</kbd> 一起拷到别的文件夹。快捷键用不惯的话，设置里每个都能改。</p>"),
+             "<p>想把眼前这张原图拷走，右键选「复制到文件夹…」。要拷走一批，按 <kbd>⇧P</kbd> 只看已标记的照片，或按星级筛选。再按 <kbd>⇧⌘E</kbd>，选「当前筛选结果」和「复制」。快捷键可以在设置里改。</p>"),
             ("cleanup.webp", "Flipic Lens 清理模式：相似连拍分组与推荐保留", "让它先把废片找出来",
              "<p>一场活动拍下来几百张，可以按 <kbd>⇧⌘K</kbd> 打开清理模式。它在你自己的 Mac 上把整个文件夹过一遍，相似的连拍、一模一样的文件、闭眼的、糊的分别归到一起，每组里标出最清楚的那张。</p>"
              "<p>删哪些还是你说了算，点了「移到废纸篓」才会删，删错了 <kbd>⌘Z</kbd> 能撤回来。同名的 RAW 和 JPG 会一起处理。</p>"),
@@ -593,7 +593,7 @@ HOME = {
              "<p>Reads EXIF SubjectArea, XMP MWG-RS, plus Sony and Fujifilm MakerNotes AF metadata, and keeps every overlay aligned when you rotate 90°. All four inspection tools are completely free.</p>"),
             ("settings-en.webp", "Flipic Lens Settings window with editable shortcuts", "Ratings and marks that Lightroom sees",
              "<p>Press <kbd>1</kbd> to <kbd>5</kbd> to rate (the same number again clears it), <kbd>6</kbd> to <kbd>9</kbd> for red, yellow, green or blue color labels, and <kbd>P</kbd> to mark keepers. Ratings and labels save as standard XMP (including <code>xmp:Label</code>), which Lightroom, Bridge and Capture One read; JPEG and HEIC metadata updates without recompression, and RAW ratings go into a same-name .xmp sidecar.</p>"
-             "<p>When you’re done, <kbd>⇧P</kbd> shows only marked photos, or show only a minimum rating, and <kbd>⇧⌘E</kbd> copies them to another folder. Every shortcut can be changed in Settings.</p>"),
+             "<p>Right-click a photo and choose Copy to Folder to save the original. For a batch, press <kbd>⇧P</kbd> to show marked photos or filter by rating. Press <kbd>⇧⌘E</kbd>, then choose Current filter results and Copy. You can change the shortcuts in Settings.</p>"),
             ("cleanup-en.webp", "Flipic Lens Cleanup Mode grouping similar bursts", "Bursts, closed eyes and blur, found for you",
              "<p>After an event, press <kbd>⇧⌘K</kbd> for Cleanup Mode. Flipic Lens checks the folder on your Mac and groups similar bursts, exact duplicates, closed eyes and blurry shots, marking the sharpest photo in each group.</p>"
              "<p>You decide what goes. Nothing is deleted until you click Move to Trash, and <kbd>⌘Z</kbd> undoes it. RAW and JPG files with the same name are handled together.</p>"),
@@ -1089,7 +1089,8 @@ guide("zh", "/guides/mac-view-raw/", "Mac 怎么打开 RAW 照片，给 CR3、AR
 <h2>RAW 和 JPG 同名的一对怎么处理</h2>
 <p>免费版分别显示同名 RAW 和 JPG，给其中一张打星，另一张也会同步。删除时要留意同名搭档，清理模式里一对只算一张。</p>
 <h2>只导出选中的 RAW 或者 JPG</h2>
-<p>按星级筛选并确认当前显示的照片，按 <kbd>⇧⌘E</kbd> 打开「导出到文件夹」，选「复制」。在「导出哪些文件」里选「只要 RAW」，勾选需要的 CR3、ARW 或 NEF，保留「带上 .xmp」可以一起交付评分和标签。没有所选格式的照片会跳过。想要相机直出的 JPG 就选「只要 JPG」。<a href="/guides/mac-raw-jpg-culling-export-compare/">查看混合机型挑片和导出步骤</a>。</p>
+<p>单张看图时，右键选「复制到文件夹…」就能复制原文件。照片保留原画质和文件名，重名时加编号。需要转换格式或调整画质时，选「导出为…」。</p>
+<p>要复制按星级筛选出的整批照片，按 <kbd>⇧⌘E</kbd> 打开「导出到文件夹」，在「导出范围」中选「当前筛选结果」，再选「复制」。在「文件类型」里选「只要 RAW」，勾选需要的 CR3、ARW 或 NEF，保留「带上 .xmp」可以一起交付评分和标签。没有所选格式的照片会跳过。想要相机直出的 JPG 就选「只要 JPG」。<a href="/guides/mac-raw-jpg-culling-export-compare/">查看混合机型挑片和导出步骤</a>。</p>
 <p>如果不想在列表里看到两张，Pro 可以把同名的 JPG 和 RAW 合并成一张显示，按 <kbd>V</kbd> 切换看哪个版本。这是 Pro 功能；只是看 RAW、打星、挑片的话，免费版够用。</p>
 <h2>星级写在旁边，不改 RAW</h2>
 <p>RAW 的星级写在旁边同名的 <code>.xmp</code> 文件里，RAW 本身不改。JPEG、HEIC、TIFF 的评分写进文件元数据，不重新压缩。给 RAW 打星以后，Lightroom Classic 和 Capture One 读取 XMP 时能拿到这些星级，具体做法见 <a href="/guides/star-rating-lightroom/">Mac 照片打星，Lightroom 能认吗</a>。</p>
@@ -1113,7 +1114,7 @@ guide("zh", "/guides/star-rating-lightroom/", "Mac 照片打星，Lightroom 能�
       f"""<p>能。Flipic Lens 里按 <kbd>1</kbd> 到 <kbd>5</kbd> 给照片打星，评分按 XMP 标准写入。Lightroom Classic 和 Capture One 都支持星级评分，也都能读 XMP 里的元数据，所以你在 Flipic Lens 里挑一遍，回到后期软件不用重新打。</p>
 <h2>在 Flipic Lens 里怎么打星</h2>
 <p>打开照片所在的文件夹，双击任意一张，按 <kbd>1</kbd> 到 <kbd>5</kbd> 就是一到五星；右键菜单「评分」里可以改成「未评分」。评过分的照片会在窗口底部正中显示星级。要标记「这张要留」，按 <kbd>P</kbd>，标记存成访达标签，不改照片文件。</p>
-<p>打完一轮，按 <kbd>⇧P</kbd> 只看标记过的照片，或者用「显示 › 只看星级」只看几星以上。筛出来的照片按 <kbd>⇧⌘E</kbd> 可以一次复制或移动到一个文件夹。</p>
+<p>打完一轮，按 <kbd>⇧P</kbd> 只看标记过的照片，或者用「显示 › 只看星级」只看几星以上。按 <kbd>⇧⌘E</kbd>，在「导出范围」中选「当前筛选结果」，就能一次复制或移动筛出的照片。</p>
 <p>标记和星级是两套东西：星级表示这张有多好，<kbd>P</kbd> 表示这张要留。可以只打星不标记，也可以只标记不打星；两个都做，后面筛选会更灵活。</p>
 <figure>{shot('settings.webp', 'Flipic Lens 设置里的评分快捷键')}<figcaption>评分快捷键也能在设置里改。</figcaption></figure>
 <h2>星级具体存在哪里</h2>
@@ -1133,7 +1134,7 @@ guide("zh", "/guides/star-rating-lightroom/", "Mac 照片打星，Lightroom 能�
            'Lightroom Classic 和 Capture One 都支持星级和 XMP 元数据；把同名 .xmp 与 RAW 放在一起，打开或导入时就能读到。'),
           ('打星要买 Pro 吗？',
            '不用。打星、按星级筛选、标记、导出都是免费的，Pro 只加批量整理等额外功能。'),
-      ], title_suffix=False, updated="2026-11-07", published="2026-11-07")
+      ], title_suffix=False, updated="2026-12-20", published="2026-11-07")
 
 guide("zh", "/guides/burst-closed-eyes-cleanup/", "连拍、闭眼、拍糊的照片，Mac 上先挑再删",
       "连拍、闭眼、拍糊怎么清理",
@@ -1151,7 +1152,7 @@ guide("zh", "/guides/burst-closed-eyes-cleanup/", "连拍、闭眼、拍糊的�
 <p>清理模式只做第一轮分组，最后留哪张还是得自己看。把明显的废片去掉以后，剩下的照片再按方向键一张张过，按星级和标记挑，会轻松一些。</p>
 <p>检测结果放在 <code>~/Library/Caches/Flipic</code>，删掉也不影响照片；清理模式的检测结果不会写进照片文件夹。重要拍摄还是先备份，再批量删。</p>
 <h2>删完再打星，交给后期</h2>
-<p>剩下的照片按 <kbd>→</kbd> 一张张翻，按 <kbd>1</kbd> 到 <kbd>5</kbd> 打星，按 <kbd>P</kbd> 标记要留的。挑完按 <kbd>⇧P</kbd> 只看标记过的，或者按星级筛选，再用 <kbd>⇧⌘E</kbd> 一起导出。打星和 Lightroom 的关系见 <a href="/guides/star-rating-lightroom/">Mac 照片打星，Lightroom 能认吗</a>。</p>
+<p>剩下的照片按 <kbd>→</kbd> 一张张翻，按 <kbd>1</kbd> 到 <kbd>5</kbd> 打星，按 <kbd>P</kbd> 标记要留的。挑完按 <kbd>⇧P</kbd> 只看标记过的，或者按星级筛选，再按 <kbd>⇧⌘E</kbd>，选择「当前筛选结果」一起导出。打星和 Lightroom 的关系见 <a href="/guides/star-rating-lightroom/">Mac 照片打星，Lightroom 能认吗</a>。</p>
 <p>清理模式是免费的，不需要 Pro。整个挑片流程可以看 <a href="/guides/cull-event-photos/">活动照片几百张，怎么在 Mac 上快速挑片</a>；RAW 和 JPG 同名时怎么处理，见 <a href="/guides/mac-view-raw/">Mac 上怎么快速看 RAW 照片</a>。还在选软件的话，见 <a href="/guides/mac-image-viewer-recommend/">Mac 看图软件推荐</a>。</p>""",
       faq=[
           ('清理模式收费吗？',
@@ -1160,7 +1161,7 @@ guide("zh", "/guides/burst-closed-eyes-cleanup/", "连拍、闭眼、拍糊的�
            '会先进废纸篓，按 ⌘Z 可以放回刚删的照片。'),
           ('RAW 和 JPG 会被分开删吗？',
            '不会。同名的 RAW 和 JPG 算一张，一起处理。'),
-      ], title_suffix=False, updated="2026-11-07", published="2026-11-07")
+      ], title_suffix=False, updated="2026-12-20", published="2026-11-07")
 
 guide("en", "/en/guides/photo-mechanic-alternative-mac/", "Photo Mechanic alternative for Mac: a free culling viewer",
       "Photo Mechanic alternative",
@@ -1207,7 +1208,8 @@ guide("en", "/en/guides/view-raw-files-mac/", "How to Open RAW Files on Mac (CR3
 <h2>RAW and JPG with the same name</h2>
 <p>The free viewer lists a same-name RAW and JPG separately. Ratings apply to the pair. Pro can show one thumbnail for the pair and <kbd>V</kbd> switches versions.</p>
 <h2>How to export only the RAW files you rated</h2>
-<p>Filter by stars, check the photos shown, then press <kbd>⇧⌘E</kbd> for <strong>Export to Folder</strong>. Choose <strong>Copy</strong>. Under <strong>Export which files</strong>, choose <strong>RAW only</strong>, select the extensions you need and leave <strong>Include .xmp</strong> checked to include sidecars. A photo with no matching RAW is skipped. Choose <strong>JPG only</strong> to send existing JPEGs. For more details see <a href="/en/guides/multi-camera-raw-jpg-culling-export-mac/">selective RAW and JPG export</a>.</p>
+<p>For one original, right-click the photo and choose <strong>Copy to Folder</strong>. Flipic keeps the file unchanged and adds a number only if the name is taken. To change format or quality, choose <strong>Export As</strong>.</p>
+<p>For a batch, filter by stars and press <kbd>⇧⌘E</kbd> for <strong>Export to Folder</strong>. Set <strong>Export scope</strong> to <strong>Current filter results</strong> and choose <strong>Copy</strong>. Under <strong>File types</strong>, choose <strong>RAW only</strong>, select the extensions you need and leave <strong>Include .xmp</strong> checked to include sidecars. A photo with no matching RAW is skipped. Choose <strong>JPG only</strong> to send existing JPEGs. For more details see <a href="/en/guides/multi-camera-raw-jpg-culling-export-mac/">selective RAW and JPG export</a>.</p>
 <p>To review a burst, see <a href="/en/guides/compare-photos-side-by-side-mac/">how to compare photos side by side</a>. To change the default app for one RAW format, select one file in Finder, press <kbd>⌘I</kbd>, choose Flipic Lens under Open with, then click Change All.</p>
 <p>If you are choosing a viewer, the wider list is in <a href="/en/guides/open-source-image-viewers-mac/">open-source image viewers for Mac</a>. If you are culling a whole shoot, the event workflow is in <a href="/en/guides/cull-photos-on-mac/">how to cull hundreds of event photos on a Mac</a>.</p>""",
       faq=[
@@ -1959,7 +1961,7 @@ guide("zh", "/guides/match-client-photo-list-mac/", "客户发来一堆照片编
 <li>点顶部菜单「照片 › 按文件名清单挑图…」。</li>
 <li>把客户发来的整段微信聊天记录、Excel 列或邮件内容<strong>直接粘贴进去</strong>——不需要先手工删掉中文、逗号或 <code>.jpg</code> 后缀，Flipic Lens 会自动提取里面的文件名与编号。</li>
 <li>点匹配后，软件自动忽略扩展名差异（把 <code>DSC04218.jpg</code> 精准对应到 <code>DSC04218.ARW</code>，也支持仅用末尾数字如 <code>4252</code> 匹配，并兼容 RAW+JPG 合并对），并清清楚楚列出「命中多少张」以及「哪几个编号没找到」方便立刻核对。</li>
-<li>一键「只看命中照片」复查，然后直接「全部标记（P）」、按 <kbd>⇧⌘E</kbd> 拷贝到精修文件夹，或按 <kbd>⌘E</kbd> 整批送进 Lightroom / Capture One 开始精修。</li>
+<li>一键「只看命中照片」复查，然后直接「全部标记（P）」、按 <kbd>⇧⌘E</kbd> 选择「当前筛选结果」拷贝到精修文件夹，或按 <kbd>⌘E</kbd> 整批送进 Lightroom / Capture One 开始精修。</li>
 </ol>
 <h2>发样片前的小技巧：让客户选图零出错</h2>
 <ul>
@@ -1970,7 +1972,7 @@ guide("zh", "/guides/match-client-photo-list-mac/", "客户发来一堆照片编
       howto=["在 Flipic Lens 中打开存放 RAW 原图的拍摄文件夹",
              "打开菜单「照片 › 按文件名清单挑图…」",
              "将客户从微信、飞书或邮件发来的整段照片编号直接粘贴进输入框，无需清理逗号或 .jpg 后缀",
-             "确认匹配数量与未命中提示，一键筛选命中照片并标记（P）、导出（⇧⌘E）或批量送进 Lightroom / Capture One（⌘E）"],
+             "确认匹配数量与未命中提示，筛选命中照片并标记（P）、导出（⇧⌘E → 当前筛选结果）或批量送进 Lightroom / Capture One（⌘E）"],
       faq=[
           ("客户只发了后四位数字（比如 4218、4252），没有前缀 DSC 能匹配吗？",
            "能。文件名清单匹配支持完整文件名、去掉扩展名的词干以及末尾编号匹配，同时会标出没匹配到或一拖多的条目供核对。"),
@@ -1978,7 +1980,7 @@ guide("zh", "/guides/match-client-photo-list-mac/", "客户发来一堆照片编
            "可以，这就是核心设计场景：匹配会自动跨扩展名对应到同名 RAW 原图，开启 RAW+JPG 合并显示时也不会算重。"),
           ("按客户文件名清单挑图是免费功能还是 Pro 功能？",
            "属于 Flipic Lens Pro（官网限时价 ¥68 一次买断），但每次下载安装包都自带 7 天完整免费试用，刚好有单子要交片可以直接先试。"),
-      ], title_suffix=False, updated="2026-11-23", published="2026-11-23")
+      ], title_suffix=False, updated="2026-12-20", published="2026-11-23")
 
 guide("en", "/en/guides/match-client-photo-list-mac/", "Match Photos from a Client’s Filename List on Mac (JPG to RAW)",
       "Match client photo list",
@@ -1998,7 +2000,7 @@ guide("en", "/en/guides/match-client-photo-list-mac/", "Match Photos from a Clie
 <li>Choose <strong>Photo › Match from Filename List…</strong>.</li>
 <li>Paste the client’s entire email or chat block straight into the box—no need to strip commentary, commas or <code>.jpg</code> extensions.</li>
 <li>Flipic Lens automatically matches across extensions (<code>DSC04218.jpg</code> → <code>DSC04218.ARW</code>), handles trailing numbers and RAW+JPG pairs, and clearly lists both matched files and any unmatched typos.</li>
-<li>Click to filter down to the matched keepers, mark them all (<kbd>P</kbd>), copy the RAWs to a retouch folder (<kbd>⇧⌘E</kbd>), or open the whole batch directly in Lightroom or Capture One (<kbd>⌘E</kbd>).</li>
+<li>Click to filter down to the matched keepers, mark them all (<kbd>P</kbd>), copy the RAWs to a retouch folder (<kbd>⇧⌘E</kbd> → Current filter results), or open the whole batch directly in Lightroom or Capture One (<kbd>⌘E</kbd>).</li>
 </ol>
 <h2>Two workflow tips before sending proofs</h2>
 <ul>
@@ -2009,7 +2011,7 @@ guide("en", "/en/guides/match-client-photo-list-mac/", "Match Photos from a Clie
       howto=["Open your shoot folder containing the original RAW files in Flipic Lens",
              "Select Photo › Match from Filename List… from the menu bar",
              "Paste the client’s raw text list from email, WhatsApp or Slack without cleaning punctuation or .jpg extensions",
-             "Review matched vs unmatched items, filter to the matches, then copy out (⇧⌘E) or open the batch in Lightroom / Capture One (⌘E)"],
+             "Review matched vs unmatched items, filter to the matches, then copy out (⇧⌘E → Current filter results) or open the batch in Lightroom / Capture One (⌘E)"],
       faq=[
           ("Does it work if the client only sends the last four digits like 4218 instead of DSC04218.ARW?",
            "Yes. Flipic Lens matches full filenames, stems without extensions, and trailing sequence digits, flagging any unmatched or ambiguous entries clearly."),
@@ -2017,7 +2019,7 @@ guide("en", "/en/guides/match-client-photo-list-mac/", "Match Photos from a Clie
            "Yes—cross-extension matching is built in, and merged RAW+JPG pairs are handled cleanly without duplicates."),
           ("Is Match from Filename List free or Pro?",
            "It is part of Flipic Lens Pro ($12.99 one-time), and every download includes a full 7-day trial so you can test it on a real client delivery first."),
-      ], title_suffix=False, updated="2026-11-23", published="2026-11-23")
+      ], title_suffix=False, updated="2026-12-20", published="2026-11-23")
 
 guide("zh", "/guides/exif-batch-rename-photos-mac/", "Mac 按拍摄日期、相机与焦距批量重命名照片（同步 .xmp）",
       "EXIF 批量重命名同步 .xmp",
@@ -3471,6 +3473,11 @@ def render_changelog(lang):
     desc = ("查看 Flipic Lens 更新记录，了解拼图工作台、专业 EXIF、打印等新功能，下载 Mac 最新版或历史版本安装包。" if is_zh
             else "Read about Collage Studio, Pro EXIF, printing and other changes to Flipic Lens. Download current and previous Mac versions.")
     entries_zh = [
+        ("1.1.1", "2026-12-20", [
+            "在看图窗口和工作台按 ⇧⌘E 打开「导出到文件夹」，默认只处理当前照片。多选时默认处理选中的照片。要导出整批，可以在「导出范围」里选「当前筛选结果」或「整个文件夹」。",
+            "右键点大图或底部缩略图，可直接复制或移动原文件到最近用过的 5 个目标文件夹。保留原画质和文件名，遇到重名自动加编号。需要转换格式或调整画质时，仍可使用「导出为」。",
+            "移动多张照片前，会先显示张数和目标文件夹，确认后才会移动。",
+        ]),
         ("1.1.0", "2026-12-20", [
             "「打开」窗口的提示会跟随 Flipic 的语言设置。在韩语、英语等界面中，选择照片或文件夹时不再出现简体中文提示。",
             "看图和工作台的幻灯片提示会根据可用宽度换行。拖窄工作台时，仍能看清每张照片的播放时间和停止快捷键。",
@@ -3700,6 +3707,11 @@ def render_changelog(lang):
         ]),
     ]
     entries_en = [
+        ("1.1.1", "2026-12-20", [
+            "Export to Folder (⇧⌘E) in the viewer and Workbench now defaults to the current photo or your selection. To export a larger batch, choose Current filter results or Entire folder under Export scope.",
+            "Right-click a photo or filmstrip thumbnail to copy or move originals to one of your five most recent destinations. Files keep their original quality and names. Flipic adds a number if a name is already taken. Use Export As to change format or quality.",
+            "Before moving multiple photos, Flipic shows the photo count and destination and asks for confirmation.",
+        ]),
         ("1.1.0", "2026-12-20", [
             "The Open dialog now uses your app language when asking you to choose a photo or folder. This fixes a Simplified Chinese prompt in Korean, English and other languages.",
             "Slideshow hints in the viewer and Workbench wrap to fit the available space. The interval and stop shortcut stay readable in narrow columns.",
@@ -4082,6 +4094,7 @@ Key facts:
 - External drive & large-folder acceleration (free, updated through 1.0.84): eliminates quadratic per-file path lookups on exFAT/NTFS (50,000-photo folder lists in <1 s instead of >2 min in both Viewer and Workbench; 150,000-photo viewer opens first photo in 0.2–0.3 s; 170,000-photo Workbench opens in ~2 s); persistent local Mac SSD preview & thumbnail cache (500 MB LRU); 4 MB RAW prefix scan; single-lane sequential I/O; zero-read F_NOCACHE fallback; asks before running AI/OCR scans above 10,000 internal / 3,000 external photos; remembers Workbench star counts across reopens.
 - Viewer & Workbench polish (1.0.87): persistent centered filename pill with clickable RAW / RAW+JPG pair badge (+ CR3 / + ARW), compact RAW / R+J filmstrip & grid badges, decoupled top shortcut buttons (hiding bottom toolbar never hides top bar, 2.5 s launch peek, optional Always Show), symmetric Viewer ↗ / Workbench switching, and single-photo Back to Grid header.
 - Star ratings 1–5, color labels 6–9 & chronological Undo/Redo (1.0.83–1.0.87): standard XMP (xmp:Rating and xmp:Label embedded for JPEG/HEIC/TIFF/DNG, .xmp sidecar for proprietary RAW), readable by Lightroom, Bridge and Capture One; 6–9 color tags work in both Viewer and Workbench including numeric keypad and batch coloring; optional setting to keep current rating when repeating the same star key; unified chronological ⌘Z Undo / ⇧⌘Z Redo across ratings, color tags, marks, rotations and Trash.
+- Export to Folder (⇧⌘E) defaults to the current photo or your selection. Choose Current filter results or Entire folder for a batch. Right-click a photo to copy or move originals to a recent folder. Export As changes the format or quality.
 - Selective multi-camera export & progress (1.0.83–1.0.85): Export to Folder lets you check individual RAW formats (CR3, ARW, NEF, RAF, etc. with counts) + toggle .xmp sidecars, or pick JPG/HEIC/PNG only; Workbench adds File Type filtering combinable with stars & marks; instant Date Range filter (⇧D) even on 100k+ folders; live progress sheet (count, %, current filename, Cancel/Esc) on Export to Folder, Split by Star Rating and Batch Convert.
 - [Collage Studio]({BASE}/en/guides/mac-photo-collage-maker-grid-freeform/) offers free grid layouts, horizontal/vertical strips, [multi-page PNG exports with transparent backgrounds]({BASE}/en/guides/mac-photo-collage-maker-grid-freeform/#png-export), and automatic local draft saving ("Recent Collages"). Pro adds a freeform canvas, local 2×2/3×3 subset grids, ⌘G editable groups, custom backdrop library and reusable Output Box entries.
 - [Pro EXIF Inspector]({BASE}/en/guides/check-shutter-count-serial-copyright-proof-mac/) (⌘I) searches all camera metadata including body/lens serial numbers and shutter counts, pins fields to the sidebar, and includes 100% offline Original Copyright Proof PDF/PNG generation (Full appeal vs Masked public mode, adjacent shutter sequence frames, SHA-256 fingerprint). Basic photo info (I) is free.

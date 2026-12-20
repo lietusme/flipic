@@ -153,7 +153,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                     "<kbd>6</kbd>~<kbd>9</kbd> 키로 빨강·노랑·초록·파랑 컬러 라벨을 지정하며, <kbd>P</kbd> 키로 채택 표시를 남길 수 있습니다. "
                     "별점과 라벨은 <code>xmp:Label</code>을 포함한 표준 XMP로 기록되어 Lightroom, Bridge, Capture One에서 그대로 읽힙니다. "
                     "JPEG와 HEIC는 재압축 없이 메타데이터만 갱신하고, RAW 파일은 같은 이름의 <code>.xmp</code> 사이드카에 기록합니다.</p>"
-                    "<p>셀렉이 끝나면 <kbd>⇧P</kbd>로 채택한 사진만 모아 보거나 최소 별점 이상으로 필터링한 뒤 <kbd>⇧⌘E</kbd>로 다른 폴더에 복사할 수 있습니다. "
+                    "<p>셀렉이 끝나면 <kbd>⇧P</kbd>로 채택한 사진만 모아 보거나 최소 별점 이상으로 필터링한 뒤 <kbd>⇧⌘E</kbd>를 누르고 ‘현재 필터 결과’를 선택하면 다른 폴더에 한꺼번에 복사할 수 있습니다. "
                     "모든 단축키는 설정에서 원하는 키로 변경할 수 있습니다.</p>"
                 ),
             ],

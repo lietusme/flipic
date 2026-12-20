@@ -883,6 +883,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return
         }
         #endif
+        if let i = CommandLine.arguments.firstIndex(of: "--exportscopetest"), i + 1 < CommandLine.arguments.count {
+            let root = URL(fileURLWithPath: CommandLine.arguments[i + 1], isDirectory: true)
+            #if FLIPIC_PRO
+            WorkbenchStore.fileOverride = root.appendingPathComponent("workbench.json").path
+            #endif
+            Task { @MainActor [weak self] in
+                guard let viewer = self?.windowController?.contentViewController as? ViewerViewController else { exit(2) }
+                await FolderExportSelfTest.run(viewer, root: root)
+            }
+            return
+        }
         if let i = CommandLine.arguments.firstIndex(of: "--exportfilestest"), i + 1 < CommandLine.arguments.count {
             // --exportfilestest <输出目录>：导出时选文件类型（全部 / 只要 RAW / 只要 JPG）的自测，最后一行 EXPFILES summary
             let outDir = CommandLine.arguments[i + 1]

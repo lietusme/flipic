@@ -375,7 +375,7 @@ Return  إعادة تسمية الصورة الحالية
 "msg.compareSyncOff" = "يتكبّر كل إطار ويتحرك وحده";
 "ui.compareUnsynced" = "غير متزامن";
 "ui.compareAdjusted" = "مضبوط منفردًا";
-"tip.exportFolder" = "نسخ الصور المعروضة أو نقلها إلى مجلد (⇧⌘E)";
+"tip.exportFolder" = "انسخ الصورة الحالية أو الصور المحددة أو انقلها، أو غيّر نطاق التصدير (⇧⌘E)";
 "menu.exportFolder" = "تصدير إلى مجلد…";
 "exp.f.prompt" = "التصدير هنا";
 "exp.f.copy" = "نسخ (تبقى الأصول هنا)";
@@ -1561,7 +1561,7 @@ Return  إعادة تسمية الصورة الحالية
 "exp.transfer.splitPct" = "جارٍ الفرز حسب التقييم %1$d / %2$d (%3$d%%)";
 "set.ratingToggleClears" = "الضغط على نفس مفتاح النجمة مجددًا يمسح التقييم";
 "set.ratingToggleClearsNote" = "عند إيقافه، يحافظ الضغط المتكرر على التقييم الحالي لتجنب المسح بالخطأ. استخدم اختصار «0 نجوم» (قابل للتخصيص في الاختصارات) أو ⌘Z للمسح.";
-"exp.files.label" = "الملفات المراد تصديرها:";
+"exp.files.label" = "أنواع الملفات";
 "exp.files.all" = "الكل";
 "exp.files.raw" = "RAW فقط";
 "exp.files.still" = "JPG فقط";
@@ -2525,3 +2525,20 @@ Return  إعادة تسمية الصورة الحالية
 "si.later" = "ليس الآن";
 "si.make" = "تعيين كافتراضي";
 "si.message" = "هل تريد فتح الصور في Flipic افتراضيًا عند النقر عليها مرتين؟";
+
+"exp.scope.label" = "نطاق التصدير";
+"exp.scope.current" = "الصورة الحالية · %@";
+"exp.scope.selection" = "الصور المحددة (%@)";
+"exp.scope.filtered" = "نتائج التصفية الحالية (%@)";
+"exp.scope.folder" = "المجلد بالكامل (%@)";
+"exp.to.copy" = "نسخ إلى مجلد…";
+"exp.to.move" = "نقل إلى مجلد…";
+"exp.to.choose" = "اختيار مجلد…";
+"exp.to.recent" = "الوجهات الأخيرة";
+"exp.to.copyHere" = "نسخ هنا";
+"exp.to.moveHere" = "نقل إلى هنا";
+"exp.to.unavailable" = "مجلد الوجهة غير متاح أو للقراءة فقط. اختر مجلدًا آخر.";
+"exp.move.confirm" = "هل تريد نقل الصور المحددة (%@)؟";
+"exp.move.warning" = "سيتم نقل الصور من المجلد الأصلي إلى «%@».";
+"exp.move.action" = "نقل الصور";
+"exp.files.unavailable" = "لا توجد ملفات من هذا النوع. غيّر نوع الملف أو نطاق التصدير.";

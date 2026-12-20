@@ -159,7 +159,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                     "JPEG et HEIC se mettent à jour sans recompression, et les notes RAW vont dans un fichier annexe "
                     "<code>.xmp</code> (sidecar) du même nom.</p>"
                     "<p>Une fois le tri terminé, <kbd>⇧P</kbd> n’affiche que les photos marquées (ou filtrez sur une note "
-                    "minimale) et <kbd>⇧⌘E</kbd> les copie vers un autre dossier. Chaque raccourci est modifiable dans Réglages.</p>"
+                    "minimale). Appuyez sur <kbd>⇧⌘E</kbd> et choisissez « Résultats du filtre actuel » pour tout copier dans un autre dossier. Chaque raccourci est modifiable dans Réglages.</p>"
                 ),
             ],
             [

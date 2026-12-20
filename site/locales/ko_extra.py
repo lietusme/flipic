@@ -1520,7 +1520,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
             ),
             "summary": "고객이 보낸 파일명·뒷자리 번호 목록을 붙여넣어 일치하는 RAW 원본 일괄 추출하기",
             "published": UPDATED,
-            "updated": UPDATED,
+            "updated": "2026-12-20",
             "body": (
                 "<p>웨딩, 인물, 상업 촬영 후 워터마크가 들어간 JPG 시안을 전달하면 고객이 카카오톡이나 이메일로 "
                 "“DSC04218, 4252, 4317.jpg, IMG_0899 총 45장 보정 부탁드려요” 같은 목록을 보내오는 경우가 흔합니다. "
@@ -1538,7 +1538,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 "<li>메뉴 막대에서 <strong>사진 › 파일명 목록으로 매칭…</strong>을 선택합니다.</li>\n"
                 "<li>이메일이나 메신저에서 복사한 고객의 글 전체를 입력창에 그대로 붙여넣습니다. 쉼표나 설명 문구, <code>.jpg</code> 확장자를 지울 필요가 없습니다.</li>\n"
                 "<li>Flipic Lens가 확장자 차이를 자동으로 연결해 주고(<code>DSC04218.jpg</code> → <code>DSC04218.ARW</code>), 뒷자리 번호와 RAW+JPG 페어까지 처리하며 매칭된 파일과 찾지 못한 오타 항목을 명확히 구분해 보여 줍니다.</li>\n"
-                "<li>클릭 한 번으로 매칭된 사진만 필터링한 뒤 일괄 채택 표시(<kbd>P</kbd>), 보정 폴더로 RAW 복사(<kbd>⇧⌘E</kbd>), 또는 Lightroom·Capture One으로 한꺼번에 열기(<kbd>⌘E</kbd>)를 실행합니다.</li>\n"
+                "<li>클릭 한 번으로 매칭된 사진만 필터링한 뒤 일괄 채택 표시(<kbd>P</kbd>), 보정 폴더로 RAW 복사(<kbd>⇧⌘E</kbd> → 현재 필터 결과), 또는 Lightroom·Capture One으로 한꺼번에 열기(<kbd>⌘E</kbd>)를 실행합니다.</li>\n"
                 "</ol>\n"
                 "<h2>시안 전달 전 유용한 워크플로 팁 2가지</h2>\n"
                 "<ul>\n"
@@ -1551,7 +1551,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 "Flipic Lens에서 원본 RAW 파일이 들어 있는 촬영 폴더를 엽니다.",
                 "메뉴 막대에서 사진 › 파일명 목록으로 매칭…을 선택합니다.",
                 "이메일, 카카오톡, Slack 등에서 받은 고객 목록 텍스트를 쉼표나 .jpg 정리 없이 그대로 붙여넣습니다.",
-                "매칭 결과와 미매칭 항목을 확인한 뒤 매칭된 사진만 필터링해 내보내기(⇧⌘E)하거나 Lightroom·Capture One(⌘E)으로 보냅니다.",
+                "매칭 결과와 미매칭 항목을 확인한 뒤 매칭된 사진만 필터링해 내보내기(⇧⌘E → 현재 필터 결과)하거나 Lightroom·Capture One(⌘E)으로 보냅니다.",
             ],
             "faq": [
                 (

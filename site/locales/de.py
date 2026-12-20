@@ -160,7 +160,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                     "JPEG- und HEIC-Metadaten werden ohne Neukomprimierung aktualisiert; RAW-Bewertungen landen in einer "
                     "gleichnamigen .xmp-Sidecar-Datei.</p>"
                     "<p>Bist du durch, zeigt <kbd>⇧P</kbd> nur markierte Fotos (oder du filterst nach Mindestbewertung), "
-                    "und <kbd>⇧⌘E</kbd> kopiert deine Auswahl in einen anderen Ordner. Jeder Kurzbefehl lässt sich in den "
+                    "und mit <kbd>⇧⌘E</kbd> und „Aktuelle Filterergebnisse“ kopierst du alle Treffer in einen anderen Ordner. Jeder Kurzbefehl lässt sich in den "
                     "Einstellungen anpassen.</p>"
                 ),
             ],

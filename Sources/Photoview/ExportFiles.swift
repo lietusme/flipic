@@ -141,14 +141,23 @@ final class ExportFilesAccessory: NSObject, NSOpenSavePanelDelegate {
     let view = NSStackView()
     private(set) var choice: ExportFileChoice
     private(set) var isMove: Bool
-    private let formats: ExportFiles.Formats
-    private let files: [URL]
+    private var formats: ExportFiles.Formats
+    private(set) var files: [URL]
+    private let scopes: [FolderExportScope]
+    let scopePicker = NSPopUpButton(frame: .zero, pullsDown: false)
+    var onChange: (() -> Void)?
+    var scope: FolderExportScope? {
+        let index = scopePicker.indexOfSelectedItem
+        return scopes.indices.contains(index) ? scopes[index] : nil
+    }
     private let copyButton: NSButton
     private let moveButton: NSButton
     private var modeButtons: [(ExportFileChoice.Mode, NSButton)] = []
     private let detail = NSStackView()
 
-    init(files: [URL], moves: Bool, choice: ExportFileChoice = .saved) {
+    init(files: [URL], moves: Bool, choice: ExportFileChoice = .saved,
+         scopes: [FolderExportScope] = [], initial: FolderExportScope.Kind = .current) {
+        self.scopes = scopes
         self.files = files
         self.formats = ExportFiles.formats(in: files)
         self.choice = choice
@@ -163,7 +172,7 @@ final class ExportFilesAccessory: NSObject, NSOpenSavePanelDelegate {
         let moveRow = NSStackView(views: [copyButton, moveButton])
         moveRow.spacing = 18
 
-        let label = NSTextField(labelWithString: L10n.t("exp.files.label", "导出哪些文件："))
+        let label = NSTextField(labelWithString: L10n.t("exp.files.label", "文件类型"))
         var row2: [NSView] = [label]
         for (m, key, fb) in [(ExportFileChoice.Mode.all, "exp.files.all", "全部"),
                              (.raw, "exp.files.raw", "只要 RAW"),
@@ -185,7 +194,22 @@ final class ExportFilesAccessory: NSObject, NSOpenSavePanelDelegate {
         view.alignment = .leading
         view.spacing = 9
         view.edgeInsets = NSEdgeInsets(top: 10, left: 16, bottom: 10, right: 16)
-        view.setViews([moveRow, modeRow, detail], in: .top)
+        if !scopes.isEmpty {
+            let title = L10n.t("exp.scope.label", "导出范围")
+            let label = NSTextField(labelWithString: title)
+            scopePicker.setAccessibilityLabel(title)
+            scopePicker.addItems(withTitles: scopes.map(\.title))
+            scopePicker.selectItem(at: scopes.firstIndex { $0.kind == initial } ?? 0)
+            scopePicker.toolTip = scope?.title
+            scopePicker.cell?.lineBreakMode = .byTruncatingMiddle
+            scopePicker.widthAnchor.constraint(equalToConstant: 292).isActive = true
+            scopePicker.target = self
+            scopePicker.action = #selector(scopeChanged)
+            let scopeRow = NSStackView(views: [label, scopePicker])
+            scopeRow.spacing = 12
+            view.addArrangedSubview(scopeRow)
+        }
+        for row in [moveRow, modeRow, detail] { view.addArrangedSubview(row) }
         view.translatesAutoresizingMaskIntoConstraints = true
         rebuildDetail()
     }
@@ -196,13 +220,35 @@ final class ExportFilesAccessory: NSObject, NSOpenSavePanelDelegate {
     /// 选了「只要 …」却一个格式都没勾（或者根本没有这一类）：没东西可导出
     var isEmptySelection: Bool { choice.mode != .all && plan.files.isEmpty }
 
+    /// 记住的类型在当前范围里不存在时，不能提示用户去勾一个并不存在的选项。
+    private var emptyMessage: String {
+        if (choice.mode == .raw && formats.raw.isEmpty) || (choice.mode == .still && formats.still.isEmpty) {
+            return L10n.t("exp.files.unavailable", "当前范围内没有这种文件，请更改文件类型或导出范围。")
+        }
+        return L10n.t("exp.files.none", "没有可导出的文件，请至少勾选一种格式")
+    }
+
     /// 点了「导出」：记住这次的选择
     func commit() {
         isMove = moveButton.state == .on
         ExportFileChoice.saved = choice
     }
 
-    @objc private func moveModeChanged(_ s: NSButton) { isMove = moveButton.state == .on }
+    @objc private func scopeChanged() {
+        guard let scope else { return }
+        scopePicker.toolTip = scope.title
+        files = scope.files()
+        formats = ExportFiles.formats(in: files)
+        rebuildDetail()
+        onChange?()
+    }
+
+    @objc private func moveModeChanged(_ s: NSButton) {
+        isMove = s === moveButton
+        moveButton.state = isMove ? .on : .off
+        copyButton.state = isMove ? .off : .on
+        onChange?()
+    }
 
     @objc private func fileModeChanged(_ s: NSButton) {
         if let m = modeButtons.first(where: { $0.1 === s })?.0 { choice.mode = m }
@@ -236,7 +282,7 @@ final class ExportFilesAccessory: NSObject, NSOpenSavePanelDelegate {
                 r.spacing = 10
                 detail.addArrangedSubview(r)
             }
-            if choice.mode == .raw {
+            if choice.mode == .raw && !list.isEmpty {
                 let x = NSButton(checkboxWithTitle: L10n.t("exp.files.xmp", "带上 .xmp（星级和标签在里面）"), target: self, action: #selector(xmpToggled(_:)))
                 x.state = choice.withXmp ? .on : .off
                 detail.addArrangedSubview(x)
@@ -245,7 +291,7 @@ final class ExportFilesAccessory: NSObject, NSOpenSavePanelDelegate {
             var note: String?
             var warn = false
             if p.files.isEmpty {
-                note = L10n.t("exp.files.none", "没有可导出的文件，请至少勾选一种格式")
+                note = emptyMessage
                 warn = true
             } else if p.skipped > 0 {
                 note = choice.mode == .raw
@@ -267,8 +313,7 @@ final class ExportFilesAccessory: NSObject, NSOpenSavePanelDelegate {
     /// 面板上的「导出」：什么都没勾时拦下来
     func panel(_ sender: Any, validate url: URL) throws {
         guard isEmptySelection else { return }
-        throw NSError(domain: "FlipicExport", code: 1, userInfo: [
-            NSLocalizedDescriptionKey: L10n.t("exp.files.none", "没有可导出的文件，请至少勾选一种格式")])
+        throw NSError(domain: "FlipicExport", code: 1, userInfo: [NSLocalizedDescriptionKey: emptyMessage])
     }
 
     // MARK: - 测试用

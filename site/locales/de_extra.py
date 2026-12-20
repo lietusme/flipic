@@ -1626,7 +1626,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
             ),
             "summary": "Dateinamen aus Chat oder E-Mail einfügen und passende RAW-Originale filtern",
             "published": UPDATED,
-            "updated": UPDATED,
+            "updated": "2026-12-20",
             "body": (
                 "<p>Jede Hochzeits-, Porträt- und Business-Fotografin kennt diese Nachricht: Man liefert "
                 "Vorschaubilder mit Wasserzeichen aus, und die Kundschaft antwortet per Mail oder Chat mit "
@@ -1646,7 +1646,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 "<li>Wähle <strong>Foto › Nach Dateinamenliste filtern…</strong>.</li>\n"
                 "<li>Füge die gesamte E-Mail oder Chat-Nachricht direkt in das Feld ein – Kommentare, Kommas oder <code>.jpg</code>-Endungen musst du nicht bereinigen.</li>\n"
                 "<li>Flipic Lens gleicht automatisch über Dateiendungen hinweg ab (<code>DSC04218.jpg</code> → <code>DSC04218.ARW</code>), erkennt Endziffern sowie RAW+JPG-Paare und listet Treffer wie nicht gefundene Einträge übersichtlich auf.</li>\n"
-                "<li>Filtere per Klick auf die Treffer, markiere sie alle (<kbd>P</kbd>), kopiere die RAWs in einen Retusche-Ordner (<kbd>⇧⌘E</kbd>) oder öffne den kompletten Stapel direkt in Lightroom oder Capture One (<kbd>⌘E</kbd>).</li>\n"
+                "<li>Filtere per Klick auf die Treffer, markiere sie alle (<kbd>P</kbd>), kopiere die RAWs in einen Retusche-Ordner (<kbd>⇧⌘E</kbd> → Aktuelle Filterergebnisse) oder öffne den kompletten Stapel direkt in Lightroom oder Capture One (<kbd>⌘E</kbd>).</li>\n"
                 "</ol>\n"
                 "<h2>Zwei Praxis-Tipps vor dem Versand von Vorschaubildern</h2>\n"
                 "<ul>\n"
@@ -1659,7 +1659,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 "Shooting-Ordner mit den Original-RAWs in Flipic Lens öffnen",
                 "In der Menüleiste „Foto › Nach Dateinamenliste filtern…“ wählen",
                 "Rohe Textliste aus E-Mail, WhatsApp oder Slack direkt einfügen – ohne Satzzeichen oder .jpg-Endungen zu entfernen",
-                "Treffer und nicht gefundene Einträge prüfen, auf Treffer filtern und dann kopieren (⇧⌘E) oder in Lightroom / Capture One öffnen (⌘E)",
+                "Treffer und nicht gefundene Einträge prüfen, auf Treffer filtern und dann kopieren (⇧⌘E → Aktuelle Filterergebnisse) oder in Lightroom / Capture One öffnen (⌘E)",
             ],
             "faq": [
                 (

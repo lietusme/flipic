@@ -1735,7 +1735,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 ),
                 "summary": "Collez la liste du client depuis un e-mail pour extraire les RAW associés",
                 "published": UPDATED,
-                "updated": UPDATED,
+                "updated": "2026-12-20",
                 "body": (
                     "<p>Tout photographe de mariage, portrait ou reportage connaît ce message : vous livrez une galerie "
                     "de planches JPG filigranées, et le client vous répond par e-mail ou messagerie « Merci de retoucher "
@@ -1754,7 +1754,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     "<li>Choisissez <strong>Photo › Associer depuis une liste de noms…</strong>.</li>\n"
                     "<li>Collez directement le message complet de l’e-mail ou du chat — inutile de nettoyer les commentaires, virgules ou extensions <code>.jpg</code>.</li>\n"
                     "<li>Flipic Lens associe automatiquement d’une extension à l’autre (<code>DSC04218.jpg</code> → <code>DSC04218.ARW</code>), gère les derniers chiffres ainsi que les paires RAW+JPG, et distingue clairement les fichiers trouvés des éventuelles fautes de frappe non appariées.</li>\n"
-                    "<li>Filtrez sur les clichés correspondants, marquez-les tous (<kbd>P</kbd>), copiez les RAW vers un dossier de retouche (<kbd>⇧⌘E</kbd>) ou ouvrez directement tout le lot dans Lightroom ou Capture One (<kbd>⌘E</kbd>).</li>\n"
+                    "<li>Filtrez sur les clichés correspondants, marquez-les tous (<kbd>P</kbd>), copiez les RAW vers un dossier de retouche (<kbd>⇧⌘E</kbd> → Résultats du filtre actuel) ou ouvrez directement tout le lot dans Lightroom ou Capture One (<kbd>⌘E</kbd>).</li>\n"
                     "</ol>\n"
                     "<h2>Deux conseils avant d’envoyer vos planches d’épreuves</h2>\n"
                     "<ul>\n"
@@ -1768,7 +1768,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     "Ouvrez votre dossier contenant les fichiers RAW d’origine dans Flipic Lens",
                     "Sélectionnez Photo › Associer depuis une liste de noms… dans la barre de menus",
                     "Collez la liste brute du client depuis un e-mail, WhatsApp ou Slack sans retirer la ponctuation ni les extensions .jpg",
-                    "Vérifiez les fichiers trouvés et non trouvés, filtrez la sélection puis copiez les RAW (⇧⌘E) ou ouvrez le lot dans Lightroom / Capture One (⌘E)",
+                    "Vérifiez les fichiers trouvés et non trouvés, filtrez la sélection puis copiez les RAW (⇧⌘E → Résultats du filtre actuel) ou ouvrez le lot dans Lightroom / Capture One (⌘E)",
                 ],
                 "faq": [
                     (

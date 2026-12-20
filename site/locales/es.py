@@ -158,7 +158,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                     "compatible con Lightroom, Bridge y Capture One; en JPEG y HEIC los metadatos se actualizan sin recomprimir, "
                     "y en RAW se escriben en un archivo sidecar .xmp con el mismo nombre.</p>"
                     "<p>Cuando termines, <kbd>⇧P</kbd> muestra solo las marcadas —o filtra por una puntuación mínima— y "
-                    "<kbd>⇧⌘E</kbd> las copia a otra carpeta. Todos los atajos se pueden cambiar en Ajustes.</p>"
+                    "con <kbd>⇧⌘E</kbd> puedes elegir «Resultados del filtro actual» para copiarlas todas a otra carpeta. Todos los atajos se pueden cambiar en Ajustes.</p>"
                 ),
             ],
             [

@@ -204,7 +204,7 @@ enum ExportFilesSelfTest {
         try? fm.removeItem(at: e2e)
         ViewerViewController.exportFolderMoves = false
         viewer.debugExportTarget = e2e
-        viewer.exportToFolder(nil)
+        viewer.beginFolderExport(preferred: .folder)
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
             check("viewer e2e raw+xmp", names(e2e) == "A1.CR3,A1.xmp,A2.CR3,A2.xmp,A3.CR3,B1.ARW,B1.xmp,B2.ARW,C1.NEF", names(e2e))
             viewer.debugExportTarget = nil

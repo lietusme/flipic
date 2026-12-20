@@ -112,7 +112,7 @@ extension ViewerViewController {
         func toggleMark(_ s: Any?) { M { self.toggleMark(s) } }
         func setRating(_ n: Int) { M { self.setRating(n) } }
         func toggleTagColor(_ c: TagColor) { M { self.toggleTagColor(c) } }
-        func exportToFolder(_ s: Any?) { M { self.exportToFolder(s) } }
+        func exportMarkedPhotos() { M { self.beginFolderExport(preferred: .filtered) } }
         func ratingTargets(for u: URL) -> [URL] { M { self.ratingTargets(for: u) } }
         var isProcessing: Bool { M { self.isProcessing } }
         let fm = FileManager.default
@@ -200,7 +200,7 @@ extension ViewerViewController {
             let dest = work.appendingPathComponent("apfs-dest")
             M { self.debugExportTarget = dest }
             Self.exportFolderMoves = false
-            exportToFolder(nil)
+            exportMarkedPhotos()
             waitIdle()
             M { self.debugExportTarget = nil }
             let copied = ((try? fm.contentsOfDirectory(atPath: dest.path)) ?? []).sorted()

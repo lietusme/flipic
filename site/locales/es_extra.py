@@ -1586,7 +1586,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 ),
                 "summary": "Pega los nombres del cliente desde chat o correo para extraer los RAW",
                 "published": UPDATED,
-                "updated": UPDATED,
+                "updated": "2026-12-20",
                 "body": (
                     "<p>Todo fotógrafo de bodas, retrato o comercial conoce este mensaje: entregas pruebas JPG con marca de agua "
                     "y el cliente responde por correo o chat con «Por favor retoca DSC04218, 4252, 4317.jpg e IMG_0899 (45 en total)». "
@@ -1609,7 +1609,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     "<li>Flipic Lens empareja automáticamente entre extensiones (<code>DSC04218.jpg</code> → <code>DSC04218.ARW</code>), "
                     "reconoce números finales y pares RAW+JPG, y muestra claramente tanto las coincidencias como las posibles erratas sin coincidencia.</li>\n"
                     "<li>Haz clic para filtrar solo las elegidas emparejadas, márcalas todas (<kbd>P</kbd>), copia los RAW a una carpeta de "
-                    "retoque (<kbd>⇧⌘E</kbd>) o abre todo el lote directamente en Lightroom o Capture One (<kbd>⌘E</kbd>).</li>\n"
+                    "retoque (<kbd>⇧⌘E</kbd> → Resultados del filtro actual) o abre todo el lote directamente en Lightroom o Capture One (<kbd>⌘E</kbd>).</li>\n"
                     "</ol>\n"
                     "<h2>Dos consejos antes de enviar pruebas</h2>\n"
                     "<ul>\n"
@@ -1624,7 +1624,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     "Abre en Flipic Lens la carpeta de la sesión que contiene los archivos RAW originales",
                     "Selecciona Foto › Emparejar desde lista de nombres… en la barra de menús",
                     "Pega la lista de texto sin limpiar desde correo, WhatsApp o Slack sin quitar signos ni extensiones .jpg",
-                    "Revisa las coincidencias frente a los elementos sin emparejar, filtra las coincidencias y cópialas (⇧⌘E) o abre el lote en Lightroom / Capture One (⌘E)",
+                    "Revisa las coincidencias frente a los elementos sin emparejar, filtra las coincidencias y cópialas (⇧⌘E → Resultados del filtro actual) o abre el lote en Lightroom / Capture One (⌘E)",
                 ],
                 "faq": [
                     (

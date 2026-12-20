@@ -1200,7 +1200,7 @@ final class ViewerViewController: NSViewController {
              ("crop.rotate", L10n.t("tip.straighten", "裁剪与拉直（⇧R）"), #selector(straighten(_:)))],
             [("play.fill", L10n.t("tip.slideshow", "幻灯片放映（S）"), #selector(toggleSlideshow(_:)))],
             [("photo.on.rectangle", L10n.t("tip.strip", "底部缩略图栏开关（T）"), #selector(toggleFilmstrip(_:)))],
-            [("folder.badge.plus", L10n.t("tip.exportFolder", "把当前显示的照片复制或移动到文件夹（⇧⌘E）"), #selector(exportToFolder(_:))),
+            [("folder.badge.plus", L10n.t("tip.exportFolder", "复制或移动当前照片或所选照片，可更改导出范围（⇧⌘E）"), #selector(exportToFolder(_:))),
              ("square.and.arrow.down", L10n.t("tip.export", "导出压缩副本（⌘S）"), #selector(exportAs(_:))),
              ("pencil", L10n.t("tip.rename", "重命名（回车）"), #selector(renameCurrent(_:))),
              ("trash", L10n.t("tip.trash", "移到废纸篓（⌘⌫）"), #selector(trashCurrent(_:)))],
@@ -4206,6 +4206,7 @@ final class ViewerViewController: NSViewController {
         menu.addItem(sortItem)
         add(L10n.t("menu.exportAs", "导出为…"), #selector(exportAs(_:)))
         add(L10n.t("menu.exportFolder", "导出到文件夹…"), #selector(exportToFolder(_:)))
+        addTransferMenus(to: menu)
         add(L10n.t("menu.copyImage", "复制图片"), #selector(copyImage(_:)))
         add(L10n.t("menu.share", "分享…"), #selector(shareCurrent(_:)))
         add(L10n.t("menu.print", "打印…"), #selector(printPhotos(_:)))
@@ -4847,50 +4848,17 @@ final class ViewerViewController: NSViewController {
     /// 测试用：跳过选文件夹的面板，直接导出到这里
     var debugExportTarget: URL?
 
-    /// 把当前显示的照片（筛选中就是筛出来的那些）复制或移动到一个文件夹
     @objc func exportToFolder(_ sender: Any?) {
-        guard folder.count > 0, !isProcessing, let source = folder.current?.url.deletingLastPathComponent() else { return }
-        let picked = stripPicked
-        exitCompare()
-        let shown = picked.isEmpty ? folder.items.map(\.url) : picked
-        let urls = folder.withHiddenPartners(shown)
-        if let target = debugExportTarget {
-            runFolderExport(urls, to: target, from: source, move: Self.exportFolderMoves, choice: .saved)
-            return
-        }
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.canCreateDirectories = true
-        panel.allowsMultipleSelection = false
-        panel.prompt = L10n.t("exp.f.prompt", "导出到这里")
-        panel.message = picked.isEmpty ? exportSummary(count: folder.items.count)
-            : L10n.f("exp.f.summaryPicked", "导出选中的 %d 张照片", picked.count)
-        let acc = ExportFilesAccessory(files: urls, moves: Self.exportFolderMoves)
-        panel.accessoryView = acc.view
-        panel.delegate = acc
-        panel.isAccessoryViewDisclosed = true
-        guard let window = view.window else { return }
-        panel.beginSheetModal(for: window) { [weak self] resp in
-            guard let self, resp == .OK, let target = panel.url else { return }
-            acc.commit()
-            Self.exportFolderMoves = acc.isMove
-            self.runFolderExport(urls, to: target, from: source, move: acc.isMove, choice: acc.choice)
-        }
+        beginFolderExport()
     }
 
-    private func exportSummary(count: Int) -> String {
-        switch folder.filter {
-        case .marked: return L10n.f("exp.f.summaryMarked", "导出当前显示的 %d 张照片（已标记的）", count)
-        case .colorTag(let c): return L10n.f("exp.f.summaryTag", "导出当前显示的 %1$d 张照片（「%2$@」标签）", count, c.title)
-        case .minRating(let n): return L10n.f("exp.f.summaryRating", "导出当前显示的 %1$d 张照片（%2$@及以上）", count, String(repeating: "★", count: n))
-        case .dateRange(_, let from, let to):
-            return L10n.f("exp.f.summaryDate", "导出当前显示的 %1$d 张照片（%2$@ 至 %3$@）", count, DateRangeFilter.dayString(from), DateRangeFilter.endDayString(to))
-        case nil: return L10n.f("exp.f.summaryAll", "导出当前显示的 %d 张照片（整个文件夹）", count)
-        #if FLIPIC_PRO
-        case .content(let m): return L10n.f("exp.f.summaryContent", "导出当前显示的 %1$d 张照片（按内容查找「%2$@」）", count, m.query)
-        case .nameList: return L10n.f("exp.f.summaryNameList", "导出当前显示的 %d 张照片（文件名清单匹配）", count)
-        #endif
+    func beginFolderExport(preferred: FolderExportScope.Kind? = nil) {
+        guard folder.count > 0, cleanup == nil, !isProcessing, let window = view.window else { return }
+        let scopes = folderExportScopes()
+        exitCompare()
+        FolderExport.present(scopes: scopes, preferred: preferred, in: window,
+                             debugTarget: debugExportTarget, moves: Self.exportFolderMoves) { [weak self] request in
+            self?.runFolderExport(request)
         }
     }
 
@@ -4948,7 +4916,7 @@ final class ViewerViewController: NSViewController {
         return (r.done, r.failed, r.files)
     }
 
-    static func transferBatch(_ urls: [URL], to target: URL, move: Bool,
+    static func transferBatch(_ urls: [URL], to target: URL, move: Bool, createTarget: Bool = true,
                               isCancelled: (() -> Bool)? = nil,
                               progress: ((Int, String) -> Void)? = nil,
                               include: ((URL) -> Bool)? = nil) -> TransferResult {
@@ -4972,7 +4940,7 @@ final class ViewerViewController: NSViewController {
                 groups.append((base, u, files))
             }
         }
-        try? fm.createDirectory(at: target, withIntermediateDirectories: true)
+        if createTarget { try? fm.createDirectory(at: target, withIntermediateDirectories: true) }
         var done = Set<URL>()
         var movedAll: [URL] = []
         var outputs: [URL] = []
@@ -5038,46 +5006,12 @@ final class ViewerViewController: NSViewController {
         updateMarkedOnlyPill()
     }
 
-    private func runFolderExport(_ allURLs: [URL], to target: URL, from source: URL, move: Bool, choice: ExportFileChoice) {
-        let plan = ExportFiles.plan(allURLs, choice)
-        let urls = plan.files
-        guard !urls.isEmpty else {
-            flash(L10n.t("exp.files.none", "没有可导出的文件，请至少勾选一种格式"), seconds: 3)
-            return
-        }
-        guard target.cleanFileURL.path != source.cleanFileURL.path else {
-            flash(L10n.t("msg.exportSameFolder", "目标就是当前文件夹，换一个文件夹"), seconds: 3)
-            return
-        }
-        let isDebug = debugExportTarget != nil
-        TransferProgressUI.run(
-            total: urls.count,
-            initialFile: urls.first?.lastPathComponent,
-            kind: move ? .move : .copy,
-            in: view.window,
-            skipDoneAlert: isDebug,
-            setProcessing: { [weak self] in self?.isProcessing = $0 },
-            work: { isCancelled, report in
-                Self.transferBatch(urls, to: target, move: move, isCancelled: isCancelled, progress: report, include: plan.include)
-            },
-            finish: { [weak self] r, sheetShown in
-                let folderName = target.lastPathComponent
-                let photoCount = Trash.photoCount(in: r.done)
-                var msg = move ? L10n.f("msg.exportedMove", "已移动 %1$d 张到「%2$@」", photoCount, folderName)
-                               : L10n.f("msg.exportedCopy", "已复制 %1$d 张到「%2$@」", photoCount, folderName)
-                msg = Trash.appendingTypes(msg, files: r.files, photoCount: photoCount)
-                if r.failed > 0 { msg += " · " + L10n.f("msg.batchFailed", "%d 个文件没能处理", r.failed) }
-                if plan.skipped > 0 { msg += " · " + L10n.f("exp.files.skippedSummary", "跳过 %d 张（没有选中的文件类型）", plan.skipped) }
-                if let self {
-                    if move { self.removeTransferred(r.done) }
-                    if !sheetShown || isDebug || BatchExportUI.debugSkipDoneAlert {
-                        self.flash(msg, seconds: 3.5)
-                    }
-                }
-                let title = r.cancelled ? L10n.t("exp.batch.cancelledTitle", "导出已取消") : L10n.t("exp.batch.doneTitle", "导出完成")
-                return (title, msg, r.outputs.first)
-            }
-        )
+    func runFolderExport(_ request: FolderExport.Request) {
+        guard !isProcessing, cleanup == nil else { return }
+        request.run(in: view.window, isDebug: debugExportTarget != nil,
+                    setProcessing: { [weak self] in self?.isProcessing = $0 },
+                    flash: { [weak self] in self?.flash($0, seconds: 3.5) },
+                    didMove: { [weak self] in self?.removeTransferred($0) })
     }
 
     // MARK: - 并排对比
@@ -6959,7 +6893,6 @@ final class ViewerViewController: NSViewController {
         func report(_ tag: String) {
             NSLog("MSEL %@ | sel=[%@] picked=%d current=%d:%@ shown=%d", tag, sel(), stripPicked.count, folder.index, name(folder.index), folder.count)
         }
-        let pb = NSPasteboard.general
         var t = 0.0
         func at(_ dt: Double, _ f: @escaping () -> Void) { t += dt; DispatchQueue.main.asyncAfter(deadline: .now() + t, execute: f) }
         at(0.0) { self.goTo(0); self.pokeControls() }
@@ -6973,8 +6906,9 @@ final class ViewerViewController: NSViewController {
         at(0.4) { click(8); report("6-plain click inside selection keeps it until mouse up -> only #8") }
         at(0.4) { click(1); click(4, .shift); report("7-reselect 1..4") }
         at(0.4) {
-            pb.clearContents()
-            self.copy(nil)
+            let pb = NSPasteboard.withUniqueName()
+            defer { pb.releaseGlobally() }
+            self.copyPhotos(to: pb)
             let urls = (pb.readObjects(forClasses: [NSURL.self]) as? [URL]) ?? []
             NSLog("MSEL 8-copy files=[%@]", urls.map(\.lastPathComponent).joined(separator: ","))
         }
@@ -7849,9 +7783,9 @@ final class ViewerViewController: NSViewController {
         at(0.0) { self.applyRatingFilter(4) { report("1-only 4 stars and up") } }
         at(1.0) { self.pokeControls() }
         at(0.6) { self.captureWindow(to: "\(outDir)/filter.png", raw: true) }
-        at(1.0) { self.debugExportTarget = copyDir; Self.exportFolderMoves = false; self.exportToFolder(nil) }
+        at(1.0) { self.debugExportTarget = copyDir; Self.exportFolderMoves = false; self.beginFolderExport(preferred: .filtered) }
         at(1.5) { report("2-copied (a.jpg existed -> a 2.jpg, pair.xmp follows)") }
-        at(0.2) { self.debugExportTarget = moveDir; Self.exportFolderMoves = true; self.exportToFolder(nil) }
+        at(0.2) { self.debugExportTarget = moveDir; Self.exportFolderMoves = true; self.beginFolderExport(preferred: .filtered) }
         at(1.5) {
             NSLog("EXP srcdir=[%@]", list(src ?? out))
             report("3-moved: source loses them, back to remaining photos")
@@ -9725,7 +9659,7 @@ extension ViewerViewController: NSMenuItemValidation {
         } else if menuItem.action == #selector(showDateRange(_:)) {
             if case .dateRange = folder.filter { menuItem.state = .on } else { menuItem.state = .off }
             return folder.totalCount > 0 && cleanup == nil
-        } else if menuItem.action == #selector(exportToFolder(_:)) {
+        } else if menuItem.action == #selector(exportToFolder(_:)) || menuItem.action == #selector(transferPhotos(_:)) {
             return folder.count > 0 && !isProcessing
         } else if menuItem.action == #selector(toggleCompareSync(_:)) {
             menuItem.state = compareSynced ? .on : .off
@@ -9837,7 +9771,10 @@ extension ViewerViewController: NSMenuItemValidation {
 // MARK: - 右键「打开方式」子菜单
 
 extension ViewerViewController: NSMenuDelegate {
-    func menuNeedsUpdate(_ menu: NSMenu) { populateOpenWithMenu(menu) }
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        if let transfer = menu as? PhotoTransferMenu { populateTransferMenu(transfer) }
+        else { populateOpenWithMenu(menu) }
+    }
 }
 
 extension ViewerViewController: PHLivePhotoViewDelegate {

@@ -29,6 +29,11 @@ COPY = {
 # snapshot as the installer links. Existing translated entries take priority.
 RECENT = {
     "zh-hant": {
+        "1.1.1": [
+            "在看圖視窗和工作台按 ⇧⌘E 開啟「匯出到資料夾」，預設只處理目前照片或選取的多張照片。要整批匯出，可在「輸出範圍」選擇「目前篩選結果」或「整個檔案夾」。",
+            "在大圖或底部縮圖上按右鍵，可將原檔拷貝或移動到最近使用的 5 個目的地。原檔保留畫質和檔名，遇到同名檔案會自動加上編號。轉換格式或調整畫質可用「匯出為」。",
+            "移動多張照片前，會先顯示張數和目的地，確認後才會移動。",
+        ],
         "1.1.0": [
             "「打開」視窗的提示會跟隨 App 語言。補齊開始畫面、檔案類型和修圖提示的翻譯。",
             "看圖與工作台的幻燈片提示會自動換行。縮窄工作台時，仍能看清播放間隔和停止快速鍵。",
@@ -70,6 +75,11 @@ RECENT = {
         "1.0.88": ["可在設定中啟用彩色格式標記，並調整顯示位置。Finder 也會依照片格式顯示不同的檔案圖像。"],
     },
     "ja": {
+        "1.1.1": [
+            "ビューアとワークベンチの「フォルダに書き出す」（⇧⌘E）では、現在の写真、または複数選択した写真が初期設定の対象になります。「書き出す範囲」で「現在の絞り込み結果」や「フォルダ全体」も選べます。",
+            "写真や下部のサムネイルを右クリックすると、最近使った 5 つの保存先に元のファイルをコピーまたは移動できます。画質とファイル名はそのままで、同名のファイルがある場合だけ番号が付きます。形式や画質を変えるには「書き出し」を使います。",
+            "複数の写真を移動する前に、枚数と移動先を確認できます。",
+        ],
         "1.1.0": [
             "「開く」ダイアログで写真やフォルダを選ぶ際の案内が、アプリの言語で表示されるようになりました。開始画面、ファイルの種類、レタッチの翻訳も補いました。",
             "スライドショーの案内が表示幅に合わせて折り返され、狭いワークスペースでも再生間隔と停止キーを確認できます。",
@@ -111,6 +121,11 @@ RECENT = {
         "1.0.88": ["設定で形式別のカラーバッジを有効にし、位置を変更できます。Finder にも形式別のアイコンを追加しました。"],
     },
     "ko": {
+        "1.1.1": [
+            "뷰어와 작업대에서 ‘폴더로 내보내기’(⇧⌘E)를 열면 현재 사진 한 장 또는 선택한 여러 장이 기본으로 지정됩니다. 한꺼번에 내보내려면 ‘내보내기 범위’에서 ‘현재 필터 결과’ 또는 ‘전체 폴더’를 선택하세요.",
+            "큰 사진이나 하단 썸네일을 오른쪽 클릭하면 최근 사용한 대상 폴더 5개 중 하나로 원본을 복사하거나 이동할 수 있습니다. 원래 화질과 파일 이름을 유지하며, 이름이 겹칠 때만 번호를 붙입니다. 형식이나 화질을 바꾸려면 ‘다른 이름으로 내보내기’를 사용하세요.",
+            "사진 여러 장을 이동하기 전에 사진 수와 대상 폴더를 확인할 수 있습니다.",
+        ],
         "1.1.0": [
             "이제 ‘열기’ 창에서 사진이나 폴더를 선택하라는 안내가 앱 언어로 표시됩니다. 한국어로 설정해도 중국어가 나오던 문제를 해결했습니다.",
             "슬라이드 쇼 안내가 창 너비에 맞춰 줄 바꿈됩니다. 작업 영역을 좁혀도 사진당 표시 시간과 중지 단축키를 확인할 수 있습니다.",
@@ -152,6 +167,11 @@ RECENT = {
         "1.0.88": ["설정에서 파일 형식별 색상 배지를 켜고 위치를 바꿀 수 있습니다. Finder에도 형식별 아이콘을 추가했습니다."],
     },
     "de": {
+        "1.1.1": [
+            "„In Ordner exportieren“ (⇧⌘E) übernimmt in der Bildansicht und im Arbeitsbereich standardmäßig das aktuelle Foto oder die ausgewählten Fotos. Unter „Exportumfang“ kannst du auch „Aktuelle Filterergebnisse“ oder „Gesamter Ordner“ wählen.",
+            "Klicke mit der rechten Maustaste auf ein Foto oder eine Miniatur im Filmstreifen, um die Originale in einen der fünf zuletzt verwendeten Zielordner zu kopieren oder zu verschieben. Bildqualität und Dateinamen bleiben erhalten. Bei Namenskonflikten fügt Flipic eine Nummer hinzu. Format und Qualität änderst du über „Exportieren unter“.",
+            "Bevor Flipic mehrere Fotos verschiebt, zeigt es die Anzahl und den Zielordner an und bittet um Bestätigung.",
+        ],
         "1.1.0": [
             "Der Hinweis zur Auswahl eines Fotos oder Ordners im Dialog „Öffnen“ erscheint jetzt in der App-Sprache. Übersetzungen für den Startbildschirm, Dateitypen und die Retusche wurden ergänzt.",
             "Die Hinweise zur Diashow passen sich der verfügbaren Breite an. Auch in schmalen Spalten bleiben Anzeigedauer und Tastenkürzel zum Stoppen lesbar.",
@@ -193,6 +213,11 @@ RECENT = {
         "1.0.88": ["Farbige Formatkennzeichnungen können in den Einstellungen aktiviert und positioniert werden. Auch der Finder erhält formatspezifische Dateisymbole."],
     },
     "fr": {
+        "1.1.1": [
+            "Dans la visionneuse et l’Atelier, « Exporter vers un dossier » (⇧⌘E) cible par défaut la photo affichée ou les photos sélectionnées. Sous « Photos à exporter », vous pouvez aussi choisir « Résultats du filtre actuel » ou « Dossier entier ».",
+            "Un clic droit sur la photo ou une vignette du bandeau permet de copier ou de déplacer les originaux vers l’un des cinq derniers dossiers de destination. La qualité et les noms sont conservés. Flipic ajoute un numéro en cas de doublon. Pour modifier le format ou la qualité, utilisez « Exporter sous ».",
+            "Avant de déplacer plusieurs photos, Flipic affiche leur nombre et le dossier de destination pour confirmation.",
+        ],
         "1.1.0": [
             "La fenêtre « Ouvrir » indique désormais comment choisir une photo ou un dossier dans la langue de l’app. Les traductions de l’écran d’accueil, des types de fichiers et des outils de retouche ont été complétées.",
             "Les indications du diaporama passent à la ligne selon la largeur disponible. La durée par photo et le raccourci pour arrêter la lecture restent lisibles dans une colonne étroite.",
@@ -234,6 +259,11 @@ RECENT = {
         "1.0.88": ["Les réglages permettent d’activer et de positionner les badges de couleur par format. Le Finder affiche aussi des icônes propres à chaque format."],
     },
     "es": {
+        "1.1.1": [
+            "En el visor y la Mesa de trabajo, «Exportar a carpeta» (⇧⌘E) usa por defecto la foto actual o las fotos seleccionadas. También puedes elegir «Resultados del filtro actual» o «Carpeta completa».",
+            "Haz clic derecho en la foto o en una miniatura de la tira inferior para copiar o mover los originales a una de las cinco últimas carpetas de destino. Se conservan la calidad y los nombres. Si un nombre ya existe, Flipic añade un número. Para cambiar el formato o la calidad, usa «Exportar como».",
+            "Antes de mover varias fotos, Flipic muestra la cantidad y la carpeta de destino y pide confirmación.",
+        ],
         "1.1.0": [
             "La ventana «Abrir» ya muestra en el idioma de la aplicación cómo elegir una foto o carpeta. Se han completado las traducciones de la pantalla de inicio, los tipos de archivo y las herramientas de retoque.",
             "Los avisos de la presentación se ajustan al ancho disponible. La duración de cada foto y el atajo para detener la reproducción siguen visibles en columnas estrechas.",
