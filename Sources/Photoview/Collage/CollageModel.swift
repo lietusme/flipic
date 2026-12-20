@@ -1233,8 +1233,12 @@ struct CollageDocumentState: Equatable, Codable {
     var underlyingSolidHex: String?
     // nil 兼容旧稿。主动选择白色也算设计的一部分，切换纸纹再移除时保留这个决定。
     var choseSolidColor: Bool?
-    var prefersClearPNG: Bool {
+    var hasDefaultBackground: Bool {
         background == .solid("#FFFFFF") && choseSolidColor != true
+    }
+    /// 自动去底只去掉未设计的白纸。模板页的底图也属于用户的设计。
+    var prefersClearPNG: Bool {
+        hasDefaultBackground && (masterLayer?.state.hasDefaultBackground ?? true)
     }
     var retainedBackgroundAspect: CGFloat?
 

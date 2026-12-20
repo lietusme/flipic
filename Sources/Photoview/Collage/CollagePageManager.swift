@@ -32,6 +32,7 @@ final class CollagePageManager {
     private var thumbKeys: [UUID: ThumbKey] = [:]
     private var thumbsInFlight = Set<UUID>()
     private var thumbTimer: Timer?
+    private var thumbGeneration = 0
     private let thumbQueue: OperationQueue = {
         let q = OperationQueue()
         q.maxConcurrentOperationCount = 1
@@ -131,8 +132,7 @@ final class CollagePageManager {
         undoTokens.removeAll()
         redoTokens.removeAll()
         masterLayers.removeAll()
-        thumbs.removeAll()
-        thumbKeys.removeAll()
+        discardThumbnails()
         returnPageID = nil
         reloadUI()
     }
@@ -668,6 +668,15 @@ final class CollagePageManager {
 
     // MARK: - 缩略图
 
+    func discardThumbnails() {
+        thumbTimer?.invalidate()
+        thumbGeneration &+= 1
+        thumbQueue.cancelAllOperations()
+        thumbsInFlight.removeAll()
+        thumbs.removeAll()
+        thumbKeys.removeAll()
+    }
+
     func scheduleThumbs() {
         thumbTimer?.invalidate()
         thumbTimer = Timer.scheduledTimer(withTimeInterval: 0.35, repeats: false) { [weak self] _ in self?.refreshThumbs() }
@@ -676,6 +685,7 @@ final class CollagePageManager {
     /// 立即补齐缺失或过期的缩略图（打开总览时调用）。
     func refreshThumbs() {
         thumbTimer?.invalidate()
+        let generation = thumbGeneration
         for page in project.pages + project.masters {
             let state = renderable(page)
             var plain = state
@@ -693,7 +703,7 @@ final class CollagePageManager {
                 }
                 if image == nil { NSLog("PAGES thumbnail render nil for %@", id.uuidString) }
                 DispatchQueue.main.async {
-                    guard let self else { return }
+                    guard let self, self.thumbGeneration == generation else { return }
                     self.thumbsInFlight.remove(id)
                     if self.project.entry(id) != nil {
                         if let image { self.thumbs[id] = image }

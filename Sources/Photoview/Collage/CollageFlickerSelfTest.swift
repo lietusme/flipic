@@ -78,7 +78,7 @@ extension CollageSelfTest {
                 await nap(0.05)
             }
             CollageDiag.reset()
-                        // 用户看着托盘从头拖到尾，再停下。采样不能碰缓存（读取会刷新 NSCache 的新旧顺序），
+            // 用户看着托盘从头拖到尾，再停下。采样不能碰缓存（读取会刷新 NSCache 的新旧顺序），
             // 只在最后让画布真实重绘一次，数有几格画的时候没命中清晰档。
             let span = dock.debugContentWidth
             for step in 0...60 { dock.debugScroll(toX: span * CGFloat(step) / 60); await nap(1.0) }
@@ -88,15 +88,30 @@ extension CollageSelfTest {
             CollageDiag.reset()
             await nap(idle)
             let quiet = CollageDiag.snapshot()
+            CollageDiag.reset()
             canvas.needsDisplay = true; canvas.displayIfNeeded()
             let afterRedraw = CollageDiag.snapshot()
             let alive1200 = items.filter { CollageRenderer.cachedPreview(url: $0.url, minPixel: 1200) != nil }.count
-            let fallbackSeen = max(afterRedraw.misses, items.count - alive1200)
-            NSLog("FLICKER[many-%d] redraw draws=%d alive1200=%d/%d", count, afterRedraw.draws, alive1200, items.count)
+            // 共享缓存可被淘汰，判据是这一次重绘是否真的为每张照片拿到 1200 档。
+            let served = CollageDiag.sharpHits(items, pixels: 1200)
+            let fallbackSeen = max(afterRedraw.misses, items.count - served)
+            NSLog("FLICKER[many-%d] redraw draws=%d shared1200=%d served1200=%d/%d misses=%d", count,
+                  afterRedraw.draws, alive1200, served, items.count, afterRedraw.misses)
             let t1 = quiet
             NSLog("FLICKER[many-%d] scrolling: %@ ; idle: %@ ; cells missed 1200 on first redraw after scrolling=%d", count, scrolled.line, t1.line, fallbackSeen)
-            check(fallbackSeen == 0, "Flicker[many-\(count)]: canvas cells stay sharp while the tray scrolls and idles (missing samples=\(fallbackSeen))")
+            check(items.count == 6 && afterRedraw.draws > 0 && fallbackSeen == 0, "Flicker[many-\(count)]: canvas cells stay sharp while the tray scrolls and idles (missing samples=\(fallbackSeen))")
             check(t1.draws <= 3 && t1.decodes == 0, "Flicker[many-\(count)]: idle after scrolling is quiet (\(t1.line))")
+
+            // 负对照：两处缓存都清掉后，首次重绘必须能检出这六个缺失。
+            CollageRenderer.releasePinned()
+            CollageRenderer.debugEvictPreviewCache()
+            CollageDiag.reset()
+            canvas.needsDisplay = true; canvas.displayIfNeeded()
+            let cold = CollageDiag.snapshot()
+            let coldHits = CollageDiag.sharpHits(items, pixels: 1200)
+            check(cold.draws > 0 && cold.misses >= items.count && coldHits == 0,
+                  "Flicker[many-\(count)]: cold redraw detects all missing cells (hits=\(coldHits) misses=\(cold.misses))")
+
         }
 
         // 压力：共享缓存被别处的解码占满（缩小到装不下 6 格，或托盘/页面缩略图持续进来）。

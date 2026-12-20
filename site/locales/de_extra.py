@@ -1062,45 +1062,23 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         {
             "path": "/de/guides/irfanview-for-mac/",
             "short": "IrfanView-Alternative für Mac",
-            "title": "IrfanView für Mac? Kostenlose native Alternativen (2026)",
+            "title": "IrfanView für Mac? Drei Alternativen für macOS",
             "title_suffix": True,
-            "desc": (
-                "IrfanView und Honeyview gibt es nur für Windows. Wer am Mac Pfeiltasten-Blättern "
-                "und Mausrad-Zoom vermisst, greift zu Flipic Lens, XnView MP oder qView."
-            ),
-            "summary": "Es gibt kein echtes IrfanView für Mac – drei native Alternativen nach Bediengefühl",
+            "desc": "Es gibt keinen nativen IrfanView-Download für Mac. Probiere die Pfeiltasten im Browser aus und vergleiche Flipic Lens, qView und XnView MP.",
+            "summary": "Fotos per Pfeiltaste durchblättern, zoomen und stapelweise konvertieren",
             "published": "2026-12-13",
-            "updated": UPDATED,
+            "updated": "2026-12-20",
+            "paging_demo": True,
             "body": (
-                "<p>IrfanView, Honeyview und die Windows-Fotoanzeige folgen alle demselben einfachen "
-                "Prinzip: ein Bild öffnen, mit den Pfeiltasten weiterblättern, mit dem Mausrad zoomen. "
-                "macOS Vorschau funktioniert anders – und genau das vermissen Windows-Umsteiger am Mac "
-                "als Erstes.</p>\n"
-                "<h2>Gibt es IrfanView für Mac?</h2>\n"
-                "<p>Nein. IrfanView unterstützt offiziell ausschließlich Windows, und auch Honeyview "
-                "von Bandisoft gibt es nur für Windows. Alles, was im Netz als „IrfanView für Mac“ "
-                "beworben wird, ist entweder eine ganz andere App oder die Windows-Version in einem "
-                "Wine-Wrapper – bei inoffiziellen Installern ist daher Vorsicht geboten.</p>\n"
-                "<h2>Alternativen, die nativ auf dem Mac laufen</h2>\n"
-                '<p><strong><a href="/de/">Flipic Lens</a>:</strong> kostenlos und Open Source '
-                f"(MIT), rund {SIZE} Download. Foto doppelklicken und mit <kbd>←</kbd> <kbd>→</kbd> "
-                "durch den gesamten Ordner blättern; das Mausrad zoomt standardmäßig; <kbd>0</kbd> "
-                "zoomt am Mauszeiger auf 100 %. Jedes Tastenkürzel lässt sich frei umbelegen – und "
-                "wer seine Mausrad-Richtung mit Mos umgekehrt hat, kann auch die Zoomrichtung "
-                "invertieren.</p>\n"
-                "<p><strong>XnView MP:</strong> umfangreicher, plattformübergreifender Bildbetrachter "
-                "und Organizer, privat kostenlos; stark bei großer Formatkonvertierung und Metadaten, "
-                "dafür deutlich vollgepacktere Oberfläche.</p>\n"
-                "<p><strong>qView:</strong> minimalistischer Open-Source-Bildbetrachter, der kaum mehr "
-                "als das Bild selbst zeigt – bewusst sehr reduziert.</p>\n"
-                "<h2>Was auf dem Mac anders funktioniert als unter Windows</h2>\n"
-                "<ul>"
-                "<li><strong>Standard-Bildbetrachter:</strong> In den Einstellungen von Flipic Lens auf <strong>Als Standard festlegen</strong> klicken, um alle gängigen Formate zuzuordnen.</li>"
-                "<li><strong>Löschen:</strong> <kbd>⌘⌫</kbd> verschiebt ein Foto in den Papierkorb; die Rückschritt- oder Entf-Taste allein löscht unter macOS nicht.</li>"
-                "<li><strong>Scrollrichtung:</strong> macOS nutzt standardmäßig „Natürliches Scrollen“, also umgekehrt zu Windows – änderbar in den Systemeinstellungen oder (nur für die Maus) über Tools wie Mos.</li>"
-                "</ul>\n"
-                '<p>Warum macOS Vorschau nach einem Bild anhält und wie du das umgehst, erklärt <a href="/de/guides/mac-preview-next-image/">Nächstes Bild in macOS Vorschau (3 Lösungen mit Pfeiltasten)</a>.</p>\n'
-                f'<figure><img class="shot" src="{SHOTS}zoom.webp" alt="Flipic Lens zoomt per Taste 0 am Mauszeiger auf 100 %" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Taste 0 gedrückt halten für 100-%-Zoom direkt unter dem Mauszeiger; loslassen passt wieder ein.</figcaption></figure>'
+                '<p>Eine native Version von IrfanView für macOS gibt es laut <a href="https://www.irfanview.com/faq.htm">offizieller FAQ</a> nicht. Wer bisher die Windows-Version genutzt hat, kann je nach Aufgabe zwischen drei Mac-Apps wählen.</p>'
+                "<h2>Welche Alternative passt zu dir?</h2>"
+                '<ul><li><a href="/de/">Flipic Lens</a> öffnet den Ordner über ein einzelnes Foto. Mit den Pfeiltasten blätterst du weiter, mit dem Mausrad zoomst du. Halte <kbd>0</kbd> für die Ansicht bei 100 % gedrückt.</li>'
+                "<li>qView eignet sich für eine schlichte Bildansicht mit wenigen Bedienelementen.</li>"
+                "<li>XnView MP verbindet die Vorschau in einem Raster mit Dateiverwaltung und Stapelverarbeitung.</li></ul>"
+                "<h2>Mehrere Bilder konvertieren</h2>"
+                '<p>Markiere die Fotos in Flipic Lens. Öffne mit <kbd>⇧⌘C</kbd> die Stapelkonvertierung, wähle Format und Größe und speichere die Kopien in einem eigenen Ordner. Zur Anleitung für <a href="/de/guides/batch-convert-heic-to-jpg-mac/">HEIC in JPG</a>.</p>'
+                "<h2>Mit den Pfeiltasten ausprobieren</h2>"
+                "<p>Öffne auf dem Mac ein Foto über das Finder-Menü „Öffnen mit“ in Flipic Lens. Hier kannst du mit den Pfeiltasten oder den beiden Schaltflächen durch acht Beispielbilder blättern.</p>"
             ),
             "howto": [],
             "faq": [

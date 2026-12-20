@@ -415,3 +415,21 @@ footer nav { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-bottom: 1
 .waitlist .wl-status { margin: .8rem 0 0; font-size: .9375rem; min-height: 1.75em; }
 .wl-status.bad { color: oklch(45% 0.14 30); }
 @media (max-width: 760px) { .wl-form button { flex: 1 1 100%; } }
+
+/* Keep the keyboard demo within the article column. */
+.paging-demo:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 10px; }
+.prose .paging-demo { margin-block: 1.5rem 2rem; }
+.prose .paging-demo .keys { flex-shrink: 0; }
+.prose .export-panel { max-width: 29rem; margin: 1.5rem auto; }
+.png-examples { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; }
+.prose .png-examples figure { margin: 0; min-width: 0; }
+.png-examples img {
+  width: 100%; border-radius: 8px; box-shadow: 0 0 0 1px var(--rule);
+  background: repeating-conic-gradient(#e3e1dc 0 25%, #fff 0 50%) 0 0 / 18px 18px;
+}
+@media (max-width: 500px) { .png-examples { grid-template-columns: 1fr; } }
+.prose .crop-examples {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin-block: 1.6rem; text-align: center;
+}
+.crop-examples img { width: auto; height: clamp(10rem, 36vw, 20rem); margin-inline: auto; }

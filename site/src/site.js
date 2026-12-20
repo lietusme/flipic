@@ -50,26 +50,51 @@
   const total = Number(frame.dataset.total), base = frame.dataset.base, altText = frame.dataset.alt;
   const count = document.getElementById('count');
   const imgs = [frame.querySelector('img')];
-  let i = 0;
+  const deck = frame.closest('.paging-demo');
+  const inArticle = !!frame.closest('article, .article');
+  let i = 0, requested = 0, played = false;
   const get = n => {
     if (!imgs[n]) {
       const im = new Image(1440, 900);
       im.src = `${base}browse-${String(n + 1).padStart(2, '0')}.webp`;
       im.alt = altText.replace('{n}', n + 1);
       im.decoding = 'async';
+      im.setAttribute('aria-hidden', 'true');
       frame.appendChild(im);
       imgs[n] = im;
     }
     return imgs[n];
   };
-  const go = step => {
-    const next = (i + step + total) % total, im = get(next);
+  const go = (step, method) => {
+    const next = (requested + step + total) % total;
+    requested = next;
+    const im = get(next);
     const show = () => {
-      imgs[i].classList.remove('on'); im.classList.add('on'); i = next;
+      if (next !== requested || next === i) return;
+      imgs[i].classList.remove('on');
+      imgs[i].setAttribute('aria-hidden', 'true');
+      im.classList.add('on');
+      im.removeAttribute('aria-hidden');
+      i = next;
       count.textContent = `${i + 1} / ${total}`;
       get((i + step + total) % total);
+      if (!played && typeof window.gtag === 'function') {
+        played = true;
+        window.gtag('event', 'demo_flip', { method });
+      }
     };
-    im.complete ? show() : im.addEventListener('load', show, { once: true });
+    const failed = () => {
+      if (next === requested) requested = i;
+      im.remove();
+      imgs[next] = null;
+    };
+    if (im.complete) {
+      if (im.naturalWidth) show();
+      else failed();
+    } else {
+      im.addEventListener('load', show, { once: true });
+      im.addEventListener('error', failed, { once: true });
+    }
   };
   const flash = step => {
     const b = document.querySelector(`.keys button[data-step="${step}"]`);
@@ -78,12 +103,16 @@
   };
   document.addEventListener('keydown', e => {
     if (stageTabs.length && activeStage !== 'deck') return;
-    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, video')) return;
-    if (e.key === 'ArrowRight') { e.preventDefault(); flash(1); go(1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); flash(-1); go(-1); }
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, video, select, [contenteditable]')) return;
+    if (inArticle && !deck.contains(e.target)) {
+      const rect = frame.getBoundingClientRect();
+      if (e.target !== document.body || rect.top < 0 || rect.bottom > innerHeight) return;
+    }
+    if (e.key === 'ArrowRight') { e.preventDefault(); flash(1); go(1, 'keyboard'); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); flash(-1); go(-1, 'keyboard'); }
   });
-  document.querySelectorAll('.keys button').forEach(b => b.addEventListener('click', () => go(Number(b.dataset.step))));
-  window.addEventListener('load', () => { get(1); get(total - 1); });
+  document.querySelectorAll('.keys button').forEach(b => b.addEventListener('click', () => go(Number(b.dataset.step), 'button')));
+  if (!inArticle) window.addEventListener('load', () => { get(1); get(total - 1); });
 })();
 
 // 记住语言选择：点页头的语言切换链接时写一年 cookie，首页就不再按浏览器语言自动跳
@@ -125,12 +154,6 @@
     }
     if (e.target.closest('.copy')) send('phone_copy_url');
   });
-  let demo = false;
-  const played = how => { if (!demo) { demo = true; send('demo_flip', { method: how }); } };
-  if (document.getElementById('frame')) {
-    document.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') played('keyboard'); });
-    document.querySelectorAll('.keys button').forEach(b => b.addEventListener('click', () => played('button')));
-  }
 })();
 
 // Windows 版候补名单：提交到 /api/waitlist（只存邮箱、语言、国家、日期）。没有 JS 时表单一直是隐藏的

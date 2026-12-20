@@ -2313,8 +2313,14 @@ Return  Переименовать текущее изображение
 "collage.pages.scopeSelected" = "Выбранные страницы (%d)";
 "collage.pages.scopeAll" = "Все страницы (%d)";
 "collage.pages.scopeLabel" = "Диапазон страниц";
+"collage.pages.bgAuto" = "Авто (убрать исходный белый)";
+"collage.pages.bgKeep" = "Сохранить все фоны";
+"collage.pages.bgClear" = "Все фоны прозрачные";
+"collage.pages.sameWidth" = "Одна ширина, высота по пропорциям.";
+"collage.pages.sameHeight" = "Одна высота, ширина по пропорциям.";
+"collage.pages.sizeExceeded" = "Страница %d превышает лимит";
 "collage.pages.exportHint" = "Каждая страница сохраняется отдельным файлом, например %@, в выбранную папку.";
-"collage.pages.exportDims" = "%d стр. · первая %d × %d px";
+"collage.pages.exportDims" = "%d стр. · первая\n%d × %d px";
 "collage.pages.replaceTitle" = "В папке уже есть файлов с такими именами: %d";
 "collage.pages.replaceInfo" = "«%@» и остальные файлы будут заменены.";
 "collage.pages.replace" = "Заменить";

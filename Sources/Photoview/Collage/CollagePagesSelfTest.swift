@@ -649,6 +649,8 @@ extension CollageSelfTest {
         _ = await wait(10) { pages.thumbs[target]?.tiffRepresentation != oldThumb }
         check(pages.thumbs[target]?.tiffRepresentation != oldThumb, "Perf: the edited page thumbnail refreshes after a pause")
 
+        await verifyOutputRegression(ctrl, urls, out)
+
         // ---- 10. 三张验收截图 ----
         NSLog("PAGES showcase begin")
         await buildShowcase(ctrl, urls, lang: lang, out: out)
@@ -740,5 +742,261 @@ extension CollageSelfTest {
             export.panel.cancel(nil)
             _ = await wait(5) { ctrl.activeExportPanel == nil }
         } else { check(false, "Screens: export sheet did not open") }
+    }
+}
+
+extension CollageSelfTest {
+    /// 用相同路径换文件，检查实际画布像素，而不是只检查缓存条目数。
+    @MainActor private static func verifyPhotoReopen(_ ctrl: CollageWindowController, _ work: URL) async {
+        let file = work.appendingPathComponent("same-name.png")
+        let canvas = ctrl.canvasView
+        let renderer = CollageRenderer.self
+        func replace(_ red: Bool, portrait: Bool = false) throws {
+            let w = portrait ? 360 : 540, h = portrait ? 540 : 360
+            let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+            ctx.setFillColor(red ? CGColor(red: 0.87, green: 0.24, blue: 0.18, alpha: 1)
+                                 : CGColor(red: 0.11, green: 0.38, blue: 0.85, alpha: 1))
+            ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
+            let rep = NSBitmapImageRep(cgImage: ctx.makeImage()!)
+            try rep.representation(using: .png, properties: [:])!.write(to: file, options: .atomic)
+        }
+        func openAndCheck(_ name: String, red: Bool, portrait: Bool = false) async {
+            CollageWindowController.open(photoURLs: [file])
+            guard await wait(6, until: { !ctrl.isOpening && ctrl.window?.isVisible == true }) else {
+                check(false, "Reopen: \(name) failed to open"); return
+            }
+            canvas.hideChromeForSnapshot = true
+            defer { canvas.hideChromeForSnapshot = false }
+            ctrl.window?.layoutIfNeeded()
+            canvas.fitCanvasToWindow()
+            let ready = await wait(8) {
+                canvas.needsDisplay = true
+                canvas.displayIfNeeded()
+                return renderer.debugPinnedCount > 0 && !renderer.hasPendingPreviews
+            }
+            let rect = canvas.canvasRectInView.integral.intersection(canvas.bounds)
+            guard ready, let rep = canvas.bitmapImageRepForCachingDisplay(in: rect) else {
+                check(false, "Reopen: \(name) did not finish decoding"); return
+            }
+            canvas.cacheDisplay(in: rect, to: rep)
+            let path = work.appendingPathComponent(name + "-canvas.png")
+            try? rep.representation(using: .png, properties: [:])?.write(to: path)
+            let output = work.appendingPathComponent(name + "-export.png")
+            if let image = renderer.renderFinalCGImage(state: ctrl.state, targetSize: CGSize(width: 360, height: 480)) {
+                _ = renderer.write(cgImage: image, to: output, format: .png)
+            }
+            func correct(_ image: CGImage?) -> Bool {
+                guard let image else { return false }
+                let px = rgba(image, image.width / 2, image.height / 2)
+                return px.count == 4 && (red ? px[0] - px[2] : px[2] - px[0]) > 90
+            }
+            check(correct(load(path)) && correct(load(output)), "Reopen: \(name) live canvas and written PNG show the new source")
+            let aspect = ctrl.state.templateItems.compactMap { $0 }.first?.imageAspect ?? 0
+            check(abs(aspect - (portrait ? 2.0 / 3.0 : 1.5)) < 0.01, "Reopen: \(name) current source aspect \(aspect)")
+        }
+        do {
+            try replace(true)
+            _ = ImageLoader.shared.info(for: file)
+            await openAndCheck("original", red: true)
+            ctrl.window?.close()
+            forceDrawView(ctrl)
+            await spin()
+            let shared = renderer.cachedPreview(url: file, minPixel: 1200) != nil
+            check(renderer.debugPinnedCount == 0 && !shared && ctrl.trayDock.visibleCards.isEmpty,
+                  "Reopen: close and last redraw leave pins=\(renderer.debugPinnedCount) cached=\(shared) cards=\(ctrl.trayDock.visibleCards.count)")
+            try replace(false)
+            await openAndCheck("replaced", red: false)
+            ctrl.handlePreviewPressure(critical: false)
+            check(renderer.debugPinnedCount == 0, "Reopen: memory warning releases strong references")
+            forceDrawView(ctrl)
+            check(renderer.debugPinnedCount > 0, "Reopen: visible canvas can pin the next draw")
+            ctrl.handlePreviewPressure(critical: true)
+            check(renderer.debugPinnedCount == 0 && renderer.cachedPreview(url: file, minPixel: 1200) == nil,
+                  "Reopen: critical pressure clears both caches")
+            forceDrawView(ctrl)
+            ctrl.window?.close()
+            await spin(0.35)
+            check(!renderer.hasPendingPreviews && renderer.debugPinnedCount == 0, "Reopen: late completion cannot pin into a closed window")
+            try replace(true, portrait: true)
+            await openAndCheck("portrait", red: true, portrait: true)
+        } catch { check(false, "Reopen: \(error)") }
+    }
+}
+
+extension CollageSelfTest {
+    /// 从不同页面发起同一次批量导出，验证实际 PNG 的透明度、尺寸和用户偏好。
+    @MainActor static func verifyOutputRegression(_ ctrl: CollageWindowController, _ urls: [URL], _ out: URL) async {
+        let work = out.appendingPathComponent("output-" + UUID().uuidString, isDirectory: true)
+        do { try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true) }
+        catch { check(false, "Output: \(error)"); return }
+        await verifyPhotoReopen(ctrl, work)
+        resetCollageTestState(ctrl, Array(urls.prefix(2)))
+        ctrl.switchMode(to: .freeform)
+        let pages = ctrl.pages
+        let first = pages.currentID
+        var white = ctrl.state
+        white.canvasPreset = .r2x3
+        for i in white.freeformItems.indices {
+            white.freeformItems[i].frame = CGRect(x: 0.1 + 0.42 * CGFloat(i), y: 0.15, width: 0.38, height: 0.35)
+        }
+        ctrl.commitState(white, actionName: "white")
+        pages.addPage()
+        let second = pages.currentID
+        var xi = ctrl.state
+        xi.freeformItems = Array(white.freeformItems.prefix(1))
+        xi.background = .paper(.brocadeXi)
+        xi.canvasPreset = .r3x2
+        ctrl.commitState(xi, actionName: "paper")
+        pages.select(first)
+
+        func select(_ popup: NSPopUpButton, _ index: Int) {
+            popup.selectItem(at: index)
+            _ = popup.sendAction(popup.action, to: popup.target)
+        }
+        func input(_ panel: CollageExportPanel, _ field: NSTextField, _ value: Int) {
+            field.stringValue = String(value)
+            panel.controlTextDidChange(Notification(name: NSControl.textDidChangeNotification, object: field))
+        }
+        func png(multi: Bool = true) -> CollageExportPanel {
+            let panel = CollageExportPanel(selection: nil, source: work, last: nil, controller: ctrl)
+            select(panel.formatPopup, CollageRenderer.ExportFormat.png.rawValue)
+            if multi { select(panel.pageScopePopup, panel.pageScopePopup.numberOfItems - 1) }
+            panel.addToBox.state = .off
+            return panel
+        }
+        func valid(_ panel: CollageExportPanel) -> Bool {
+            do { try panel.panel(panel.panel, validate: work.appendingPathComponent("check.png")); return true }
+            catch { return false }
+        }
+        func save(_ panel: CollageExportPanel, _ name: String) async {
+            guard valid(panel) else { check(false, "Output: invalid \(name)"); return }
+            ctrl.writeExport(to: work.appendingPathComponent(name + ".png"), snapshot: ctrl.state, options: panel)
+            check(await wait(20) { ctrl.exportBtn.isEnabled }, "Output: \(name) finished")
+        }
+        func image(_ name: String) -> CGImage? { load(work.appendingPathComponent(name + ".png")) }
+        func verify(_ name: String, _ w: Int, _ h: Int, alpha: Int) {
+            guard let cg = image(name) else { check(false, "Output: \(name) not written"); return }
+            let pixel = rgba(cg, 2, 2)
+            check(cg.width == w && cg.height == h && pixel.last == alpha,
+                  "Output: \(name) \(cg.width)x\(cg.height) corner \(pixel), expected \(w)x\(h) alpha \(alpha)")
+        }
+
+        ctrl.exportCollage()
+        await spin(0.5)
+        guard let sheet = ctrl.activeExportPanel else { check(false, "Output: missing native panel"); return }
+        select(sheet.formatPopup, CollageRenderer.ExportFormat.png.rawValue)
+        select(sheet.pageScopePopup, sheet.pageScopePopup.numberOfItems - 1)
+        check(!sheet.pageBackgroundPopup.isHidden && sheet.transparent.isHidden && sheet.scalePopup.item(at: 2)?.isEnabled == true,
+              "Output: multi-page PNG offers per-page backgrounds and custom dimensions")
+        sheet.widthField.selectText(nil)
+        if let editor = sheet.widthField.currentEditor() as? NSTextView {
+            editor.insertText("600", replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+        } else { check(false, "Output: could not type into native width field") }
+        await spin(0.55)
+        check(sheet.validSize && valid(sheet) && sheet.output.size == CGSize(width: 600, height: 900) && sheet.preview.image != nil,
+              "Output: typed width 600 in native panel and validated its 600x900 preview")
+        if let accessory = sheet.panel.accessoryView {
+            snapshotView(accessory, to: work.appendingPathComponent("custom-panel.png"))
+            let hint = sheet.pagesHint.convert(sheet.pagesHint.bounds, to: accessory)
+            let menu = sheet.pageBackgroundPopup.convert(sheet.pageBackgroundPopup.bounds, to: accessory)
+            check(accessory.bounds.contains(hint) && accessory.bounds.contains(menu) && !hint.intersects(menu),
+                  "Output: background selector and custom-size hint fit in the native sheet")
+        }
+        await save(sheet, "from-white")
+        sheet.panel.cancel(nil)
+        _ = await wait(4) { ctrl.activeExportPanel == nil }
+        verify("from-white-01", 600, 900, alpha: 0)
+        verify("from-white-02", 600, 400, alpha: 255)
+
+        pages.select(second)
+        let auto = png()
+        input(auto, auto.widthField, 600)
+        await save(auto, "from-xi")
+        for page in ["01", "02"] {
+            let left = image("from-white-" + page), right = image("from-xi-" + page)
+            check(left != nil && left.map(bytes) == right.map(bytes), "Output: page \(page) pixels independent of starting page")
+        }
+        if let paper = image("from-xi-02") {
+            let px = rgba(paper, 2, 2)
+            check(px.count == 4 && px[0] > px[1] + 40, "Output: designed paper remains red, not flattened to white")
+        }
+        input(auto, auto.heightField, 600)
+        select(auto.pageBackgroundPopup, 1)
+        await save(auto, "keep")
+        verify("keep-01", 400, 600, alpha: 255)
+        verify("keep-02", 900, 600, alpha: 255)
+        select(auto.pageBackgroundPopup, 2)
+        await save(auto, "clear")
+        verify("clear-01", 400, 600, alpha: 0)
+        verify("clear-02", 900, 600, alpha: 0)
+        select(auto.formatPopup, CollageRenderer.ExportFormat.jpeg.rawValue)
+        check(auto.pageBackgroundPopup.isHidden && auto.pageOutputs.allSatisfy {
+            if case .canvas = $0.scope { return true }; return false
+        }, "Output: JPEG ignores PNG background choices")
+        input(auto, auto.heightField, 10000)
+        check(!auto.validSize && !valid(auto) && auto.pageOutputs.isEmpty && auto.dimensions.stringValue.contains("2"),
+              "Output: reject the whole batch when only page 2 exceeds 120 megapixels")
+
+        pages.newMaster(from: second)
+        let master = pages.currentID
+        pages.applyMaster(master, to: [first])
+        pages.select(first)
+        let inherited = png(multi: false)
+        input(inherited, inherited.widthField, 600)
+        check(inherited.transparent.state == .off && ctrl.state.masterLayer != nil, "Output: inherited paper disables automatic transparency")
+        ctrl.canvasView.discardMasterPreview()
+        forceDrawView(ctrl)
+        ctrl.handlePreviewPressure(critical: true)
+        check(await wait(6) { ctrl.canvasView.masterLayerReady }, "Reopen: an interrupted master preview reloads after critical pressure")
+        await save(inherited, "master")
+        verify("master", 600, 900, alpha: 255)
+        inherited.transparent.performClick(nil)
+        await save(inherited, "master-clear")
+        verify("master-clear", 600, 900, alpha: 0)
+
+        pages.select(second)
+        var missing = ctrl.state
+        missing.background = .image(work.appendingPathComponent("missing.png"))
+        ctrl.commitState(missing, actionName: "missing")
+        pages.select(first)
+        let preflight = png()
+        check(!valid(preflight), "Output: automatic mode detects a missing background on a later page")
+        select(preflight.pageBackgroundPopup, 2)
+        check(valid(preflight), "Output: explicit transparency skips unused background files")
+        pages.select(second)
+        ctrl.commitState(xi, actionName: "restore")
+
+        CollageCopyScale.current = 1
+        ctrl.exportCollage()
+        await spin(0.45)
+        if let panel = ctrl.activeExportPanel {
+            select(panel.scalePopup, 1)
+            panel.panel.cancel(nil)
+            _ = await wait(4) { ctrl.activeExportPanel == nil }
+            check(ctrl.activeExportPanel == nil && CollageCopyScale.current == 1,
+                  "Output: cancelling native panel after 1.5x leaves copy and drag at 1x")
+        } else { check(false, "Output: cancel panel did not open") }
+
+        let success = png(multi: false)
+        select(success.scalePopup, 1)
+        check(CollageCopyScale.current == 1, "Output: pending preset does not affect the clipboard")
+        await save(success, "success")
+        check(image("success") != nil && CollageCopyScale.current == 1.5, "Output: successful single-page preset is remembered")
+        let failed = png()
+        select(failed.scalePopup, 0)
+        ctrl.writeExport(to: work.appendingPathComponent("nonexistent/fail.png"), snapshot: ctrl.state, options: failed)
+        _ = await wait(20) { ctrl.exportBtn.isEnabled }
+        check(CollageCopyScale.current == 1.5 && image("nonexistent/fail-01") == nil, "Output: failed batch does not commit the preset")
+        await save(failed, "success-all")
+        check(image("success-all-02") != nil && CollageCopyScale.current == 1, "Output: success on every page commits the preset")
+        CollageCopyScale.current = 3
+        let custom = png()
+        select(custom.scalePopup, 1)
+        input(custom, custom.widthField, 240)
+        await save(custom, "custom")
+        check(CollageCopyScale.current == 3, "Output: custom export preserves a 3x copy preference")
+        resetCollageTestState(ctrl, urls)
     }
 }

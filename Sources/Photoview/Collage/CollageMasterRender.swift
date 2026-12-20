@@ -4,7 +4,7 @@ import AppKit
 /// 页面自己设过底色或底图就保留页面的，模板页只出内容。
 extension CollageRenderer {
     static func masterShowsBackground(for page: CollageDocumentState, transparent: Bool) -> Bool {
-        !transparent && page.prefersClearPNG
+        !transparent && page.hasDefaultBackground
     }
 
     /// 以「铺满」方式把模板页渲染到页面尺寸。比例不同时居中裁切，所以返回的图可能比页面大一圈。

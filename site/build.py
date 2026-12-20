@@ -6,7 +6,7 @@ import html, json, re, shutil
 from pathlib import Path
 
 from release_history import COPY as HISTORY_COPY, add_translated_notes, load_releases, render_history
-from locales.studio import STUDIO
+from locales.studio import EXPORT_PNG, PNG_SCOPES, STUDIO
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
@@ -20,12 +20,16 @@ SHOW_WATERMARK = True
 SHOW_WINDOWS_WAITLIST = True
 VERSION = json.loads((DOCS / "version.json").read_text())["version"]
 RELEASES = load_releases()
+COLLAGE_GUIDES = "/en/guides/mac-photo-collage-maker-grid-freeform/"
+EXPORTS = ROOT / "src" / "exports"
 SIZE = f"{(DOCS / 'download' / 'Flipic.dmg').stat().st_size / 1_000_000:.1f} MB"
 # 样式和脚本按内容取版本号：它们缓存一年，内容一变地址就变
 import hashlib
 # 截图也一样：放进按内容命名的子文件夹，换了图地址就变
 SHOTS_V = hashlib.sha1(b"".join(f.read_bytes() for f in sorted((REPO / "docs/shots").iterdir()) if f.is_file() and (SHOW_WATERMARK or not f.name.startswith("wm-")))).hexdigest()[:8]
 SHOTS = f"/shots/{SHOTS_V}/"
+EXPORT_V = hashlib.sha1(b"".join(f.read_bytes() for f in sorted(EXPORTS.glob("*.png")))).hexdigest()[:8]
+EXPORT_URL = f"/exports/{EXPORT_V}/"
 MEDIA_FILES = sorted(f for f in (REPO / "docs/media").iterdir() if f.is_file() and f.name.startswith("flipic-lens-promo-")) if (REPO / "docs/media").exists() else []
 MEDIA_V = hashlib.sha1(b"".join(f.read_bytes() for f in MEDIA_FILES)).hexdigest()[:8] if MEDIA_FILES else "00000000"
 MEDIA = f"/media/{MEDIA_V}/"
@@ -682,6 +686,52 @@ HOME = {
 GUIDES = {"zh": [], "en": []}
 
 
+def paging_demo(lang):
+    h = HOME[lang]
+    first = f'<img class="on" src="{SHOTS}browse-01.webp" alt="{esc(h["deck_alt"].format(n=1))}" width="1440" height="900" loading="lazy">'
+    return f"""<div class="paging-demo" role="group" tabindex="0" aria-label="Flipic Lens · {esc(h['prev'])} / {esc(h['next'])}">
+    <div class="frame" id="frame" data-total="8" data-base="{SHOTS}" data-alt="{esc(h['deck_alt'])}">{first}</div>
+    <div class="deck">
+      <span class="hint-keys">{h['deck_hint']}</span>
+      <span class="keys">
+        <button type="button" data-step="-1" aria-label="{h['prev']}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <span class="count" id="count" aria-live="polite">1 / 8</span>
+        <button type="button" data-step="1" aria-label="{h['next']}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      </span>
+    </div>
+  </div>"""
+
+
+def png_guide(lang):
+    title, selection, sizing, alt, backgrounds, keep, clear = EXPORT_PNG[lang]
+    panel = f"collage-export-{lang}.png"
+    w, h = png_size(panel)
+    def example(name, caption, width, height):
+        url = f"{EXPORT_URL}collage-{name}.png"
+        label = f"{esc(caption)} · {width} × {height}"
+        return (f'<figure><a href="{url}"><img src="{url}" width="{width}" height="{height}" '
+                f'loading="lazy" alt="{label} PNG"></a><figcaption>{label}</figcaption></figure>')
+
+    group, page = PNG_SCOPES[lang]
+    return f"""<section id="png-export">
+<h2>{esc(title)}</h2>
+<p>{esc(selection)}</p>
+<div class="png-examples crop-examples">{example("selection", group, 1104, 2478)}{example("canvas", page, 2160, 3240)}</div>
+<p>{esc(sizing)}</p>
+<figure class="export-panel"><a href="{EXPORT_URL}{panel}"><img class="shot" src="{EXPORT_URL}{panel}" width="{w}" height="{h}" loading="lazy" alt="{esc(alt)}"></a></figure>
+<p>{esc(backgrounds)}</p>
+<div class="png-examples">{example("paper", keep, 900, 600)}{example("transparent", clear, 900, 600)}</div>
+</section>"""
+
+
+def png_size(name):
+    with (EXPORTS / name).open("rb") as png:
+        header = png.read(24)
+    if header[1:4] != b"PNG":
+        raise ValueError(name)
+    return int.from_bytes(header[16:20], "big"), int.from_bytes(header[20:24], "big")
+
+
 def guide(lang, path, title, short, desc, summary, body, howto=None, faq=None, title_suffix=True,
           updated=UPDATED, published=UPDATED):
     published = min(published, updated)   # 发布日期不能晚于更新日期（默认值 UPDATED 会比手写的 updated 新）
@@ -689,33 +739,26 @@ def guide(lang, path, title, short, desc, summary, body, howto=None, faq=None, t
                              howto=howto, faq=faq, title_suffix=title_suffix, updated=updated, published=published))
 
 
-guide("zh", "/guides/mac-next-image/", "Mac 预览怎么看下一张图片？三种办法",
-      "Mac 预览怎么看下一张",
-      "Mac 自带的「预览」打开一张图后翻不到下一张。这里讲三种办法：访达里全选再打开、空格快速查看、用 Flipic Lens 双击后直接按左右键。",
-      "预览只打开单张时翻不了；全选打开、空格快速查看、换个看图软件",
-      f"""<p>在访达里双击一张照片，「预览」只会打开这一张。下面三种办法按顺手程度排。</p>
-<h2>为什么方向键翻不过去</h2>
-<p>「预览」不会把一个文件夹当成一组照片。双击一张时，它只打开你点的那一个文件，窗口里没有别的图，方向键自然没有下一张可翻。只有把多张图一起用预览打开，方向键才会在这些图之间切换。所以要么一次全选打开，要么换一个直接读整个文件夹的看图软件。</p>
-<h2>办法一：在访达里全选，再一起打开</h2>
-<ol><li>在访达里打开照片所在的文件夹，按 <kbd>⌘A</kbd> 全选。</li><li>按 <kbd>⌘↓</kbd>（或右键选「打开」），所有图片会一起进到预览里。</li><li>在预览里按 <kbd>↑</kbd> <kbd>↓</kbd> 或 <kbd>←</kbd> <kbd>→</kbd> 切换，左侧边栏是缩略图。</li></ol>
-<p>缺点是每次都得先回访达全选；文件夹里几百张时，一次全部打开会慢。</p>
-<h2>办法二：选中后按空格，用「快速查看」翻</h2>
-<p>在访达里选中多张图片（或 <kbd>⌘A</kbd> 全选），按 <kbd>空格</kbd> 打开快速查看，再按 <kbd>←</kbd> <kbd>→</kbd> 就能在选中的图片之间切换。看完按 <kbd>空格</kbd> 或 <kbd>Esc</kbd> 关掉。</p>
-<p>快速查看适合扫一眼。放大、看拍摄参数、删除这些操作它都不方便。</p>
-<h2>办法三：用 Flipic Lens，双击后直接按左右键</h2>
-<p>Flipic Lens 是免费开源的 Mac 看图软件。双击任意一张，按 <kbd>→</kbd> 就是下一张，同一个文件夹里的图片都能翻到，不用先全选。</p>
-<figure>{shot('browse-06.webp', 'Flipic Lens 打开一张照片后按方向键翻看同一文件夹')}<figcaption>Flipic Lens 打开一张后，底部缩略图栏是整个文件夹。</figcaption></figure>
-<p>想以后双击照片都用 Flipic Lens 打开：在 Flipic Lens 的设置（<kbd>⌘,</kbd>）里点「设为默认看图软件」。也可以在访达里右键一张图，按住 <kbd>⌥</kbd>，选「始终以此方式打开」› Flipic Lens。</p>
-<p>设好之后可以当快速查看用：在访达里选中照片按 <kbd>⌘↓</kbd> 打开，左右翻看；在设置里打开「按 Esc 关闭窗口」，看完按 <kbd>Esc</kbd> 回到访达。</p>""",
-      howto=["在访达里双击任意一张图片，用 Flipic Lens 打开", "按右方向键看下一张，左方向键看上一张", "按住 0 在鼠标处放大到 100%，松手回到全图"],
+guide("zh", "/guides/mac-next-image/", "Mac 预览怎么看下一张照片？方向键翻图的三种方法",
+      "Mac 看照片怎么翻下一张",
+      "在 Mac 预览里点选侧边栏缩略图，按上下键切换照片。只有一张缩略图时，先在访达多选打开。也可以按空格快速查看，或只打开一张就浏览整个文件夹。",
+      "预览的缩略图、空格快速查看、双击一张翻整个文件夹",
+      f"""<p><strong>在「预览」里打开「显示 › 缩略图」，点一下左侧缩略图，按 <kbd>↓</kbd> 看下一张，按 <kbd>↑</kbd> 看上一张。</strong> 如果左边只有一张图，说明这个窗口只打开了一个文件。按方向键无法直接翻到同一文件夹里的其他照片。</p>
+<h2>在「预览」里一次打开多张照片</h2>
+<ol><li>回到访达，按住 <kbd>⌘</kbd> 点选要看的照片。文件夹里全是照片时，可以按 <kbd>⌘A</kbd> 全选。</li>
+<li>右键选「打开方式 › 预览」，在侧栏点一张缩略图，按上下方向键切换。</li>
+<li>如果每张图都开了一个窗口，到「预览 › 设置 › 图像」选择在同一个窗口打开成组文件，再重新打开这批照片。可对照 <a href="https://support.apple.com/zh-cn/guide/preview/prvw1085/mac">Apple 的设置说明</a>。</li></ol>
+<h2>只想快速扫一遍，用空格键</h2>
+<p>在访达选中几张照片，按一次<kbd>空格</kbd>打开「快速查看」，用 <kbd>←</kbd> <kbd>→</kbd> 浏览选中的照片。再按空格就能回到访达。</p>
+<h2>只打开一张，直接左右翻整个文件夹</h2>
+<p>右键一张照片，选「打开方式 › Flipic Lens」。按 <kbd>→</kbd> 看下一张，<kbd>←</kbd> 回上一张，底部缩略图显示同文件夹的照片。可以先在下面用方向键或按钮试翻。</p>
+{paging_demo("zh")}
+<p>在 Mac 版里，把鼠标移到人物眼睛上，按住 <kbd>0</kbd> 原地放大到 100%，松开恢复全图。按 <kbd>1</kbd> 到 <kbd>5</kbd> 打星后，底部缩略图也能看到星级。看图和打星都免费。</p>
+<p>想让同类图片以后双击就能翻，在访达选一张 JPG，按 <kbd>⌘I</kbd> 显示简介，在「打开方式」选择 Flipic Lens，点「全部更改」。HEIC、PNG 等格式可以分别设置。更多选择见<a href="/guides/mac-image-viewer-recommend/"> Mac 看图软件推荐</a>。</p>""",
       faq=[
-          ("Mac 预览怎么翻到下一张照片？",
-           "预览只在你一起打开的文件之间切换。先在访达里全选照片，按 ⌘↓ 一起打开，方向键才有下一张；或者用空格快速查看；也可以换成 Flipic Lens，双击一张后直接按 →。"),
-          ("MacBook 上怎么用方向键看下一张图片？",
-           "双击单张照片时，预览只认识这一张，方向键不会翻到文件夹里的其他图。把照片全选后用预览打开，或者用 Flipic Lens 打开文件夹，用 ← → 一张张翻。"),
-          ("为什么「预览」里按方向键没反应？",
-           "你只把一张图交给了预览，窗口里没有别的图可翻。一次多选几张一起打开，或者换一个读整个文件夹的看图软件。"),
-      ], title_suffix=False, updated="2026-11-07")
+          ("为什么按方向键只会移动大图？", "焦点可能还在放大的图片上。点左侧缩略图再按上下方向键。侧栏只有一张时，回到访达多选几张一起打开。"),
+          ("MacBook 可以不全选就看下一张吗？", "可以。用 Flipic Lens 打开一张照片，按右方向键就能看同一文件夹里的下一张。用系统预览也可以只选几张一起打开。"),
+      ], title_suffix=False, updated="2026-12-20", published="2026-11-07")
 
 guide("zh", "/guides/heic-to-jpg-mac/", "Mac HEIC 批量转 JPG",
       "Mac 批量 HEIC 转 JPG",
@@ -737,20 +780,21 @@ guide("zh", "/guides/heic-to-jpg-mac/", "Mac HEIC 批量转 JPG",
 <p>Flipic Lens 也能反过来把 JPEG、PNG 转成 HEIC 省空间，同样整个文件夹一次转完。</p>""",
       howto=["用 Flipic Lens 打开要转换的文件夹", "选择工具 › 批量转换格式（⇧⌘C）", "格式选 JPEG，调好质量后开始转换"])
 
-guide("zh", "/guides/windows-image-viewer-for-mac/", "Windows 看图软件的替代",
+guide("zh", "/guides/windows-image-viewer-for-mac/", "IrfanView 有 Mac 版吗？三款支持方向键翻图的替代软件",
       "Honeyview、IrfanView 的 Mac 替代",
       "Honeyview（蜂蜜浏览器）和 IrfanView 都只有 Windows 版。刚换到 Mac 想要同样的看图手感，可以看看 Flipic Lens、XnView MP、qView 这几个能在 Mac 上用的看图软件。",
       "Windows 看图软件没有 Mac 版时，按手感和需求挑一个",
-      f"""<p>Honeyview（蜂蜜浏览器）、IrfanView、Windows 自带的照片查看器，都是打开一张图后用方向键往下翻、滚轮缩放。Mac 上系统的「预览」不是这样用的，刚换过来的人最先不习惯的就是这一点。</p>
+      f"""<p><a href="https://www.irfanview.com/faq.htm">IrfanView 官方常见问题</a>说明目前没有原生 Mac 版。如果你习惯在 Windows 上双击一张、左右翻完整个文件夹，下面可以直接试用 Flipic Lens 的翻页演示。</p>
+{paging_demo("zh")}
 <h2>Honeyview 和 IrfanView 有 Mac 版吗</h2>
 <p>没有。Honeyview 由 Bandisoft 开发，只出了 Windows 版；IrfanView 官方也只支持 Windows。网上的「Mac 版」要么是别的软件，要么是用 Wine 套壳运行，不建议装来路不明的安装包。</p>
 <h2>Mac 上可以用的替代</h2>
-<p><strong>Flipic Lens</strong>：免费开源，安装包 8 MB 左右。双击一张图后用 <kbd>←</kbd> <kbd>→</kbd> 翻完整个文件夹，滚轮默认缩放，按 <kbd>0</kbd> 在鼠标处放大到 100%，这些都照着 Windows 看图软件的手感来做。快捷键都能在设置里改；用 Mos 改过滚轮方向的，可以把缩放方向反过来。</p>
+<p><strong>Flipic Lens</strong> 的基础看图免费开源，官网安装包约 {SIZE}。在访达右键一张照片，选「打开方式 › Flipic Lens」，用 <kbd>←</kbd> <kbd>→</kbd> 翻整个文件夹。滚轮缩放，按住 <kbd>0</kbd> 在鼠标处检查焦点，还能<a href="/guides/heic-to-jpg-mac/">批量把 HEIC 转成 JPG</a>。</p>
 <p><strong>XnView MP</strong>：功能很全的跨平台看图和管理软件，个人使用免费。适合需要大量格式转换、元数据编辑的人，界面比较复杂。</p>
 <p><strong>qView</strong>：开源的极简看图软件，界面几乎只有图片。功能少，适合只想打开看看的人。</p>
 <h2>换过来后常见的几处不同</h2>
-<ul><li><strong>设成默认：</strong>在 Flipic Lens 设置里点「设为默认看图软件」，以后双击照片就用它打开。</li><li><strong>删除照片：</strong>Mac 上是 <kbd>⌘⌫</kbd> 移到废纸篓，不是 Delete 键。</li><li><strong>滚轮方向：</strong>Mac 默认是「自然滚动」，方向和 Windows 相反，可以在系统设置里改，或用 Mos 只改鼠标。</li></ul>
-<figure>{shot('zoom.webp', 'Flipic Lens 在鼠标位置放大到 100%')}<figcaption>按住 0 在鼠标处放大到 100%，松手回到全图。</figcaption></figure>""")
+<ul><li><strong>设成默认：</strong>在访达选一张图按 ⌘I，展开「打开方式」，选 Flipic Lens 后点「全部更改」，即可应用到同类图片。</li><li><strong>删除照片：</strong>Mac 上是 <kbd>⌘⌫</kbd> 移到废纸篓，不是 Delete 键。</li><li><strong>滚轮方向：</strong>Mac 默认是「自然滚动」，方向和 Windows 相反，可以在系统设置里改，或用 Mos 只改鼠标。</li></ul>
+<figure>{shot('zoom.webp', 'Flipic Lens 在鼠标位置放大到 100%')}<figcaption>按住 0 在鼠标处放大到 100%，松手回到全图。</figcaption></figure>""", updated="2026-12-20", published="2026-12-18")
 
 guide("zh", "/guides/cull-event-photos/", "Mac 上怎么挑活动照片",
       "活动照片快速挑片",
@@ -769,49 +813,31 @@ guide("zh", "/guides/cull-event-photos/", "Mac 上怎么挑活动照片",
 <p>打完星在 Lightroom 里怎么读，见 <a href="/guides/star-rating-lightroom/">Mac 照片打星，Lightroom 能认吗</a>；连拍、闭眼和拍糊的照片怎么先分组，见 <a href="/guides/burst-closed-eyes-cleanup/">连拍、闭眼、拍糊的照片，Mac 上先挑再删</a>。</p>""",
       howto=["用 Flipic Lens 打开整个文件夹，按 ⇧⌘K 进入清理模式", "确认要删的连拍、闭眼、模糊照片，移到废纸篓", "翻看剩下的照片，按 1–5 打星", "按 ⌘E 把选中的照片交给 Lightroom 或 Photoshop"], updated="2026-11-07")
 
-guide("en", "/en/guides/mac-preview-next-image/", "How to Go to Next Photo in Mac Preview (3 Fixes, Arrow Keys)",
-      "Go to next photo in Mac Preview",
-      "Can't move to the next photo in macOS Preview? Use ⌘A + ⌘↓, Quick Look (Space), or free Flipic Lens to view the next picture on Mac or MacBook with arrows.",
-      "Why Preview stops after one photo, and 3 ways to move to the next picture on Mac & MacBook",
-      f"""<p>Double-clicking one image in Finder opens only that single file in macOS Preview, so pressing the arrow keys does nothing. To go to the next photo in Mac Preview right now, select the photos in Finder first (<kbd>⌘A</kbd>) and press <kbd>⌘↓</kbd>. If you want to double-click one photo and move through the whole folder with <kbd>←</kbd> <kbd>→</kbd> like Windows, use a folder-aware viewer like <a href="/en/">Flipic Lens</a>.</p>
-<table><thead><tr><th>Method</th><th>How to open</th><th>Next image shortcut</th><th>Reads whole folder from 1 click?</th></tr></thead><tbody>
-<tr><td>Preview (1 file)</td><td>Double-click one photo</td><td>None (only 1 file open)</td><td>No</td></tr>
-<tr><td>Preview (multi-file)</td><td>Finder <kbd>⌘A</kbd> then <kbd>⌘↓</kbd></td><td><kbd>→</kbd> / <kbd>↓</kbd> or <kbd>Page Down</kbd></td><td>Only selected files</td></tr>
-<tr><td>Quick Look</td><td>Select files in Finder, press <kbd>Space</kbd></td><td><kbd>←</kbd> <kbd>→</kbd> (or <kbd>↑</kbd> <kbd>↓</kbd> in list view)</td><td>Only Finder selection</td></tr>
-<tr><td><a href="/en/">Flipic Lens</a> (free)</td><td>Double-click any one photo</td><td><kbd>←</kbd> <kbd>→</kbd> or two-finger swipe</td><td>Yes, entire folder</td></tr>
-</tbody></table>
-<h2>1. How to view and go to the next picture in Mac Preview</h2>
-<p>Preview only moves to the next image when multiple photos are opened in the same window:</p>
-<ol><li>Open the folder in Finder.</li><li>Press <kbd>⌘A</kbd> to select every photo (or ⌘-click the pictures you want).</li><li>Press <kbd>⌘↓</kbd> (or File › Open). All selected photos load into one Preview window with a sidebar list.</li><li>Press <kbd>→</kbd>, <kbd>↓</kbd>, or <kbd>Page Down</kbd> to go to the next photo, and <kbd>←</kbd>, <kbd>↑</kbd>, or <kbd>Page Up</kbd> for the previous one.</li></ol>
-<p>Tip: if Preview opens each photo in a separate window instead of one window, go to <strong>Preview › Settings › Images</strong> and select <strong>Open groups of files in the same window</strong>. Even then, opening hundreds of camera RAW files together is slow and requires going back to Finder every time.</p>
-<h2>Why the arrow keys don't move to the next photo in macOS Preview</h2>
-<p>Apple treats Preview as a document viewer and markup tool rather than a folder browser. According to <a href="https://support.apple.com/guide/preview/cpprvw0003/mac">Apple's Preview keyboard shortcuts</a>, the Up/Down arrow keys move through the sidebar thumbnails and <kbd>Page Down</kbd> advances to the next image inside that window. When only one file is open, there is no next image in the sidebar for the arrow keys to reach (<a href="https://macmost.com/use-quick-look-instead-of-preview-to-view-files.html">MacMost</a>).</p>
-<h2>2. How to move to the next photo on Mac without opening Preview (Quick Look)</h2>
-<p>Quick Look is built into macOS and avoids launching Preview:</p>
-<ol><li>Click the first photo in Finder (or press <kbd>⌘A</kbd> to select the folder).</li><li>Press <kbd>Space</kbd> to open the Quick Look window.</li><li>Press <kbd>←</kbd> <kbd>→</kbd> (or <kbd>↑</kbd> <kbd>↓</kbd> in Finder list view) to view the next photo in that folder.</li><li>Press <kbd>Space</kbd> or <kbd>Esc</kbd> to close.</li></ol>
-<p>As noted in <a href="https://support.apple.com/guide/mac-help/view-and-edit-files-with-quick-look-mh14119/mac">Apple's Quick Look guide</a>, it is fast for a quick glance, though zooming uses <kbd>⌘+</kbd> / <kbd>⌘-</kbd> instead of scroll-wheel zoom and there is no rating, EXIF panel, or full-folder filmstrip.</p>
-<h2>3. How to do next photo on a MacBook (arrow keys &amp; trackpad swipe)</h2>
-<p>If you want the Windows Photos loop on a MacBook (double-click one picture, press arrow keys for the next photo, scroll or pinch to zoom, delete rejects), <a href="/en/">Flipic Lens</a> is a free, open-source ({SIZE}) native Mac viewer built specifically for that:</p>
-<ul><li><strong>Arrow keys on Mac or MacBook:</strong> Double-click any single photo in a folder and press <kbd>→</kbd> for the next photo or <kbd>←</kbd> for the previous one. No <kbd>⌘A</kbd> step needed.</li><li><strong>MacBook trackpad gestures:</strong> Swipe left with two fingers to go to the next photo, swipe right for the previous photo, pinch to zoom, or double-click to toggle fit and 100%.</li><li><strong>Fast focus &amp; reject keys:</strong> Hold <kbd>0</kbd> to check 100% sharpness right under the pointer, scroll freely along the bottom filmstrip to jump ahead, and press <kbd>⌘⌫</kbd> to move a reject to the Trash (<kbd>⌘Z</kbd> undoes it).</li></ul>
-<figure>{shot('demo-paging.webp', 'Flipic Lens paging through 34 RAW files from 34 different cameras', 960, 540)}<figcaption>Real-time screen recording: pressing → through 34 RAW files from 34 different cameras with zero import.</figcaption></figure>
-<h3>Set Flipic Lens as your default Mac photo viewer</h3>
-<p>Open <strong>Settings (<kbd>⌘,</kbd>) › General</strong> and click <strong>Make Default Viewer</strong> to associate JPEG, HEIC, PNG, WebP and camera RAW in one click. Or Control-click a photo in Finder, hold <kbd>⌥</kbd>, and choose <strong>Always Open With › Flipic Lens</strong>. Turn on <strong>Esc Closes Window</strong> in Settings and pressing <kbd>Esc</kbd> drops you straight back into Finder.</p>
-<p>Coming from Windows? See <a href="/en/guides/mac-photo-viewer-like-windows/">Free Mac photo viewer like Windows, with arrow keys</a>.</p>""",
-      howto=["Double-click any image in Finder to open it in Flipic Lens", "Press the right arrow key (→) or swipe left with two fingers on a MacBook trackpad for the next photo", "Hold 0 to zoom to 100% at the pointer and let go to return to fit", "Press ⌘⌫ to move a reject to the Trash or Esc to return to Finder"],
+guide("en", "/en/guides/mac-preview-next-image/", "How to Go to the Next Photo in Mac Preview",
+      "Next photo in Mac Preview",
+      "Open several photos together in Preview, click a thumbnail and press ↓. Learn the MacBook shortcut and how to browse a whole folder from one photo.",
+      "Use Preview’s thumbnail sidebar, Quick Look or the arrow keys in a folder viewer",
+      f"""<p><strong>In Preview, choose View › Thumbnails, click a thumbnail and press <kbd>↓</kbd> for the next photo or <kbd>↑</kbd> for the previous one.</strong> If the sidebar shows just one image, Preview has only that file open. It won’t automatically load the next file in your Finder folder.</p>
+<h2>How to open several photos in one Preview window</h2>
+<ol><li>In Finder, select the pictures you want. In a folder containing only photos, <kbd>⌘A</kbd> selects all of them.</li>
+<li>Control-click the selection and choose <strong>Open With › Preview</strong>. This also works when another app is your default viewer.</li>
+<li>Choose <strong>View › Thumbnails</strong>. Select the first thumbnail and use <kbd>↓</kbd> or <kbd>↑</kbd>. If the large image scrolls, click the sidebar again.</li></ol>
+<p>If each file opens in a separate window, choose <strong>Preview › Settings › Images › Open groups of files in the same window</strong>, then reopen the selection. See Apple’s <a href="https://support.apple.com/guide/preview/display-several-files-in-one-preview-window-prvw1085/mac">window settings</a>.</p>
+<h2>Which key moves to the next image on a MacBook?</h2>
+<p><kbd>Page Down</kbd> can advance an image or scroll one screen when zoomed in. On a compact MacBook keyboard use <kbd>fn</kbd> + <kbd>↓</kbd>. For an unambiguous next or previous photo, use the thumbnail sidebar. See <a href="https://support.apple.com/guide/preview/cpprvw0003/mac">Apple’s Preview shortcuts</a>.</p>
+<h2>Quick Look without opening Preview</h2>
+<p>Select several photos in Finder, press <kbd>Space</kbd> and use <kbd>←</kbd> or <kbd>→</kbd> to move through the selection. Press <kbd>Space</kbd> again to close <a href="https://support.apple.com/guide/mac-help/view-and-edit-files-with-quick-look-mh14119/mac">Quick Look</a>.</p>
+<h2>Browse a whole folder after opening just one photo</h2>
+<p>In Finder, right-click one photo and choose <strong>Open With › Flipic Lens</strong>. Press <kbd>→</kbd> for the next photo or <kbd>←</kbd> to go back. The free viewer reads the folder and shows its photos in the filmstrip. Try the arrow keys or the buttons below.</p>
+{paging_demo("en")}
+<p>In the Mac app, hold <kbd>0</kbd> over a detail to check focus at 100%. Press <kbd>1</kbd>–<kbd>5</kbd> to rate the photo. Stars stay visible on its thumbnail as you browse.</p>
+<p>To make double-click work for every JPEG, select one in Finder and press <kbd>⌘I</kbd>. Under <strong>Open with</strong>, select Flipic Lens and click <strong>Change All</strong>. Repeat for other file types you want to change. See <a href="/en/guides/mac-photo-viewer-like-windows/">Windows-style photo browsing on Mac</a> or <a href="/en/guides/view-raw-files-mac/">opening camera RAW files</a>.</p>""",
       faq=[
-          ("How do I go to the next photo in Mac Preview?",
-           "Select all photos in Finder first with ⌘A, press ⌘↓ to open them in one Preview window, then press →, ↓, or Page Down. Preview cannot move to the next photo in a folder when you double-click only one file."),
-          ("What is the macOS Preview next image shortcut?",
-           "Inside a multi-image Preview window, press →, ↓, or Page Down for the next image, and ←, ↑, or Page Up for the previous image. If only one file is open, none of those keys will advance."),
-          ("How do I move to the next photo on a Mac without selecting all files first?",
-           "Use Quick Look (select a photo in Finder, press Space, and use the arrow keys) or set a folder-aware viewer like Flipic Lens as your default so a single double-click lets ← → browse the whole folder."),
-          ("How do I do next photo on a MacBook?",
-           "In Finder, press Space for Quick Look and use the arrow keys. In Flipic Lens, double-click any photo and press → or swipe left with two fingers on your MacBook trackpad to go to the next photo."),
-          ("How do I view the next picture in Preview on Mac if each photo opens in a new window?",
-           "Open Preview › Settings › Images and choose Open groups of files in the same window. Then select multiple photos in Finder and press ⌘↓ so the arrow keys step between them."),
-          ("Which free Mac photo viewer supports arrow keys from one double-click?",
-           "Flipic Lens is free and open source (MIT): double-clicking any JPEG, HEIC, PNG or RAW file lets ← and → page through the entire folder immediately."),
-      ], title_suffix=False, updated="2026-11-29", published="2026-11-01")
+          ("Why are the arrow keys moving the image instead of showing the next photo?",
+           "The large image has focus. Choose View › Thumbnails and click a thumbnail. Use the up and down keys there to move between the photos open in that window."),
+          ("Can I go to the next photo on a Mac without selecting all the files?",
+           "Yes. Open one photo with Flipic Lens and press the right arrow. In Preview, select just the photos you want in Finder and open them together."),
+      ], title_suffix=False, updated="2026-12-20", published="2026-11-01")
 
 guide("en", "/en/guides/batch-convert-heic-to-jpg-mac/", "How to batch convert HEIC to JPG on Mac",
       "Batch convert HEIC to JPG",
@@ -831,39 +857,41 @@ guide("en", "/en/guides/batch-convert-heic-to-jpg-mac/", "How to batch convert H
 <figure>{shot('convert.webp', 'Flipic Lens batch convert dialog with JPEG, PNG and HEIC')}<figcaption>Converted files go into a subfolder; originals stay untouched.</figcaption></figure>""",
       howto=["Open the folder in Flipic Lens", "Choose Tools › Batch Convert (⇧⌘C)", "Pick JPEG, set the quality and start the conversion"])
 
-guide("en", "/en/guides/irfanview-for-mac/", "IrfanView for Mac: free alternatives",
-      "IrfanView for Mac alternatives",
-      "IrfanView and Honeyview are Windows-only. If you just moved to a Mac and miss arrow-key browsing and wheel zoom, try Flipic Lens, XnView MP or qView.",
-      "No Mac version exists; pick by feel and needs",
-      f"""<p>IrfanView, Honeyview and the Windows Photos viewer all work the same way: open one image, press the arrow keys to page, scroll to zoom. Preview on Mac doesn't, and it's the first thing switchers miss.</p>
-<h2>Is there an IrfanView for Mac?</h2>
-<p>No. IrfanView officially supports Windows only, and Honeyview from Bandisoft is Windows-only too. Anything labeled "for Mac" is either a different app or Windows software wrapped in Wine, so be careful with unofficial installers.</p>
-<h2>Alternatives that run natively on a Mac</h2>
-<p><strong>Flipic Lens</strong>: free and open source, an 8 MB download. Double-click a photo and page with <kbd>←</kbd> <kbd>→</kbd>; the wheel zooms by default; <kbd>0</kbd> zooms to 100% at the pointer. Every shortcut can be remapped, and if you reversed your wheel with Mos you can flip the zoom direction.</p>
-<p><strong>XnView MP</strong>: a full-featured cross-platform viewer and organizer, free for personal use; great for heavy conversion and metadata work, busier interface.</p>
-<p><strong>qView</strong>: a minimal open-source viewer that is little more than the image; few features by design.</p>
-<h2>Things that work differently on a Mac</h2>
-<ul><li><strong>Default viewer:</strong> click Make Default Viewer in Flipic Lens's Settings.</li><li><strong>Deleting:</strong> <kbd>⌘⌫</kbd> moves a photo to the Trash; the Delete key alone doesn't.</li><li><strong>Scroll direction:</strong> macOS uses natural scrolling, the reverse of Windows; change it in System Settings or for the mouse only with Mos.</li></ul>
-<p>For the Windows Photos viewer habit specifically, see <a href="/en/guides/mac-photo-viewer-like-windows/">Mac photo viewer like Windows</a>.</p>
-<figure>{shot('zoom.webp', 'Flipic Lens zooming to 100% at the pointer')}<figcaption>Hold 0 to zoom to 100% under the pointer; let go to fit.</figcaption></figure>""")
+guide("en", "/en/guides/irfanview-for-mac/", "IrfanView for Mac? 3 Alternatives to View and Convert Photos",
+      "IrfanView alternatives for Mac",
+      "IrfanView has no native Mac download. Try arrow-key browsing in Flipic Lens, compare qView and XnView MP, and see how to batch convert photos on macOS.",
+      "Choose a native viewer by how you browse, resize or convert photos",
+      f"""<p><strong>There is no native IrfanView for Mac.</strong> The <a href="https://www.irfanview.com/faq.htm">IrfanView FAQ</a> describes running the Windows app with a compatibility layer. If a Windows-only plug-in is essential, check it there first.</p>
+<h2>Which Mac app fits your IrfanView workflow?</h2>
+<ul><li><a href="/en/">Flipic Lens</a> opens a whole folder from one photo, zooms at the pointer and can batch convert images. The viewer and batch converter are free on macOS 12 or later, on Intel and Apple silicon.</li>
+<li><a href="https://interversehq.com/qview/">qView</a> is a minimal choice for viewing individual photos in an uncluttered window.</li>
+<li><a href="https://www.xnview.com/en/xnviewmp/">XnView MP</a> combines a thumbnail browser, file organization and batch processing across Mac and Windows.</li></ul>
+<h2>Try arrow-key browsing on a Mac</h2>
+<p>Use the buttons or arrow keys below to try the Flipic Lens filmstrip. In the app, right-click a single image in Finder, choose Open With › Flipic Lens and use <kbd>←</kbd> <kbd>→</kbd> to browse. Scroll to zoom or hold <kbd>0</kbd> to check a detail at 100%.</p>
+{paging_demo("en")}
+<h2>Batch resize and convert photos</h2>
+<p>Select several pictures, press <kbd>⇧⌘C</kbd> for <strong>Batch Convert Format</strong> and choose the format and output size. Start with a new destination folder so you can compare the output with the originals. See <a href="/en/guides/batch-convert-heic-to-jpg-mac/">batch conversion from HEIC to JPG</a>.</p>
+<p>For the default viewer and zoom controls, follow the <a href="/en/guides/mac-photo-viewer-like-windows/">Windows Photos workflow on Mac</a>. For other choices, see <a href="/en/guides/open-source-image-viewers-mac/">open-source Mac image viewers</a>.</p>""",
+      faq=[("Can I download an IrfanView DMG for macOS?", "IrfanView distributes a Windows program. Flipic Lens, qView and XnView MP have native Mac downloads.")],
+      title_suffix=False, updated="2026-12-20", published="2026-12-18")
 
 guide("en", "/en/guides/mac-photo-viewer-like-windows/", "Free Mac photo viewer like Windows, with arrow keys",
       "Mac photo viewer like Windows",
       "Free Mac photo viewer like Windows Photos: double-click one photo, page the whole folder with the arrow keys, zoom with the wheel, delete with ⌘⌫.",
       "The double-click, arrow, zoom and delete loop, rebuilt on a Mac",
-      f"""<p>If you came from Windows, the Photos viewer gave you a simple loop: double-click a picture, press the arrow keys to move through the folder, scroll to zoom, and press Delete when a shot is no good. macOS splits that loop between Preview, Quick Look and Finder, which is why the first double-click often feels like a dead end.</p>
-<h2>What the Windows Photos viewer does in one window</h2>
-<p>One window, one folder, one photo at a time. The next photo is one arrow key away, the wheel zooms, and Delete removes a shot. Nothing needs importing, and you do not select the rest of the folder before you start. That is the habit this page is about.</p>
+      f"""<p>Right-click one photo in Finder and choose <strong>Open With › Flipic Lens</strong>. Use <kbd>←</kbd> or <kbd>→</kbd> to move through its folder and scroll to zoom. Try the same arrow keys on these eight screenshots.</p>
+{paging_demo("en")}
+<h2>Rate the shots you want to keep</h2>
+<p>Press <kbd>1</kbd>–<kbd>5</kbd> to give a photo a star rating. The stars appear in the filmstrip, so you can find that shot again without leaving the large view.</p>
 <h2>Where Preview stops</h2>
-<p>Preview is an editor and a document viewer, not a folder browser. Double-click one image and it opens exactly that file. Apple's shortcut list sends the Up and Down arrows to the sidebar and Page Down to the next image in the window, so the keys only reach documents already open (<a href="https://support.apple.com/guide/preview/cpprvw0003/mac">Apple Preview shortcuts</a>). MacMost puts it plainly: after a double-click, Preview cannot move to the next file with the arrow keys (<a href="https://macmost.com/use-quick-look-instead-of-preview-to-view-files.html">MacMost</a>).</p>
+<p>Preview is an editor and a document viewer, not a folder browser. Double-click one image and it opens exactly that file. Apple's shortcut list sends the Up and Down arrows to the sidebar and Page Down to the next image in the window, so the keys only reach documents already open (<a href="https://support.apple.com/guide/preview/cpprvw0003/mac">Apple Preview shortcuts</a>). See <a href="/en/guides/mac-preview-next-image/">how to open several photos in one Preview window</a>.</p>
 <h2>Where Quick Look stops</h2>
 <p>Quick Look is closer because it follows the Finder selection. Select files, press <kbd>Space</kbd>, and the Left and Right arrows move through the selected items (<a href="https://support.apple.com/guide/mac-help/view-and-edit-files-with-quick-look-mh14119/mac">Apple Quick Look guide</a>). It is still a preview window tied to the Finder selection, not a viewer with a folder behind it: zoom is <kbd>⌘+</kbd> and <kbd>⌘-</kbd> rather than the wheel, and closing the window ends the session.</p>
 <h2>Flipic Lens: the Windows-style loop on a Mac</h2>
 <p>Flipic Lens is a free, open-source Mac photo viewer that reads the folder directly. Double-click any photo, press <kbd>→</kbd> for the next one and <kbd>←</kbd> for the previous one; the strip along the bottom is the rest of the folder. The wheel zooms around the pointer, a pinch zooms on the trackpad, and holding <kbd>0</kbd> shows 100% at the pointer, with the fit view back when you let go. <kbd>⌘⌫</kbd> moves the current photo to the Trash and <kbd>⌘Z</kbd> puts back the last one. Ratings 1 to 5 and <kbd>P</kbd> marks are there when you want them, and the stars are standard XMP that Lightroom reads.</p>
 <h2>Set it as the default photo viewer</h2>
-<p>Open Settings (<kbd>⌘,</kbd>) and click Make Default Viewer under General; common image formats and camera RAW are set in one go. Or Control-click a photo in Finder, hold <kbd>⌥</kbd> and choose Always Open With › Flipic Lens. After that, a double-click opens the photo in Flipic Lens, the arrows page the folder, and with Esc Closes Window turned on, <kbd>Esc</kbd> returns to Finder.</p>
-<h2>Not the same as an IrfanView replacement</h2>
-<p>This page is about the Windows Photos loop. If you are looking for IrfanView or Honeyview themselves, the differences are on the <a href="/en/guides/irfanview-for-mac/">IrfanView for Mac alternatives</a> page. That page covers the Windows-only apps and the native Mac options; this one covers the double-click, arrow, zoom and delete habit.</p>""",
+<p>In Finder, select a photo, press <kbd>⌘I</kbd> and choose Flipic Lens under <strong>Open with</strong>. Click <strong>Change All</strong> to set the default for files of this type. Repeat for any other formats you use.</p>
+<p>If you also need image conversion, see <a href="/en/guides/irfanview-for-mac/">IrfanView alternatives for Mac</a>.</p>""",
       howto=["Double-click any photo in Finder to open it in Flipic Lens", "Press the right arrow key for the next photo and the left arrow for the previous one", "Scroll or pinch to zoom; hold 0 for 100% at the pointer", "Press ⌘⌫ to move a reject to the Trash"],
       faq=[
           ("Is there a free Mac photo viewer like Windows Photos?",
@@ -873,10 +901,10 @@ guide("en", "/en/guides/mac-photo-viewer-like-windows/", "Free Mac photo viewer 
           ("How do I zoom and delete like in Windows Photos?",
            "In Flipic Lens use the wheel or a pinch to zoom, hold 0 for 100% at the pointer, and press ⌘⌫ to move the photo to the Trash; ⌘Z puts it back."),
           ("How do I set Flipic Lens as my default photo viewer?",
-           "Open Settings (⌘,) and click Make Default Viewer, or Control-click a photo in Finder, hold ⌥ and choose Always Open With › Flipic Lens."),
+           "Select an image in Finder, press ⌘I, choose Flipic Lens under Open with and click Change All for that type."),
           ("Is this the same as an IrfanView alternative?",
            "No. IrfanView is a specific Windows app; this page is about the Windows Photos habit. The IrfanView page covers that replacement."),
-      ], title_suffix=False, updated="2026-11-13", published="2026-11-13")
+      ], title_suffix=False, updated="2026-12-20", published="2026-11-13")
 
 guide("en", "/en/guides/cull-photos-on-mac/", "How to cull hundreds of event photos on a Mac",
       "Cull event photos on Mac",
@@ -896,11 +924,14 @@ guide("en", "/en/guides/cull-photos-on-mac/", "How to cull hundreds of event pho
       howto=["Open the folder in Flipic Lens and press ⇧⌘K for Cleanup Mode", "Review the suggested bursts, closed eyes and blurry shots and move them to the Trash", "Page through the rest and rate with 1–5", "Press ⌘E to open keepers in Lightroom or Photoshop"], updated="2026-11-07")
 
 
-guide("zh", "/guides/mac-image-viewer-recommend/", "Mac 看图软件推荐（2026 实测：免费开源 / 免费 / 付费横评）",
+guide("zh", "/guides/mac-image-viewer-recommend/", "Mac 看图软件推荐，按文件夹翻图、瀑布流和 RAW 挑片来选",
       "Mac 看图软件推荐",
-      "2026 年好用的 Mac 看图软件推荐：解决 macOS 预览无法方向键翻文件夹的问题，按免费开源、免费不开源、付费三类横评 Flipic Lens、FlowVision、qView、XnView MP、FastRawViewer 等，写清各自适合谁。",
+      "想双击一张就用方向键看下一张，还是用瀑布流浏览素材？比较 Flipic Lens、FlowVision、qView 等 Mac 看图软件的免费功能、RAW 打星、网格和批量导出。",
       "免费开源、免费、付费三类 Mac 看图软件实测，各自适合什么人",
-      f"""<p>Mac 自带的「预览」只在你一起打开的几个文件之间切换，双击打开一张后，同一个文件夹里的其他图片翻不到。下面把 2026 年仍在维护的 Mac 看图软件按免费开源、免费不开源、付费三类列出来，写清各自的长处和边界。信息均核对自各自官网、GitHub 与 App Store，具体价格与最新版本号以官网为准。</p>
+      f"""<p>双击照片后想用方向键翻完整个文件夹，可以试 Flipic Lens 或 qView。整理参考图和视频，先看 <a href="/guides/flowvision-mac/">FlowVision 的瀑布流</a>。要看 RAW 传感器数据的直方图，可以看 <a href="/guides/fastrawviewer-mac/">FastRawViewer</a>。下文列出了各款软件的用途和收费方式。</p>
+<h2>先试试在文件夹里左右翻图</h2>
+<p>下面是 Flipic Lens 的实际界面。用方向键试翻，留意底部缩略图。Mac 端可以按 <kbd>1</kbd> 到 <kbd>5</kbd> 打星，按住 <kbd>0</kbd> 看焦点，选好照片后到<a href="/guides/mac-photo-collage-grid-freeform/#png-export">拼图工作台导出透明 PNG</a>。基础看图、打星和常规网格免费，底图自由拼需要 Pro。</p>
+{paging_demo("zh")}
 <h2>免费开源 Mac 看图软件</h2>
 <table><thead><tr><th>软件</th><th>协议</th><th>适合谁</th></tr></thead><tbody>
 <tr><td><a href="/">Flipic Lens</a></td><td>MIT</td><td>只用 Mac、想要 Windows 看图软件手感：双击一张后方向键翻整个文件夹，按 0 在鼠标处放大到 100%，免费带 H/J/K/A 质检与外接硬盘 SSD 缓存，支持相机 RAW、XMP 打星与挑片</td></tr>
@@ -919,8 +950,7 @@ guide("zh", "/guides/mac-image-viewer-recommend/", "Mac 看图软件推荐（202
 <p><strong>Lyn</strong>：29.99 美元，15 天试用，支持 HDR 和 RAW，更新活跃。<strong>FastRawViewer</strong>：23.99 美元可装两台电脑，直接解 RAW 传感器数据而非内嵌预览图，带直方图和过曝评估，适合严肃挑 RAW。<strong>ApolloOne</strong>：有免费版与付费版，偏摄影师元数据整理与多视图查看。</p>
 <h2>Mac 看图软件怎么选（按场景对号入座）</h2>
 <ul><li><strong>双击一张直接方向键翻整个文件夹，兼顾轻量化与挑片：</strong><a href="/">Flipic Lens</a>、qView 或 PicView，其中 Flipic Lens 最接近 Windows 看图手感，且支持 RAW、EXIF、XMP 打星与外接盘加速。</li><li><strong>偏爱瀑布流 / 网格浏览照片和视频：</strong><a href="/guides/flowvision-mac/">FlowVision</a>。</li><li><strong>重度检查 RAW 传感器级曝光与直方图：</strong><a href="/guides/fastrawviewer-mac/">FastRawViewer</a>。</li><li><strong>需要大而全的格式转换、目录与元数据管理：</strong><a href="/guides/xnview-mp-mac/">XnView MP</a> 或 <a href="/guides/adobe-bridge-mac/">Adobe Bridge</a>。</li></ul>
-<p>说明一下：Flipic Lens 是本站开发的软件。看图、方向键翻页、打星、标记、筛选、质检、无损旋转与导出均免费开源（MIT）；另有可选的付费 Pro，只增加工作台宫格、按内容/文字搜索、按文件名清单挑图等进阶批量工具，日常看图完全不需要买。</p>
-<figure>{shot('filmstrip.webp', 'Flipic Lens 底部缩略图栏与左右翻页')}<figcaption>Flipic Lens：双击一张，方向键翻完整个文件夹。</figcaption></figure>
+<p>说明一下：Flipic Lens 是本站开发的软件。看图、方向键翻页、打星、标记、筛选、质检、无损旋转与导出均免费开源（MIT）；另有可选的付费 Pro，包含工作台宫格、底图自由拼、按内容或文字搜索等工具，日常看图完全不需要买。</p>
 <p>想先看 RAW 再决定用哪个软件，步骤见 <a href="/guides/mac-view-raw/">Mac 上怎么快速看 RAW 照片</a>；只想解决系统预览翻不了下一张，见 <a href="/guides/mac-next-image/">Mac 预览怎么看下一张图片</a>；完整十款软件横评见 <a href="/compare/">Mac 看图与挑片软件对比</a>。</p>""",
       faq=[
           ("Mac 看图软件哪个好？",
@@ -932,8 +962,8 @@ guide("zh", "/guides/mac-image-viewer-recommend/", "Mac 看图软件推荐（202
           ("FlowVision 和 Flipic Lens 哪个更适合我？",
            "FlowVision 主打瀑布流/网格一次浏览整个文件夹和视频；Flipic Lens 主打双击单张方向键极速翻页、按住 0 查 100% 焦点、XMP 打星和外接硬盘 SSD 缓存。两者都免费开源，详细对比见 FlowVision 和 Flipic Lens 对比页。"),
           ("怎么把第三方看图软件设为 Mac 默认打开方式？",
-           "在 Flipic Lens 里打开设置（⌘,）点「设为默认看图软件」即可一键关联常见图片和 RAW 格式；其他软件可以在访达选中图片按 ⌘I，在「打开方式」里选定软件后点「全部更改…」。"),
-      ], title_suffix=False, updated="2026-11-29", published="2026-11-01")
+           "在访达选中一张图片按 ⌘I，在「打开方式」里选定软件后点「全部更改」。不同文件格式可分别设置。"),
+      ], title_suffix=False, updated="2026-12-20", published="2026-11-01")
 
 guide("en", "/en/guides/open-source-image-viewers-mac/", "Open-source Mac image viewers (2026)",
       "Open-source image viewers for Mac",
@@ -960,17 +990,18 @@ guide("en", "/en/guides/open-source-image-viewers-mac/", "Open-source Mac image 
 <figure>{shot('filmstrip.webp', 'Flipic Lens thumbnail strip and arrow-key paging')}<figcaption>Flipic Lens: double-click a photo, then arrow through the folder.</figcaption></figure>
 <p>If you are deciding between Photo Mechanic and a lighter viewer, see <a href="/en/guides/photo-mechanic-alternative-mac/">Photo Mechanic alternative for Mac</a>; for the RAW workflow itself, see <a href="/en/guides/view-raw-files-mac/">how to quickly view RAW files on a Mac</a>. The full field is in <a href="/en/compare/">Mac photo viewers and culling tools compared</a>.</p>""", updated="2026-11-29", published="2026-11-01")
 
-guide("en", "/en/guides/flowvision-alternative/", "FlowVision for macOS vs Flipic Lens: Which Is Better? (2026)",
+guide("en", "/en/guides/flowvision-alternative/", "FlowVision for macOS vs Flipic Lens for RAW Culling",
       "FlowVision macOS vs Flipic Lens",
-      "FlowVision on macOS vs Flipic Lens: waterfall grid vs arrow-key RAW culling, external drive speed, video, and macOS support. See which is better for you.",
+      "Find the official FlowVision download for macOS, compare waterfall browsing with a keyboard-driven filmstrip, and see how to rate and export RAW+JPG pairs.",
       "Two free, open-source macOS photo viewers compared head-to-head",
-      f"""<p><strong>FlowVision</strong> and <strong>Flipic Lens</strong> are two of the most popular free, open-source native Swift photo viewers for macOS, built around two different ways of looking at a folder. FlowVision opens a folder as a waterfall or grid with videos alongside photos. Flipic Lens opens one photo at a time so you can double-click any shot, page with <kbd>←</kbd> <kbd>→</kbd>, check focus at 100%, and rate keepers with standard XMP stars. Neither tries to copy the other; which is better depends on whether you browse in grids or cull one frame at a time.</p>
+      f"""<p>Looking for the Mac download? Get <a href="https://flowvision.app/en/">FlowVision from its official site</a> or <a href="https://github.com/netdcy/FlowVision/releases">GitHub releases</a>. Its waterfall layout is useful for scanning mixed folders of images and video. To step through a shoot, check focus and select RAW files by rating, try the free Flipic Lens viewer below.</p>
+<p><a href="/guides/flowvision-mac/" lang="zh-CN" hreflang="zh-CN">中文版 · FlowVision 和 Flipic Lens 怎么选</a></p>
 <h2>FlowVision on macOS vs Flipic Lens at a glance</h2>
 <table><thead><tr><th>Feature</th><th>FlowVision (macOS)</th><th>Flipic Lens (macOS)</th></tr></thead><tbody>
 <tr><td>Price</td><td>Free</td><td>Free core; optional one-time Pro</td></tr>
-<tr><td>License</td><td>GPL-3.0</td><td>MIT</td></tr>
+<tr><td>License</td><td>GPL-3.0</td><td>MIT (core viewer)</td></tr>
 <tr><td>Minimum macOS</td><td>macOS 11.0+</td><td>macOS 12.0+ (Apple silicon &amp; Intel)</td></tr>
-<tr><td>Primary view</td><td>Waterfall &amp; grid browser</td><td>Single-photo viewer + bottom filmstrip (grid in Pro Workbench)</td></tr>
+<tr><td>Primary view</td><td>Waterfall &amp; grid browser</td><td>Single-photo viewer + bottom filmstrip (<a href="/en/pro/">Pro Workbench</a> for project grids)</td></tr>
 <tr><td>Camera RAW</td><td>Yes</td><td>Yes (20+ RAW formats + paired JPG/RAW lossless 90° rotate)</td></tr>
 <tr><td>Video playback</td><td>Built into the same grid view</td><td>Plays MP4/MOV/M4V inline in folder sequence</td></tr>
 <tr><td>Culling &amp; XMP ratings</td><td>File management, tags &amp; ratings</td><td>1–5 XMP stars &amp; 6–9 color labels (Lightroom / Capture One readable), Cleanup Mode</td></tr>
@@ -980,17 +1011,19 @@ guide("en", "/en/guides/flowvision-alternative/", "FlowVision for macOS vs Flipi
 </tbody></table>
 <h2>FlowVision on macOS: strengths and limits</h2>
 <p>FlowVision shines when you think visually in whole folders. Its signature waterfall layout displays images of mixed aspect ratios side by side without awkward cropping, making it a strong macOS browser for download folders, design references, and mixed photo/video archives. You can move, copy, rename, tag, and jump across folders directly while browsing. It is written in native Swift, licensed under GPL-3.0, and runs on macOS 11.0 or later.</p>
-<p>Where FlowVision feels heavier is single-frame photography culling: if your goal after a shoot is to double-click a RAW file, race through 500 frames with the arrow keys, verify focus on eyes, inspect histograms/AF points, and hand XMP star ratings straight to Lightroom or Capture One, a dedicated culling viewer saves a lot of friction.</p>
+<h2>Try browsing the same way you would cull a shoot</h2>
+{paging_demo("en")}
+<p>In Flipic Lens on Mac, press <kbd>1</kbd>–<kbd>5</kbd> to rate a photo, then look for its stars in the filmstrip. In the export panel, choose <strong>RAW only</strong> and keep the XMP sidecars to take those ratings with you. See the <a href="/en/guides/multi-camera-raw-jpg-culling-export-mac/">RAW and JPG export guide</a>.</p>
 <h2>Flipic Lens on macOS: strengths and limits</h2>
-<p><a href="/en/">Flipic Lens</a> starts from the opposite workflow: one photo fills the window, with a free-scrolling filmstrip along the bottom. Double-click any photo in Finder and press <kbd>←</kbd> <kbd>→</kbd> to step through the entire folder. Hold <kbd>0</kbd> to inspect 100% sharpness right under your pointer, press <kbd>H</kbd>/<kbd>J</kbd>/<kbd>K</kbd>/<kbd>A</kbd> for live RGB histogram, highlight clipping, focus peaking and camera AF points, and press <kbd>1</kbd>–<kbd>5</kbd> to write standard XMP star ratings (non-destructive <code>.xmp</code> sidecars for RAW). Cleanup Mode groups bursts, duplicates, closed eyes and blur locally on your Mac, and an internal 500 MB SSD cache speeds up external hard drives and ExFAT SD cards. Flipic Lens is MIT-licensed ({SIZE} download, macOS 12+).</p>
+<p><a href="/en/">Flipic Lens</a> starts from the opposite workflow: one photo fills the window, with a free-scrolling filmstrip along the bottom. Double-click any photo in Finder and press <kbd>←</kbd> <kbd>→</kbd> to step through the entire folder. Hold <kbd>0</kbd> to inspect 100% sharpness right under your pointer, press <kbd>H</kbd>/<kbd>J</kbd>/<kbd>K</kbd>/<kbd>A</kbd> for live RGB histogram, highlight clipping, focus peaking and camera AF points, and press <kbd>1</kbd>–<kbd>5</kbd> to write standard XMP star ratings (non-destructive <code>.xmp</code> sidecars for RAW). Cleanup Mode groups bursts, duplicates, closed eyes and blur locally on your Mac, and an internal 500 MB SSD cache speeds up external hard drives and ExFAT SD cards. The core viewer is MIT-licensed ({SIZE} download, macOS 12+).</p>
 <p>Where Flipic Lens does less in the free edition: if you primarily want a waterfall grid for browsing mixed reference folders or heavy folder-tree file management, FlowVision gives you that grid upfront for free (Flipic Lens puts its multi-folder project grid in the optional Pro Workbench).</p>
 <h2>FlowVision vs Flipic Lens: which is better?</h2>
-<ul><li><strong>Choose FlowVision for macOS</strong> if you want a free waterfall or grid layout to scan whole folders of images and videos at once, or if you need macOS 11/12 support.</li><li><strong>Choose Flipic Lens for macOS</strong> if you want Windows-style arrow-key browsing from one double-click, fast RAW culling on external drives, XMP star ratings for Lightroom/Capture One, and free focus peaking/histogram/AF-point overlays.</li><li><strong>Keep both installed:</strong> Both apps are free, lightweight, open-source native macOS apps with no catalog lock-in, so many Mac users use FlowVision for visual folder grids and Flipic Lens as their default double-click photo viewer.</li></ul>
+<ul><li><strong>Choose FlowVision for macOS</strong> if you want a free waterfall or grid layout to scan whole folders of images and videos at once, or if you need macOS 11 support.</li><li><strong>Choose Flipic Lens for macOS</strong> if you want Windows-style arrow-key browsing from one double-click, fast RAW culling on external drives, XMP star ratings for Lightroom/Capture One, and free focus peaking/histogram/AF-point overlays.</li><li><strong>Keep both installed:</strong> Both apps are free, lightweight, open-source native macOS apps with no catalog lock-in, so many Mac users use FlowVision for visual folder grids and Flipic Lens as their default double-click photo viewer.</li></ul>
 <h2>FlowVision facts and links</h2>
 <p>FlowVision is maintained at <a href="https://github.com/netdcy/FlowVision">github.com/netdcy/FlowVision</a> and <a href="https://flowvision.app/">flowvision.app</a> (GPL-3.0, macOS 11.0+, camera RAW and video). For the broader macOS lineup, see <a href="/en/compare/">Compare Mac photo viewers and culling tools</a> or <a href="/en/guides/open-source-image-viewers-mac/">Open-source Mac image viewers</a>.</p>""",
       faq=[
           ("FlowVision vs Flipic Lens: which is better on macOS?",
-           "FlowVision is better if you browse folders primarily in a waterfall or grid view alongside videos (or run macOS 11/12). Flipic Lens is better if you double-click one photo to page with arrow keys, check 100% focus/histograms/AF points, cull RAW shoots on external drives, and sync XMP star ratings to Lightroom or Capture One."),
+           "FlowVision is better if you browse folders primarily in a waterfall or grid view alongside videos (or run macOS 11). Flipic Lens is better if you double-click one photo to page with arrow keys, check 100% focus/histograms/AF points, cull RAW shoots on external drives, and sync XMP star ratings to Lightroom or Capture One."),
           ("Is FlowVision free and open source for macOS?",
            "Yes. FlowVision is free and open source under GPL-3.0, and Flipic Lens's core viewer and culling tools are free and open source under MIT."),
           ("Does FlowVision support camera RAW and video on macOS?",
@@ -999,17 +1032,17 @@ guide("en", "/en/guides/flowvision-alternative/", "FlowVision for macOS vs Flipi
            "Flipic Lens is the closest open-source macOS alternative if you prefer single-photo arrow-key culling over a waterfall grid: double-click any photo, page with ← →, hold 0 for 100% zoom, and rate 1–5 in standard XMP."),
           ("Can I use FlowVision and Flipic Lens on the same photo folders?",
            "Yes. Neither app imports your photos into a proprietary database; both read your existing Finder folders directly."),
-      ], title_suffix=False, updated="2026-11-29", published="2026-11-07")
+      ], title_suffix=False, updated="2026-12-20", published="2026-11-07")
 
 guide("zh", "/guides/flowvision-mac/", "FlowVision macOS 和 Flipic Lens 怎么选？两款开源看图软件对比",
       "FlowVision 和 Flipic Lens 对比",
       "FlowVision 和 Flipic Lens 都是免费开源的原生 macOS 看图软件。一篇对比瀑布流网格浏览、方向键翻页挑片、RAW 与外接硬盘速度、XMP 打星和视频支持，帮你决定哪个更适合自己。",
       "两款原生开源 macOS 看图软件对比：瀑布流网格 vs 方向键单图挑片",
-      f"""<p><strong>FlowVision</strong> 和 <strong>Flipic Lens</strong> 都是用原生 Swift 写的免费开源 macOS 看图软件，但出发点完全不同：FlowVision 主打用瀑布流或网格一次浏览整个文件夹里的图片和视频；Flipic Lens 主打双击任意一张照片后，用方向键单张极速翻页、按住 0 检查 100% 焦点、用标准 XMP 打星挑片。两款并不互斥，选哪款取决于你平时怎么看图。</p>
+      f"""<p>找 FlowVision macOS 版可以去 <a href="https://flowvision.app/zh-cn/">FlowVision 中文官网</a>或 <a href="https://github.com/netdcy/FlowVision/releases">GitHub 发布页</a>。它适合用瀑布流浏览照片和视频。拍完一场活动，要逐张放大看对焦、打星、只导出选中的 RAW，可以试 Flipic Lens 的免费查看器。</p>
 <h2>FlowVision 与 Flipic Lens 核心对比</h2>
 <table><thead><tr><th>对比项</th><th>FlowVision（macOS）</th><th>Flipic Lens（macOS）</th></tr></thead><tbody>
 <tr><td>价格</td><td>免费</td><td>核心免费开源；可选一次买断 Pro</td></tr>
-<tr><td>开源协议</td><td>GPL-3.0</td><td>MIT</td></tr>
+<tr><td>开源协议</td><td>GPL-3.0</td><td>基础看图 MIT</td></tr>
 <tr><td>系统要求</td><td>macOS 11.0+</td><td>macOS 12.0+（Apple 芯片 / Intel 通用）</td></tr>
 <tr><td>主打视图</td><td>瀑布流 / 网格浏览整个文件夹</td><td>单张大图 + 底部缩略图栏（Pro 工作台带项目宫格）</td></tr>
 <tr><td>相机 RAW</td><td>支持</td><td>支持（20+ 种 RAW，支持 JPG+RAW 同步无损 90° 旋转）</td></tr>
@@ -1023,22 +1056,25 @@ guide("zh", "/guides/flowvision-mac/", "FlowVision macOS 和 Flipic Lens 怎么�
 <p>如果你习惯打开一个文件夹就先用瀑布流或网格一览全局（例如设计参考图、下载目录、照片与视频混放的归档文件夹），并且希望直接在网格里做移动、拷贝、重命名和目录跳转，FlowVision 非常顺手。它采用 GPL-3.0 开源，同时兼容到 macOS 11.0，老系统 Mac 也能直接装。</p>
 <h2>什么时候选 Flipic Lens？</h2>
 <p>如果你想要「双击一张 → 左右方向键翻完整个文件夹」的轻快手感，或是拍完几百张 RAW 回来要快速挑片：<a href="/">Flipic Lens</a> 按住 <kbd>0</kbd> 能在鼠标处瞬间放大到 100% 看焦点，<kbd>H</kbd>/<kbd>J</kbd>/<kbd>K</kbd>/<kbd>A</kbd> 免费查看直方图、过曝死黑、焦点峰值和相机对焦框，按 <kbd>1</kbd>–<kbd>5</kbd> 打的星写进标准 XMP（RAW 写同名 <code>.xmp</code>，不改原图），直接被 Lightroom 和 Capture One 读取。安装包约 {SIZE}，外接机械硬盘与 ExFAT 存储卡也有本机 SSD 缓存提速。</p>
-<h2>两个都装也不冲突</h2>
+<h2>试试用方向键挑片</h2>
+{paging_demo("zh")}
+<p>在 Flipic Lens 里按 <kbd>1</kbd> 到 <kbd>5</kbd> 打星，底部缩略图会显示星级。把选中的 RAW 交给修图师时，可以只带 RAW 和同名 .xmp。<a href="/guides/mac-raw-jpg-culling-export-compare/">查看 RAW 与 JPG 分开导出步骤</a>。</p>
+<h2>两款软件可以打开同一个文件夹吗？</h2>
 <p>两款都是轻量级、不建封闭图库的开源软件，直接读取访达文件夹。不少 Mac 用户会把 Flipic Lens 设为双击照片的默认看图软件，平时浏览素材瀑布流时再打开 FlowVision。</p>
 <p>FlowVision 项目地址：<a href="https://github.com/netdcy/FlowVision">github.com/netdcy/FlowVision</a> 与 <a href="https://flowvision.app/">flowvision.app</a>。更多同类软件见 <a href="/guides/mac-image-viewer-recommend/">Mac 看图软件推荐（2026）</a> 与 <a href="/compare/">Mac 看图与挑片软件对比</a>。</p>""",
       faq=[
           ("FlowVision 和 Flipic Lens 哪个更好用？",
-           "偏爱瀑布流或网格一次浏览图片和视频，或者系统是 macOS 11/12，选 FlowVision；习惯双击单张用方向键快速翻页、查 100% 焦点/直方图/对焦框、给 RAW 打 XMP 星级同步到 Lightroom，选 Flipic Lens。"),
+           "偏爱瀑布流或网格一次浏览图片和视频，或者系统是 macOS 11，选 FlowVision；习惯双击单张用方向键快速翻页、查 100% 焦点/直方图/对焦框、给 RAW 打 XMP 星级同步到 Lightroom，选 Flipic Lens。"),
           ("FlowVision 在 macOS 上免费开源吗？",
            "是的，FlowVision 是基于 GPL-3.0 协议的免费开源 macOS 原生应用；Flipic Lens 核心版同样基于 MIT 协议免费开源。"),
           ("两款软件能同时用来看同一个照片文件夹吗？",
            "可以。两款软件都不会把照片导入私有图库，直接读取访达文件夹，互不干扰。"),
           ("Flipic Lens 有类似 FlowVision 的网格视图吗？",
            "Flipic Lens 免费版提供单图视图和可自由横滑的底部缩略图栏；如果需要整套文件夹的宫格浏览与多图对比，可以使用可选的 Pro 工作台。"),
-      ], title_suffix=False, updated="2026-11-29", published="2026-11-29")
+      ], title_suffix=False, updated="2026-12-20", published="2026-11-29")
 
 
-guide("zh", "/guides/mac-view-raw/", "Mac 上怎么快速看 RAW 照片",
+guide("zh", "/guides/mac-view-raw/", "Mac 怎么打开 RAW 照片，给 CR3、ARW、NEF 打星和分类导出",
       "Mac 快速看 RAW",
       "在 Mac 上双击 RAW 就能用方向键一张张看，按 0 看焦点，按 1–5 打星。也写清 CR3、NEF、ARW 等格式和 RAW+JPG 同名文件的处理。",
       "RAW 也能双击后一张张翻，看焦点、打星，同名 JPG 一起处理",
@@ -1051,22 +1087,24 @@ guide("zh", "/guides/mac-view-raw/", "Mac 上怎么快速看 RAW 照片",
 <p>只想快速扫一遍时，按 <kbd>空格</kbd> 让窗口贴合照片比例，再按一次回到原窗口。竖拍的照片会得到一个竖长的窗口，扫起来更顺。</p>
 <p>拿不准两张哪张更清楚，按 <kbd>C</kbd> 并排看两张，放大和拖动会同步；四张一起看按 <kbd>⇧C</kbd>。这些都不需要先导入，也不建图库。</p>
 <h2>RAW 和 JPG 同名的一对怎么处理</h2>
-<p>相机同时存 RAW 和 JPG 时，免费版会把它们显示成两张，但打星、删除、移动、导出按一对处理：给其中一张打星，同名另一张一起有星；删掉一张，另一张跟着走，不会只留下半对。清理模式里也按一张算。</p>
+<p>免费版分别显示同名 RAW 和 JPG，给其中一张打星，另一张也会同步。删除时要留意同名搭档，清理模式里一对只算一张。</p>
+<h2>只导出选中的 RAW 或者 JPG</h2>
+<p>按星级筛选并确认当前显示的照片，按 <kbd>⇧⌘E</kbd> 打开「导出到文件夹」，选「复制」。在「导出哪些文件」里选「只要 RAW」，勾选需要的 CR3、ARW 或 NEF，保留「带上 .xmp」可以一起交付评分和标签。没有所选格式的照片会跳过。想要相机直出的 JPG 就选「只要 JPG」。<a href="/guides/mac-raw-jpg-culling-export-compare/">查看混合机型挑片和导出步骤</a>。</p>
 <p>如果不想在列表里看到两张，Pro 可以把同名的 JPG 和 RAW 合并成一张显示，按 <kbd>V</kbd> 切换看哪个版本。这是 Pro 功能；只是看 RAW、打星、挑片的话，免费版够用。</p>
 <h2>星级写在旁边，不改 RAW</h2>
 <p>RAW 的星级写在旁边同名的 <code>.xmp</code> 文件里，RAW 本身不改。JPEG、HEIC、TIFF 的评分写进文件元数据，不重新压缩。给 RAW 打星以后，Lightroom Classic 和 Capture One 读取 XMP 时能拿到这些星级，具体做法见 <a href="/guides/star-rating-lightroom/">Mac 照片打星，Lightroom 能认吗</a>。</p>
 <h2>常见格式和打开方式</h2>
 <p>Flipic Lens 支持 ARW、CR2、CR3、NEF、RAF、DNG 等常见相机 RAW，也支持 JPEG、PNG、HEIC、WebP、TIFF、AVIF 等普通图片。系统能解码的其他格式一般也能打开。</p>
-<p>想以后双击 RAW 就用 Flipic Lens：在设置（<kbd>⌘,</kbd>）里点「设为默认看图软件」，常见图片格式和相机 RAW 会一次设好；也可以在访达里右键一张 RAW，按住 <kbd>⌥</kbd> 选「始终以此方式打开」› Flipic Lens。</p>
+<p>想双击同类 RAW 就用 Flipic Lens 打开，可以在访达选一张按 <kbd>⌘I</kbd>，展开「打开方式」，选择 Flipic Lens 后点「全部更改」。</p>
 <p>如果你还在挑 Mac 上的看图软件，可以先看 <a href="/guides/mac-image-viewer-recommend/">Mac 看图软件推荐</a>；要一次处理几百张活动照片，流程见 <a href="/guides/cull-event-photos/">活动照片几百张，怎么在 Mac 上快速挑片</a>。</p>""",
       faq=[
           ('Mac 上双击 RAW 用什么打开？',
            '把 Flipic Lens 设为默认看图软件后，双击 RAW 就会用它打开；也可以在访达里右键 RAW，按住 ⌥ 选「始终以此方式打开」› Flipic Lens。'),
           ('RAW 和 JPG 同名会显示两张吗？',
-           '免费版会显示两张，但打星、删除、移动、导出按一对处理，清理模式也算一张。Pro 可以把它们合并成一张显示，按 V 切换。'),
+           '免费版显示两张，星级同步，导出可以按文件类型选择。Pro 可以把它们合并成一张显示，按 V 切换。'),
           ('看 RAW 会改原文件吗？',
            '只看不会改。打星时 RAW 的评分写在旁边同名的 .xmp 文件里，RAW 本身不动；JPEG、HEIC、TIFF 只改元数据，不重新压缩。'),
-      ], title_suffix=False, updated="2026-11-07", published="2026-11-07")
+      ], title_suffix=False, updated="2026-12-20", published="2026-11-07")
 
 guide("zh", "/guides/star-rating-lightroom/", "Mac 照片打星，Lightroom 能认吗",
       "打星，Lightroom 能认吗",
@@ -1151,14 +1189,13 @@ guide("en", "/en/guides/photo-mechanic-alternative-mac/", "Photo Mechanic altern
            'No. It reads the folder you open and does not build a library or copy the files.'),
       ], title_suffix=False, updated="2026-12-13", published="2026-11-07")
 
-guide("en", "/en/guides/view-raw-files-mac/", "How to quickly view RAW files on a Mac",
+guide("en", "/en/guides/view-raw-files-mac/", "How to Open RAW Files on Mac (CR3, NEF, ARW and DNG)",
       "View RAW files on Mac",
       "View a folder of camera RAW files on a Mac with the arrow keys, check focus at 100%, rate with 1–5 and handle same-name RAW+JPG pairs in one place.",
       "Open a folder of RAW files, page with the arrows and check focus",
-      f"""<p>Copy the RAW files to a folder on your Mac, open that folder in Flipic Lens, double-click any photo and use <kbd>←</kbd> <kbd>→</kbd> to move through the folder. There is no import step and no catalog. Flipic Lens opens common camera RAW formats including ARW, CR2, CR3, NEF, RAF and DNG.</p>
+      f"""<p>In Finder, right-click a RAW photo and choose <strong>Open With › Flipic Lens</strong>. Press <kbd>→</kbd> to see the next photo in the folder. You can view Canon CR3 and CR2, Sony ARW, Nikon NEF, Fujifilm RAF and DNG files without importing a catalog. Preview availability depends on the camera file and its embedded preview.</p>
 <h2>Quick Look or a folder viewer</h2>
 <p>Quick Look is a quick way to glance at a few files: select them in Finder, press <kbd>Space</kbd>, and use the arrow keys to browse the selection. It is useful when you already know which files you want. The limit is that you are browsing a selection, not the whole folder.</p>
-<p>Quick Look is also temporary: close the window and the selection is gone. A folder viewer keeps the folder open, so you can come back to the same place after a break.</p>
 <p>A folder viewer fits when you want to start at one photo and keep going. Flipic Lens reads the folder as it is, so the next photo is whatever comes next in the folder, not the next item you happened to select (the Preview and Quick Look routes are in <a href="/en/guides/mac-preview-next-image/">how to go to the next photo on a Mac</a>). You can sort by name, date taken, date modified or file size.</p>
 <h2>Check focus before you rate</h2>
 <p>Point at the eyes or another detail and hold <kbd>0</kbd> to zoom to 100% there. Let go to fit the photo. Press <kbd>I</kbd> for the camera, lens, shutter speed, aperture, ISO and date taken. When two frames look close, press <kbd>C</kbd> to compare two side by side, or <kbd>⇧C</kbd> for four.</p>
@@ -1168,8 +1205,10 @@ guide("en", "/en/guides/view-raw-files-mac/", "How to quickly view RAW files on 
 <h2>A simple RAW routine</h2>
 <ol><li>Copy the card to a folder. Do not rename anything yet.</li><li>Open the folder in <a href="/en/">Flipic Lens</a> and page from the first frame, pressing <kbd>0</kbd> on anything that looks soft.</li><li>Rate the keepers with <kbd>1</kbd> to <kbd>5</kbd>, mark the ones you want to edit with <kbd>P</kbd>, then deal with the rejects.</li></ol>
 <h2>RAW and JPG with the same name</h2>
-<p>If your camera writes both a RAW and a JPG, the free version shows them as two photos. They are still treated as a pair when you rate, delete, move or export them, and Cleanup Mode counts them as one. The Pro version can show the pair as one photo; press <kbd>V</kbd> to switch between the RAW and the JPG.</p>
-<p>To review a burst, see <a href="/en/guides/compare-photos-side-by-side-mac/">how to compare similar photos side by side on Mac</a>. To make Flipic Lens the default viewer, open Settings (<kbd>⌘,</kbd>) and click Make Default Viewer; common image formats and camera RAW are set in one go.</p>
+<p>The free viewer lists a same-name RAW and JPG separately. Ratings apply to the pair. Pro can show one thumbnail for the pair and <kbd>V</kbd> switches versions.</p>
+<h2>How to export only the RAW files you rated</h2>
+<p>Filter by stars, check the photos shown, then press <kbd>⇧⌘E</kbd> for <strong>Export to Folder</strong>. Choose <strong>Copy</strong>. Under <strong>Export which files</strong>, choose <strong>RAW only</strong>, select the extensions you need and leave <strong>Include .xmp</strong> checked to include sidecars. A photo with no matching RAW is skipped. Choose <strong>JPG only</strong> to send existing JPEGs. For more details see <a href="/en/guides/multi-camera-raw-jpg-culling-export-mac/">selective RAW and JPG export</a>.</p>
+<p>To review a burst, see <a href="/en/guides/compare-photos-side-by-side-mac/">how to compare photos side by side</a>. To change the default app for one RAW format, select one file in Finder, press <kbd>⌘I</kbd>, choose Flipic Lens under Open with, then click Change All.</p>
 <p>If you are choosing a viewer, the wider list is in <a href="/en/guides/open-source-image-viewers-mac/">open-source image viewers for Mac</a>. If you are culling a whole shoot, the event workflow is in <a href="/en/guides/cull-photos-on-mac/">how to cull hundreds of event photos on a Mac</a>.</p>""",
       faq=[
           ('Does viewing a RAW change the file?',
@@ -1178,7 +1217,7 @@ guide("en", "/en/guides/view-raw-files-mac/", "How to quickly view RAW files on 
            'The free version shows them as two but treats them as a pair when rating, deleting, moving and exporting. Pro can merge the pair and switch with V.'),
           ('Which RAW formats does Flipic Lens open?',
            'Common camera RAW including ARW, CR2, CR3, NEF, RAF and DNG. Other formats macOS can decode generally open too.'),
-      ], title_suffix=False, updated="2026-11-07", published="2026-11-07")
+      ], title_suffix=False, updated="2026-12-20", published="2026-11-07")
 
 guide("en", "/en/guides/compare-photos-side-by-side-mac/", "How to compare similar photos side by side on Mac",
       "Compare photos side by side",
@@ -2365,17 +2404,17 @@ guide("zh", "/guides/mac-raw-jpg-culling-export-compare/", "多机位 RAW+JPG �
            "打开「设置 › 看图 › 评分」，取消勾选「再按一次相同星级键时取消评分」。关闭后再按相同星级键会保持原星级不变，需要取消时按「0 星」快捷键（可在「快捷键」里自定义）或按 ⌘Z 撤销。"),
       ], title_suffix=False, updated="2026-12-13", published="2026-12-13")
 
-guide("zh", "/guides/mac-photo-collage-grid-freeform/", "Mac 拼图软件：九宫格、长图拼接与自由画布排版",
+guide("zh", "/guides/mac-photo-collage-grid-freeform/", "Mac 拼图软件，制作九宫格、长图和多页透明 PNG",
       "Mac 摄影拼图、长图与自由画布",
-      "Mac 照片九宫格与横竖长图免费高清拼接；Pro 支持自由画布局部套用 2×2/3×3、⌘G 编组与草稿自动保存，适合摄影相册与社媒排版。",
+      "用 Flipic Lens 免费制作九宫格和长图。看多页导出如何统一宽度、保留模板背景，在 Pro 自由画布上单独复制或导出组合的透明 PNG，附实际文件。",
       "九宫格与长图免费拼、底图自由拼局部成组、自动存草稿",
-      f"""<p>多数手机 App 或在线拼图站只提供套死版式的模板，传几张几十 MB 的相机大图就压缩糊图，想在一张背景画布上混排几组照片更是无从下手。打开重型设计软件做一套婚礼或客片排版，又太过繁琐。</p>
-<p><strong><a href="/">Flipic Lens</a></strong> 内置的<strong>拼图工作台</strong>（「工具 › 拼图工作台」，支持从「最近在拼」随时续接草稿）把常用模板与专业画册排版拆成两条清晰路线，全部在本机完成、直接导出高清大图。</p>
+      f"""<p>在 <a href="/">Flipic Lens</a> 打开「工具 › 拼图工作台」。选几张照片就能做常规网格或横竖长图，免费导出。拼图会在本机自动保存，关窗后从「最近在拼」继续。要换电脑或移走照片，请先留好原始素材。</p>
+<p>做整册相册时，先把底图、标题放到模板页，应用到需要的页面。保存到「我的模板」后，可在下一组照片里沿用排版。想复用其中一组照片，直接看<a href="#png-export">组合与整页的透明 PNG 实例</a>。</p>
 <figure>{shot('collage-studio.webp', 'Flipic Lens 拼图工作台：纸纹底图上自由排版、局部套用 2×2 四宫格、右侧统一调间距描边与对齐、底部成品盒一键复用组合', 1600, 1018)}<figcaption>底图自由拼支持局部套用 2×2 / 3×2 / 3×3、⌘G 编组与双击组内换图，右侧可实时调像素间距、描边、圆角和对齐分布。</figcaption></figure>
 <h2>三种模式怎么选：模板网格、长图拼接与底图自由拼</h2>
 <table><thead><tr><th>模式</th><th>适合场景</th><th>核心能力</th><th>免费 / Pro</th></tr></thead><tbody>
 <tr><td>模板网格</td><td>小红书九宫格、朋友圈四宫格、横竖混排</td><td>上下/左右边距与像素间距微调、黑/白等细描边、圆角与柔和投影</td><td>免费（含常用网格与高清导出）</td></tr>
-<tr><td>长图拼接</td><td>多张横幅风光接成竖向长图、电影字幕连拼</td><td>横向与竖向两种拼接方向、统一边距与间隙、不降分辨率拼接输出</td><td>免费</td></tr>
+<tr><td>长图拼接</td><td>多张横幅风光接成竖向长图、电影字幕连拼</td><td>横向与竖向两种拼接方向、统一边距与间隙、可调每张照片的大小和框内构图</td><td>免费</td></tr>
 <tr><td>底图自由拼</td><td>婚礼跟拍相册页、作品集封面、自由海报排版</td><td>空白处框选多图、局部套用 <code>2×2</code> / <code>3×2</code> / <code>3×3</code> / 自定义行列、<code>⌘G</code> 编组、双击进组调构图或换图、成品盒组合复用、本地底图库</td><td><a href="/pro/">Pro</a>（下载带 7 天试用）</td></tr>
 </tbody></table>
 <h2>在自由画布上做好一页相册排版的 4 个核心交互</h2>
@@ -2507,17 +2546,17 @@ guide("zh", "/guides/mac-view-psd-ico-icns-webp-avif-finder-icons/", "Mac 看 PS
 
 # ---- English new SEO guides ----
 
-guide("en", "/en/guides/mac-photo-collage-maker-grid-freeform/", "Mac Photo Collage App: Grids, Strips & Freeform Canvas",
+guide("en", "/en/guides/mac-photo-collage-maker-grid-freeform/", "Photo Collages on Mac With Grids, Strips and Transparent PNGs",
       "Mac photo collage & freeform canvas",
-      "Build crisp photo grids and vertical or horizontal strips free on Mac, or arrange 2×2/3×3 local sub-grids and groups on a freeform canvas.",
+      "Make a free photo grid or long strip on Mac. Export pages at one width, preserve backgrounds or save a group as transparent PNG in Pro. Open real output samples.",
       "Grids, long strips, freeform local grids & saved drafts",
-      f"""<p>Most consumer collage apps force your camera files into rigid templates or compress 40 MB photos down to web quality—while full layout suites like InDesign or Photoshop take dozens of steps just to arrange four keepers on an album page.</p>
-<p><strong><a href="/en/">Flipic Lens</a></strong> includes <strong>Collage Studio</strong> (Tools › Collage Studio, with automatic local draft recovery under Recent Collages) built directly around how photographers curate and deliver sets on Mac.</p>
+      f"""<p>Open <strong>Tools › Collage Studio</strong> in <a href="/en/">Flipic Lens</a>. Arrange your picks in a standard grid or stitch them into a long strip for free. Drafts save locally under Recent Collages. Keep the source files available for future edits.</p>
+<p>To repeat a title or backdrop across an album, apply a master page. Save the layout to My Templates to fill it with another set of photos. See <a href="#png-export">transparent PNG examples for a group and a whole page</a>.</p>
 <figure>{shot('collage-studio-en.webp', 'Flipic Lens Collage Studio showing a paper backdrop, 2×2 local grid group, pixel spacing, border and alignment controls, and reusable Output Box entry', 1600, 1018)}<figcaption>Freeform Canvas lets you marquee-select four photos, apply a 2×2 sub-grid locally without moving other layers, group with ⌘G, adjust pixel spacing/borders and save reusable groups in the Output Box.</figcaption></figure>
 <h2>Three modes for three real workflows</h2>
 <table><thead><tr><th>Mode</th><th>Best for</th><th>Key capabilities</th><th>Free / Pro</th></tr></thead><tbody>
 <tr><td>Template Grids</td><td>Instagram carousels, 4-up / 9-up proofs, balanced contact layouts</td><td>Exact pixel margins &amp; spacing, thin black/white borders, corner radius, soft shadow</td><td>Free (full-res export included)</td></tr>
-<tr><td>Long Strip</td><td>Vertical photo essays, panoramic sequences, horizontal strips</td><td>Vertical or horizontal stitching, unified margins and gaps, zero-compromise output resolution</td><td>Free</td></tr>
+<tr><td>Long Strip</td><td>Vertical photo essays, panoramic sequences, horizontal strips</td><td>Vertical or horizontal stitching, unified margins and gaps, per-photo sizing and crop controls</td><td>Free</td></tr>
 <tr><td>Freeform Canvas</td><td>Wedding album spreads, custom background posters, mixed multi-grid pages</td><td>Marquee multi-select, local <code>2×2</code> / <code>3×2</code> / <code>3×3</code> or custom grid on a subset, <code>⌘G</code> groups, double-click crop/swap inside frames, reusable Output Box, custom local backdrop folders</td><td><a href="/en/pro/">Pro</a> (7-day trial included)</td></tr>
 </tbody></table>
 <h2>How the Freeform Canvas stays fast without fighting you</h2>
@@ -2744,7 +2783,7 @@ def voices_block(lang):
 
 def studio_feature_list(lang):
     grids, canvas, exif = STUDIO[lang]["rows"]
-    return [grids, f"Pro · {canvas} · {exif}"]
+    return [grids, EXPORT_PNG[lang][0], f"Pro · {canvas} · {exif}"]
 
 
 def studio_sections(lang):
@@ -2753,6 +2792,9 @@ def studio_sections(lang):
     sections = []
     for key, slug, flip in (("collage", "collage-studio", ""), ("exif", "pro-exif", " flip")):
         title, intro, detail, alt = STUDIO[lang][key]
+        if key == "collage":
+            guide_url = ALT_MAP[COLLAGE_GUIDES][lang]
+            detail += f' <a href="{guide_url}#png-export">{esc(EXPORT_PNG[lang][0])} →</a>'
         image = slug + suffix
         sections.append(f"""<section class="feature{flip}" id="{slug}">
   <div class="copytext"><h2>{esc(title)}</h2><p>{intro}</p><p>{detail}</p></div>
@@ -2781,7 +2823,6 @@ def render_home(lang):
                "thumbnailUrl": f"{BASE}{poster_url}", "contentUrl": f"{BASE}{mp4_url}",
                "uploadDate": f"{UPDATED}T00:00:00+08:00", "duration": "PT38S", "inLanguage": t["lang"]}]
     out = head(lang, path, h["title"], h["desc"], schema) + header(lang, path)
-    first = f'<img class="on" src="{SHOTS}browse-01.webp" alt="{esc(h["deck_alt"].format(n=1))}" width="1440" height="900" loading="lazy">'
     tab_reel = t.get("tab_reel") or ("▶ 38 秒功能宣传片" if lang == "zh" else "▶ 38s Product Film")
     tab_deck = t.get("tab_deck") or ("← → 键盘试翻（8 张）" if lang == "zh" else "← → Try Arrow Keys (8 photos)")
     reel_meta = t.get("reel_meta") or (
@@ -2811,15 +2852,7 @@ def render_home(lang):
     <p class="reel-meta">{reel_meta}</p>
   </div>
   <div class="stage-panel" data-panel="deck" hidden>
-    <div class="frame" id="frame" data-total="8" data-base="{SHOTS}" data-alt="{esc(h['deck_alt'])}">{first}</div>
-    <div class="deck">
-      <span class="hint-keys">{h['deck_hint']}</span>
-      <span class="keys">
-        <button type="button" data-step="-1" aria-label="{h['prev']}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-        <span class="count" id="count" aria-live="polite">1 / 8</span>
-        <button type="button" data-step="1" aria-label="{h['next']}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-      </span>
-    </div>
+    {paging_demo(lang)}
   </div>
 </section>
 <div class="wrap" id="features">
@@ -2864,6 +2897,9 @@ def render_home(lang):
 def render_guide(lang, g):
     t = T[lang]
     guides_hub = t.get("guides_hub_path", "/guides/" if lang == "zh" else "/en/guides/")
+    extra = png_guide(lang) if g["path"] == ALT_MAP[COLLAGE_GUIDES][lang] else ""
+    if g.get("paging_demo"):
+        extra += paging_demo(lang)
     schema = [crumbs_schema(lang, g["title"], g["path"]),
               {"@context": "https://schema.org", "@type": "Article", "headline": g["title"], "description": g["desc"],
                "inLanguage": t["lang"], "datePublished": g["published"], "dateModified": g["updated"], "image": og_image_url(lang),
@@ -2890,7 +2926,7 @@ def render_guide(lang, g):
 <p class="crumbs"><a href="{t['home']}">{t['crumbs_home']}</a> › <a href="{guides_hub}">{t['crumbs_guides']}</a></p>
 <h1>{esc(g['title'])}</h1>
 <p class="updated">{updated_line}</p>
-<div class="prose">{g['body']}</div>
+<div class="prose">{g['body']}{extra}</div>
 {faq_html}<div class="cta"><p>{t['cta']}</p>{download_block(lang)}</div>
 <nav class="related" aria-label="{t['related']}"><h2>{t['related']}</h2>{related}</nav>
 </main>
@@ -3435,6 +3471,13 @@ def render_changelog(lang):
     desc = ("查看 Flipic Lens 更新记录，了解拼图工作台、专业 EXIF、打印等新功能，下载 Mac 最新版或历史版本安装包。" if is_zh
             else "Read about Collage Studio, Pro EXIF, printing and other changes to Flipic Lens. Download current and previous Mac versions.")
     entries_zh = [
+        ("1.0.100", "2026-12-20", [
+            "多页拼图导出时可以统一宽度或高度。横竖页混排时，每页都保持原比例，分别保存为一个文件。",
+            "多页 PNG 可以按页自动处理背景、全部保留背景或全部透明。自动模式只去掉默认白底，保留特意选的白色、纸纹和模板页底图。",
+            "用同名新照片覆盖原片后，关闭拼图窗口再打开，预览和导出都会使用新照片。",
+            "取消导出、保存失败或使用自定义尺寸时，复制与拖出图片的清晰度设置保持不变。成功使用预设倍率导出后才会记住新倍率。",
+            "关闭拼图窗口会释放画布预览，内存紧张时也会回收预览缓存。",
+        ]),
         ("1.0.99", "2026-12-19", [
             "修复：拼图工作台里照片较多时，画布上的照片会轮流变成灰块又恢复，看起来像在闪。画布上正在显示的照片现在会一直保留，不再被照片盒等其他地方的加载挤掉。",
         ]),
@@ -3651,6 +3694,13 @@ def render_changelog(lang):
         ]),
     ]
     entries_en = [
+        ("1.0.100", "2026-12-20", [
+            "Export multiple pages at a common width or height. Each portrait or landscape page keeps its aspect ratio and saves as a separate file.",
+            "Choose Auto, keep every background, or make all backgrounds transparent for PNG exports. Auto clears only the default white and preserves deliberate white fills, paper textures and master page backdrops.",
+            "After replacing a source photo under the same name, close and reopen Collage Studio to use the new image in previews and exports.",
+            "Canceling an export, a failed save or a custom size leaves the resolution for copy and drag unchanged. A new preset takes effect only after a successful export.",
+            "Closing Collage Studio releases its canvas previews. The app also frees preview memory under pressure.",
+        ]),
         ("1.0.99", "2026-12-19", [
             "Fixed: with many photos in a collage, canvas photos could briefly turn into grey blocks one after another, which looked like flickering. Photos shown on the canvas now stay loaded instead of being pushed out by the photo tray and other loading.",
         ]),
@@ -3882,7 +3932,7 @@ def render_changelog(lang):
     schema = [
         crumbs_schema(lang, title, path, parent_guides=False),
         {"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc,
-         "url": f"{BASE}{path}", "inLanguage": T[lang]["lang"], "dateModified": UPDATED},
+         "url": f"{BASE}{path}", "inLanguage": T[lang]["lang"], "dateModified": rows[0][1]},
     ]
     out = head(lang, path, title + " | Flipic Lens", desc, schema) + header(lang, path)
     return (out + f'<main id="main" class="narrow article">\n<h1>{title}</h1>\n<div class="prose">{intro}{history}</div>\n'
@@ -3912,6 +3962,10 @@ def main():
         for mf in MEDIA_FILES:
             shutil.copy(mf, media_out / mf.name)
     shutil.copytree(DOCS / "download", OUT / "download")
+    export_dir = OUT / "exports" / EXPORT_V
+    export_dir.mkdir(parents=True)
+    for png in EXPORTS.glob("*.png"):
+        shutil.copy(png, export_dir / png.name)
     shutil.copy(ROOT / "src/site.css", OUT / "site.css")
     shutil.copy(ROOT / "src/site.js", OUT / "site.js")
 
@@ -3932,6 +3986,10 @@ def main():
         if pack.get("CHANGELOG"):
             CHANGELOG[code] = pack["CHANGELOG"]
 
+    for lang, guides in GUIDES.items():
+        for article in guides:
+            if article["path"] == ALT_MAP[COLLAGE_GUIDES][lang]:
+                article["updated"] = "2026-12-20"
     urls = []
     for lang in ("zh", "en"):
         write(T[lang]["home"], render_home(lang))
@@ -3973,6 +4031,9 @@ def main():
     # sitemap：每个地址带上所有存在且严格互指的多语种版本
     page_dates = {g["path"]: g["updated"] for lang in LOCALE_ORDER for g in GUIDES.get(lang, [])}
     home_urls = {m["home"] for m in LOCALE_META.values()}
+    for home in home_urls:
+        page_dates[home] = "2026-12-20"
+        page_dates[home + "changelog/"] = RELEASES.get(VERSION, {}).get("date", UPDATED)
     items = []
     for u in urls:
         grp = ALT_MAP.get(u)
@@ -4010,7 +4071,7 @@ Key facts:
 - Viewer & Workbench polish (1.0.87): persistent centered filename pill with clickable RAW / RAW+JPG pair badge (+ CR3 / + ARW), compact RAW / R+J filmstrip & grid badges, decoupled top shortcut buttons (hiding bottom toolbar never hides top bar, 2.5 s launch peek, optional Always Show), symmetric Viewer ↗ / Workbench switching, and single-photo Back to Grid header.
 - Star ratings 1–5, color labels 6–9 & chronological Undo/Redo (1.0.83–1.0.87): standard XMP (xmp:Rating and xmp:Label embedded for JPEG/HEIC/TIFF/DNG, .xmp sidecar for proprietary RAW), readable by Lightroom, Bridge and Capture One; 6–9 color tags work in both Viewer and Workbench including numeric keypad and batch coloring; optional setting to keep current rating when repeating the same star key; unified chronological ⌘Z Undo / ⇧⌘Z Redo across ratings, color tags, marks, rotations and Trash.
 - Selective multi-camera export & progress (1.0.83–1.0.85): Export to Folder lets you check individual RAW formats (CR3, ARW, NEF, RAF, etc. with counts) + toggle .xmp sidecars, or pick JPG/HEIC/PNG only; Workbench adds File Type filtering combinable with stars & marks; instant Date Range filter (⇧D) even on 100k+ folders; live progress sheet (count, %, current filename, Cancel/Esc) on Export to Folder, Split by Star Rating and Batch Convert.
-- [Collage Studio]({BASE}/en/guides/mac-photo-collage-maker-grid-freeform/) offers free grid layouts, horizontal/vertical strips, and automatic local draft saving ("Recent Collages"). Pro adds a freeform canvas, local 2×2/3×3 subset grids, ⌘G editable groups, custom backdrop library and reusable Output Box entries.
+- [Collage Studio]({BASE}/en/guides/mac-photo-collage-maker-grid-freeform/) offers free grid layouts, horizontal/vertical strips, [multi-page PNG exports with transparent backgrounds]({BASE}/en/guides/mac-photo-collage-maker-grid-freeform/#png-export), and automatic local draft saving ("Recent Collages"). Pro adds a freeform canvas, local 2×2/3×3 subset grids, ⌘G editable groups, custom backdrop library and reusable Output Box entries.
 - [Pro EXIF Inspector]({BASE}/en/guides/check-shutter-count-serial-copyright-proof-mac/) (⌘I) searches all camera metadata including body/lens serial numbers and shutter counts, pins fields to the sidebar, and includes 100% offline Original Copyright Proof PDF/PNG generation (Full appeal vs Masked public mode, adjacent shutter sequence frames, SHA-256 fingerprint). Basic photo info (I) is free.
 - [Native Batch Print & PDF Contact Sheets]({BASE}/en/guides/print-multiple-photos-one-page-contact-sheet-mac/) (free, ⌘P): lay out 1, 2, 4, 6, 9 or 16 photos per page with Fit/Fill, margins, auto-rotate, filename captions and Save as PDF.
 - Cleanup Mode (free): finds similar bursts, exact duplicates, closed eyes and blurry photos on-device using Apple Vision.

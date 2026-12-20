@@ -2381,8 +2381,14 @@ Return  重新命名目前圖片
 "collage.pages.scopeSelected" = "選取的頁面 (%d)";
 "collage.pages.scopeAll" = "全部頁面 (%d)";
 "collage.pages.scopeLabel" = "頁面範圍";
+"collage.pages.bgAuto" = "按頁自動（預設白底透明）";
+"collage.pages.bgKeep" = "全部保留背景";
+"collage.pages.bgClear" = "全部透明背景";
+"collage.pages.sameWidth" = "各頁等寬，高度按比例調整。";
+"collage.pages.sameHeight" = "各頁等高，寬度按比例調整。";
+"collage.pages.sizeExceeded" = "第 %d 頁超出尺寸限制";
 "collage.pages.exportHint" = "每頁存為一個檔案，如 %@，寫入所選資料夾。";
-"collage.pages.exportDims" = "%d 頁 · 首頁 %d × %d px";
+"collage.pages.exportDims" = "%d 頁 · 首頁\n%d × %d px";
 "collage.pages.replaceTitle" = "資料夾裡已有 %d 個同名檔案";
 "collage.pages.replaceInfo" = "「%@」等檔案會被取代。";
 "collage.pages.replace" = "取代";

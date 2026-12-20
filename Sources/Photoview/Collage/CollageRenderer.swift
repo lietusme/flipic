@@ -46,13 +46,22 @@ enum CollageRenderer {
     // MARK: - 图像缓存
 
     private final class ImageBox { let cg: CGImage; init(_ cg: CGImage) { self.cg = cg } }
-    private static let previewCache: NSCache<NSString, ImageBox> = {
-        let c = NSCache<NSString, ImageBox>()
-        c.countLimit = 2048
-        c.totalCostLimit = 192 * 1024 * 1024
-        c.delegate = CollageDiag.evictionObserver
-        return c
-    }()
+    /// 文件路径只在本次打开期间有效。后台解码只写回发起时的缓存，
+    /// 避免旧请求在关窗、重开同名原片后把旧图写进新会话。
+    private final class PreviewSession {
+        let images = NSCache<NSString, ImageBox>()
+        let aspects = NSCache<NSString, NSNumber>()
+        init(limit: Int = 192 * 1024 * 1024) {
+            images.countLimit = 2048
+            images.totalCostLimit = limit
+            if QuietTest.on { images.delegate = CollageDiag.evictionObserver }
+            aspects.countLimit = 2048
+        }
+    }
+    private static let sessionLock = NSLock()
+    private static var session = PreviewSession()
+    private static var currentSession: PreviewSession { sessionLock.withLock { session } }
+    private static var previewCache: NSCache<NSString, ImageBox> { currentSession.images }
 
     // MARK: 画布正在显示的图：不受共享缓存淘汰影响
     // previewCache 是缩略图、托盘、页面缩略图、草稿预览共用的按成本淘汰的缓存（近似最久未用先淘汰）。
@@ -95,12 +104,6 @@ enum CollageRenderer {
     static func debugSetPreviewCostLimit(_ bytes: Int) { previewCache.totalCostLimit = bytes }
     static func debugEvictPreviewCache() { previewCache.removeAllObjects() }
 
-    private static let aspectCache: NSCache<NSString, NSNumber> = {
-        let c = NSCache<NSString, NSNumber>()
-        c.countLimit = 2048
-        return c
-    }()
-
     private static let previewQueue: OperationQueue = {
         let queue = OperationQueue()
         queue.maxConcurrentOperationCount = 3
@@ -111,6 +114,7 @@ enum CollageRenderer {
     private static var pending = Set<String>()
     private static var failed = Set<String>()
     private static var pendingRefresh = false
+    static var hasPendingPreviews: Bool { !pending.isEmpty || pendingRefresh }
     private static let colorContext = CIContext(options: [.cacheIntermediates: false])
 
     private static func gray(_ image: CGImage) -> CGImage? {
@@ -156,7 +160,8 @@ enum CollageRenderer {
             CollageDiag.sharp(name)
             return held.image
         }
-        if let cached = previewCache.object(forKey: name as NSString) {
+        let store = currentSession
+        if let cached = store.images.object(forKey: name as NSString) {
             CollageDiag.sharp(name)
             if onMain { pin(name, cached.cg) }
             return cached.cg
@@ -169,20 +174,22 @@ enum CollageRenderer {
         if !failed.contains(name), pending.insert(name).inserted {
             previewQueue.addOperation {
                 let image = autoreleasepool { () -> CGImage? in
-                    guard let src = loadCGImage(url: item.url, maxPixel: maxPixel, useCache: true) else { return nil }
+                    guard let src = loadCGImage(url: item.url, maxPixel: maxPixel, store: store) else { return nil }
                     guard mono else { return src }
                     guard let cg = gray(src) else { return nil }
-                    previewCache.setObject(ImageBox(cg), forKey: name as NSString, cost: cg.bytesPerRow * cg.height)
+                    store.images.setObject(ImageBox(cg), forKey: name as NSString, cost: cg.bytesPerRow * cg.height)
                     return cg
                 }
                 let success = image != nil
                 DispatchQueue.main.async {
+                    guard store === currentSession else { return }
                     pending.remove(name)
                     if let image { pin(name, image) }
                     if !success { failed.insert(name) }
                     guard !pendingRefresh else { return }
                     pendingRefresh = true
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.016) {
+                        guard store === currentSession else { return }
                         pendingRefresh = false
                         CollageWindowController.shared.canvasView.needsDisplay = true
                     }
@@ -193,42 +200,56 @@ enum CollageRenderer {
         return cachedPreview(for: item)
     }
 
-    static func retryFailedPreviews() { failed.removeAll() }
-
+    /// 仅主线程切换会话。清掉共享预览、画布固定图、尺寸和失败记录。
     static func clearPreviewCache() {
-        previewCache.removeAllObjects()
+        previewQueue.cancelAllOperations()
+        let old = currentSession
+        let fresh = PreviewSession(limit: old.images.totalCostLimit)
+        sessionLock.withLock { session = fresh }
+        old.images.removeAllObjects()
+        pending.removeAll()
+        failed.removeAll()
+        pendingRefresh = false
         releasePinned()
     }
 
     /// 读取照片自然宽高比（含 EXIF 方向），不解码整图像素
     static func imageAspect(for url: URL) -> CGFloat {
+        let aspectCache = currentSession.aspects
         let key = url.path as NSString
         if let hit = aspectCache.object(forKey: key) {
             return CGFloat(hit.doubleValue)
         }
-        if let info = ImageLoader.shared.cachedInfo(for: url) ?? ImageLoader.shared.info(for: url),
-           info.pixelSize.width > 0, info.pixelSize.height > 0 {
-            let ar = info.pixelSize.width / info.pixelSize.height
-            aspectCache.setObject(NSNumber(value: Double(ar)), forKey: key)
-            return ar
-        }
-        if let src = CGImageSourceCreateWithURL(url as CFURL, nil),
+        let aspect = readImageAspect(for: url)
+        if let aspect { aspectCache.setObject(NSNumber(value: Double(aspect)), forKey: key) }
+        return aspect ?? 1.5
+    }
+
+    /// 打开新照片时重新读文件头，避免沿用看图窗口中同名旧文件的横竖比。
+    static func readImageAspect(for url: URL) -> CGFloat? {
+        if let src = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary),
            let props = CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [CFString: Any],
            let pw = props[kCGImagePropertyPixelWidth] as? CGFloat,
            let ph = props[kCGImagePropertyPixelHeight] as? CGFloat,
            pw > 0, ph > 0 {
             let ori = (props[kCGImagePropertyOrientation] as? Int) ?? 1
-            let ar = (ori >= 5 && ori <= 8) ? (ph / pw) : (pw / ph)
-            aspectCache.setObject(NSNumber(value: Double(ar)), forKey: key)
-            return ar
+            return (ori >= 5 && ori <= 8) ? (ph / pw) : (pw / ph)
         }
-        return 1.5
+        if let info = ImageLoader.shared.info(for: url), info.pixelSize.width > 0, info.pixelSize.height > 0 {
+            return info.pixelSize.width / info.pixelSize.height
+        }
+        return nil
     }
 
     /// 解码图片（预览用 maxPixel <= 1200 并缓存，导出用高像素直接解码保留色彩）
     static func loadCGImage(url: URL, maxPixel: Int, useCache: Bool) -> CGImage? {
+        loadCGImage(url: url, maxPixel: maxPixel, store: useCache ? currentSession : nil)
+    }
+
+    private static func loadCGImage(url: URL, maxPixel: Int, store: PreviewSession?) -> CGImage? {
+        let useCache = store != nil
         let key = "\(url.path)#\(maxPixel)" as NSString
-        if useCache, let hit = previewCache.object(forKey: key) {
+        if let hit = store?.images.object(forKey: key) {
             return hit.cg
         }
         // RAW 的预览优先用相机内嵌图。导出沿用原解码链。
@@ -264,12 +285,12 @@ enum CollageRenderer {
                 result = ctx.makeImage() ?? big
             }
         }
-        if let cg = result, useCache {
-            previewCache.setObject(ImageBox(cg), forKey: key, cost: cg.height * cg.bytesPerRow)
-        }
-        if let cg = result, cg.width > 0, cg.height > 0, aspectCache.object(forKey: url.path as NSString) == nil {
-            aspectCache.setObject(NSNumber(value: Double(CGFloat(cg.width) / CGFloat(cg.height))),
-                                  forKey: url.path as NSString)
+        if let cg = result, let store {
+            store.images.setObject(ImageBox(cg), forKey: key, cost: cg.height * cg.bytesPerRow)
+            if cg.width > 0, cg.height > 0, store.aspects.object(forKey: url.path as NSString) == nil {
+                store.aspects.setObject(NSNumber(value: Double(CGFloat(cg.width) / CGFloat(cg.height))),
+                                        forKey: url.path as NSString)
+            }
         }
         return result
     }

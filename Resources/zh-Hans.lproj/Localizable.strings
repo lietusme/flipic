@@ -2393,8 +2393,14 @@ Esc  先关掉右上角的照片信息
 "collage.pages.scopeSelected" = "选中的页 (%d)";
 "collage.pages.scopeAll" = "全部页面 (%d)";
 "collage.pages.scopeLabel" = "页面范围";
+"collage.pages.bgAuto" = "按页自动（默认白底透明）";
+"collage.pages.bgKeep" = "全部保留背景";
+"collage.pages.bgClear" = "全部透明背景";
+"collage.pages.sameWidth" = "各页等宽，高度按比例调整。";
+"collage.pages.sameHeight" = "各页等高，宽度按比例调整。";
+"collage.pages.sizeExceeded" = "第 %d 页超出尺寸限制";
 "collage.pages.exportHint" = "每页存为一个文件，如 %@，写入所选文件夹。";
-"collage.pages.exportDims" = "%d 页 · 首页 %d × %d px";
+"collage.pages.exportDims" = "%d 页 · 首页\n%d × %d px";
 "collage.pages.replaceTitle" = "文件夹里已有 %d 个同名文件";
 "collage.pages.replaceInfo" = "「%@」等文件会被替换。";
 "collage.pages.replace" = "替换";

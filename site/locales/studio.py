@@ -122,3 +122,83 @@ STUDIO = {
         "rows": ("Cuadrículas básicas y tiras horizontales o verticales", "Lienzo libre, plantillas avanzadas y grupos reutilizables", "EXIF Pro, datos del equipo y barra lateral personalizada"),
     },
 }
+
+
+# The two PNGs in the guide are real exports from the same landscape page.
+EXPORT_PNG = {
+    "zh": (
+        "多页拼图与透明 PNG 导出",
+        "在「底图自由拼」（Pro）里选中组合，右键点「导出选区为透明 PNG…」。文件只包含选区，照片之间的空隙透明。按 ⌘C 也能直接粘贴到其他软件。要保留整页尺寸，就在导出窗口选「整张画布」。",
+        "导出多页时，选 PNG 和「自定义」，填宽度或高度即可。比如宽度设为 600 px，2∶3 的竖页会存成 600 × 900，3∶2 的横页会存成 600 × 400。每页一个文件。",
+        "拼图工作台的多页 PNG 导出面板，已输入宽度 600 像素",
+        "「按页自动」只去掉默认白底，保留手选白色、纸纹和模板页底图。也可以统一保留背景或全部透明。下方两张原图都按高度 600 px 导出，点图可打开 PNG。棋盘格表示透明区域。",
+        "保留双喜纸纹", "透明背景",
+    ),
+    "en": (
+        "Export multiple pages or a transparent PNG",
+        "To save just one group on the Freeform Canvas (Pro), select it, right-click and choose Export Selection as Transparent PNG. Gaps between photos stay transparent. Press ⌘C to paste the group into another app. Choose Entire Canvas in the export window to keep the full page dimensions.",
+        "For several pages, select PNG and Custom, then enter one dimension. At a width of 600 px, a 2∶3 portrait page saves at 600 × 900 and a 3∶2 landscape page at 600 × 400. Each page gets its own file.",
+        "Collage Studio export panel with two pages, PNG and a custom width of 600 pixels",
+        "Auto clears only the default white. It keeps white you picked yourself, paper textures and master page backgrounds. You can also keep or remove all backgrounds. Both examples below use a height of 600 px. Open either PNG to inspect it. The checks show transparency.",
+        "Paper background", "Transparent background",
+    ),
+    "zh-hant": (
+        "多頁拼貼與透明 PNG 輸出",
+        "在自由畫布（Pro）選取群組，按右鍵將選取範圍輸出為透明 PNG，照片間的空隙也會透明。按 ⌘C 可拷貝到其他軟體。若要保留整頁尺寸，請輸出整張畫布。",
+        "輸出多頁時選擇 PNG 和自訂尺寸，只需輸入寬或高。例如寬度設為 600 px，直式 2∶3 會存成 600 × 900，橫式 3∶2 則為 600 × 400。每頁各存一個檔案。",
+        "拼貼工作室的多頁 PNG 輸出面板，寬度設為 600 像素",
+        "自動模式只移除預設白底，保留手選的白色、紙紋和範本背景。也能統一保留背景或全部透明。下方兩張都以高度 600 px 輸出。按一下可開啟 PNG，方格表示透明處。",
+        "保留雙喜紙紋", "透明背景",
+    ),
+    "ja": (
+        "複数ページの書き出しと背景透過 PNG",
+        "フリーキャンバス（Pro）でグループを選択し、右クリックで選択範囲を透明な PNG として書き出すと、写真の間も透明になります。⌘C で別のアプリにも貼り付けられます。ページのサイズを保つにはキャンバス全体を書き出します。",
+        "複数ページを選び、PNG のカスタムサイズで幅か高さを指定します。幅 600 px なら、縦 2∶3 は 600 × 900、横 3∶2 は 600 × 400 で、ページごとに別のファイルになります。",
+        "幅を 600 ピクセルに指定したコラージュの PNG 書き出し画面",
+        "自動では初期設定の白だけが透明になり、選んだ白や紙の質感、マスターの背景は残ります。すべての背景を残すか、透明にすることもできます。下の例はどちらも高さ 600 px です。画像を選ぶと PNG が開きます。市松模様は透明部分です。",
+        "紙の背景を保持", "背景を透過",
+    ),
+    "ko": (
+        "여러 페이지와 투명 PNG 내보내기",
+        "자유 캔버스(Pro)에서 그룹을 선택하고 오른쪽 클릭해 선택 영역을 투명 PNG로 내보내세요. 사진 사이의 여백도 투명해집니다. ⌘C로 다른 앱에 붙여넣을 수 있습니다. 페이지 크기를 유지하려면 전체 캔버스를 내보내세요.",
+        "여러 페이지를 선택한 다음 PNG와 사용자 지정 크기를 고르고 너비 또는 높이를 입력하세요. 너비가 600 px이면 세로 2∶3은 600 × 900, 가로 3∶2는 600 × 400으로 각각 저장됩니다.",
+        "너비를 600픽셀로 지정한 여러 페이지 PNG 내보내기 창",
+        "자동 모드는 기본 흰색만 지우고 직접 선택한 흰색과 종이 질감, 마스터 배경은 유지합니다. 모든 배경을 유지하거나 투명하게 만들 수도 있습니다. 아래 예시는 모두 높이가 600 px입니다. 클릭하면 PNG가 열리며 체크무늬는 투명한 부분을 나타냅니다.",
+        "종이 배경 유지", "투명 배경",
+    ),
+    "de": (
+        "Mehrere Seiten oder transparente PNGs exportieren",
+        "Auf der freien Leinwand (Pro) kannst du per Rechtsklick eine Gruppe als transparentes PNG exportieren. Auch die Zwischenräume bleiben transparent. Mit ⌘C kopierst du die Gruppe für andere Apps. Für das ganze Seitenformat wählst du die gesamte Leinwand.",
+        "Wähle für mehrere Seiten PNG und eine eigene Größe. Gib die Breite oder Höhe ein. Bei 600 px Breite erhältst du für Hochformat (2∶3) 600 × 900 und für Querformat (3∶2) 600 × 400 Pixel, jeweils als eigene Datei.",
+        "PNG-Export für zwei Seiten mit einer Breite von 600 Pixeln",
+        "Die Automatik entfernt nur das voreingestellte Weiß. Selbst gewähltes Weiß, Papiertexturen und Musterseiten bleiben erhalten. Du kannst auch alle Hintergründe behalten oder entfernen. Beide Beispiele sind 600 Pixel hoch. Ein Klick öffnet die PNG-Datei. Das Karomuster zeigt transparente Bereiche.",
+        "Papierhintergrund", "Transparenter Hintergrund",
+    ),
+    "fr": (
+        "Exporter plusieurs pages ou un PNG transparent",
+        "Sur le canevas libre (Pro), sélectionnez un groupe et faites un clic droit pour exporter la sélection en PNG transparent. Les espaces entre les photos restent transparents. Utilisez ⌘C pour copier le groupe dans une autre app. Pour garder les dimensions de la page, exportez tout le canevas.",
+        "Pour plusieurs pages, choisissez PNG et une taille personnalisée. Indiquez la largeur ou la hauteur. Avec 600 px de large, le portrait 2∶3 donne 600 × 900 et le paysage 3∶2 donne 600 × 400. Chaque page a son propre fichier.",
+        "Fenêtre d’export PNG de deux pages avec une largeur de 600 pixels",
+        "Le mode automatique retire uniquement le blanc par défaut. Le blanc choisi, les textures et le fond du gabarit restent visibles. Vous pouvez aussi garder ou retirer tous les fonds. Les deux exemples font 600 px de haut. Cliquez pour ouvrir le PNG. Le damier indique la transparence.",
+        "Fond papier", "Fond transparent",
+    ),
+    "es": (
+        "Exportar varias páginas o un PNG transparente",
+        "En el lienzo libre (Pro), selecciona un grupo y haz clic derecho para exportar la selección como PNG transparente. Los huecos entre las fotos quedan transparentes. Con ⌘C puedes copiar el grupo a otra app. Para mantener las dimensiones de la página, exporta el lienzo completo.",
+        "Para varias páginas, elige PNG y un tamaño personalizado. Indica el ancho o el alto. Con 600 px de ancho, la página vertical 2∶3 mide 600 × 900 y la horizontal 3∶2 mide 600 × 400. Cada página se guarda en su propio archivo.",
+        "Exportación PNG de dos páginas con un ancho de 600 píxeles",
+        "El modo automático solo quita el blanco predeterminado. Conserva el blanco elegido, las texturas y el fondo de la página maestra. También puedes mantener o eliminar todos los fondos. Los dos ejemplos miden 600 px de alto. Haz clic para abrir el PNG. El damero indica la transparencia.",
+        "Fondo de papel", "Fondo transparente",
+    ),
+}
+
+PNG_SCOPES = {
+    "zh": ("选区", "整张画布"),
+    "zh-hant": ("選取範圍", "整張畫布"),
+    "en": ("Selection", "Entire canvas"),
+    "de": ("Auswahl", "Ganze Leinwand"),
+    "fr": ("Sélection", "Canevas entier"),
+    "es": ("Selección", "Lienzo completo"),
+    "ja": ("選択範囲", "キャンバス全体"),
+    "ko": ("선택 영역", "전체 캔버스"),
+}

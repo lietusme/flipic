@@ -2396,8 +2396,14 @@ When off, nothing is sent and ratings stay on this Mac. You can turn it off or r
 "collage.pages.scopeSelected" = "Selected Pages (%d)";
 "collage.pages.scopeAll" = "All Pages (%d)";
 "collage.pages.scopeLabel" = "Page range";
+"collage.pages.bgAuto" = "Auto (clear default white only)";
+"collage.pages.bgKeep" = "Keep all backgrounds";
+"collage.pages.bgClear" = "Make all backgrounds transparent";
+"collage.pages.sameWidth" = "Same width, proportional heights.";
+"collage.pages.sameHeight" = "Same height, proportional widths.";
+"collage.pages.sizeExceeded" = "Page %d exceeds the size limit";
 "collage.pages.exportHint" = "Each page is saved as its own file, such as %@, in the chosen folder.";
-"collage.pages.exportDims" = "%d pages · first %d × %d px";
+"collage.pages.exportDims" = "%d pages · first\n%d × %d px";
 "collage.pages.replaceTitle" = "%d files with the same names already exist in this folder";
 "collage.pages.replaceInfo" = "“%@” and the others will be replaced.";
 "collage.pages.replace" = "Replace";

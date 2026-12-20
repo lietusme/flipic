@@ -125,6 +125,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
     private(set) var activeExportPanel: CollageExportPanel?
 
     private var isBuilt = false
+    private var cachePressureSource: DispatchSourceMemoryPressure?
 
     private init() {
         let win = CollageWindow(
@@ -142,6 +143,12 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         win.delegate = self
         NotificationCenter.default.addObserver(self, selector: #selector(closeDraft), name: NSWindow.willCloseNotification, object: win)
         NotificationCenter.default.addObserver(self, selector: #selector(closeDraft), name: NSApplication.willTerminateNotification, object: nil)
+        let pressure = DispatchSource.makeMemoryPressureSource(eventMask: [.warning, .critical], queue: .main)
+        pressure.setEventHandler { [weak self, weak pressure] in
+            self?.handlePreviewPressure(critical: pressure?.data.contains(.critical) == true)
+        }
+        pressure.resume()
+        cachePressureSource = pressure
         buildUI()
 
         NotificationCenter.default.addObserver(
@@ -234,7 +241,28 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         cancelOpening()
         trayDock.cancelSourceImport()
         endDraft()
+        resetDocumentPreviews(closing: true)
         CollageDraftBrowser.refreshIfVisible()
+    }
+
+    private func resetDocumentPreviews(closing: Bool = false) {
+        // willClose 之后 AppKit 还可能执行最后一次 layout/draw，直到新文档装入前不再请求图片。
+        canvasView.previewsSuspended = closing
+        trayDock.discardPreviews(suspended: closing)
+        pages.discardThumbnails()
+        canvasView.discardMasterPreview()
+        CollageRenderer.clearPreviewCache()
+    }
+
+    func handlePreviewPressure(critical: Bool) {
+        // 警告时让系统按需淘汰共享缓存。严重时才清空共享缓存并中止旧解码。
+        CollageRenderer.releasePinned()
+        if critical {
+            let needsReload = CollageRenderer.hasPendingPreviews || !canvasView.masterLayerReady
+            CollageRenderer.clearPreviewCache()
+            canvasView.discardMasterPreview()
+            if needsReload && window?.isVisible == true { canvasView.needsDisplay = true }
+        }
     }
 
     func didRenameDraft(_ info: CollageDraftInfo) {
@@ -248,6 +276,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         endDraft()
         window?.orderOut(nil)
         cancelOpening()
+        resetDocumentPreviews(closing: true)
         trayDock.beginSession(source: nil)
         photoBoxURLs.removeAll()
         photoBoxPaths.removeAll()
@@ -278,7 +307,9 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         }
         if draftInfo?.id == id {
             cancelOpening()
-            CollageRenderer.retryFailedPreviews()
+            resetDocumentPreviews()
+            pages.scheduleThumbs()
+            refreshTray()
             canvasView.needsDisplay = true
             showWindowNear(parent)
             return
@@ -301,7 +332,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         toastTimer?.invalidate()
         toastLabel.isHidden = true
         undoToast.hide()
-        CollageRenderer.retryFailedPreviews()
+        resetDocumentPreviews()
         trayDock.beginSession(source: nil)
         state = doc
         pages.load(result.draft.project, fallback: doc)
@@ -355,7 +386,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         toastTimer?.invalidate()
         toastLabel.isHidden = true
         undoToast.hide()
-        CollageRenderer.retryFailedPreviews()
+        resetDocumentPreviews()
         trayDock.beginSession(source: nil)
         let repaired = project.repaired(fallback: first.state)
         let doc = repaired.entry(repaired.currentID)?.state ?? first.state
@@ -417,7 +448,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
             var aspects: [CGFloat] = []
             for url in canvas {
                 guard operation?.isCancelled == false else { return }
-                aspects.append(autoreleasepool { CollageRenderer.imageAspect(for: url) })
+                aspects.append(autoreleasepool { CollageRenderer.readImageAspect(for: url) ?? 1.5 })
             }
             let prepared = aspects
             DispatchQueue.main.async { [weak self, weak operation] in
@@ -457,7 +488,8 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
             guard flushDraft() else { return }
             endDraft()
         }
-        CollageRenderer.retryFailedPreviews()
+        resetDocumentPreviews()
+        if validCanvas.isEmpty { pages.scheduleThumbs() }
         toastTimer?.invalidate()
         toastTimer = nil
         toastLabel.isHidden = true
@@ -4271,6 +4303,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         let scope = options.scope
         guard options.validSize else { return }
         let resScale = options.scale, target = options.targetSize
+        let copyScale = options.pendingCopyScale
         let effInfo = options.output
         let alsoAddBox = options.addToBox.state == .on && CollageProGate.isUnlocked
         let missing = CollageRenderer.missingSourceURLs(in: snapshot, scope: scope)
@@ -4290,6 +4323,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
             DispatchQueue.main.async {
                 self.exportBtn.isEnabled = true
                 if ok, let cg {
+                    if let copyScale { CollageCopyScale.current = copyScale }
                     CollageDestinations.remember(dst)
                     if alsoAddBox {
                         guard CollageOutputStore.shared.save(cgImage: cg, preferredName: dst.deletingPathExtension().lastPathComponent, reusableGroup: payload) != nil else {

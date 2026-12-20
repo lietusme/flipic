@@ -2313,8 +2313,14 @@ Return  إعادة تسمية الصورة الحالية
 "collage.pages.scopeSelected" = "الصفحات المحددة (%d)";
 "collage.pages.scopeAll" = "كل الصفحات (%d)";
 "collage.pages.scopeLabel" = "نطاق الصفحات";
+"collage.pages.bgAuto" = "تلقائي (إزالة الأبيض الافتراضي فقط)";
+"collage.pages.bgKeep" = "الاحتفاظ بكل الخلفيات";
+"collage.pages.bgClear" = "جعل كل الخلفيات شفافة";
+"collage.pages.sameWidth" = "عرض موحّد وارتفاع متناسب.";
+"collage.pages.sameHeight" = "ارتفاع موحّد وعرض متناسب.";
+"collage.pages.sizeExceeded" = "تتجاوز الصفحة %d الحد الأقصى للحجم";
 "collage.pages.exportHint" = "تُحفظ كل صفحة في ملف مستقل، مثل %@، داخل المجلد المختار.";
-"collage.pages.exportDims" = "%d صفحات · الأولى %d × %d بكسل";
+"collage.pages.exportDims" = "%d صفحات · الأولى\n\U2066%d × %d\U2069 بكسل";
 "collage.pages.replaceTitle" = "يوجد %d ملفات بالأسماء نفسها في المجلد";
 "collage.pages.replaceInfo" = "سيتم استبدال «%@» وغيره.";
 "collage.pages.replace" = "استبدال";

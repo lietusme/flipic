@@ -1,6 +1,6 @@
 import AppKit
 
-/// 复制和拖出 PNG 使用的清晰度倍数。导出面板选过的 1× / 1.5× 与复制菜单共用同一个记忆值。
+/// 复制和拖出 PNG 使用的清晰度倍数。明确选了 1× / 1.5× 并成功导出后才更新。
 enum CollageCopyScale {
     static let key = "collage.copyScale"
     static let choices: [CGFloat] = [1, 1.5, 2, 3]

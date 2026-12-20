@@ -658,6 +658,14 @@ final class CollageCanvasView: NSView {
         var image: CGImage
     }
     private var masterCache: MasterCache?
+    var previewsSuspended = false
+    private var masterGeneration = 0
+    func discardMasterPreview() {
+        masterGeneration &+= 1
+        masterCache = nil
+        masterRequest = nil
+        Self.masterQueue.cancelAllOperations()
+    }
     private var masterRequest: (version: String, withBackground: Bool, edge: Int, aspect: CGFloat)?
     private static let masterQueue: OperationQueue = {
         let q = OperationQueue()
@@ -695,12 +703,13 @@ final class CollageCanvasView: NSView {
         let size = aspect >= 1 ? CGSize(width: CGFloat(edge), height: CGFloat(edge) / aspect)
                                : CGSize(width: CGFloat(edge) * aspect, height: CGFloat(edge))
         let master = CollageRenderer.visibleMaster(layer, page: state), version = key
+        let generation = masterGeneration
         Self.masterQueue.addOperation { [weak self] in
             let image = autoreleasepool {
                 CollageRenderer.masterCoverImage(master, pageSize: size, withBackground: withBackground, allowMissingFallback: true)
             }
             DispatchQueue.main.async {
-                guard let self else { return }
+                guard let self, generation == self.masterGeneration else { return }
                 if let image { self.masterCache = MasterCache(version: version, withBackground: withBackground, edge: edge, aspect: aspect, image: image) }
                 if self.masterRequest?.version == version { self.masterRequest = nil }
                 self.needsDisplay = true
@@ -717,6 +726,7 @@ final class CollageCanvasView: NSView {
     // MARK: - 绘制
 
     override func draw(_ dirtyRect: NSRect) {
+        guard !previewsSuspended else { return }
         CollageDiag.draw()
         CollageRenderer.beginCanvasDraw()
         guard let ctx = NSGraphicsContext.current?.cgContext else { return }

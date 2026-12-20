@@ -2313,8 +2313,14 @@ Return  表示中の画像を名称変更
 "collage.pages.scopeSelected" = "選択したページ (%d)";
 "collage.pages.scopeAll" = "すべてのページ (%d)";
 "collage.pages.scopeLabel" = "ページ範囲";
+"collage.pages.bgAuto" = "自動（初期の白背景のみ透明）";
+"collage.pages.bgKeep" = "全ページの背景を保持";
+"collage.pages.bgClear" = "全ページの背景を透明に";
+"collage.pages.sameWidth" = "幅を揃え、縦横比を維持します。";
+"collage.pages.sameHeight" = "高さを揃え、縦横比を維持します。";
+"collage.pages.sizeExceeded" = "%d ページ目がサイズ上限を超えています";
 "collage.pages.exportHint" = "各ページは個別のファイル（例：%@）として選択したフォルダに保存されます。";
-"collage.pages.exportDims" = "%d ページ · 1 ページ目 %d × %d px";
+"collage.pages.exportDims" = "%d ページ · 1 ページ目\n%d × %d px";
 "collage.pages.replaceTitle" = "フォルダに同名のファイルが %d 個あります";
 "collage.pages.replaceInfo" = "「%@」ほかが置き換えられます。";
 "collage.pages.replace" = "置き換える";

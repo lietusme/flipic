@@ -1,29 +1,29 @@
 import AppKit
 
 extension CollageWindowController {
-    /// 多页导出：每页一个文件，写进所选文件夹，文件名「<名称>-01.png」。格式、倍率、透明背景沿用导出面板的选择。
+    /// 多页导出：每页一个文件，写进所选文件夹，按各页预检过的背景和尺寸渲染。
     func writeMultiPageExport(to dst: URL, options: CollageExportPanel) {
-        let targets = options.targetPages
+        let targets = options.pageOutputs
         guard targets.count > 1, options.validSize else { return }
         let format = options.format
         let scale = options.scale
-        let scope = options.pageOutputScope
+        let copyScale = options.pendingCopyScale
         let folder = dst.deletingLastPathComponent()
         let stem = dst.deletingPathExtension().lastPathComponent
         let width = max(2, String(pages.pageCount).count)
         let files = targets.map {
-            folder.appendingPathComponent(stem + "-" + String(format: "%0\(width)d", $0.number) + "." + format.fileExtension)
+            folder.appendingPathComponent(stem + "-" + String(format: "%0\(width)d", $0.page.number) + "." + format.fileExtension)
         }
         var missing = [URL]()
-        for page in targets {
-            for url in CollageRenderer.missingSourceURLs(in: page.state, scope: scope) where !missing.contains(url) { missing.append(url) }
+        for output in targets {
+            for url in CollageRenderer.missingSourceURLs(in: output.page.state, scope: output.scope) where !missing.contains(url) { missing.append(url) }
         }
         guard missing.isEmpty else { showMissingSourceToast(missing); return }
 
         let existing = files.filter { FileManager.default.fileExists(atPath: $0.path) }
         let run = { [weak self] in
             guard let self else { return }
-            self.runMultiPageExport(targets: targets, files: files, folder: folder, format: format, scale: scale, scope: scope)
+            self.runMultiPageExport(targets: targets, files: files, folder: folder, format: format, scale: scale, copyScale: copyScale)
         }
         guard !existing.isEmpty, let win = window else { run(); return }
         let alert = NSAlert()
@@ -36,15 +36,17 @@ extension CollageWindowController {
         }
     }
 
-    private func runMultiPageExport(targets: [CollagePageManager.ExportPage], files: [URL], folder: URL,
-                                    format: CollageRenderer.ExportFormat, scale: CGFloat, scope: CollageRenderer.OutputScope) {
+    private func runMultiPageExport(targets: [CollageExportPanel.PageOutput], files: [URL], folder: URL,
+                                    format: CollageRenderer.ExportFormat, scale: CGFloat, copyScale: CGFloat?) {
         exportBtn.isEnabled = false
         let total = targets.count
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             var failed: [CollagePageManager.ExportPage] = []
-            for (i, page) in targets.enumerated() {
+            for (i, output) in targets.enumerated() {
+                let page = output.page
                 let ok = autoreleasepool { () -> Bool in
-                    guard let cg = CollageRenderer.renderFinalCGImage(state: page.state, highResScale: scale, scope: scope) else { return false }
+                    guard let cg = CollageRenderer.renderFinalCGImage(state: page.state, highResScale: scale,
+                                                                      scope: output.scope, targetSize: output.targetSize) else { return false }
                     return CollageRenderer.write(cgImage: cg, to: files[i], format: format)
                 }
                 if !ok { failed.append(page); NSLog("PAGES export page %d failed", page.number) }
@@ -56,6 +58,7 @@ extension CollageWindowController {
                 guard let self else { return }
                 self.exportBtn.isEnabled = true
                 if failed.isEmpty {
+                    if let copyScale { CollageCopyScale.current = copyScale }
                     CollageDestinations.remember(files[0])
                     self.showToast(L10n.f("collage.pages.exported", "已导出 %d 页到「%@」", total, folder.lastPathComponent))
                 } else {

@@ -29,6 +29,10 @@ COPY = {
 # snapshot as the installer links. Existing translated entries take priority.
 RECENT = {
     "zh-hant": {
+        "1.0.100": [
+            "多頁拼貼可統一寬度或高度，橫直頁各自保持比例。輸出 PNG 可保留所有背景、全部透明，或自動只移除預設白底，保留範本背景。",
+            "以同名相片取代原檔後，重開拼貼視窗即可更新預覽與輸出。取消、儲存失敗或自訂尺寸不會改變拷貝和拖移的解析度。關閉視窗或記憶體不足時會釋放預覽快取。",
+        ],
         "1.0.95": [
             "看圖視窗底部的縮圖會顯示星級，評分、清除及復原時同步更新。",
             "照片盒支援滾輪與左右方向鍵。網格的內外間距可連動調整，按兩下數值即可輸入。長圖可逐張調整大小，按兩下照片可縮放或平移構圖。",
@@ -61,6 +65,10 @@ RECENT = {
         "1.0.88": ["可在設定中啟用彩色格式標記，並調整顯示位置。Finder 也會依照片格式顯示不同的檔案圖像。"],
     },
     "ja": {
+        "1.0.100": [
+            "複数ページを同じ幅または高さで書き出せます。縦横比はページごとに維持されます。PNG の背景はすべて保持、すべて透明、または初期設定の白だけを透明にする自動処理から選べます。",
+            "同名の写真に差し替えた後はウインドウを開き直すとプレビューと書き出しに反映されます。キャンセル、保存失敗、サイズ指定ではコピーやドラッグの倍率は変わりません。ウインドウを閉じたときやメモリ不足時にプレビューを解放します。",
+        ],
         "1.0.95": [
             "ビューア下部のサムネイルに星の評価が表示され、変更や取り消しも反映されます。",
             "写真ボックスではホイールと左右キーで写真を移動できます。グリッドの余白と間隔を連動させ、数値をダブルクリックして直接入力できます。長い画像では写真ごとにサイズや構図を調整できます。",
@@ -93,6 +101,10 @@ RECENT = {
         "1.0.88": ["設定で形式別のカラーバッジを有効にし、位置を変更できます。Finder にも形式別のアイコンを追加しました。"],
     },
     "ko": {
+        "1.0.100": [
+            "여러 페이지를 같은 너비나 높이로 내보내도 각 페이지의 비율이 유지됩니다. PNG 배경은 모두 유지하거나 모두 투명하게 만들 수 있습니다. 자동 모드에서는 기본 흰색만 제거합니다.",
+            "같은 이름의 사진으로 교체한 후 창을 다시 열면 미리보기와 내보내기에 반영됩니다. 취소, 저장 실패 또는 사용자 지정 크기는 복사와 드래그 배율에 영향을 주지 않습니다. 창을 닫거나 메모리가 부족할 때 미리보기 캐시를 비웁니다.",
+        ],
         "1.0.95": [
             "기본 뷰어 하단의 썸네일에 별점이 표시됩니다. 별점 변경과 삭제, 실행 취소가 바로 반영됩니다.",
             "사진 상자에서 마우스 휠과 좌우 방향키로 사진을 탐색하세요. 그리드 안팎의 여백을 함께 조절하거나 값을 이중 클릭해 직접 입력할 수 있습니다. 긴 사진에서는 각 사진의 크기와 구도를 따로 조정할 수 있습니다.",
@@ -125,6 +137,10 @@ RECENT = {
         "1.0.88": ["설정에서 파일 형식별 색상 배지를 켜고 위치를 바꿀 수 있습니다. Finder에도 형식별 아이콘을 추가했습니다."],
     },
     "de": {
+        "1.0.100": [
+            "Mehrere Seiten lassen sich mit gleicher Breite oder Höhe im jeweiligen Seitenverhältnis exportieren. PNG kann alle Hintergründe beibehalten oder entfernen. Automatisch wird nur das voreingestellte Weiß transparent.",
+            "Nach dem Ersetzen gleichnamiger Fotos aktualisiert das erneute Öffnen des Fensters Vorschau und Export. Abbruch, Speicherfehler und eigene Maße lassen den Kopier- und Ziehfaktor unverändert. Beim Schließen und bei knappem Speicher werden Vorschaubilder freigegeben.",
+        ],
         "1.0.95": [
             "Die Miniaturen im Bildbetrachter zeigen jetzt Sterne an. Änderungen und rückgängig gemachte Bewertungen sind sofort sichtbar.",
             "Mit Mausrad und Pfeiltasten durch die Fotos blättern, Rasterabstände und Ränder koppeln und Werte per Doppelklick eingeben. Im Bildstreifen lassen sich Größe und Ausschnitt pro Foto anpassen.",
@@ -157,6 +173,10 @@ RECENT = {
         "1.0.88": ["Farbige Formatkennzeichnungen können in den Einstellungen aktiviert und positioniert werden. Auch der Finder erhält formatspezifische Dateisymbole."],
     },
     "fr": {
+        "1.0.100": [
+            "Exportez plusieurs pages à largeur ou hauteur identique en conservant leurs proportions. Pour les PNG, gardez tous les fonds ou rendez-les transparents. Le mode automatique retire uniquement le blanc par défaut.",
+            "Rouvrez la fenêtre pour actualiser l’aperçu et l’export après le remplacement d’une photo de même nom. Une annulation, un échec ou des dimensions personnalisées préservent l’échelle de copie et de glisser-déposer. Les aperçus sont libérés à la fermeture ou si la mémoire vient à manquer.",
+        ],
         "1.0.95": [
             "Les vignettes de la visionneuse affichent les notes par étoiles et reflètent les modifications et annulations.",
             "Parcourez les photos avec la molette ou les flèches. Liez les marges et les espacements de la grille et double-cliquez sur une valeur pour la saisir. Dans une bande, réglez la taille et le cadrage de chaque photo.",
@@ -189,6 +209,10 @@ RECENT = {
         "1.0.88": ["Les réglages permettent d’activer et de positionner les badges de couleur par format. Le Finder affiche aussi des icônes propres à chaque format."],
     },
     "es": {
+        "1.0.100": [
+            "Exporta varias páginas con el mismo ancho o alto sin alterar sus proporciones. En PNG puedes conservar todos los fondos o quitarlos. El modo automático solo elimina el blanco predeterminado.",
+            "Si sustituyes una foto con el mismo nombre, vuelve a abrir la ventana para actualizar la vista previa y la exportación. Cancelar, usar un tamaño personalizado o un error al guardar no cambia la escala de copia y arrastre. Las vistas previas se liberan al cerrar la ventana o si falta memoria.",
+        ],
         "1.0.95": [
             "Las miniaturas del visor muestran las estrellas y reflejan al instante los cambios de puntuación y las acciones deshechas.",
             "Recorre las fotos con la rueda o las flechas. Vincula los márgenes y espacios de la cuadrícula y haz doble clic en un valor para escribirlo. En las tiras, ajusta por separado el tamaño y el encuadre de cada foto.",

@@ -143,84 +143,30 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         # 1. mac-preview-next-image
         {
             "path": "/zh-hant/guides/mac-preview-next-image/",
-            "short": "Mac 預覽程式看下一張",
-            "title": "Mac 預覽程式怎麼看下一張照片？方向鍵沒反應的 3 種解法",
-            "title_suffix": True,
-            "desc": "Mac 預覽程式點兩下開圖後不能用方向鍵看下一張？用 ⌘A + ⌘↓、Finder 快速查看（空白鍵），或免費開源 Flipic Lens 讓 Mac 與 MacBook 直接用方向鍵與軌跡板翻完整個資料夾。",
-            "summary": "為什麼 macOS 預覽程式只會開單張照片，以及 Mac／MacBook 翻下一張圖的 3 種實用方法",
+            "short": "Mac 瀏覽照片怎麼看下一張",
+            "title": "Mac 照片怎麼看下一張？預覽程式與方向鍵操作",
+            "title_suffix": False,
+            "desc": "Mac 預覽程式點兩下只開一張？在 Finder 一次選取多張照片，點側邊欄縮圖後按上下鍵。也能用空白鍵快速查看，或只開一張就瀏覽整個資料夾。",
+            "summary": "在預覽程式切換照片，或用方向鍵瀏覽整個資料夾",
             "published": "2026-11-01",
-            "updated": UPDATED,
+            "updated": "2026-12-20",
+            "paging_demo": True,
             "body": (
-                '<p>在 Finder 裡點兩下單張照片時，macOS 內建的「預覽程式」只會開啟這一個檔案，所以按鍵盤方向鍵完全不會有任何反應。如果你現在就想在 Mac 預覽程式裡看下一張照片，請先在 Finder 全選照片（<kbd>⌘A</kbd>）再按 <kbd>⌘↓</kbd> 開啟。如果你想要像 Windows 一樣，點兩下任一張照片就能用 <kbd>←</kbd> <kbd>→</kbd> 翻完整個資料夾，建議改用支援資料夾連翻的看圖軟體，例如免費開源的 <a href="/zh-hant/">Flipic Lens</a>。</p>\n'
-                "<table><thead><tr><th>方法</th><th>開啟方式</th><th>切換下一張快速鍵</th><th>點兩下單張就能翻整夾？</th></tr></thead><tbody>\n"
-                "<tr><td>預覽程式（單檔）</td><td>點兩下單張照片</td><td>無（僅開啟 1 個檔案）</td><td>否</td></tr>\n"
-                "<tr><td>預覽程式（多檔）</td><td>在 Finder 按 <kbd>⌘A</kbd> 再按 <kbd>⌘↓</kbd></td><td><kbd>→</kbd>／<kbd>↓</kbd> 或 <kbd>Page Down</kbd></td><td>僅限有選取的檔案</td></tr>\n"
-                "<tr><td>快速查看（Quick Look）</td><td>在 Finder 選取檔案，按 <kbd>空白鍵</kbd></td><td><kbd>←</kbd> <kbd>→</kbd>（列表顯示方式為 <kbd>↑</kbd> <kbd>↓</kbd>）</td><td>僅限 Finder 選取項目</td></tr>\n"
-                '<tr><td><a href="/zh-hant/">Flipic Lens</a>（免費）</td><td>點兩下任一張照片</td><td><kbd>←</kbd> <kbd>→</kbd> 或軌跡板雙指滑動</td><td>是，完整讀取整個資料夾</td></tr>\n'
-                "</tbody></table>\n"
-                "<h2>1. 如何在 Mac 預覽程式裡檢視並切換下一張照片</h2>\n"
-                "<p>macOS 預覽程式只有在同一個視窗內開啟多張照片時，才能切換到下一張：</p>\n"
-                "<ol>"
-                "<li>在 Finder 打開裝有照片的資料夾。</li>"
-                "<li>按 <kbd>⌘A</kbd> 全選所有照片（或按住 <kbd>⌘</kbd> 逐一點選想看的照片）。</li>"
-                "<li>按 <kbd>⌘↓</kbd>（或從選單點選「檔案 › 打開」），所有選取的照片會載入到同一個附有側邊欄縮圖清單的預覽程式視窗。</li>"
-                "<li>按 <kbd>→</kbd>、<kbd>↓</kbd> 或 <kbd>Page Down</kbd> 切換到下一張，按 <kbd>←</kbd>、<kbd>↑</kbd> 或 <kbd>Page Up</kbd> 回到上一張。</li>"
-                "</ol>\n"
-                "<p>小提示：如果預覽程式把每張照片都開成獨立視窗而不是合併在同一個視窗，請打開<strong>「預覽程式 › 設定 › 影像」</strong>，選擇<strong>「在同一個視窗中打開檔案群組」</strong>。即便如此，同時用預覽程式打開數百張相機 RAW 檔依然相當緩慢，而且每次換資料夾都得切回 Finder 重新全選。</p>\n"
-                "<h2>為什麼 macOS 預覽程式按方向鍵不會切換下一張？</h2>\n"
-                '<p>Apple 對「預覽程式」的定位是文件檢視與標註工具，而非資料夾照片瀏覽器。依據 <a href="https://support.apple.com/guide/preview/cpprvw0003/mac">Apple 官方預覽程式鍵盤快速鍵說明</a>，上下方向鍵負責移動側邊欄縮圖，<kbd>Page Down</kbd> 則切換到同視窗中的下一張影像。當視窗內只有一個檔案時，側邊欄裡並沒有下一張圖可供方向鍵移動（參見 <a href="https://macmost.com/use-quick-look-instead-of-preview-to-view-files.html">MacMost</a>）。</p>\n'
-                "<h2>2. 不開預覽程式也能翻下一張：使用 macOS「快速查看」</h2>\n"
-                "<p>macOS 內建的「快速查看（Quick Look）」能省去啟動預覽程式的步驟：</p>\n"
-                "<ol>"
-                "<li>在 Finder 點一下第一張照片（或按 <kbd>⌘A</kbd> 全選整個資料夾）。</li>"
-                "<li>按下 <kbd>空白鍵</kbd> 開啟快速查看視窗。</li>"
-                "<li>按 <kbd>←</kbd> <kbd>→</kbd>（在 Finder 列表檢視模式下為 <kbd>↑</kbd> <kbd>↓</kbd>）即可瀏覽該資料夾裡的其他照片。</li>"
-                "<li>再按一次 <kbd>空白鍵</kbd> 或 <kbd>Esc</kbd> 關閉視窗。</li>"
-                "</ol>\n"
-                '<p>如同 <a href="https://support.apple.com/guide/mac-help/view-and-edit-files-with-quick-look-mh14119/mac">Apple 官方快速查看指南</a>所述，它非常適合快速瞄一眼照片；不過縮放得按 <kbd>⌘+</kbd>／<kbd>⌘-</kbd> 而無法用滑鼠滾輪直接縮放，也沒有星等評分、EXIF 資訊面板或整夾縮圖底片條。</p>\n'
-                "<h2>3. 在 MacBook 上順暢翻下一張（方向鍵與軌跡板手勢）</h2>\n"
-                f'<p>如果你想要 Windows 相片檢視器那套順手流程（點兩下任一張圖、按方向鍵看下一張、滾輪或捏合縮放、順手刪廢片），<a href="/zh-hant/">Flipic Lens</a> 是專為這件事打造的免費開源（安裝檔約 {SIZE}）Mac 原生看圖軟體：</p>\n'
-                "<ul>"
-                "<li><strong>Mac 與 MacBook 方向鍵翻圖：</strong>在資料夾裡點兩下任一張照片，直接按 <kbd>→</kbd> 看下一張、按 <kbd>←</kbd> 看上一張，完全不需要先 <kbd>⌘A</kbd> 全選。</li>"
-                "<li><strong>MacBook 軌跡板手勢：</strong>雙指往左滑看下一張、雙指往右滑回上一張，雙指捏合即可縮放，點兩下畫面在「符合視窗」與「100%」之間切換。</li>"
-                "<li><strong>快速對焦檢查與刪廢片：</strong>按住 <kbd>0</kbd> 在滑鼠游標位置直接放大至 100% 檢查準焦，滑動底部縮圖底片條快速跳轉，按 <kbd>⌘⌫</kbd> 把廢片移至垃圾桶（按 <kbd>⌘Z</kbd> 立刻還原）。</li>"
-                "</ul>\n"
-                f'<figure><img class="shot" src="{SHOTS}demo-paging.webp" alt="Flipic Lens 免匯入即時翻看 34 款不同相機拍攝的 34 個 RAW 檔案實錄" width="960" height="540" loading="lazy" decoding="async"><figcaption>實機錄影：免匯入建庫，按 → 流暢翻看 34 款不同機身拍攝的 34 個相機 RAW 檔。</figcaption></figure>\n'
-                "<h3>將 Flipic Lens 設為 Mac 預設看圖軟體</h3>\n"
-                "<p>打開<strong>「設定（<kbd>⌘,</kbd>）› 一般」</strong>並點擊<strong>「設為預設看圖軟體」</strong>，就能一鍵關聯 JPEG、HEIC、PNG、WebP 與各家相機 RAW 檔；或者在 Finder 對照片按右鍵、按住 <kbd>⌥</kbd> 鍵選擇<strong>「永遠以此應用程式打開 › Flipic Lens」</strong>。若在設定裡開啟<strong>「按 Esc 關閉視窗」</strong>，看完按一下 <kbd>Esc</kbd> 就能立刻退回 Finder。</p>\n"
-                '<p>剛從 Windows 換到 Mac？延伸閱讀：<a href="/zh-hant/guides/irfanview-for-mac/">IrfanView 有 Mac 版嗎？像 Windows 一樣用方向鍵翻圖的免費 Mac 看圖軟體推薦</a>。</p>'
+                "<p><strong>在「預覽程式」顯示縮圖，點選側邊欄的一張照片，按 <kbd>↓</kbd> 看下一張，按 <kbd>↑</kbd> 回上一張。</strong>如果側邊欄只有一張，表示視窗內只開了一個檔案。</p>"
+                "<h2>如何在同一個視窗開啟多張照片</h2>"
+                "<ol><li>回到 Finder，按住 ⌘ 點選要看的照片。若資料夾裡全是圖片，可按 ⌘A 全選。</li>"
+                "<li>按右鍵，選擇用「預覽程式」打開。點一下側邊欄縮圖，就能用上下方向鍵瀏覽。</li>"
+                '<li>若每張照片都開成獨立視窗，請在「預覽程式 › 設定 › 影像」選擇在同一視窗打開成組檔案，再重新開啟照片。參閱 <a href="https://support.apple.com/zh-tw/guide/preview/prvw1085/mac">Apple 說明</a>。</li></ol>'
+                "<h2>用 Finder 快速查看</h2>"
+                "<p>選取多張圖片後按空白鍵，按 <kbd>←</kbd> 或 <kbd>→</kbd> 瀏覽選取的照片。再按空白鍵就能回到 Finder。</p>"
+                "<h2>只開一張就用方向鍵瀏覽整個資料夾</h2>"
+                '<p>在 Finder 按右鍵，選擇用 <a href="/zh-hant/">Flipic Lens</a> 打開一張照片。按 <kbd>→</kbd> 看下一張，按 <kbd>←</kbd> 回上一張。在 Mac 上按住 <kbd>0</kbd> 能以 100% 查看焦點，按 1 到 5 評分後，底部縮圖也會顯示星等。</p>'
+                "<p>在下方用方向鍵或按鈕試著切換照片。</p>"
             ),
-            "howto": [
-                "在 Finder 點兩下任一張照片，透過 Flipic Lens 開啟",
-                "按右方向鍵（→）或在 MacBook 軌跡板上雙指往左滑，即可看下一張照片",
-                "按住 0 鍵在滑鼠游標處放大至 100% 檢查對焦，放開即回到整張預覽",
-                "按 ⌘⌫ 將廢片移至垃圾桶，或按 Esc 立刻返回 Finder",
-            ],
+            "howto": [],
             "faq": [
-                (
-                    "在 Mac 預覽程式裡怎麼看下一張照片？",
-                    "請先在 Finder 按 ⌘A 全選照片，再按 ⌘↓ 讓所有照片在同一個預覽程式視窗開啟，接著就能按 →、↓ 或 Page Down 切換下一張。如果只點兩下單一檔案，預覽程式無法翻到資料夾裡的其他照片。",
-                ),
-                (
-                    "macOS 預覽程式切換下一張圖片的快速鍵是什麼？",
-                    "在已開啟多張圖片的預覽程式視窗裡，按 →、↓ 或 Page Down 看下一張，按 ←、↑ 或 Page Up 回上一張。若視窗只開了單一檔案，這些按鍵都不會切換圖片。",
-                ),
-                (
-                    "Mac 上怎麼不用先全選檔案就能翻下一張照片？",
-                    "可以在 Finder 選中一張照片按空白鍵開啟「快速查看」再按方向鍵，或是將 Flipic Lens 這類支援資料夾連翻的看圖軟體設為預設，之後點兩下任一張就能用 ← → 翻完整個資料夾。",
-                ),
-                (
-                    "在 MacBook 上要怎麼快速翻下一張照片？",
-                    "在 Finder 裡可以按空白鍵啟動「快速查看」再用方向鍵切換；若改用 Flipic Lens，點兩下任一張照片後按 →，或用軌跡板雙指往左滑，就能順暢翻看下一張。",
-                ),
-                (
-                    "如果 Mac 預覽程式把每張照片都開成新視窗怎麼辦？",
-                    "打開「預覽程式 › 設定 › 影像」，勾選「在同一個視窗中打開檔案群組」。設定好之後，在 Finder 選取多張照片再按 ⌘↓ 開啟，就能在同一視窗內用方向鍵切換。",
-                ),
-                (
-                    "哪一款免費 Mac 看圖軟體點兩下就能用方向鍵翻整夾？",
-                    "Flipic Lens 免費且採 MIT 開源授權：點兩下資料夾裡任一張 JPEG、HEIC、PNG 或相機 RAW 檔，馬上就能按 ← 與 → 翻完整個資料夾。",
-                ),
+                ("方向鍵只會移動大圖怎麼辦？", "先按一下縮圖，讓焦點回到側邊欄，再按上下鍵切換照片。"),
+                ("Mac 看照片一定要先全選嗎？", "預覽程式可只開啟你選取的幾張。用 Flipic Lens 開啟一張就可以瀏覽同一資料夾中的其他照片。"),
             ],
         },
         # 2. cull-before-lightroom

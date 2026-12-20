@@ -266,9 +266,13 @@ enum CollageSelfTest {
         CollageOutputStore.shared.clearAll()
         let ctrl = CollageWindowController.shared
 
-        if CommandLine.arguments.contains("--png-only") {
+        if CommandLine.arguments.contains("--png-only") || CommandLine.arguments.contains("--output-regression-only") {
             Task { @MainActor in
-                await verifyPNG(ctrl, ninePhotos, out)
+                if CommandLine.arguments.contains("--output-regression-only") {
+                    await verifyOutputRegression(ctrl, ninePhotos, out)
+                } else {
+                    await verifyPNG(ctrl, ninePhotos, out)
+                }
                 ctrl.window?.close()
                 CollageOutputStore.finishTesting()
                 restoreTrial()

@@ -1,6 +1,6 @@
 import AppKit
 
-/// 画布闪烁排查用的轻量计数器：只记次数，不影响行为。自测读取，正式使用无开销之外的副作用。
+/// 仅限隔离自测，正常使用时不记录图片路径和历史统计。
 enum CollageDiag {
     private static let lock = NSLock()
     private static var _draws = 0
@@ -21,18 +21,19 @@ enum CollageDiag {
     }
     static let evictionObserver = Observer()
 
-    static func draw() { lock.lock(); _draws += 1; lock.unlock() }
-    static func decode(_ key: String) { lock.lock(); _decodes[key, default: 0] += 1; lock.unlock() }
-    static func sharp(_ key: String) { lock.lock(); _sharpSeen.insert(key); lock.unlock() }
+    static func draw() { guard QuietTest.on else { return }; lock.lock(); _draws += 1; lock.unlock() }
+    static func decode(_ key: String) { guard QuietTest.on else { return }; lock.lock(); _decodes[key, default: 0] += 1; lock.unlock() }
+    static func sharp(_ key: String) { guard QuietTest.on else { return }; lock.lock(); _sharpSeen.insert(key); lock.unlock() }
     static func miss(_ key: String) {
+        guard QuietTest.on else { return }
         lock.lock()
         _misses[key, default: 0] += 1
         if _sharpSeen.contains(key) { _degradedAfterSharp[key, default: 0] += 1 }
         lock.unlock()
     }
-    static func thumbRender() { lock.lock(); _thumbRenders += 1; lock.unlock() }
-    static func autosave() { lock.lock(); _autosaves += 1; lock.unlock() }
-    static func stateSet() { lock.lock(); _stateSets += 1; lock.unlock() }
+    static func thumbRender() { guard QuietTest.on else { return }; lock.lock(); _thumbRenders += 1; lock.unlock() }
+    static func autosave() { guard QuietTest.on else { return }; lock.lock(); _autosaves += 1; lock.unlock() }
+    static func stateSet() { guard QuietTest.on else { return }; lock.lock(); _stateSets += 1; lock.unlock() }
 
     struct Snapshot {
         var draws = 0, decodes = 0, maxDecodesPerKey = 0, evictions = 0, misses = 0
@@ -48,6 +49,13 @@ enum CollageDiag {
                         evictions: _evictTotal, misses: _misses.values.reduce(0, +),
                         degradedAfterSharp: _degradedAfterSharp.values.reduce(0, +),
                         thumbRenders: _thumbRenders, autosaves: _autosaves, stateSets: _stateSets)
+    }
+
+    /// 仅统计重置后画布真正命中的档位，包括固定图和共享缓存。
+    static func sharpHits(_ items: [CollageItem], pixels: Int) -> Int {
+        lock.withLock {
+            items.filter { _sharpSeen.contains("\($0.url.path)#\(pixels)" + ($0.monochrome == true ? "#gray" : "")) }.count
+        }
     }
 
     static func reset() {

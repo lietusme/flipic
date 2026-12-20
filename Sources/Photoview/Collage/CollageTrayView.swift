@@ -564,6 +564,15 @@ final class CollageTrayDockView: NSView {
         refreshUI()
     }
 
+    /// 即便重新打开的路径列表完全相同，旧卡片持有的位图也不能复用。
+    private var previewsSuspended = false
+    func discardPreviews(suspended: Bool) {
+        previewsSuspended = suspended
+        closePreview()
+        visibleCards.values.forEach { $0.removeFromSuperview() }
+        visibleCards.removeAll()
+    }
+
     func beginSession(source: CollageTraySource?) {
         self.source = source
         cancelSourceImport()
@@ -746,7 +755,7 @@ final class CollageTrayDockView: NSView {
     /// 以可见区高度扣除常驻滚动条，只创建可见范围及两侧少量预加载卡片。
     @objc private func updateVisibleCards() {
         let clip = scrollView.contentView
-        guard !adjustingStrip, clip.bounds.width > 0, clip.bounds.height > 0 else { return }
+        guard !previewsSuspended, !adjustingStrip, clip.bounds.width > 0, clip.bounds.height > 0 else { return }
         adjustingStrip = true
         defer { adjustingStrip = false }
         let n = activeTab == .photoBox ? photoURLs.count : outputs.count
