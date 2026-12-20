@@ -1,16 +1,31 @@
 import Foundation
 
-/// 轻量本地化：key 是稳定标识，fallback 是简体中文；
-/// Resources/<lang>.lproj/Localizable.strings 由 build.sh 拷进 App Bundle
+/// 让 Bundle 按 macOS 的 App 语言（默认跟随系统）选表。源码中的兜底文案是简体中文。
 enum L10n {
-    static func t(_ key: String, _ fallback: String) -> String {
-        AppInfo.branded(NSLocalizedString(key, tableName: nil, bundle: .main, value: fallback, comment: ""))
+    private static let english = Bundle.main.url(forResource: "en", withExtension: "lproj").flatMap(Bundle.init(url:))
+
+    private static func lookup(_ key: String, in bundle: Bundle, table: String?) -> String? {
+        let s = bundle.localizedString(forKey: key, value: nil, table: table)
+        return s.isEmpty || s == key ? nil : s
     }
 
-    /// 只有部分语言才有的文字（比如中文界面的微信号）；没翻译时系统会返回 key 本身，这里换成 nil
+    static func t(_ key: String, _ fallback: String) -> String {
+        text(key, fallback, table: nil)
+    }
+
+    /// 单个键缺译时 Foundation 不会逐键重试英文表。带格式的文字也必须先选好整条译文再填参数。
+    static func text(_ key: String, _ fallback: String, table: String?) -> String {
+        if let value = lookup(key, in: .main, table: table) { return AppInfo.branded(value) }
+        if Bundle.main.preferredLocalizations.first?.hasPrefix("zh") != true,
+           let english, let value = lookup(key, in: english, table: table) {
+            return AppInfo.branded(value)
+        }
+        return AppInfo.branded(fallback)
+    }
+
+    /// 某些语言专用的内容（例如微信号）只查当前语言，缺少时隐藏。
     static func optional(_ key: String) -> String? {
-        let s = NSLocalizedString(key, tableName: nil, bundle: .main, value: "", comment: "")
-        return s.isEmpty || s == key ? nil : s
+        lookup(key, in: .main, table: nil)
     }
 
     static func f(_ key: String, _ fallback: String, _ args: CVarArg...) -> String {

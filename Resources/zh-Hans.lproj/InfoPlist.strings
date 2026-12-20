@@ -1,0 +1,19 @@
+/* CFBundleTypeName */
+"JPEG image" = "JPEG 图像";
+"PNG image" = "PNG 图像";
+"HEIC image" = "HEIC 图像";
+"Camera RAW image" = "相机 RAW 图像";
+"WebP image" = "WebP 图像";
+"AVIF image" = "AVIF 图像";
+"JPEG XL image" = "JPEG XL 图像";
+"Photoshop image" = "Photoshop 图像";
+"GIF image" = "GIF 图像";
+"TIFF image" = "TIFF 图像";
+"macOS icon (ICNS)" = "macOS 图标 (ICNS)";
+"ICO icon" = "ICO 图标";
+"BMP image" = "BMP 图像";
+"JPEG 2000 image" = "JPEG 2000 图像";
+"TGA image" = "TGA 图像";
+"OpenEXR image" = "OpenEXR 图像";
+"Radiance HDR image" = "Radiance HDR 图像";
+"Image" = "图片";

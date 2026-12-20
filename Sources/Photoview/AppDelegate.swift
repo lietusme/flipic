@@ -75,6 +75,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var launched = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if let i = CommandLine.arguments.firstIndex(of: "--localizationtest"), i + 1 < CommandLine.arguments.count {
+            LocalizationSelfTest.run(expected: CommandLine.arguments[i + 1])
+        }
         Diag.startWatchdog()
         Theme.apply()
         // 删除落点自测：--trashtest <文件夹>，跑完自己退出

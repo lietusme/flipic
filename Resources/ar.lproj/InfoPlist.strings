@@ -1,0 +1,19 @@
+/* CFBundleTypeName */
+"JPEG image" = "صورة JPEG";
+"PNG image" = "صورة PNG";
+"HEIC image" = "صورة HEIC";
+"Camera RAW image" = "صورة RAW من الكاميرا";
+"WebP image" = "صورة WebP";
+"AVIF image" = "صورة AVIF";
+"JPEG XL image" = "صورة JPEG XL";
+"Photoshop image" = "صورة Photoshop";
+"GIF image" = "صورة GIF";
+"TIFF image" = "صورة TIFF";
+"macOS icon (ICNS)" = "أيقونة macOS ‏(ICNS)";
+"ICO icon" = "أيقونة ICO";
+"BMP image" = "صورة BMP";
+"JPEG 2000 image" = "صورة JPEG 2000";
+"TGA image" = "صورة TGA";
+"OpenEXR image" = "صورة OpenEXR";
+"Radiance HDR image" = "صورة Radiance HDR";
+"Image" = "صورة";

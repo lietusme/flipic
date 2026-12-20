@@ -3,6 +3,18 @@ import ImageIO
 import PhotosUI
 import UniformTypeIdentifiers
 
+extension NSTextField {
+    /// 提示常由「状态 · 间隔 · 停止方式」组成。若一行放不下，尽量让最后一段完整换行。
+    func setFlashMessage(_ text: String, fitting width: CGFloat) {
+        var display = text
+        if let separator = text.range(of: " · ", options: .backwards), let font,
+           (text as NSString).size(withAttributes: [.font: font]).width + 4 > width {
+            display.replaceSubrange(separator, with: "\n")
+        }
+        if stringValue != display { stringValue = display }
+    }
+}
+
 final class ViewerViewController: NSViewController {
 
     let folder = FolderModel()
@@ -1063,20 +1075,12 @@ final class ViewerViewController: NSViewController {
         NSLayoutConstraint.activate(constraints)
     }
 
-    /// 工作台胶囊与文件名精确与红绿灯垂直居中对齐；全屏时靠左，文件名始终居中不跳动
+    /// 工作台胶囊与文件名精确与红绿灯垂直居中对齐，文件名始终居中不跳动
     private func placeFileName() {
-        guard let window = view.window else { return }
-        let lead: CGFloat
-        let cy: CGFloat
-        if !window.styleMask.contains(.fullScreen), let zoom = window.standardWindowButton(.zoomButton),
-           let sv = zoom.superview, !zoom.isHidden, view.bounds.height > 0 {
-            let local = view.convert(sv.convert(zoom.frame, to: nil), from: nil)
-            lead = (local.maxX + 12).rounded()
-            cy = (view.bounds.height - local.midY).rounded()
-        } else {
-            lead = 16
-            cy = 14
-        }
+        guard view.window != nil else { return }
+        let buttons = view.titlebarButtonInsets
+        let lead = buttons.map { ($0.leading + 12).rounded() } ?? 16
+        let cy = buttons?.centerFromTop.rounded() ?? 14
         liveBadgeLeading.constant = lead
         for c in topLeftCenterY { c.constant = cy }
         #if FLIPIC_PRO
@@ -3021,14 +3025,19 @@ final class ViewerViewController: NSViewController {
 
     // MARK: - 菜单动作
 
-    @objc func openFolderPanel(_ sender: Any?) {
-        guard let window = view.window else { return }
+    static func makeOpenFolderPanel(directory: URL?) -> NSOpenPanel {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = true
         panel.allowsMultipleSelection = false
-        panel.directoryURL = folder.current?.url.deletingLastPathComponent()
-        panel.message = "选择一个图片文件夹，或其中任意一张图片"
+        panel.directoryURL = directory
+        panel.message = L10n.t("open.folderOrImage", "选择一个图片文件夹，或其中任意一张图片")
+        return panel
+    }
+
+    @objc func openFolderPanel(_ sender: Any?) {
+        guard let window = view.window else { return }
+        let panel = Self.makeOpenFolderPanel(directory: folder.current?.url.deletingLastPathComponent())
         panel.beginSheetModal(for: window) { [weak self] resp in
             guard let self else { return }
             if resp == .OK, let url = panel.url {
@@ -3532,12 +3541,11 @@ final class ViewerViewController: NSViewController {
         } else {
             hudActionButton.isHidden = true
         }
-        hudNameLabel.stringValue = msg
-        // 长提示（带操作说明的）换行显示，不被截断成「前…后」；文件名仍是单行中段截断
-        let wrap = msg.count > 36
-        hudNameLabel.lineBreakMode = wrap ? .byWordWrapping : .byTruncatingMiddle
-        hudNameLabel.maximumNumberOfLines = wrap ? 3 : 1
-        hudNameLabel.preferredMaxLayoutWidth = wrap ? 394 : 0
+        // 让 AppKit 按实际宽度换行。日语等全角文字不足 36 个字符也可能超过一行。
+        hudNameLabel.lineBreakMode = .byWordWrapping
+        hudNameLabel.maximumNumberOfLines = 3
+        hudNameLabel.preferredMaxLayoutWidth = 394
+        hudNameLabel.setFlashMessage(msg, fitting: hudNameLabel.preferredMaxLayoutWidth)
         hudDimsLabel.isHidden = true
         hudExifLabel1.isHidden = true
         hudExifLabel2.isHidden = true
@@ -3803,6 +3811,10 @@ final class ViewerViewController: NSViewController {
         }
     }
 
+    static func slideshowStatus(seconds: Int) -> String {
+        L10n.f("msg.slideshowOnN", "幻灯片放映中 · 每张 %d 秒 · S 或退出全屏停止", seconds)
+    }
+
     private func startSlideshow() {
         guard folder.count > 1 else {
             flash(L10n.t("msg.oneImage", "文件夹里只有一张图片"))
@@ -3814,7 +3826,7 @@ final class ViewerViewController: NSViewController {
         scheduleSlideshowTimer()
         updateSlideshowButton()
         setFilmstripFloating(true)
-        flash(L10n.f("msg.slideshowOnN", "幻灯片放映中 · 每张 %d 秒 · S 或退出全屏停止", slideshowInterval), seconds: 3)
+        flash(Self.slideshowStatus(seconds: slideshowInterval), seconds: 3)
         refreshDefaultPrompt()
     }
 

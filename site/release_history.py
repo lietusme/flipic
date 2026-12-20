@@ -29,6 +29,11 @@ COPY = {
 # snapshot as the installer links. Existing translated entries take priority.
 RECENT = {
     "zh-hant": {
+        "1.1.0": [
+            "「打開」視窗的提示會跟隨 App 語言。補齊開始畫面、檔案類型和修圖提示的翻譯。",
+            "看圖與工作台的幻燈片提示會自動換行。縮窄工作台時，仍能看清播放間隔和停止快速鍵。",
+            "修正由右至左排列時，看圖視窗不斷變寬、打開檔案選擇器時可能閃退的問題。工作台側邊欄按鈕與照片資訊欄也會依方向排列。",
+        ],
         "1.0.100": [
             "多頁拼貼可統一寬度或高度，橫直頁各自保持比例。輸出 PNG 可保留所有背景、全部透明，或自動只移除預設白底，保留範本背景。",
             "以同名相片取代原檔後，重開拼貼視窗即可更新預覽與輸出。取消、儲存失敗或自訂尺寸不會改變拷貝和拖移的解析度。關閉視窗或記憶體不足時會釋放預覽快取。",
@@ -65,6 +70,11 @@ RECENT = {
         "1.0.88": ["可在設定中啟用彩色格式標記，並調整顯示位置。Finder 也會依照片格式顯示不同的檔案圖像。"],
     },
     "ja": {
+        "1.1.0": [
+            "「開く」ダイアログで写真やフォルダを選ぶ際の案内が、アプリの言語で表示されるようになりました。開始画面、ファイルの種類、レタッチの翻訳も補いました。",
+            "スライドショーの案内が表示幅に合わせて折り返され、狭いワークスペースでも再生間隔と停止キーを確認できます。",
+            "右から左に表示する言語で、ウインドウが広がり続けたり、ファイル選択時にアプリが終了したりする問題を修正しました。",
+        ],
         "1.0.100": [
             "複数ページを同じ幅または高さで書き出せます。縦横比はページごとに維持されます。PNG の背景はすべて保持、すべて透明、または初期設定の白だけを透明にする自動処理から選べます。",
             "同名の写真に差し替えた後はウインドウを開き直すとプレビューと書き出しに反映されます。キャンセル、保存失敗、サイズ指定ではコピーやドラッグの倍率は変わりません。ウインドウを閉じたときやメモリ不足時にプレビューを解放します。",
@@ -101,6 +111,11 @@ RECENT = {
         "1.0.88": ["設定で形式別のカラーバッジを有効にし、位置を変更できます。Finder にも形式別のアイコンを追加しました。"],
     },
     "ko": {
+        "1.1.0": [
+            "이제 ‘열기’ 창에서 사진이나 폴더를 선택하라는 안내가 앱 언어로 표시됩니다. 한국어로 설정해도 중국어가 나오던 문제를 해결했습니다.",
+            "슬라이드 쇼 안내가 창 너비에 맞춰 줄 바꿈됩니다. 작업 영역을 좁혀도 사진당 표시 시간과 중지 단축키를 확인할 수 있습니다.",
+            "시작 화면, 파일 유형, 사진 보정 안내의 번역을 보완했습니다. 오른쪽에서 왼쪽으로 읽는 언어에서 창이 계속 넓어지거나 파일을 열 때 앱이 종료되던 문제도 해결했습니다.",
+        ],
         "1.0.100": [
             "여러 페이지를 같은 너비나 높이로 내보내도 각 페이지의 비율이 유지됩니다. PNG 배경은 모두 유지하거나 모두 투명하게 만들 수 있습니다. 자동 모드에서는 기본 흰색만 제거합니다.",
             "같은 이름의 사진으로 교체한 후 창을 다시 열면 미리보기와 내보내기에 반영됩니다. 취소, 저장 실패 또는 사용자 지정 크기는 복사와 드래그 배율에 영향을 주지 않습니다. 창을 닫거나 메모리가 부족할 때 미리보기 캐시를 비웁니다.",
@@ -137,6 +152,11 @@ RECENT = {
         "1.0.88": ["설정에서 파일 형식별 색상 배지를 켜고 위치를 바꿀 수 있습니다. Finder에도 형식별 아이콘을 추가했습니다."],
     },
     "de": {
+        "1.1.0": [
+            "Der Hinweis zur Auswahl eines Fotos oder Ordners im Dialog „Öffnen“ erscheint jetzt in der App-Sprache. Übersetzungen für den Startbildschirm, Dateitypen und die Retusche wurden ergänzt.",
+            "Die Hinweise zur Diashow passen sich der verfügbaren Breite an. Auch in schmalen Spalten bleiben Anzeigedauer und Tastenkürzel zum Stoppen lesbar.",
+            "Bei Sprachen mit Schreibrichtung von rechts nach links verbreitert sich das Fenster nicht mehr von selbst. Ein Absturz beim Öffnen der Dateiauswahl wurde behoben.",
+        ],
         "1.0.100": [
             "Mehrere Seiten lassen sich mit gleicher Breite oder Höhe im jeweiligen Seitenverhältnis exportieren. PNG kann alle Hintergründe beibehalten oder entfernen. Automatisch wird nur das voreingestellte Weiß transparent.",
             "Nach dem Ersetzen gleichnamiger Fotos aktualisiert das erneute Öffnen des Fensters Vorschau und Export. Abbruch, Speicherfehler und eigene Maße lassen den Kopier- und Ziehfaktor unverändert. Beim Schließen und bei knappem Speicher werden Vorschaubilder freigegeben.",
@@ -173,6 +193,11 @@ RECENT = {
         "1.0.88": ["Farbige Formatkennzeichnungen können in den Einstellungen aktiviert und positioniert werden. Auch der Finder erhält formatspezifische Dateisymbole."],
     },
     "fr": {
+        "1.1.0": [
+            "La fenêtre « Ouvrir » indique désormais comment choisir une photo ou un dossier dans la langue de l’app. Les traductions de l’écran d’accueil, des types de fichiers et des outils de retouche ont été complétées.",
+            "Les indications du diaporama passent à la ligne selon la largeur disponible. La durée par photo et le raccourci pour arrêter la lecture restent lisibles dans une colonne étroite.",
+            "Dans les langues qui se lisent de droite à gauche, la fenêtre ne s’élargit plus toute seule. Un plantage à l’ouverture du sélecteur de fichiers a également été corrigé.",
+        ],
         "1.0.100": [
             "Exportez plusieurs pages à largeur ou hauteur identique en conservant leurs proportions. Pour les PNG, gardez tous les fonds ou rendez-les transparents. Le mode automatique retire uniquement le blanc par défaut.",
             "Rouvrez la fenêtre pour actualiser l’aperçu et l’export après le remplacement d’une photo de même nom. Une annulation, un échec ou des dimensions personnalisées préservent l’échelle de copie et de glisser-déposer. Les aperçus sont libérés à la fermeture ou si la mémoire vient à manquer.",
@@ -209,6 +234,11 @@ RECENT = {
         "1.0.88": ["Les réglages permettent d’activer et de positionner les badges de couleur par format. Le Finder affiche aussi des icônes propres à chaque format."],
     },
     "es": {
+        "1.1.0": [
+            "La ventana «Abrir» ya muestra en el idioma de la aplicación cómo elegir una foto o carpeta. Se han completado las traducciones de la pantalla de inicio, los tipos de archivo y las herramientas de retoque.",
+            "Los avisos de la presentación se ajustan al ancho disponible. La duración de cada foto y el atajo para detener la reproducción siguen visibles en columnas estrechas.",
+            "En los idiomas que se leen de derecha a izquierda, la ventana ya no se ensancha sola. También se ha corregido un cierre inesperado al abrir el selector de archivos.",
+        ],
         "1.0.100": [
             "Exporta varias páginas con el mismo ancho o alto sin alterar sus proporciones. En PNG puedes conservar todos los fondos o quitarlos. El modo automático solo elimina el blanco predeterminado.",
             "Si sustituyes una foto con el mismo nombre, vuelve a abrir la ventana para actualizar la vista previa y la exportación. Cancelar, usar un tamaño personalizado o un error al guardar no cambia la escala de copia y arrastre. Las vistas previas se liberan al cerrar la ventana o si falta memoria.",

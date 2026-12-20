@@ -1,0 +1,19 @@
+/* CFBundleTypeName */
+"JPEG image" = "JPEG 画像";
+"PNG image" = "PNG 画像";
+"HEIC image" = "HEIC 画像";
+"Camera RAW image" = "カメラ RAW 画像";
+"WebP image" = "WebP 画像";
+"AVIF image" = "AVIF 画像";
+"JPEG XL image" = "JPEG XL 画像";
+"Photoshop image" = "Photoshop 画像";
+"GIF image" = "GIF 画像";
+"TIFF image" = "TIFF 画像";
+"macOS icon (ICNS)" = "macOS アイコン（ICNS）";
+"ICO icon" = "ICO アイコン";
+"BMP image" = "BMP 画像";
+"JPEG 2000 image" = "JPEG 2000 画像";
+"TGA image" = "TGA 画像";
+"OpenEXR image" = "OpenEXR 画像";
+"Radiance HDR image" = "Radiance HDR 画像";
+"Image" = "画像";

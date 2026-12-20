@@ -1,0 +1,19 @@
+/* CFBundleTypeName */
+"JPEG image" = "JPEG 이미지";
+"PNG image" = "PNG 이미지";
+"HEIC image" = "HEIC 이미지";
+"Camera RAW image" = "카메라 RAW 이미지";
+"WebP image" = "WebP 이미지";
+"AVIF image" = "AVIF 이미지";
+"JPEG XL image" = "JPEG XL 이미지";
+"Photoshop image" = "Photoshop 이미지";
+"GIF image" = "GIF 이미지";
+"TIFF image" = "TIFF 이미지";
+"macOS icon (ICNS)" = "macOS 아이콘(ICNS)";
+"ICO icon" = "ICO 아이콘";
+"BMP image" = "BMP 이미지";
+"JPEG 2000 image" = "JPEG 2000 이미지";
+"TGA image" = "TGA 이미지";
+"OpenEXR image" = "OpenEXR 이미지";
+"Radiance HDR image" = "Radiance HDR 이미지";
+"Image" = "이미지";

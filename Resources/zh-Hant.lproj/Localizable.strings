@@ -7,6 +7,7 @@
 "menu.quit" = "離開 Flipic";
 "menu.file" = "檔案";
 "menu.open" = "開啟…";
+"open.folderOrImage" = "選取一個圖片檔案夾，或其中任一張圖片。";
 "menu.reveal" = "在 Finder 中顯示";
 "menu.rename" = "重新命名…";
 "menu.exportAs" = "匯出為…";
@@ -2448,8 +2449,8 @@ Return  重新命名目前圖片
 "tpl.updated" = "已更新範本「%@」";
 "tpl.imported" = "已匯入範本「%@」";
 "tpl.noFrames" = "這個拼圖裡沒有照片相框，沒辦法存成範本";
-"tpl.err.notTemplate" = "這個檔案不是 Flipic Lens 的拼圖範本。";
-"tpl.err.newer" = "這個範本由更新版本的 Flipic Lens 建立。請先更新 App，再匯入它。";
+"tpl.err.notTemplate" = "這個檔案不是 Flipic 的拼圖範本。";
+"tpl.err.newer" = "這個範本由更新版本的 Flipic 建立。請先更新 App，再匯入它。";
 "tpl.err.damaged" = "這個範本檔案已損毀，無法匯入。";
 "tpl.fill" = "依序填入";
 "tpl.fill.selected" = "依序填入選取的 %d 張";

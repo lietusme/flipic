@@ -8,6 +8,7 @@
 
 "menu.file" = "File";
 "menu.open" = "Open…";
+"open.folderOrImage" = "Choose a folder of images or any image inside it.";
 "menu.reveal" = "Reveal in Finder";
 "menu.rename" = "Rename…";
 "menu.exportAs" = "Export As…";
@@ -2463,8 +2464,8 @@ When off, nothing is sent and ratings stay on this Mac. You can turn it off or r
 "tpl.updated" = "Updated template “%@”";
 "tpl.imported" = "Imported template “%@”";
 "tpl.noFrames" = "This collage has no photo frames, so it can’t be saved as a template";
-"tpl.err.notTemplate" = "This file is not a Flipic Lens collage template.";
-"tpl.err.newer" = "This template was created by a newer version of Flipic Lens. Update the app, then import it again.";
+"tpl.err.notTemplate" = "This file is not a Flipic collage template.";
+"tpl.err.newer" = "This template was created by a newer version of Flipic. Update the app, then import it again.";
 "tpl.err.damaged" = "This template file is damaged and can’t be imported.";
 "tpl.fill" = "Fill in Order";
 "tpl.fill.selected" = "Fill %d Selected in Order";

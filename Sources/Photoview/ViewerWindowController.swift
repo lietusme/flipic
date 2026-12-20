@@ -1,5 +1,21 @@
 import AppKit
 
+extension NSView {
+    /// 标题栏按钮使用窗口坐标，而 leadingAnchor 从界面起始边算起。
+    /// RTL 下若把右上角按钮的 maxX 当成边距，每次布局都会再加上几乎整个窗宽。
+    var titlebarButtonInsets: (leading: CGFloat, centerFromTop: CGFloat)? {
+        guard let window, !window.styleMask.contains(.fullScreen),
+              let zoom = window.standardWindowButton(.zoomButton), !zoom.isHidden,
+              let parent = zoom.superview, !bounds.isEmpty else { return nil }
+        let rect = convert(parent.convert(zoom.frame, to: nil), from: nil)
+        let leading = userInterfaceLayoutDirection == .rightToLeft
+            ? bounds.maxX - rect.minX : rect.maxX - bounds.minX
+        // 在窗口切换显示模式或调整大小时，系统按钮和内容区可能还不在同一帧。
+        guard leading >= 0, leading <= bounds.width / 2 else { return nil }
+        return (leading, bounds.maxY - rect.midY)
+    }
+}
+
 final class ViewerWindowController: NSWindowController {
     /// 记窗口大小位置用的名字：沿用改名前的，保留老用户的窗口
     static let frameName = "PixDeckMainWindow"

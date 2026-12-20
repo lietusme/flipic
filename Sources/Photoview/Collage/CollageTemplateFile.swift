@@ -23,8 +23,8 @@ struct CollageTemplateFile: Codable {
 
         var errorDescription: String? {
             switch self {
-            case .notTemplate: return L10n.t("tpl.err.notTemplate", "这个文件不是 Flipic Lens 的拼图模板。")
-            case .newerVersion: return L10n.t("tpl.err.newer", "这个模板由更新版本的 Flipic Lens 创建。请先更新 App，再导入它。")
+            case .notTemplate: return L10n.t("tpl.err.notTemplate", "这个文件不是 Flipic 的拼图模板。")
+            case .newerVersion: return L10n.t("tpl.err.newer", "这个模板由更新版本的 Flipic 创建。请先更新 App，再导入它。")
             case .damaged: return L10n.t("tpl.err.damaged", "这个模板文件已损坏，无法导入。")
             }
         }

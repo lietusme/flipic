@@ -1,0 +1,19 @@
+/* CFBundleTypeName */
+"JPEG image" = "JPEG görüntüsü";
+"PNG image" = "PNG görüntüsü";
+"HEIC image" = "HEIC görüntüsü";
+"Camera RAW image" = "Kamera RAW görüntüsü";
+"WebP image" = "WebP görüntüsü";
+"AVIF image" = "AVIF görüntüsü";
+"JPEG XL image" = "JPEG XL görüntüsü";
+"Photoshop image" = "Photoshop görüntüsü";
+"GIF image" = "GIF görüntüsü";
+"TIFF image" = "TIFF görüntüsü";
+"macOS icon (ICNS)" = "macOS simgesi (ICNS)";
+"ICO icon" = "ICO simgesi";
+"BMP image" = "BMP görüntüsü";
+"JPEG 2000 image" = "JPEG 2000 görüntüsü";
+"TGA image" = "TGA görüntüsü";
+"OpenEXR image" = "OpenEXR görüntüsü";
+"Radiance HDR image" = "Radiance HDR görüntüsü";
+"Image" = "Görüntü";

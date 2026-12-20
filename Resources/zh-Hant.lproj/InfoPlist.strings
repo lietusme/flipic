@@ -1,0 +1,19 @@
+/* CFBundleTypeName */
+"JPEG image" = "JPEG 影像";
+"PNG image" = "PNG 影像";
+"HEIC image" = "HEIC 影像";
+"Camera RAW image" = "相機 RAW 影像";
+"WebP image" = "WebP 影像";
+"AVIF image" = "AVIF 影像";
+"JPEG XL image" = "JPEG XL 影像";
+"Photoshop image" = "Photoshop 影像";
+"GIF image" = "GIF 影像";
+"TIFF image" = "TIFF 影像";
+"macOS icon (ICNS)" = "macOS 圖像（ICNS）";
+"ICO icon" = "ICO 圖像";
+"BMP image" = "BMP 影像";
+"JPEG 2000 image" = "JPEG 2000 影像";
+"TGA image" = "TGA 影像";
+"OpenEXR image" = "OpenEXR 影像";
+"Radiance HDR image" = "Radiance HDR 影像";
+"Image" = "影像";

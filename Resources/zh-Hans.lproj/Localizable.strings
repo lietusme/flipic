@@ -8,6 +8,7 @@
 
 "menu.file" = "文件";
 "menu.open" = "打开…";
+"open.folderOrImage" = "选择一个图片文件夹，或其中任意一张图片";
 "menu.reveal" = "在 Finder 中显示";
 "menu.rename" = "重命名…";
 "menu.exportAs" = "导出为…";
@@ -2460,8 +2461,8 @@ Esc  先关掉右上角的照片信息
 "tpl.updated" = "已更新模板「%@」";
 "tpl.imported" = "已导入模板「%@」";
 "tpl.noFrames" = "这个拼图里没有照片相框，没法存成模板";
-"tpl.err.notTemplate" = "这个文件不是 Flipic Lens 的拼图模板。";
-"tpl.err.newer" = "这个模板由更新版本的 Flipic Lens 创建。请先更新 App，再导入它。";
+"tpl.err.notTemplate" = "这个文件不是 Flipic 的拼图模板。";
+"tpl.err.newer" = "这个模板由更新版本的 Flipic 创建。请先更新 App，再导入它。";
 "tpl.err.damaged" = "这个模板文件已损坏，无法导入。";
 "tpl.fill" = "按顺序填入";
 "tpl.fill.selected" = "按顺序填入选中 %d 张";

@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>zh_CN</string>
+	<string>en</string>
 	<key>CFBundleDisplayName</key>
 	<string>Flipic Lens</string>
 	<key>CFBundleDocumentTypes</key>
@@ -12,7 +12,7 @@
 			<key>CFBundleTypeIconFile</key>
 			<string>Doc-JPG</string>
 			<key>CFBundleTypeName</key>
-			<string>JPEG 图像</string>
+			<string>JPEG image</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -26,7 +26,7 @@
 			<key>CFBundleTypeIconFile</key>
 			<string>Doc-PNG</string>
 			<key>CFBundleTypeName</key>
-			<string>PNG 图像</string>
+			<string>PNG image</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -40,7 +40,7 @@
 			<key>CFBundleTypeIconFile</key>
 			<string>Doc-HEIC</string>
 			<key>CFBundleTypeName</key>
-			<string>HEIC 图像</string>
+			<string>HEIC image</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -55,7 +55,7 @@
 			<key>CFBundleTypeIconFile</key>
 			<string>Doc-RAW</string>
 			<key>CFBundleTypeName</key>
-			<string>相机 RAW 图像</string>
+			<string>Camera RAW image</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -83,7 +83,7 @@
 			<key>CFBundleTypeIconFile</key>
 			<string>Doc-WEBP</string>
 			<key>CFBundleTypeName</key>
-			<string>WebP 图像</string>
+			<string>WebP image</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -97,7 +97,7 @@
 			<key>CFBundleTypeIconFile</key>
 			<string>Doc-AVIF</string>
 			<key>CFBundleTypeName</key>
-			<string>AVIF 图像</string>
+			<string>AVIF image</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -111,7 +111,7 @@
 			<key>CFBundleTypeIconFile</key>
 			<string>Doc-JXL</string>
 			<key>CFBundleTypeName</key>
-			<string>JPEG XL 图像</string>
+			<string>JPEG XL image</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -125,7 +125,7 @@
 			<key>CFBundleTypeIconFile</key>
 			<string>Doc-PSD</string>
 			<key>CFBundleTypeName</key>
-			<string>Photoshop 图像</string>
+			<string>Photoshop image</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -139,7 +139,7 @@
 			<key>CFBundleTypeIconFile</key>
 			<string>Doc-GIF</string>
 			<key>CFBundleTypeName</key>
-			<string>GIF 图像</string>
+			<string>GIF image</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -153,7 +153,7 @@
 			<key>CFBundleTypeIconFile</key>
 			<string>Doc-TIFF</string>
 			<key>CFBundleTypeName</key>
-			<string>TIFF 图像</string>
+			<string>TIFF image</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -167,7 +167,7 @@
 			<key>CFBundleTypeIconFile</key>
 			<string>Doc-ICNS</string>
 			<key>CFBundleTypeName</key>
-			<string>macOS 图标 (ICNS)</string>
+			<string>macOS icon (ICNS)</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -181,7 +181,7 @@
 			<key>CFBundleTypeIconFile</key>
 			<string>Doc-ICO</string>
 			<key>CFBundleTypeName</key>
-			<string>ICO 图标</string>
+			<string>ICO icon</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -195,7 +195,7 @@
 			<key>CFBundleTypeIconFile</key>
 			<string>Doc-BMP</string>
 			<key>CFBundleTypeName</key>
-			<string>BMP 图像</string>
+			<string>BMP image</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -209,7 +209,7 @@
 			<key>CFBundleTypeIconFile</key>
 			<string>Doc-JP2</string>
 			<key>CFBundleTypeName</key>
-			<string>JPEG 2000 图像</string>
+			<string>JPEG 2000 image</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -223,7 +223,7 @@
 			<key>CFBundleTypeIconFile</key>
 			<string>Doc-TGA</string>
 			<key>CFBundleTypeName</key>
-			<string>TGA 图像</string>
+			<string>TGA image</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -237,7 +237,7 @@
 			<key>CFBundleTypeIconFile</key>
 			<string>Doc-EXR</string>
 			<key>CFBundleTypeName</key>
-			<string>OpenEXR 图像</string>
+			<string>OpenEXR image</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -251,7 +251,7 @@
 			<key>CFBundleTypeIconFile</key>
 			<string>Doc-HDR</string>
 			<key>CFBundleTypeName</key>
-			<string>Radiance HDR 图像</string>
+			<string>Radiance HDR image</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -265,7 +265,7 @@
 			<key>CFBundleTypeIconFile</key>
 			<string>Doc-IMG</string>
 			<key>CFBundleTypeName</key>
-			<string>图片</string>
+			<string>Image</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -287,7 +287,7 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0.100</string>
+	<string>1.1.0</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -300,7 +300,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>142</string>
+	<string>143</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.photography</string>
 	<key>LSMinimumSystemVersion</key>

@@ -242,8 +242,8 @@ enum StartInvite {
         guard !done, !suppressedByTest, !DefaultPrompt.barShownThisSession,
               shownThisSession || shows < maxLaunches,
               !DefaultViewer.isInTemporaryLocation, !DefaultViewer.isDefault,
-              // 这句话还没翻译的语言（日、韩、法……）不出，免得中文夹在别的语言界面里
-              L10n.optional("si.message") != nil else { return false }
+              // 翻译不全时整条隐藏，避免提示和按钮出现不同语言。
+              ["si.message", "si.make", "si.later"].allSatisfy({ L10n.optional($0) != nil }) else { return false }
         return true
     }
 

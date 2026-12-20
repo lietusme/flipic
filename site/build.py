@@ -3471,6 +3471,12 @@ def render_changelog(lang):
     desc = ("查看 Flipic Lens 更新记录，了解拼图工作台、专业 EXIF、打印等新功能，下载 Mac 最新版或历史版本安装包。" if is_zh
             else "Read about Collage Studio, Pro EXIF, printing and other changes to Flipic Lens. Download current and previous Mac versions.")
     entries_zh = [
+        ("1.1.0", "2026-12-20", [
+            "「打开」窗口的提示会跟随 Flipic 的语言设置。在韩语、英语等界面中，选择照片或文件夹时不再出现简体中文提示。",
+            "看图和工作台的幻灯片提示会根据可用宽度换行。拖窄工作台时，仍能看清每张照片的播放时间和停止快捷键。",
+            "修复从右到左布局下看图窗口可能反复变宽、打开文件面板时闪退的问题。工作台的侧栏按钮和照片信息栏也会跟随布局方向。",
+            "补齐多种语言的启动页、文件类型和精修提示。非中文界面遇到未翻译的通用提示时会优先显示英文。",
+        ]),
         ("1.0.100", "2026-12-20", [
             "多页拼图导出时可以统一宽度或高度。横竖页混排时，每页都保持原比例，分别保存为一个文件。",
             "多页 PNG 可以按页自动处理背景、全部保留背景或全部透明。自动模式只去掉默认白底，保留特意选的白色、纸纹和模板页底图。",
@@ -3694,6 +3700,12 @@ def render_changelog(lang):
         ]),
     ]
     entries_en = [
+        ("1.1.0", "2026-12-20", [
+            "The Open dialog now uses your app language when asking you to choose a photo or folder. This fixes a Simplified Chinese prompt in Korean, English and other languages.",
+            "Slideshow hints in the viewer and Workbench wrap to fit the available space. The interval and stop shortcut stay readable in narrow columns.",
+            "Fixed a crash when opening the file picker in right-to-left layouts. The viewer window stays at the intended width, and the Workbench sidebar button and photo info panel follow the layout direction.",
+            "Added missing translations for the start screen, file types and retouching. If a translation is missing outside the Chinese versions, common messages now fall back to English.",
+        ]),
         ("1.0.100", "2026-12-20", [
             "Export multiple pages at a common width or height. Each portrait or landscape page keeps its aspect ratio and saves as a separate file.",
             "Choose Auto, keep every background, or make all backgrounds transparent for PNG exports. Auto clears only the default white and preserves deliberate white fills, paper textures and master page backdrops.",

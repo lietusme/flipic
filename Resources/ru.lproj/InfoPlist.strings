@@ -1,0 +1,19 @@
+/* CFBundleTypeName */
+"JPEG image" = "Изображение JPEG";
+"PNG image" = "Изображение PNG";
+"HEIC image" = "Изображение HEIC";
+"Camera RAW image" = "Снимок камеры в формате RAW";
+"WebP image" = "Изображение WebP";
+"AVIF image" = "Изображение AVIF";
+"JPEG XL image" = "Изображение JPEG XL";
+"Photoshop image" = "Изображение Photoshop";
+"GIF image" = "Изображение GIF";
+"TIFF image" = "Изображение TIFF";
+"macOS icon (ICNS)" = "Значок macOS (ICNS)";
+"ICO icon" = "Значок ICO";
+"BMP image" = "Изображение BMP";
+"JPEG 2000 image" = "Изображение JPEG 2000";
+"TGA image" = "Изображение TGA";
+"OpenEXR image" = "Изображение OpenEXR";
+"Radiance HDR image" = "Изображение Radiance HDR";
+"Image" = "Изображение";

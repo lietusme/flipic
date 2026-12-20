@@ -7,6 +7,7 @@
 "menu.quit" = "Flipic を終了";
 "menu.file" = "ファイル";
 "menu.open" = "開く…";
+"open.folderOrImage" = "画像が入っているフォルダ、またはその中の画像を1枚選択してください。";
 "menu.reveal" = "Finder で表示";
 "menu.rename" = "名称変更…";
 "menu.exportAs" = "書き出し…";
@@ -187,7 +188,7 @@ Return  表示中の画像を名称変更
 "cleanup.header.copies" = "同一 %d 枚";
 "cleanup.header.betterInBurst" = "同じ連写にもっと良い一枚があります";
 "cleanup.header.burst" = "%d 枚 · %@";
-"cleanup.tip" = "写真が多いときは ⌘⇧K の整理モードで重複・目つぶり・ブレを探せます";
+"cleanup.tip" = "整理モード（⌘⇧K）で重複・目つぶり・ブレをチェック";
 
 /* 滚轮 */
 "menu.wheel" = "スクロールホイール";
@@ -1729,7 +1730,7 @@ Return  表示中の画像を名称変更
 "pro.proof.neighborsFound" = "同一カメラの前後コマ %d 枚を自動検出しました";
 "pro.proof.neighborsNone" = "このフォルダ内に同一カメラの前後コマは見つかりませんでした";
 "pro.proof.phAuthor" = "撮影者・著作者名（自動保存）";
-"pro.proof.phCopyright" = "例: © 2026 Your Name. All Rights Reserved.";
+"pro.proof.phCopyright" = "例：© 2026 山田太郎　無断転載を禁じます。";
 "pro.proof.phContact" = "メール / SNS / Webサイト（任意）";
 "pro.proof.offlineNote" = "元ファイルからローカルで完全にオフライン生成され、サーバーへは一切送信されません。SNSや各プラットフォームの著作権侵害申立にそのまま提出できます。";
 "pro.proof.secMode" = "用途モード";
@@ -2380,8 +2381,8 @@ Return  表示中の画像を名称変更
 "tpl.updated" = "テンプレート「%@」を更新しました";
 "tpl.imported" = "テンプレート「%@」を読み込みました";
 "tpl.noFrames" = "このコラージュには写真のコマがないため、テンプレートにできません";
-"tpl.err.notTemplate" = "このファイルは Flipic Lens のコラージュテンプレートではありません。";
-"tpl.err.newer" = "このテンプレートは新しいバージョンの Flipic Lens で作成されています。アプリを更新してから読み込んでください。";
+"tpl.err.notTemplate" = "このファイルは Flipic のコラージュテンプレートではありません。";
+"tpl.err.newer" = "このテンプレートは新しいバージョンの Flipic で作成されています。アプリを更新してから読み込んでください。";
 "tpl.err.damaged" = "このテンプレートファイルは壊れているため読み込めません。";
 "tpl.fill" = "順番に入れる";
 "tpl.fill.selected" = "選択した %d 枚を順番に入れる";
@@ -2459,3 +2460,68 @@ Return  表示中の画像を名称変更
 "collage.undo.newFromLayout" = "このレイアウトで新規作成";
 "collage.undo.updateTemplate" = "テンプレートを更新";
 "collage.undo.importTemplate" = "テンプレートを読み込む";
+
+/* Retouch */
+"menu.retouch" = "レタッチ（プレビュー）…";
+"menu.retouchCount" = "レタッチ（プレビュー）・%d枚…";
+"pro.f.retouch" = "レタッチ（プレビュー）";
+"retouch.bar.dismiss" = "この写真をスキップ";
+"retouch.bar.done" = "送信済み";
+"retouch.bar.mark" = "問題箇所をマーク";
+"retouch.bar.markHint" = "写真の気になる箇所を最大5か所までクリックします。もう一度クリックするとマークが消えます。";
+"retouch.bar.markN" = "問題箇所をマーク（%d/5）";
+"retouch.bar.title" = "レタッチを評価";
+"retouch.cancelled" = "レタッチをキャンセルしました";
+"retouch.close" = "閉じる";
+"retouch.done" = "レタッチ完了";
+"retouch.folderName" = "Retouched";
+"retouch.intro.info" = "ニキビやニキビ跡、シミを取り除き、ニュートラルグレーを使って肌をなめらかに整えます。肌の色や顔の形は変えません。元の写真と同じ場所にある「Retouched」フォルダに同じファイル名で保存します。元の写真は変更しません。処理はこのMac上でのみ行われ、写真はアップロードされません。\n\n1枚につき数秒かかり、一度に2枚ずつ処理します。処理中も写真を閲覧できます。";
+"retouch.intro.start" = "開始";
+"retouch.intro.title" = "写真%d枚をレタッチ（プレビュー）";
+"retouch.payload.copy" = "コピー";
+"retouch.payload.intro" = "評価時に送信される内容は以下のとおりです。写真、サムネール、ファイル名、パス、EXIF、位置情報、カメラのシリアル番号、ライセンスキー、メールアドレスは含まれません。匿名IDはランダムに生成され、設定でリセットできます。";
+"retouch.payload.window" = "送信される内容";
+"retouch.prob.color" = "色が変わった";
+"retouch.prob.distort" = "顔のパーツがゆがんだ";
+"retouch.prob.notClean" = "修正が不十分";
+"retouch.prob.other" = "その他";
+"retouch.prob.overdone" = "修正が過剰";
+"retouch.prob.patch" = "ムラや継ぎ目がある";
+"retouch.progress" = "%2$d枚中%1$d枚目をレタッチ中";
+"retouch.progressNote" = "元の写真を変更せず、バックグラウンドで処理します。結果は元の写真と同じ場所の「Retouched」フォルダに保存します。";
+"retouch.rate.ask" = "レタッチの仕上がりはいかがですか？";
+"retouch.rate.dismiss" = "閉じる";
+"retouch.rate.never" = "今後は確認しない";
+"retouch.rate.problems" = "気になる点はありますか？（複数選択可）";
+"retouch.rate.savedLocal" = "評価をこのMacにのみ保存しました";
+"retouch.rate.sendFailed" = "送信できませんでした。評価はこのMacに保存しました";
+"retouch.rate.sending" = "送信中…";
+"retouch.rate.sent" = "送信しました。ありがとうございます";
+"retouch.rate.text" = "コメント（任意）";
+"retouch.rate.window" = "レタッチ結果";
+"retouch.set.ask" = "レタッチ後に評価を求める";
+"retouch.set.label" = "レタッチ（プレビュー）";
+"retouch.set.note" = "デフォルトではオフです。オフの間は評価をこのMacにのみ保存し、何も送信しません。オンにすると評価、処理データ、ランダムな匿名IDのみを送信します。写真、ファイル名、パス、EXIF、位置情報は送信しません。";
+"retouch.set.resetDone" = "新しい匿名IDを生成しました";
+"retouch.set.resetID" = "匿名IDをリセット";
+"retouch.set.share" = "レタッチの評価と処理データを匿名で送信（写真を除く）";
+"retouch.share.enable" = "オンにする";
+"retouch.share.explain" = "オンにすると、仕上がりの改善のため、レタッチの評価を送信するたびに以下の情報が匿名で送信されます。\n\n送信される情報は、評価、選択した問題点、記入したコメント、Flipicとレタッチエンジンのバージョン、レタッチのプリセット、写真ごとの処理データ（検出した顔の数、修正した箇所の数、適用された処理、強度、所要時間、画像サイズの範囲）、ランダムに生成された匿名IDです。\n\n写真、サムネール、ファイル名、パス、EXIF、位置情報、カメラのシリアル番号、ライセンスキー、メールアドレスは送信されません。\n\nオフの間は何も送信せず、評価はこのMacにのみ保存されます。設定でいつでもオフにしたり、匿名IDをリセットしたりできます。";
+"retouch.share.title" = "レタッチの評価を匿名で送信しますか？";
+"retouch.share.toggle" = "評価と処理データを匿名で送信（写真を除く）";
+"retouch.share.view" = "送信内容を確認…";
+"retouch.submit" = "送信";
+"retouch.sum.cancelled" = "%d枚をキャンセル";
+"retouch.sum.done" = "%d枚をレタッチ";
+"retouch.sum.failed" = "%d枚で失敗";
+"retouch.sum.noChange" = "%d枚は修正不要のためコピーなし";
+"retouch.sum.sep" = "、";
+"retouch.sum.unsupported" = "%d枚は未対応の形式（RAWなど）";
+"retouch.title" = "レタッチ（プレビュー）";
+"retouch.unavailable" = "このバージョンにはレタッチエンジンが含まれていません";
+"retouch.viewResults" = "結果を表示";
+
+/* Start window */
+"si.later" = "今はしない";
+"si.make" = "デフォルトに設定";
+"si.message" = "Flipicをデフォルトの写真ビューアにしますか？写真をダブルクリックするとここで開きます。";

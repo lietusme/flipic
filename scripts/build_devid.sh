@@ -31,7 +31,7 @@ fi
 LANGS="zh-Hans zh-Hant en ja ko fr de es it pt-BR ru ar tr vi"
 for lang in $LANGS; do
     mkdir -p "$APP/Contents/Resources/$lang.lproj"
-    cp "Resources/$lang.lproj/Localizable.strings" "$APP/Contents/Resources/$lang.lproj/"
+    cp "Resources/$lang.lproj/Localizable.strings" "Resources/$lang.lproj/InfoPlist.strings" "$APP/Contents/Resources/$lang.lproj/"
 done
 
 codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP"
