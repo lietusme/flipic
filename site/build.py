@@ -86,6 +86,9 @@ LITE_EN_PATHS = {
     "/en/guides/mac-photo-collage-maker-grid-freeform/",
     "/en/guides/print-multiple-photos-one-page-contact-sheet-mac/",
     "/en/guides/open-source-image-viewers-mac/",
+    "/en/guides/combine-photos-side-by-side-vertical-mac/",
+    "/en/guides/batch-resize-compress-images-mac/",
+    "/en/guides/copy-text-from-image-mac-offline/",
 }
 MULTI_LOCALE_EN_PATHS = {
     "/en/",
@@ -123,6 +126,9 @@ MULTI_LOCALE_EN_PATHS = {
     "/en/guides/cube-lut-preview-photos-mac/",
     "/en/guides/fix-wrong-image-extension-mac/",
     "/en/guides/view-exif-data-photo-info-mac/",
+    "/en/guides/combine-photos-side-by-side-vertical-mac/",
+    "/en/guides/batch-resize-compress-images-mac/",
+    "/en/guides/copy-text-from-image-mac-offline/",
 }
 GLOBE_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
               'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'

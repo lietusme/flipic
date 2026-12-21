@@ -6,12 +6,12 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         "lang_aria": "切換語言",
         "guides_hub_path": "/zh-hant/guides/",
         "changelog_path": "/zh-hant/changelog/",
-        "all_guides_link": "查看全部 30 篇指南 →",
+        "all_guides_link": "查看全部 33 篇指南 →",
     }
 
     guides_hub = {
         "title": "Mac 看圖軟體與 RAW 挑片指南總覽",
-        "desc": "完整彙整 30 篇 Mac 看圖軟體、相機 RAW 挑片、外接硬碟加速、速度實測與各大挑片工具評比指南，協助攝影師建立免建庫的高速選片流程。",
+        "desc": "完整彙整 33 篇 Mac 看圖軟體、相機 RAW 挑片、外接硬碟加速、速度實測與各大挑片工具評比指南，協助攝影師建立免建庫的高速選片流程。",
         "h1": "Mac 看圖與 RAW 挑片指南",
         "lede": (
             "從解決 macOS「預覽程式」無法按方向鍵看下一張開始，涵蓋相機 RAW 檢視、"
@@ -58,6 +58,9 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     "exif-photo-frame-mac",
                     "cube-lut-preview-photos-mac",
                     "mac-photo-collage-maker-grid-freeform",
+                    "combine-photos-side-by-side-vertical-mac",
+                    "batch-resize-compress-images-mac",
+                    "copy-text-from-image-mac-offline",
                     "check-shutter-count-serial-copyright-proof-mac",
                     "print-multiple-photos-one-page-contact-sheet-mac",
                     "batch-convert-heic-to-jpg-mac",
@@ -1465,6 +1468,150 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 (
                     "為什麼有些照片看不到快門數或鏡頭序號？",
                     "只有未經清除中繼資料的相機原始檔（JPG 或 RAW）才會保留內含快門數與序號的原廠 MakerNotes；社群平台與通訊軟體通常會在傳輸時自動移除這些標籤。",
+                ),
+            ],
+        },
+        # 31. combine-photos-side-by-side-vertical-mac
+        {
+            "path": "/zh-hant/guides/combine-photos-side-by-side-vertical-mac/",
+            "short": "Mac 合併照片與長圖拼接",
+            "title": "Mac 合併照片怎麼拼？並排、長圖拼接與四宮格免費教學",
+            "title_suffix": False,
+            "desc": "在 Mac 免上傳免費合併多張照片！用 Flipic Lens 把照片左右並排、直向長圖拼接，或製作 IG／Threads 四宮格與九宮格，離線高畫質匯出。",
+            "summary": "左右並排、直向長圖拼接、2×2 四宮格與九宮格離線高畫質匯出",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>想把兩張照片左右並排做前後對比、把多張橫幅風景接成直向長圖，或是排成乾淨俐落的 2×2 四宮格發 IG 與 Threads，其實完全不需要把私密照片上傳到充滿廣告的線上拼圖網站，也不必為了簡單組圖特地開啟 Photoshop。</p>\n"
+                '<p><strong><a href="/zh-hant/">Flipic Lens</a></strong> 內建<strong>拼貼工作室</strong>（「工具 › 拼貼工作室」）——常用網格與橫向／直向長圖拼接完全免費，100% 在你的 Mac 本機離線算繪，直接輸出印刷級高畫質。</p>\n'
+                '<div class="collage-samples">'
+                f'<figure><img class="shot" src="{SHOTS}collage-sample-editorial.webp" alt="宣紙底圖 · 1 主圖 + 3 細節自由畫冊排版" width="1600" height="1200" loading="lazy" decoding="async"><figcaption>宣紙底圖 · 1 主圖 + 3 細節（自由畫布）</figcaption></figure>'
+                f'<figure><img class="shot" src="{SHOTS}collage-sample-grid.webp" alt="淺亞麻底圖 · 2×2 等距四宮格與細黑描邊" width="1600" height="1200" loading="lazy" decoding="async"><figcaption>淺亞麻底圖 · 2×2 四宮格細黑描邊</figcaption></figure>'
+                f'<figure><img class="shot" src="{SHOTS}collage-sample-strip.webp" alt="暗房霧黑底圖 · 三聯橫排長圖拼接" width="1600" height="920" loading="lazy" decoding="async"><figcaption>暗房霧黑 · 三聯橫排長圖（免費）</figcaption></figure>'
+                "</div>\n"
+                "<h2>三種在 Mac 離線合併照片的方式</h2>\n"
+                "<table><thead><tr><th>排版需求</th><th>使用模式</th><th>可調控制項</th><th>免費 / Pro</th></tr></thead><tbody>\n"
+                "<tr><td>左右並排／三聯橫排對比</td><td>長圖拼接（橫向）</td><td>外邊距、像素間距、細線邊框與圓角</td><td>免費</td></tr>\n"
+                "<tr><td>直向長圖／連續故事圖</td><td>長圖拼接（直向）</td><td>自動等寬對齊、原解析度不壓縮輸出</td><td>免費</td></tr>\n"
+                '<tr><td>2×2 四宮格／九宮格／畫冊跨頁</td><td>一般網格 / 自由畫布</td><td>紙紋底圖、1 主圖 + 3 細節、局部 2×2 群組</td><td>網格免費 · 自由畫布 <a href="/zh-hant/pro/">Pro</a></td></tr>\n'
+                "</tbody></table>\n"
+                f'<figure><img class="shot" src="{SHOTS}collage-studio.webp" alt="Flipic Lens 拼貼工作室介面：紙紋底圖、可編輯 2×2 群組、間距邊框與圓角控制項" width="1600" height="1018" loading="lazy" decoding="async"><figcaption>所有排版皆在「工具 › 拼貼工作室」即時預覽；進行中的作品會自動儲存在本機「最近在拼」草稿箱。</figcaption></figure>\n'
+                "<h2>4 個步驟完成高畫質合併與長圖拼接</h2>\n"
+                "<ol>\n"
+                "<li><strong>選取要合併的照片：</strong>在 Flipic Lens 看圖視窗或工作台按住 <kbd>⌘</kbd> 複選多張照片，或按 <kbd>⌘A</kbd> 全選整個資料夾。</li>\n"
+                "<li><strong>開啟拼貼工作室：</strong>點選上方選單列的「<strong>工具 › 拼貼工作室</strong>」，選取的照片會自動排入底部相片箱。</li>\n"
+                "<li><strong>選擇版型並微調細節：</strong>要左右並排或接直向長圖就選<strong>長圖拼接</strong>，做 IG／Threads 2×2 或九宮格就選<strong>一般網格</strong>；想在紙紋或自訂底圖上混排局部群組，可切換至<strong>自由畫布</strong>（Pro／7 天免費試用）。接著調整外邊距、像素間距、邊框與圓角。</li>\n"
+                "<li><strong>高畫質離線匯出：</strong>確認即時預覽後直接匯出為高畫質 JPG 或透明背景 PNG，畫質完全不縮水，草稿也會自動存檔方便日後修改。</li>\n"
+                "</ol>\n"
+                '<p>想了解自由畫布的局部群組與底圖庫功能，請見 <a href="/zh-hant/guides/mac-photo-collage-maker-grid-freeform/">Mac 拼圖拼貼工作室完整指南</a>；若要列印一頁多圖聯絡表，請參考 <a href="/zh-hant/guides/print-multiple-photos-one-page-contact-sheet-mac/">Mac 一頁多圖列印與 PDF 聯絡表（⌘P）</a>。</p>'
+            ),
+            "howto": [
+                "在 Flipic Lens 看圖視窗或工作台選取兩張以上的照片",
+                "開啟「工具 › 拼貼工作室」，選擇「長圖拼接」、「一般網格」或「自由畫布」",
+                "微調外邊距、像素間距、細線邊框與圓角大小",
+                "以高解析度離線匯出為 JPG 或透明背景 PNG",
+            ],
+            "faq": [
+                (
+                    "在 Mac 上把照片並排、接長圖或拼四宮格需要付費嗎？",
+                    "不用。Flipic Lens 的一般網格（2×2、九宮格等）以及橫向／直向長圖拼接皆永久免費，沒有浮水印也不限制輸出解析度。",
+                ),
+                (
+                    "拼貼工作室會把我的照片上傳到雲端伺服器嗎？",
+                    "絕對不會。所有排版、縮放、草稿儲存與高畫質匯出皆 100% 在你的 Mac 本機離線執行。",
+                ),
+                (
+                    "不同比例的橫圖與直圖可以接成直向長圖嗎？",
+                    "可以。長圖拼接模式會自動對齊統一寬度或高度，直接輸出比例協調、沒有白邊落差的連續長圖。",
+                ),
+            ],
+        },
+        # 32. batch-resize-compress-images-mac
+        {
+            "path": "/zh-hant/guides/batch-resize-compress-images-mac/",
+            "short": "Mac 批次縮圖與壓縮圖片",
+            "title": "Mac 批次縮小圖片與壓縮：限 MB、轉檔、加浮水印",
+            "title_suffix": False,
+            "desc": "免上傳線上網站！用 Flipic Lens 按 ⇧⌘C 免費離線批次縮圖與壓縮，支援長邊像素、目標 MB 上限、sRGB、移除 GPS 與流水號浮水印。",
+            "summary": "長邊縮圖、目標 MB 上限、sRGB 色彩轉換、移除 GPS 序號與批次浮水印",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>網頁表單限制檔案大小要在 1–2 MB 以下、客戶要求交付 1600 px 的 sRGB 縮圖，或是一批照片上架 IG／Threads 前需要同時加上浮水印並清除 GPS 座標——在「預覽程式」裡一張張手動調整太浪費時間，丟到免費線上壓縮網站又擔心私密原圖外洩。</p>\n"
+                '<p>在 <strong><a href="/zh-hant/">Flipic Lens</a></strong> 中直接按下 <kbd>⇧⌘C</kbd>，即可開啟免費且完全離線的<strong>批次轉檔與縮圖</strong>視窗，一次處理整個資料夾且絕不覆蓋原始檔案。</p>\n'
+                f'<figure><img class="shot" src="{SHOTS}convert.webp" alt="Flipic Lens 批次轉檔對話框，顯示輸出格式選擇、品質滑桿與目標資料夾設定" width="1440" height="900" loading="lazy" decoding="async"><figcaption>按 ⇧⌘C 會將縮圖與轉檔後的副本寫入獨立資料夾，全程顯示即時進度條並支援取消／Esc 中止。</figcaption></figure>\n'
+                "<h2>一次離線批次處理就能搞定的 5 件事（免費）</h2>\n"
+                "<ul>\n"
+                "<li><strong>依長邊像素縮圖：</strong>統一將長邊限制在 1080、1600、2048 px 或任何自訂像素上限，自動維持原始長寬比不變形。</li>\n"
+                "<li><strong>設定目標檔案大小上限（MB）：</strong>自動微調壓縮品質，讓匯出的每一張照片都能穩穩壓在指定的 MB 門檻以內。</li>\n"
+                "<li><strong>格式轉換與 sRGB 色彩統一：</strong>支援 JPEG、PNG 與 HEIC 互轉，並可勾選轉換為 sRGB 色彩描述檔，避免網頁或手機瀏覽時出現色偏。</li>\n"
+                "<li><strong>隱私資訊獨立清除：</strong>可分別勾選移除 GPS 定位座標或相機／鏡頭序號，同時完整保留曝光參數供作品交流參考。</li>\n"
+                "<li><strong>浮水印與 EXIF 參數相框：</strong>一鍵替整批照片套用儲存好的文字或 Logo 浮水印（支援 <code>{index}</code> 自動流水編號），或是加上乾淨的 EXIF 相框。</li>\n"
+                "</ul>\n"
+                f'<figure><img class="shot" src="{SHOTS}wm-editor.webp" alt="Flipic Lens 浮水印編輯器顯示平鋪文字浮水印預覽與角度、不透明度滑桿" width="1440" height="900" loading="lazy" decoding="async"><figcaption>可將常用的文字或 Logo 浮水印存成範本，搭配 {{index}} 編號批次套用而不改動原圖。</figcaption></figure>\n'
+                '<p>如果只是想把 iPhone 拍的 HEIC 轉成 JPG，請看 <a href="/zh-hant/guides/batch-convert-heic-to-jpg-mac/">Mac 批次轉換 HEIC 為 JPG 的 4 種方法</a>；想在照片底部自動排入相機與光圈參數，可參考 <a href="/zh-hant/guides/exif-photo-frame-mac/">Mac 製作 EXIF 參數相框（⇧B）</a>。</p>'
+            ),
+            "howto": [
+                "用 Flipic Lens 開啟照片資料夾（或在看圖視窗／工作台選取要處理的幾張照片）",
+                "按下 ⇧⌘C 開啟「批次轉檔」，選擇 JPEG／PNG／HEIC、長邊像素上限或目標 MB 檔案大小",
+                "視需要勾選轉換 sRGB、移除 GPS／序號或套用浮水印（支援 {index} 編號），選擇獨立輸出資料夾後開始執行",
+            ],
+            "faq": [
+                (
+                    "批次縮圖與壓縮會覆蓋掉我原本的高畫質照片嗎？",
+                    "絕對不會。Flipic Lens 一律將處理好的副本存到獨立的輸出資料夾或子資料夾，永不覆蓋同名原檔，執行中也能隨時按 Esc 取消。",
+                ),
+                (
+                    "可以把每張照片都自動壓縮到 1.5 MB 或 2 MB 以下嗎？",
+                    "可以。單張匯出（⌘S）與批次轉檔（⇧⌘C）皆支援設定目標檔案大小上限（MB），系統會自動計算最適合的壓縮品質。",
+                ),
+                (
+                    "批次轉檔和加浮水印需要購買 Pro 版嗎？",
+                    "不用。⇧⌘C 批次縮圖、限制 MB 大小、sRGB 轉換、移除 GPS／序號以及套用浮水印（含 {index} 流水號）全部永久免費且完全離線。",
+                ),
+            ],
+        },
+        # 33. copy-text-from-image-mac-offline
+        {
+            "path": "/zh-hant/guides/copy-text-from-image-mac-offline/",
+            "short": "Mac 圖片文字辨識 OCR",
+            "title": "Mac 圖片文字辨識 OCR：免費離線複製文字與表格",
+            "title_suffix": False,
+            "desc": "截圖、收據與海報免上傳即可複製文字！Flipic Lens 開圖即免費離線辨識，選配約 13 MB 模型可直接貼入 Excel／Numbers 表格，Pro 支援 ⌘F 搜字。",
+            "summary": "開圖即免費離線 OCR 識字、選配 13 MB 模型保留表格格式與 Pro 跨圖搜字",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                '<p>想從截圖、發票收據、活動海報或紙本報表裡複製文字，真的不必把敏感文件上傳到免費的線上 OCR 網站。<strong><a href="/zh-hant/">Flipic Lens</a></strong> 在開啟任何圖片的瞬間就會在 Mac 本機完成離線文字辨識——完全免費、零等待、資料不離開電腦。</p>\n'
+                f'<figure><img class="shot" src="{SHOTS}browse-01.webp" alt="Flipic Lens 看圖視窗瀏覽資料夾並支援即時離線選取與複製圖片文字" width="1440" height="900" loading="lazy" decoding="async"><figcaption>打開任意照片或截圖即可直接拖曳反白複製文字，或在右鍵選單點選「複製圖中全部文字」。</figcaption></figure>\n'
+                "<h2>為什麼用 Flipic Lens 複製圖片文字這麼順手</h2>\n"
+                "<ul>\n"
+                "<li><strong>開圖即識字＋背景預掃相鄰照片：</strong>當你用方向鍵翻看資料夾時，上一張與下一張照片的文字已經在背景預先辨識完成，滑鼠一拖就能反白複製。</li>\n"
+                "<li><strong>選配約 13 MB 本機高精度模型：</strong>在「<em>設定 › 檢視 › 文字</em>」下載一次輕量離線模型（PP-OCRv6 Small，Apache-2.0），不僅大幅提升截圖、文件與收據的辨識準確度，<strong>複製表格後還能直接貼進 Excel 或 Numbers 並完整保留列與欄</strong>。</li>\n"
+                "<li><strong>100% 離線與隱私安全：</strong>合約、證件影本、帳單與程式碼截圖全程只在你的 Mac 本機處理，絕不上傳雲端。</li>\n"
+                "<li><strong>跨資料夾按文字搜尋照片（Pro）：</strong>按下 <kbd>⌘F</kbd> 輸入關鍵字（例如「發票」、「invoice」或「WiFi」），即可快速篩選出整個資料夾內所有包含該文字的照片與截圖。</li>\n"
+                "</ul>\n"
+                f'<figure><img class="shot" src="{SHOTS}pro-text.webp" alt="Flipic Lens Pro 圖片文字搜尋介面正在資料夾內篩選包含關鍵字的截圖與照片" width="1440" height="900" loading="lazy" decoding="async"><figcaption>開啟單張圖片直接複製文字永久免費；Pro 版額外解鎖 ⌘F 跨資料夾圖片文字搜尋。</figcaption></figure>\n'
+                '<p>如果你想讀取的是照片檔案裡內嵌的拍攝圖說與新聞中繼資料，請參考 <a href="/zh-hant/guides/read-iptc-caption-mac/">Mac 讀取照片 IPTC 圖說與關鍵字指南</a>。</p>'
+            ),
+            "howto": [
+                "在 Flipic Lens 中開啟任意截圖、文件翻拍或海報照片",
+                "直接在畫面上拖曳反白選取文字，或按右鍵選擇「複製圖中全部文字」",
+                "選配：在「設定 › 檢視 › 文字」下載約 13 MB 的本機高精度模型，獲得更精準的辨識與 Excel／Numbers 表格貼上效果",
+                "需要從大量截圖中找出特定關鍵字時，按 ⌘F（Pro／7 天試用）直接搜尋整個資料夾",
+            ],
+            "faq": [
+                (
+                    "在 Flipic Lens 複製圖片文字需要付費或連網嗎？",
+                    "不用。內建離線文字辨識與選配的約 13 MB 高精度模型皆 100% 在你的 Mac 本機免費離線執行，完全不需連網或上傳任何圖片。",
+                ),
+                (
+                    "辨識出來的表格可以直接貼進 Excel 或 Numbers 嗎？",
+                    "可以。到「設定 › 檢視 › 文字」下載選配的約 13 MB 模型後，複製的表格內容貼入 Excel 或 Numbers 時會自動保留原本的列與欄結構。",
+                ),
+                (
+                    "免費版與 Pro 版在文字辨識功能上有什麼差別？",
+                    "開啟圖片時直接拖曳複製文字、右鍵複製全文，以及選配的 13 MB 高精度表格模型皆永久免費。Pro 版額外提供 ⌘F 跨資料夾搜尋包含特定文字的所有圖片與截圖。",
                 ),
             ],
         },

@@ -9,7 +9,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
             "lang_aria": "Seleccionar idioma",
             "guides_hub_path": "/es/guides/",
             "changelog_path": "/es/changelog/",
-            "all_guides_link": "Ver las 30 guías →",
+            "all_guides_link": "Ver las 33 guías →",
         },
         "guides_hub": {
             "title": "Guías de visor de fotos y selección RAW en Mac",
@@ -58,6 +58,9 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                         "check-focus-histogram-zebra-mac",
                         "compare-photos-side-by-side-mac",
                         "mac-photo-collage-maker-grid-freeform",
+                        "combine-photos-side-by-side-vertical-mac",
+                        "batch-resize-compress-images-mac",
+                        "copy-text-from-image-mac-offline",
                         "check-shutter-count-serial-copyright-proof-mac",
                         "print-multiple-photos-one-page-contact-sheet-mac",
                         "batch-convert-heic-to-jpg-mac",
@@ -1913,6 +1916,158 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     (
                         "¿Por qué algunas imágenes no muestran disparos ni número de serie del objetivo?",
                         "Solo los originales de cámara sin recortar (JPG o RAW) conservan los MakerNotes del fabricante con el recuento de disparos y los números de serie. Las redes sociales y apps de mensajería suelen eliminar esas etiquetas al subir la foto.",
+                    ),
+                ],
+            },
+            {
+                "path": "/es/guides/combine-photos-side-by-side-vertical-mac/",
+                "short": "Unir fotos y tiras largas en Mac",
+                "title": "Unir fotos lado a lado, tira vertical y cuadrícula en Mac",
+                "title_suffix": False,
+                "desc": (
+                    "Une dos o más fotos lado a lado, en tira vertical o en cuadrícula 2×2 o 3×3 gratis "
+                    "y sin conexión en Mac con el Estudio de collage de Flipic Lens."
+                ),
+                "summary": "Lado a lado, tiras verticales, cuadrículas 2×2 y exportación nítida",
+                "published": UPDATED,
+                "updated": UPDATED,
+                "body": (
+                    "<p>Poner dos fotos lado a lado para un antes y después, unir varias capturas en una tira vertical "
+                    "o montar una cuadrícula limpia de 4 fotos no debería obligarte a subir imágenes privadas a webs "
+                    "llenas de anuncios ni a abrir Photoshop.</p>\n"
+                    '<p><strong><a href="/es/">Flipic Lens</a></strong> incluye el <strong>Estudio de collage</strong> '
+                    "(Herramientas › Estudio de collage): las cuadrículas estándar y las tiras largas horizontales o "
+                    "verticales son totalmente gratuitas y se generan en local a máxima calidad de impresión.</p>\n"
+                    '<div class="collage-samples">'
+                    f'<figure><img class="shot" src="{SHOTS}collage-sample-editorial.webp" alt="Fondo de papel cálido con 1 foto principal y 3 detalles equilibrados" width="1600" height="1200" loading="lazy" decoding="async"><figcaption>Papel cálido · 1 principal + 3 detalles (Lienzo libre)</figcaption></figure>'
+                    f'<figure><img class="shot" src="{SHOTS}collage-sample-grid.webp" alt="Fondo de lino con cuadrícula de fotos 2×2 uniforme y bordes oscuros finos" width="1600" height="1200" loading="lazy" decoding="async"><figcaption>Lino · Cuadrícula 2×2 con bordes finos</figcaption></figure>'
+                    f'<figure><img class="shot" src="{SHOTS}collage-sample-strip.webp" alt="Tira horizontal tipo tríptico sobre fondo oscuro mate con finas líneas blancas" width="1600" height="920" loading="lazy" decoding="async"><figcaption>Cuarto oscuro · Tira horizontal de 3 fotos (Gratis)</figcaption></figure>'
+                    "</div>\n"
+                    "<h2>Tres formas de combinar fotos sin conexión en Mac</h2>\n"
+                    "<table><thead><tr><th>Objetivo de diseño</th><th>Modo</th><th>Controles</th><th>Gratis / Pro</th></tr></thead><tbody>\n"
+                    "<tr><td>Lado a lado / tríptico horizontal</td><td>Tira larga (Horizontal)</td><td>Márgenes, espaciado en píxeles, bordes finos y radio</td><td>Gratis</td></tr>\n"
+                    "<tr><td>Tira vertical / historia continua</td><td>Tira larga (Vertical)</td><td>Alineación automática de ancho y exportación a resolución completa</td><td>Gratis</td></tr>\n"
+                    "<tr><td>Cuadrícula 2×2 / 3×3 o página de álbum</td><td>Plantillas / Lienzo libre</td><td>Texturas de papel, 1 principal + 3 detalles, subcuadrículas 2×2</td><td>Plantillas gratis · Lienzo libre Pro</td></tr>\n"
+                    "</tbody></table>\n"
+                    f'<figure><img class="shot" src="{SHOTS}collage-studio-en.webp" alt="Interfaz del Estudio de collage de Flipic Lens con fondo de papel, grupo 2×2 editable y controles de espaciado, borde y radio" width="1600" height="1018" loading="lazy" decoding="async">'
+                    "<figcaption>Todo se renderiza en tiempo real en Herramientas › Estudio de collage; los diseños abiertos se guardan en local en Collages recientes.</figcaption></figure>\n"
+                    "<h2>Cómo unir fotos en 3 pasos</h2>\n"
+                    "<ol>\n"
+                    "<li>Selecciona las fotos que quieras unir en el visor o la Mesa de trabajo de Flipic Lens (mantén <kbd>⌘</kbd> o pulsa <kbd>⌘A</kbd>).</li>\n"
+                    "<li>Abre <strong>Herramientas › Estudio de collage</strong>.</li>\n"
+                    "<li>Elige <strong>Tira larga</strong> para unir en horizontal o vertical, <strong>Plantillas</strong> para cuadrículas de 4 o 9 fotos, o <strong>Lienzo libre</strong> (Pro / prueba de 7 días) para combinar subcuadrículas sobre papel o fondos personalizados, y exporta en JPG nítido o PNG transparente.</li>\n"
+                    "</ol>\n"
+                    '<p>Consulta todos los detalles en nuestra <a href="/es/guides/mac-photo-collage-maker-grid-freeform/">guía de collage de fotos en Mac</a>, '
+                    'o imprime hojas de contacto con varias fotos por página con <a href="/es/guides/print-multiple-photos-one-page-contact-sheet-mac/">Impresión por lotes y hojas de contacto PDF (⌘P)</a>.</p>'
+                ),
+                "howto": [
+                    "Selecciona dos o más fotos en Flipic Lens",
+                    "Abre Herramientas › Estudio de collage y elige Tira larga, Plantillas o Lienzo libre",
+                    "Ajusta espaciado, bordes y radio de esquina, y exporta en JPG o PNG a resolución completa",
+                ],
+                "faq": [
+                    (
+                        "¿Es gratis unir fotos en una tira larga o cuadrícula en Mac?",
+                        "Sí. Las plantillas de cuadrícula y las tiras largas horizontales y verticales de Flipic Lens son totalmente gratuitas, sin marca de agua ni límite de resolución.",
+                    ),
+                    (
+                        "¿El Estudio de collage sube mis fotos a algún servidor?",
+                        "No. Toda la maquetación y la exportación se ejecutan al 100 % en local en tu Mac.",
+                    ),
+                ],
+            },
+            {
+                "path": "/es/guides/batch-resize-compress-images-mac/",
+                "short": "Redimensionar y comprimir por lotes",
+                "title": "Redimensionar y comprimir fotos por lotes en Mac (gratis)",
+                "title_suffix": False,
+                "desc": (
+                    "Redimensiona por lado largo, limita el peso (MB), convierte HEIC/PNG/JPG a sRGB, "
+                    "añade marcas de agua y borra GPS sin conexión en Mac con ⇧⌘C."
+                ),
+                "summary": "Lado largo, peso máximo en MB, sRGB, marcas de agua y borrado GPS",
+                "published": UPDATED,
+                "updated": UPDATED,
+                "body": (
+                    "<p>Formularios web limitados a 1–2 MB, clientes que piden copias en sRGB a 1600 px o carpetas que "
+                    "necesitan marca de agua y borrado de GPS antes de publicar: hacerlo de una en una en Vista Previa "
+                    "lleva demasiado tiempo y los compresores online implican subir archivos privados.</p>\n"
+                    '<p>Pulsa <kbd>⇧⌘C</kbd> en <strong><a href="/es/">Flipic Lens</a></strong> para abrir el cuadro '
+                    "gratuito y sin conexión de <strong>Conversión por lotes</strong> y procesar toda la carpeta sin tocar "
+                    "los originales.</p>\n"
+                    f'<figure><img class="shot" src="{SHOTS}convert.webp" alt="Cuadro de Conversión por lotes de Flipic Lens mostrando selector de formato, control de calidad y carpeta de salida" width="1440" height="900" loading="lazy" decoding="async">'
+                    "<figcaption>⇧⌘C guarda las copias redimensionadas y convertidas en otra carpeta con progreso en vivo y opción Cancelar/Esc.</figcaption></figure>\n"
+                    "<h2>Todo lo que hace una pasada por lotes sin conexión (Gratis)</h2>\n"
+                    "<ul>\n"
+                    "<li><strong>Redimensionar por lado largo:</strong> Limita el ancho o el alto a 1080, 1600, 2048 px o cualquier tamaño personalizado.</li>\n"
+                    "<li><strong>Limitar el peso máximo (MB):</strong> Mantén automáticamente cada foto exportada por debajo del tamaño en MB que necesites.</li>\n"
+                    "<li><strong>Convertir formatos y sRGB:</strong> Convierte entre JPEG, PNG y HEIC con conversión opcional a sRGB para colores consistentes en web.</li>\n"
+                    "<li><strong>Borrado de privacidad:</strong> Elimina de forma independiente las coordenadas GPS y los números de serie de cámara/lente conservando los datos de exposición.</li>\n"
+                    "<li><strong>Marcas de agua y marcos EXIF:</strong> Aplica marcas de texto o logotipo guardadas (con numeración <code>{index}</code>) o marcos EXIF limpios a todo el lote.</li>\n"
+                    "</ul>\n"
+                    f'<figure><img class="shot" src="{SHOTS}wm-editor-en.webp" alt="Editor de marcas de agua de Flipic Lens con vista previa en mosaico y controles de ángulo y opacidad" width="1440" height="900" loading="lazy" decoding="async">'
+                    "<figcaption>Aplica marcas de agua reutilizables de texto o logotipo en cualquier lote sin modificar los originales.</figcaption></figure>\n"
+                    '<p>¿Solo necesitas convertir fotos del iPhone? Consulta <a href="/es/guides/batch-convert-heic-to-jpg-mac/">4 formas de convertir HEIC a JPG por lotes en Mac</a>, '
+                    'o añade datos de disparo con <a href="/es/guides/exif-photo-frame-mac/">Marcos de fotos EXIF (⇧B)</a>.</p>'
+                ),
+                "howto": [
+                    "Abre tu carpeta en Flipic Lens (o selecciona un subconjunto de imágenes)",
+                    "Pulsa ⇧⌘C para abrir Conversión por lotes y elige JPEG/PNG/HEIC, píxeles del lado largo o peso máximo en MB",
+                    "Opcionalmente activa sRGB, borrado de GPS/series o una marca de agua, elige una carpeta de destino e inicia",
+                ],
+                "faq": [
+                    (
+                        "¿La conversión por lotes sobrescribe mis fotos originales?",
+                        "Nunca. Flipic Lens siempre guarda los resultados en una carpeta o subcarpeta aparte, no sobrescribe originales con el mismo nombre y permite cancelar con Esc.",
+                    ),
+                    (
+                        "¿Puedo comprimir fotos para que pesen menos de 1,5 MB o 2 MB cada una?",
+                        "Sí. Tanto Exportar (⌘S) como Conversión por lotes (⇧⌘C) permiten fijar un tamaño máximo objetivo en MB.",
+                    ),
+                ],
+            },
+            {
+                "path": "/es/guides/copy-text-from-image-mac-offline/",
+                "short": "Copiar texto de imágenes sin conexión",
+                "title": "Copiar texto de cualquier imagen en Mac sin conexión (OCR)",
+                "title_suffix": False,
+                "desc": (
+                    "Copia texto de capturas, documentos y fotos en Mac sin subir nada. OCR instantáneo "
+                    "gratis en Flipic Lens y modelo opcional de 13 MB para tablas."
+                ),
+                "summary": "OCR instantáneo al abrir, tablas listas para Excel y cero subidas",
+                "published": UPDATED,
+                "updated": UPDATED,
+                "body": (
+                    "<p>Sacar el texto de una captura de pantalla, un recibo, un cartel o una tabla impresa no debería "
+                    "obligarte a subir documentos confidenciales a una web de OCR. <strong><a href=\"/es/\">Flipic Lens</a></strong> "
+                    "ejecuta reconocimiento de texto sin conexión en cuanto se abre cualquier imagen: totalmente gratis y sin esperas.</p>\n"
+                    f'<figure><img class="shot" src="{SHOTS}browse-01.webp" alt="Visor de imágenes de Flipic Lens listo para seleccionar texto sin conexión al navegar una carpeta" width="1440" height="900" loading="lazy" decoding="async">'
+                    "<figcaption>Abre cualquier foto o captura y selecciona el texto al instante con el ratón, o haz clic derecho › Copiar todo el texto de la imagen.</figcaption></figure>\n"
+                    "<h2>Por qué el OCR de Flipic Lens resulta tan cómodo</h2>\n"
+                    "<ul>\n"
+                    "<li><strong>Instantáneo al abrir y preescaneo de vecinas:</strong> Al pasar fotos con las flechas, la anterior y la siguiente ya están reconocidas en segundo plano.</li>\n"
+                    "<li><strong>Modelo local opcional de ~13 MB:</strong> Descárgalo una vez en <em>Ajustes › Visualización › Texto</em> (PP-OCRv6 Small, Apache-2.0) para una precisión mucho mayor en capturas, documentos y recibos, y para <strong>pegar tablas directamente en Excel o Numbers con las celdas intactas</strong>.</li>\n"
+                    "<li><strong>100 % privado y sin conexión:</strong> Tus contratos, documentos de identidad y capturas de código nunca salen de tu Mac.</li>\n"
+                    "<li><strong>Buscar texto en toda la carpeta (Pro):</strong> Pulsa <kbd>⌘F</kbd> y escribe palabras como «factura» o «WiFi» para filtrar todas las fotos que contengan ese texto.</li>\n"
+                    "</ul>\n"
+                    f'<figure><img class="shot" src="{SHOTS}pro-text-en.webp" alt="Búsqueda de texto en Flipic Lens filtrando una carpeta por la palabra invoice" width="1440" height="900" loading="lazy" decoding="async">'
+                    "<figcaption>Copiar texto en cualquier foto abierta es gratis; Pro añade la búsqueda por texto en toda la carpeta con ⌘F.</figcaption></figure>\n"
+                    '<p>¿Buscas leer pies de foto guardados en los metadatos? Consulta <a href="/es/guides/read-iptc-caption-mac/">Cómo leer pies de foto IPTC en Mac</a>.</p>'
+                ),
+                "howto": [
+                    "Abre cualquier captura, foto de documento o imagen en Flipic Lens",
+                    "Arrastra para seleccionar el texto directamente sobre la imagen o haz clic derecho › Copiar todo el texto de la imagen",
+                    "Opcional: descarga el modelo local de ~13 MB en Ajustes › Visualización › Texto para mayor precisión y pegado de tablas en hojas de cálculo",
+                ],
+                "faq": [
+                    (
+                        "¿Copiar texto de imágenes en Flipic Lens es gratis y sin conexión?",
+                        "Sí. Tanto el reconocimiento integrado como el modelo opcional de alta precisión de ~13 MB se ejecutan completamente sin conexión en tu Mac de forma gratuita: nada se sube a internet.",
+                    ),
+                    (
+                        "¿Puedo pegar las tablas reconocidas directamente en Excel o Numbers?",
+                        "Sí. Tras descargar el modelo opcional de ~13 MB en Ajustes › Visualización › Texto, las tablas copiadas conservan sus filas y columnas al pegarlas en Excel o Numbers.",
                     ),
                 ],
             },

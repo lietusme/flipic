@@ -677,13 +677,16 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 [
                     "mac-preview-next-image",
                     "view-exif-data-photo-info-mac",
+                    "copy-text-from-image-mac-offline",
                     "open-source-image-viewers-mac",
                 ],
             ),
             (
-                "Collage e stampa",
+                "Collage, esportazione e stampa",
                 [
                     "mac-photo-collage-maker-grid-freeform",
+                    "combine-photos-side-by-side-vertical-mac",
+                    "batch-resize-compress-images-mac",
                     "print-multiple-photos-one-page-contact-sheet-mac",
                 ],
             ),
@@ -1029,6 +1032,165 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 [
                     "Flipic Lens è davvero gratuito e open source?",
                     "Sì. Il visualizzatore principale, le funzioni di ispezione, le stelle XMP, le cornici EXIF, la copia testo e la Modalità pulizia sono gratuiti e rilasciati con licenza MIT. Esiste solo un pacchetto Pro opzionale per funzioni avanzate e batch.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/it/guides/combine-photos-side-by-side-vertical-mac/",
+            "title": "Unire foto affiancate, striscia verticale e griglia su Mac",
+            "short": "Unire foto e strisce verticali",
+            "desc": (
+                "Unisci due o più foto affiancate, crea una striscia verticale o una griglia 2×2 / 3×3 "
+                "gratis e offline su Mac con Flipic Lens."
+            ),
+            "summary": "Foto affiancate, strisce verticali, griglie 2×2 ed esportazione nitida",
+            "body": (
+                "<p>Affiancare due foto per un confronto prima/dopo, unire più scatti orizzontali in una striscia verticale "
+                "o comporre una griglia 2×2 pulita non dovrebbe costringerti a caricare immagini private su siti pieni di "
+                "pubblicità né ad aprire Photoshop.</p>\n"
+                '<p><strong><a href="/it/">Flipic Lens</a></strong> include <strong>Studio collage</strong> (Strumenti › Collage Studio): '
+                "le griglie standard e la composizione di strisce orizzontali o verticali sono completamente gratuite ed "
+                "esportate in locale alla massima nitidezza.</p>\n"
+                '<div class="collage-samples">'
+                f'<figure><img class="shot" src="{SHOTS}collage-sample-editorial.webp" alt="Sfondo carta calda con 1 ritratto principale e 3 dettagli bilanciati" width="1600" height="1200" loading="lazy" decoding="async"><figcaption>Carta calda · 1 foto principale + 3 dettagli (libero)</figcaption></figure>'
+                f'<figure><img class="shot" src="{SHOTS}collage-sample-grid.webp" alt="Sfondo lino con griglia uniforme 2×2 e sottili bordi scuri" width="1600" height="1200" loading="lazy" decoding="async"><figcaption>Lino · griglia 2×2 con bordi sottili</figcaption></figure>'
+                f'<figure><img class="shot" src="{SHOTS}collage-sample-strip.webp" alt="Trittico orizzontale su sfondo nero opaco con sottili linee bianche" width="1600" height="920" loading="lazy" decoding="async"><figcaption>Camera oscura · striscia orizzontale da 3 (gratis)</figcaption></figure>'
+                "</div>\n"
+                "<h2>Tre modi per unire foto offline su Mac</h2>\n"
+                "<table><thead><tr><th>Obiettivo</th><th>Modalità</th><th>Controlli</th><th>Gratis / Pro</th></tr></thead><tbody>\n"
+                "<tr><td>Affiancate / trittico orizzontale</td><td>Striscia lunga (Orizzontale)</td><td>Margini, spaziatura in pixel, bordi sottili e raggio</td><td>Gratis</td></tr>\n"
+                "<tr><td>Striscia verticale / racconto a scorrimento</td><td>Striscia lunga (Verticale)</td><td>Allineamento automatico larghezza, piena risoluzione</td><td>Gratis</td></tr>\n"
+                "<tr><td>Griglia 2×2 / 3×3 o pagina editoriale</td><td>Griglie modello / Libera</td><td>Texture carta, 1 principale + 3 dettagli, gruppi 2×2 locali</td><td>Griglie gratis · Libera Pro</td></tr>\n"
+                "</tbody></table>\n"
+                f'<figure><img class="shot" src="{SHOTS}collage-studio-en.webp" alt="Interfaccia di Collage Studio in Flipic Lens con sfondo carta, gruppo 2×2 modificabile, spaziatura, bordi e raggi" width="1600" height="1018" loading="lazy" decoding="async"><figcaption>Tutto si aggiorna dal vivo in Strumenti › Collage Studio; le bozze vengono salvate in locale in Collage recenti.</figcaption></figure>\n'
+                "<h2>Come unire le foto in 3 passaggi</h2>\n"
+                "<ol>\n"
+                "<li>Seleziona le immagini da unire nel Visualizzatore o nel Banco di lavoro di Flipic Lens (tieni premuto <kbd>⌘</kbd> o premi <kbd>⌘A</kbd>).</li>\n"
+                "<li>Apri <strong>Strumenti › Collage Studio</strong>.</li>\n"
+                "<li>Scegli <strong>Striscia lunga</strong> per unioni orizzontali o verticali, <strong>Griglie modello</strong> per 4 o 9 foto, oppure <strong>Tela libera</strong> (Pro / prova di 7 giorni) per combinare sottogriglie su carta o sfondi personalizzati, poi esporta in JPG nitido o PNG trasparente.</li>\n"
+                "</ol>\n"
+                '<p>Per una panoramica completa sulle griglie, leggi la guida <a href="/it/guides/mac-photo-collage-maker-grid-freeform/">Creare collage foto su Mac</a>. '
+                'Se invece devi impaginare provini da stampare o salvare in PDF, consulta <a href="/it/guides/print-multiple-photos-one-page-contact-sheet-mac/">Stampare più foto su una pagina (⌘P)</a>.</p>'
+            ),
+            "howto": {
+                "name": "Come unire più foto affiancate o in verticale su Mac",
+                "steps": [
+                    "Seleziona due o più foto in Flipic Lens.",
+                    "Apri Strumenti › Collage Studio e scegli Striscia lunga, Griglie modello o Tela libera.",
+                    "Regola spaziatura, bordi e angoli arrotondati, poi esporta in JPG o PNG ad alta risoluzione.",
+                ],
+            },
+            "faq": [
+                [
+                    "Unire foto in una striscia lunga o griglia è gratuito su Mac?",
+                    "Sì. Le griglie modello e le strisce lunghe sia orizzontali sia verticali in Flipic Lens sono completamente gratuite, senza filigrana né limiti di risoluzione.",
+                ],
+                [
+                    "Collage Studio carica le mie foto su un server?",
+                    "No. Ogni composizione ed esportazione avviene al 100 % in locale sul tuo Mac.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/it/guides/batch-resize-compress-images-mac/",
+            "title": "Ridimensiona e comprimi immagini in blocco su Mac (offline)",
+            "short": "Ridimensiona e comprimi in blocco",
+            "desc": (
+                "Ridimensiona sul lato lungo, imposta un limite in MB, converti in sRGB, aggiungi filigrane "
+                "e rimuovi GPS offline su Mac con ⇧⌘C in Flipic Lens."
+            ),
+            "summary": "Lato lungo, limite MB, sRGB, filigrane e rimozione GPS in blocco",
+            "body": (
+                "<p>Moduli web limitati a 1–2 MB, clienti che chiedono copie sRGB da 1600 px o cartelle a cui aggiungere "
+                "filigrana e rimuovere i dati GPS prima della pubblicazione: farlo una foto alla volta in Anteprima fa "
+                "perdere tempo, mentre i servizi online richiedono di caricare file privati.</p>\n"
+                '<p>Premi <kbd>⇧⌘C</kbd> in <strong><a href="/it/">Flipic Lens</a></strong> per aprire la finestra gratuita '
+                "e offline <strong>Conversione e ridimensionamento in blocco</strong> e processare l'intera cartella senza "
+                "toccare gli originali.</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}convert.webp" alt="Finestra Conversione in blocco di Flipic Lens con scelta formato, cursore qualità e cartella di destinazione" width="1440" height="900" loading="lazy" decoding="async"><figcaption>⇧⌘C salva le copie ridimensionate e convertite in una cartella separata con avanzamento dal vivo e supporto Annulla/Esc.</figcaption></figure>\n'
+                "<h2>Cosa puoi fare in un solo passaggio offline (gratis)</h2>\n"
+                "<ul>\n"
+                "<li><strong>Ridimensiona sul lato lungo:</strong> limita larghezza o altezza a 1080, 1600, 2048 px o a un valore personalizzato.</li>\n"
+                "<li><strong>Peso massimo per file (MB):</strong> mantieni automaticamente ogni immagine esportata sotto la soglia in MB desiderata.</li>\n"
+                "<li><strong>Conversione formato e sRGB:</strong> converti tra JPEG, PNG e HEIC con conversione opzionale in sRGB per colori coerenti sul web.</li>\n"
+                "<li><strong>Rimozione metadati sensibili:</strong> elimina separatamente coordinate GPS e numeri di serie di fotocamera e obiettivo mantenendo i dati di esposizione.</li>\n"
+                "<li><strong>Filigrane e cornici EXIF:</strong> applica filigrane di testo o logo (con numerazione <code>{index}</code>) oppure cornici EXIF pulite su tutto il lotto.</li>\n"
+                "</ul>\n"
+                f'<figure><img class="shot" src="{SHOTS}wm-editor-en.webp" alt="Editor filigrane di Flipic Lens con anteprima di testo ripetuto e cursori per angolazione e opacità" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Applica filigrane riutilizzabili di testo o logo su qualsiasi lotto senza alterare gli originali.</figcaption></figure>\n'
+                '<p>Vuoi solo controllare quali dati EXIF, GPS o copyright restano salvati nel file? Leggi la guida su '
+                '<a href="/it/guides/view-exif-data-photo-info-mac/">come vedere i dati EXIF e info foto su Mac</a>. '
+                'Per sfogliare subito la cartella esportata con le frecce, vedi <a href="/it/guides/mac-preview-next-image/">Anteprima Mac: foto successiva con frecce</a>.</p>'
+            ),
+            "howto": {
+                "name": "Come ridimensionare e comprimere immagini in blocco su Mac",
+                "steps": [
+                    "Apri la cartella in Flipic Lens (oppure seleziona un gruppo di immagini).",
+                    "Premi ⇧⌘C per aprire Conversione in blocco, scegli JPEG/PNG/HEIC, lato lungo in pixel o peso massimo in MB.",
+                    "Attiva se necessario sRGB, rimozione GPS/numeri di serie o filigrana, scegli la cartella di uscita e avvia.",
+                ],
+            },
+            "faq": [
+                [
+                    "Il ridimensionamento in blocco sovrascrive le foto originali?",
+                    "Mai. Flipic Lens salva sempre i risultati in una cartella separata o in una sottocartella, non sovrascrive mai file omonimi e permette di annullare in qualsiasi momento con Annulla/Esc.",
+                ],
+                [
+                    "Posso comprimere le foto per restare sotto 1,5 MB o 2 MB ciascuna?",
+                    "Sì. Sia Esporta come (⌘S) sia Conversione in blocco (⇧⌘C) permettono di impostare un limite massimo di dimensione in MB.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/it/guides/copy-text-from-image-mac-offline/",
+            "title": "Copiare testo da immagini su Mac offline (OCR e tabelle)",
+            "short": "Copiare testo da immagini offline",
+            "desc": (
+                "Copia testo da screenshot, documenti e foto su Mac senza caricamenti online. "
+                "OCR istantaneo gratuito in Flipic Lens e modello tabelle da 13 MB."
+            ),
+            "summary": "OCR offline istantaneo all'apertura, tabelle per Excel e zero caricamenti",
+            "body": (
+                "<p>Estrarre il testo da uno screenshot, uno scontrino, un cartello o una tabella stampata non dovrebbe "
+                "richiedere il caricamento di documenti sensibili su un sito OCR online. "
+                '<strong><a href="/it/">Flipic Lens</a></strong> esegue il riconoscimento del testo offline non appena apri '
+                "qualsiasi immagine: gratis e senza attese.</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}browse-01.webp" alt="Visualizzatore immagini di Flipic Lens pronto per la selezione testo offline mentre sfogli una cartella" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Apri una foto o uno screenshot e trascina subito per selezionare il testo, oppure clic destro › Copia tutto il testo dall\'immagine.</figcaption></figure>\n'
+                "<h2>Perché l'OCR di Flipic Lens è immediato</h2>\n"
+                "<ul>\n"
+                "<li><strong>Istantaneo all'apertura e pre-scansione:</strong> mentre scorri la cartella con le frecce, le foto precedente e successiva vengono già analizzate in background.</li>\n"
+                "<li><strong>Modello opzionale da ~13 MB sul dispositivo:</strong> scaricalo una sola volta in <em>Impostazioni › Visualizzazione › Testo</em> (PP-OCRv6 Small, Apache-2.0) per risultati ancora più precisi su screenshot, documenti e ricevute — e <strong>incolla le tabelle in Excel o Numbers mantenendo righe e colonne</strong>.</li>\n"
+                "<li><strong>100 % privato e offline:</strong> contratti, documenti e screenshot di codice non lasciano mai il tuo Mac.</li>\n"
+                "<li><strong>Ricerca testuale nell'intera cartella (Pro):</strong> premi <kbd>⌘F</kbd> e digita parole come «invoice» o «WiFi» per filtrare tutte le foto che contengono quel testo.</li>\n"
+                "</ul>\n"
+                f'<figure><img class="shot" src="{SHOTS}pro-text-en.webp" alt="Ricerca testuale di Flipic Lens che filtra una cartella per la parola invoice" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Copiare il testo in ogni foto aperta è gratis; Pro aggiunge la ricerca nell\'intera cartella con ⌘F.</figcaption></figure>\n'
+                '<p>Cerchi invece le didascalie IPTC già salvate nei metadati del file? Consulta la guida su '
+                '<a href="/it/guides/view-exif-data-photo-info-mac/">come leggere dati EXIF e info foto su Mac</a>.</p>'
+            ),
+            "howto": {
+                "name": "Come copiare testo da un'immagine su Mac offline",
+                "steps": [
+                    "Apri uno screenshot, un documento fotografato o qualsiasi immagine in Flipic Lens.",
+                    "Trascina direttamente sul testo per selezionarlo e copiarlo, oppure fai clic destro › Copia tutto il testo dall'immagine.",
+                    "Opzionale: scarica il modello da ~13 MB in Impostazioni › Visualizzazione › Testo per una precisione maggiore e tabelle pronte per Excel o Numbers.",
+                ],
+            },
+            "faq": [
+                [
+                    "Copiare il testo dalle immagini è gratis e offline in Flipic Lens?",
+                    "Sì. Sia il riconoscimento integrato sia il modello opzionale da ~13 MB ad alta precisione girano interamente offline sul tuo Mac in modo gratuito, senza caricare nulla.",
+                ],
+                [
+                    "Posso incollare le tabelle riconosciute direttamente in Excel o Numbers?",
+                    "Sì. Dopo aver scaricato il modello opzionale da ~13 MB in Impostazioni › Visualizzazione › Testo, le tabelle copiate mantengono righe e colonne quando le incolli in Excel o Numbers.",
                 ],
             ],
             "title_suffix": False,

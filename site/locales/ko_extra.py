@@ -7,7 +7,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         "lang_aria": "언어 선택",
         "guides_hub_path": "/ko/guides/",
         "changelog_path": "/ko/changelog/",
-        "all_guides_link": "전체 30개 가이드 보기 →",
+        "all_guides_link": "전체 33개 가이드 보기 →",
     }
 
     guides_hub = {
@@ -20,7 +20,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         "lede": (
             "맥 미리보기에서 방향키로 다음 사진을 넘기는 방법부터 외장하드·exFAT 대용량 RAW 폴더 셀렉, "
             "꿀뷰·Photo Mechanic·FastRawViewer 등 주요 Mac 사진 뷰어 비교, 100% 초점·히스토그램 점검까지 "
-            "실제 촬영 워크플로에 바로 쓸 수 있는 30개의 가이드를 모았습니다."
+            "실제 촬영 워크플로에 바로 쓸 수 있는 33개의 가이드를 모았습니다."
         ),
         "categories": [
             (
@@ -58,6 +58,9 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     "check-focus-histogram-zebra-mac",
                     "compare-photos-side-by-side-mac",
                     "mac-photo-collage-maker-grid-freeform",
+                    "combine-photos-side-by-side-vertical-mac",
+                    "batch-resize-compress-images-mac",
+                    "copy-text-from-image-mac-offline",
                     "check-shutter-count-serial-copyright-proof-mac",
                     "print-multiple-photos-one-page-contact-sheet-mac",
                     "batch-convert-heic-to-jpg-mac",
@@ -1811,6 +1814,147 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 (
                     "일부 사진에 셔터 카운트나 렌즈 일련번호가 없는 이유는 무엇인가요?",
                     "원본 그대로의 카메라 파일(JPG 또는 RAW)에만 셔터 카운트와 일련번호가 담긴 제조사 MakerNotes가 유지됩니다. SNS나 메신저에 올린 파일은 대개 업로드 과정에서 이 태그가 제거됩니다.",
+                ),
+            ],
+        },
+        # 31. combine-photos-side-by-side-vertical-mac
+        {
+            "path": "/ko/guides/combine-photos-side-by-side-vertical-mac/",
+            "short": "Mac 사진 합치기 · 세로/가로 이어붙이기",
+            "title": "Mac 사진 합치기: 나란히·세로 길게·2×2 무료 콜라주",
+            "title_suffix": False,
+            "desc": "Flipic Lens 콜라주 스튜디오로 Mac에서 두 장 나란히 비교, 세로 길게 이어붙이기, 2×2·9분할 격자를 무료 오프라인 제작.",
+            "summary": "가로·세로 길게 이어붙이기, 2×2·9분할 격자, 고화질 JPG/PNG 오프라인 저장",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>전후 비교를 위해 사진 두 장을 나란히 붙이거나, 여러 장의 풍경·스크린샷을 세로로 길게 이어 붙이거나, "
+                "깔끔한 4분할 격자를 만들려고 개인 사진을 광고 많은 웹사이트에 올리거나 포토샵을 켤 필요는 없습니다.</p>\n"
+                '<p><strong><a href="/ko/">Flipic Lens</a></strong>에는 <strong>콜라주 스튜디오</strong>(도구 › 콜라주 스튜디오)가 기본 내장되어 있습니다. '
+                "표준 격자와 가로·세로 긴 사진 이어붙이기는 완전 무료이며, Mac 내부에서 원본 인쇄 화질로 로컬 렌더링됩니다.</p>\n"
+                '<div class="collage-samples">'
+                f'<figure><img class="shot" src="{SHOTS}collage-sample-editorial.webp" alt="한지 질감 배경 · 메인 1장 + 서브 3장 자유 배치 앨범" width="1600" height="1200" loading="lazy" decoding="async"><figcaption>한지 질감 · 메인 1 + 서브 3 (자유 캔버스)</figcaption></figure>'
+                f'<figure><img class="shot" src="{SHOTS}collage-sample-grid.webp" alt="린넨 배경 · 균등 간격 2×2 격자와 얇은 검은 테두리" width="1600" height="1200" loading="lazy" decoding="async"><figcaption>린넨 배경 · 2×2 격자 검은 테두리</figcaption></figure>'
+                f'<figure><img class="shot" src="{SHOTS}collage-sample-strip.webp" alt="다크룸 블랙 배경 · 가로 3장 연결 스트립" width="1600" height="920" loading="lazy" decoding="async"><figcaption>다크룸 블랙 · 가로 3장 스트립 (무료)</figcaption></figure>'
+                "</div>\n"
+                "<h2>Mac에서 오프라인으로 사진을 합치는 3가지 방법</h2>\n"
+                "<table><thead><tr><th>원하는 레이아웃</th><th>모드</th><th>조절 항목</th><th>무료 / Pro</th></tr></thead><tbody>\n"
+                "<tr><td>가로 나란히 / 3연작 비교</td><td>긴 스트립 (가로)</td><td>여백, 픽셀 간격, 가는 테두리 및 모서리 반경</td><td>무료</td></tr>\n"
+                "<tr><td>세로 길게 이어붙이기 / 스크롤 스토리</td><td>긴 스트립 (세로)</td><td>자동 폭 정렬, 고해상도 원본 내보내기</td><td>무료</td></tr>\n"
+                "<tr><td>2×2·9분할 격자 또는 앨범형 편집 배치</td><td>템플릿 격자 / 자유 캔버스</td><td>종이 질감 배경, 메인 1장 + 서브 3장, 개별 2×2 그룹</td><td>격자 무료 · 자유 캔버스 Pro</td></tr>\n"
+                "</tbody></table>\n"
+                f'<figure><img class="shot" src="{SHOTS}collage-studio-en.webp" alt="종이 질감 배경, 편집 가능한 2×2 그룹, 간격·테두리·모서리 반경 조절 기능을 갖춘 Flipic Lens 콜라주 스튜디오 화면" width="1600" height="1018" loading="lazy" decoding="async">'
+                "<figcaption>도구 › 콜라주 스튜디오에서 모든 변경이 실시간으로 반영되며, 작업 중인 레이아웃은 '최근 콜라주'에 로컬 자동 저장됩니다.</figcaption></figure>\n"
+                "<h2>3단계로 사진 합치기</h2>\n"
+                "<ol>\n"
+                "<li>Flipic Lens 뷰어나 워크벤치에서 합칠 사진을 선택합니다(<kbd>⌘</kbd> 클릭 또는 <kbd>⌘A</kbd>).</li>\n"
+                "<li>메뉴에서 <strong>도구 › 콜라주 스튜디오</strong>를 엽니다.</li>\n"
+                "<li>가로·세로 이어붙이기는 <strong>긴 스트립</strong>, 4·9분할 격자는 <strong>템플릿 격자</strong>, 종이 배경 위에 자유 배치하거나 부분 격자를 섞으려면 <strong>자유 캔버스</strong>(Pro / 7일 체험)를 고른 뒤 고화질 JPG 또는 투명 PNG로 내보냅니다.</li>\n"
+                "</ol>\n"
+                '<p>전체 기능은 <a href="/ko/guides/mac-photo-collage-maker-grid-freeform/">Mac 사진 콜라주 스튜디오 가이드</a>에서 자세히 확인하세요. '
+                '한 페이지에 여러 장을 모아 인쇄하거나 PDF 컨택트 시트를 만들려면 <a href="/ko/guides/print-multiple-photos-one-page-contact-sheet-mac/">다중 사진 인쇄 및 PDF 컨택트 시트 (⌘P)</a>를 참고하세요.</p>'
+            ),
+            "howto": [
+                "Flipic Lens에서 합칠 사진 두 장 이상을 선택합니다.",
+                "도구 › 콜라주 스튜디오를 열고 긴 스트립, 템플릿 격자 또는 자유 캔버스를 선택합니다.",
+                "간격, 테두리, 모서리 반경을 조절한 뒤 고해상도 JPG 또는 PNG로 내보냅니다.",
+            ],
+            "faq": [
+                (
+                    "Mac에서 사진을 긴 스트립이나 격자로 합치는 것은 무료인가요?",
+                    "네. Flipic Lens의 템플릿 격자와 가로·세로 긴 스트립 이어붙이기는 워터마크나 해상도 제한 없이 완전 무료입니다.",
+                ),
+                (
+                    "콜라주 스튜디오에서 사진이 외부 서버로 업로드되나요?",
+                    "전혀 업로드되지 않습니다. 모든 배치와 내보내기는 Mac 내부에서 100% 로컬로 처리됩니다.",
+                ),
+            ],
+        },
+        # 32. batch-resize-compress-images-mac
+        {
+            "path": "/ko/guides/batch-resize-compress-images-mac/",
+            "short": "Mac 이미지 일괄 크기 조정·압축",
+            "title": "Mac 이미지 일괄 크기 조정·압축·변환 (무료·오프라인)",
+            "title_suffix": False,
+            "desc": "⇧⌘C로 긴 변 크기 조정, 최대 MB 용량 제한, sRGB 변환, GPS·시리얼 제거, 워터마크 적용까지 Mac 오프라인 일괄 처리.",
+            "summary": "긴 변 리사이즈, MB 용량 제한, sRGB 변환, 워터마크 및 GPS 제거",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>1~2 MB 용량 제한이 있는 웹사이트 제출, 클라이언트가 요청한 1600 px sRGB 사본, 게시 전 워터마크와 GPS 제거까지—"
+                "미리보기에서 한 장씩 처리하면 시간이 너무 오래 걸리고, 온라인 압축 사이트는 개인 파일을 업로드해야 합니다.</p>\n"
+                '<p><strong><a href="/ko/">Flipic Lens</a></strong>에서 <kbd>⇧⌘C</kbd>를 누르면 무료 오프라인 '
+                "<strong>일괄 변환 및 크기 조정</strong> 창이 열려 원본을 전혀 건드리지 않고 폴더 전체를 한 번에 처리할 수 있습니다.</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}convert.webp" alt="형식 선택, 화질 슬라이더, 출력 폴더 옵션을 표시하는 Flipic Lens 일괄 변환 창" width="1440" height="900" loading="lazy" decoding="async">'
+                "<figcaption>⇧⌘C는 크기 조정 및 변환된 사본을 별도 폴더에 저장하며 실시간 진행률 표시와 취소/Esc 중단을 지원합니다.</figcaption></figure>\n"
+                "<h2>한 번의 오프라인 일괄 작업으로 가능한 기능 (무료)</h2>\n"
+                "<ul>\n"
+                "<li><strong>긴 변 기준 크기 조정:</strong> 긴 변을 1080, 1600, 2048 px 또는 원하는 픽셀 한도로 일괄 맞춥니다.</li>\n"
+                "<li><strong>최대 파일 용량(MB) 제한:</strong> 내보내는 모든 사진이 지정한 MB 이하로 들어가도록 자동 압축합니다.</li>\n"
+                "<li><strong>포맷 변환 및 sRGB 변환:</strong> JPEG, PNG, HEIC 간 변환과 함께 웹 색감이 일관되게 보이도록 sRGB 변환을 지원합니다.</li>\n"
+                "<li><strong>개인정보 메타데이터 제거:</strong> 노출 정보는 유지한 채 GPS 위치 정보와 카메라·렌즈 시리얼 번호만 개별적으로 제거할 수 있습니다.</li>\n"
+                "<li><strong>워터마크 및 EXIF 프레임:</strong> 저장해 둔 텍스트·로고 워터마크(<code>{index}</code> 번호 자동 삽입 포함)나 깔끔한 EXIF 테두리를 전체 배치에 한꺼번에 입힙니다.</li>\n"
+                "</ul>\n"
+                f'<figure><img class="shot" src="{SHOTS}wm-editor-en.webp" alt="기울기와 불투명도 슬라이더가 있는 타일형 텍스트 워터마크 미리보기를 보여 주는 Flipic Lens 워터마크 편집기" width="1440" height="900" loading="lazy" decoding="async">'
+                "<figcaption>원본을 수정하지 않고 재사용 가능한 텍스트나 로고 워터마크를 원하는 사진 묶음에 일괄 적용하세요.</figcaption></figure>\n"
+                '<p>아이폰 사진 포맷만 바꾸고 싶다면 <a href="/ko/guides/batch-convert-heic-to-jpg-mac/">Mac에서 HEIC를 JPG로 일괄 변환하는 4가지 방법</a>을, '
+                '촬영 정보를 하단 여백에 넣고 싶다면 <a href="/ko/guides/exif-photo-frame-mac/">EXIF 포토 프레임 (⇧B)</a> 가이드를 확인하세요.</p>'
+            ),
+            "howto": [
+                "Flipic Lens에서 폴더를 열거나 변환할 사진 일부를 선택합니다.",
+                "⇧⌘C를 눌러 일괄 변환 창을 열고 JPEG/PNG/HEIC, 긴 변 픽셀 또는 최대 MB 용량을 설정합니다.",
+                "필요에 따라 sRGB, GPS·시리얼 제거, 워터마크를 켠 뒤 출력 폴더를 지정해 실행합니다.",
+            ],
+            "faq": [
+                (
+                    "일괄 크기 조정을 실행하면 원본 사진이 덮어쓰기되나요?",
+                    "절대 덮어쓰지 않습니다. Flipic Lens는 항상 별도의 대상 폴더나 하위 폴더에 결과를 저장하며, 같은 이름의 원본을 보호하고 작업 도중 취소/Esc 중단을 지원합니다.",
+                ),
+                (
+                    "사진을 한 장당 1.5 MB나 2 MB 이하로 맞출 수 있나요?",
+                    "네. 내보내기(⌘S)와 일괄 변환(⇧⌘C) 모두에서 목표 최대 파일 크기(MB)를 직접 지정할 수 있습니다.",
+                ),
+            ],
+        },
+        # 33. copy-text-from-image-mac-offline
+        {
+            "path": "/ko/guides/copy-text-from-image-mac-offline/",
+            "short": "Mac 이미지 텍스트 복사 (오프라인 OCR)",
+            "title": "Mac 이미지 텍스트 복사: 오프라인 OCR과 표 변환",
+            "title_suffix": False,
+            "desc": "업로드 없이 Mac에서 스크린샷·문서·사진 속 글자를 즉시 복사. 무료 오프라인 OCR과 ~13MB 표 인식 모델로 Excel 붙여넣기.",
+            "summary": "열자마자 무료 오프라인 OCR, Excel 표 붙여넣기, Pro ⌘F 텍스트 검색",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>스크린샷, 영수증, 포스터, 인쇄된 표에서 글자를 복사하려고 민감한 문서를 온라인 OCR 사이트에 올릴 필요는 없습니다. "
+                '<strong><a href="/ko/">Flipic Lens</a></strong>는 이미지를 여는 즉시 완전 무료로 오프라인 텍스트 인식을 실행해 기다릴 필요가 없습니다.</p>\n'
+                f'<figure><img class="shot" src="{SHOTS}browse-01.webp" alt="폴더 탐색 중 즉시 오프라인 텍스트 선택이 준비된 Flipic Lens 이미지 뷰어 화면" width="1440" height="900" loading="lazy" decoding="async">'
+                "<figcaption>사진이나 스크린샷을 열고 바로 마우스로 글자를 드래그해 복사하거나, 우클릭 › 이미지의 모든 텍스트 복사를 선택하세요.</figcaption></figure>\n"
+                "<h2>Flipic Lens OCR이 간편한 이유</h2>\n"
+                "<ul>\n"
+                "<li><strong>열자마자 즉시 인식 + 인접 사진 사전 스캔:</strong> 방향키로 폴더를 넘기는 동안 이전·다음 사진도 백그라운드에서 미리 인식해 둡니다.</li>\n"
+                "<li><strong>선택형 ~13 MB 온디바이스 고정밀 모델:</strong> <em>설정 › 보기 › 텍스트</em>에서 한 번만 내려받으면(PP-OCRv6 Small, Apache-2.0) 스크린샷·문서·영수증 인식률이 크게 올라가며, <strong>표는 셀 구조를 유지한 채 Excel이나 Numbers에 바로 붙여넣을 수 있습니다</strong>.</li>\n"
+                "<li><strong>100% 비공개 · 오프라인 처리:</strong> 계약서, 신분증, 코드 스크린샷이 Mac 밖으로 나가지 않습니다.</li>\n"
+                "<li><strong>폴더 전체 텍스트 검색 (Pro):</strong> <kbd>⌘F</kbd>를 눌러 '영수증', 'WiFi' 같은 단어를 입력하면 해당 글자가 들어 있는 사진만 즉시 추려냅니다.</li>\n"
+                "</ul>\n"
+                f'<figure><img class="shot" src="{SHOTS}pro-text-en.webp" alt="폴더에서 invoice 단어가 포함된 사진만 필터링한 Flipic Lens 텍스트 검색 화면" width="1440" height="900" loading="lazy" decoding="async">'
+                "<figcaption>열려 있는 사진의 텍스트 복사는 무료이며, Pro는 ⌘F 폴더 전체 텍스트 검색을 추가로 제공합니다.</figcaption></figure>\n"
+                '<p>이미지 안에 저장된 메타데이터 캡션을 읽고 싶다면 <a href="/ko/guides/read-iptc-caption-mac/">Mac에서 IPTC 캡션 읽기 가이드</a>를 확인하세요.</p>'
+            ),
+            "howto": [
+                "Flipic Lens에서 스크린샷, 문서 사진 또는 이미지를 엽니다.",
+                "이미지 위의 글자를 바로 드래그해 선택하거나 우클릭 › 이미지의 모든 텍스트 복사를 누릅니다.",
+                "선택 사항: 설정 › 보기 › 텍스트에서 ~13 MB 온디바이스 모델을 받으면 인식률 향상과 Excel·Numbers 표 붙여넣기를 사용할 수 있습니다.",
+            ],
+            "faq": [
+                (
+                    "Flipic Lens의 이미지 텍스트 복사는 무료이고 오프라인인가요?",
+                    "네. 기본 텍스트 인식과 선택형 ~13 MB 고정밀 모델 모두 Mac 내부에서 100% 오프라인·무료로 동작하며 어떤 파일도 업로드하지 않습니다.",
+                ),
+                (
+                    "인식한 표를 Excel이나 Numbers에 바로 붙여넣을 수 있나요?",
+                    "네. 설정 › 보기 › 텍스트에서 선택형 ~13 MB 모델을 내려받으면 복사한 표가 행과 열을 유지한 채 Excel이나 Numbers에 붙여넣기됩니다.",
                 ),
             ],
         },

@@ -6,14 +6,14 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         "lang_aria": "言語を選択",
         "guides_hub_path": "/ja/guides/",
         "changelog_path": "/ja/changelog/",
-        "all_guides_link": "全30本のガイドを見る →",
+        "all_guides_link": "全33本のガイドを見る →",
     }
 
     guides_hub = {
         "title": "Mac 写真ビューア＆RAW セレクトガイド一覧",
         "desc": (
             "Mac で写真を矢印キーでめくる方法、カメラ RAW 高速表示、外付け HDD / exFAT 大規模フォルダ対策、"
-            "他社セレクトソフト比較、EXIF 枠・LUT・撮影後ワークフローまで全30本のガイドをまとめました。"
+            "他社セレクトソフト比較、EXIF 枠・LUT・撮影後ワークフローまで全33本のガイドをまとめました。"
         ),
         "h1": "Mac 写真ビューア＆RAW セレクトガイド",
         "lede": (
@@ -57,6 +57,9 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     "check-focus-histogram-zebra-mac",
                     "compare-photos-side-by-side-mac",
                     "mac-photo-collage-maker-grid-freeform",
+                    "combine-photos-side-by-side-vertical-mac",
+                    "batch-resize-compress-images-mac",
+                    "copy-text-from-image-mac-offline",
                     "check-shutter-count-serial-copyright-proof-mac",
                     "print-multiple-photos-one-page-contact-sheet-mac",
                     "batch-convert-heic-to-jpg-mac",
@@ -1798,6 +1801,164 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 (
                     "シャッター回数やレンズのシリアル番号が表示されない写真があるのはなぜですか？",
                     "シャッター回数やシリアル番号を含むメーカー独自の MakerNotes は、未加工のカメラ原本（JPG や RAW）にしか残っていないことが一般的です。SNS やメッセージアプリを経由した画像はアップロード時にこれらのタグが削除されます。",
+                ),
+            ],
+        },
+        # 26. /ja/guides/combine-photos-side-by-side-vertical-mac/
+        {
+            "path": "/ja/guides/combine-photos-side-by-side-vertical-mac/",
+            "short": "写真を並べる・縦長結合",
+            "title": "Mac で写真を並べる・縦長結合・グリッド作成（無料）",
+            "title_suffix": False,
+            "desc": (
+                "Mac で 2 枚の写真を横並び比較、縦長・横長ストリップ結合、2×2 や 9 面グリッドを"
+                "完全オフライン・無料で高画質作成できる Flipic Lens の手順を紹介。"
+            ),
+            "summary": "横並び・縦長ストリップ・2×2 グリッド・高画質書き出しを Mac で完結",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>ビフォー・アフター比較のために 2 枚の写真を横に並べたり、複数のカットを縦長の 1 枚に結合したり、"
+                "すっきりした 4 面グリッドを作ったりするだけのために、広告だらけの Web ツールへプライベートな画像をアップロードしたり、"
+                "Photoshop を立ち上げたりする必要はありません。</p>\n"
+                '<p><strong><a href="/ja/">Flipic Lens</a></strong> には <strong>コラージュスタジオ</strong>'
+                "（ツール › コラージュスタジオ）が組み込まれています。標準テンプレートグリッドと縦・横のロングストリップ結合は完全無料で、"
+                "すべて Mac 上で印刷品質のままローカル処理されます。</p>\n"
+                '<div class="collage-samples">'
+                f'<figure><img class="shot" src="{SHOTS}collage-sample-editorial.webp" alt="温かみのある紙背景にメイン縦写真 1 枚とバランスよく配置したサブ写真 3 枚" width="1600" height="1200" loading="lazy" decoding="async"><figcaption>和紙風背景 · メイン 1 枚 + サブ 3 枚（フリーフォーム）</figcaption></figure>'
+                f'<figure><img class="shot" src="{SHOTS}collage-sample-grid.webp" alt="リネン背景に細い濃色枠付きの均等な 2×2 写真グリッド" width="1600" height="1200" loading="lazy" decoding="async"><figcaption>リネン風背景 · 細枠付き 2×2 グリッド</figcaption></figure>'
+                f'<figure><img class="shot" src="{SHOTS}collage-sample-strip.webp" alt="マットなダークルーム背景に白い細線で区切った 3 枚横並びストリップ" width="1600" height="920" loading="lazy" decoding="async"><figcaption>ダークルーム · 3 枚横並びストリップ（無料）</figcaption></figure>'
+                "</div>\n"
+                "<h2>Mac で写真をオフライン結合する 3 つの方法</h2>\n"
+                "<table><thead><tr><th>作成したいレイアウト</th><th>モード</th><th>調整できる項目</th><th>無料 / Pro</th></tr></thead><tbody>\n"
+                "<tr><td>横並び比較・3 枚組トリプティク</td><td>ロングストリップ（横）</td><td>余白、ピクセル単位の間隔、細枠、角丸</td><td>無料</td></tr>\n"
+                "<tr><td>縦長結合・スクロール用写真ストリップ</td><td>ロングストリップ（縦）</td><td>横幅の自動揃え、フル解像度書き出し</td><td>無料</td></tr>\n"
+                "<tr><td>2×2 / 9 面グリッド・アルバム見開き</td><td>テンプレートグリッド / フリーフォーム</td><td>紙テクスチャ背景、メイン 1 枚 + サブ 3 枚、部分 2×2 グループ</td><td>グリッド無料 · フリーフォーム Pro</td></tr>\n"
+                "</tbody></table>\n"
+                f'<figure><img class="shot" src="{SHOTS}collage-studio-en.webp" alt="紙テクスチャ背景、編集可能な 2×2 グループ、間隔・枠線・角丸の調整パネルを表示した Flipic Lens コラージュスタジオ" width="1600" height="1018" loading="lazy" decoding="async">'
+                "<figcaption>ツール › コラージュスタジオ上ですべてリアルタイムに描画され、編集中のレイアウトは「最近のコラージュ」へローカル自動保存されます。</figcaption></figure>\n"
+                "<h2>3 ステップで写真を結合する手順</h2>\n"
+                "<ol>\n"
+                "<li>Flipic Lens のビューアまたはワークベンチで結合したい写真を選択します（<kbd>⌘</kbd> を押しながらクリック、または <kbd>⌘A</kbd> で全選択）。</li>\n"
+                "<li>メニューバーから <strong>ツール › コラージュスタジオ</strong> を開きます。</li>\n"
+                "<li>縦・横の連結なら <strong>ロングストリップ</strong>、4 面・9 面などの均等配置なら <strong>テンプレートグリッド</strong>、"
+                "紙やカスタム背景上に部分グリッドを混在させるなら <strong>フリーフォームキャンバス</strong>（Pro / 7 日間無料トライアル）を選び、"
+                "高画質 JPG または透過 PNG として書き出します。</li>\n"
+                "</ol>\n"
+                '<p>機能全体の詳細は <a href="/ja/guides/mac-photo-collage-maker-grid-freeform/">Mac 写真コラージュ＆結合ガイド</a> をご覧ください。'
+                '複数枚を 1 枚の用紙や PDF に並べて印刷したい場合は、<a href="/ja/guides/print-multiple-photos-one-page-contact-sheet-mac/">一括印刷＆PDF コンタクトシート（⌘P）</a> も便利です。</p>'
+            ),
+            "howto": [
+                "Flipic Lens で 2 枚以上の写真を選択する",
+                "「ツール › コラージュスタジオ」を開き、ロングストリップ・テンプレートグリッド・フリーフォームキャンバスのいずれかを選ぶ",
+                "間隔・枠線・角丸を調整し、フル解像度の JPG または PNG で書き出す",
+            ],
+            "faq": [
+                (
+                    "Mac で写真を縦長・横長ストリップやグリッドに結合するのは無料ですか？",
+                    "はい。Flipic Lens のテンプレートグリッドと縦・横ロングストリップ結合は完全無料で、透かしや解像度制限もありません。",
+                ),
+                (
+                    "コラージュスタジオを使うと写真がサーバーにアップロードされますか？",
+                    "いいえ。すべてのレイアウト描画と書き出しは Mac 上で 100% ローカルに完結します。",
+                ),
+            ],
+        },
+        # 27. /ja/guides/batch-resize-compress-images-mac/
+        {
+            "path": "/ja/guides/batch-resize-compress-images-mac/",
+            "short": "画像の一括リサイズ・圧縮",
+            "title": "Mac で画像を一括リサイズ・圧縮・変換（無料）",
+            "title_suffix": False,
+            "desc": (
+                "Mac で長辺リサイズ、最大 MB 指定圧縮、HEIC/PNG/JPG の sRGB 変換、"
+                "透かし・GPS 削除を ⇧⌘C で無料・オフライン一括処理する方法。"
+            ),
+            "summary": "長辺指定リサイズ・最大 MB 制限・sRGB 変換・透かし・GPS 削除を無料オフラインで一括処理",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>1〜2 MB 上限の Web フォーム、クライアントから指定された長辺 1600 px の sRGB 納品データ、"
+                "公開前に透かしを入れて GPS 情報も消したい大量の写真——これらをプレビューで 1 枚ずつ手作業で処理するのは大変ですし、"
+                "オンライン圧縮サービスでは大切な画像を外部サーバーへ送信することになってしまいます。</p>\n"
+                '<p><strong><a href="/ja/">Flipic Lens</a></strong> で <kbd>⇧⌘C</kbd> を押せば、無料のオフライン機能 '
+                "<strong>一括変換とリサイズ</strong> が開き、オリジナル写真を一切変更せずにフォルダ全体をまとめて処理できます。</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}convert.webp" alt="出力形式・画質スライダー・保存先フォルダのオプションを表示する Flipic Lens の一括変換ダイアログ" width="1440" height="900" loading="lazy" decoding="async">'
+                "<figcaption>⇧⌘C はリサイズ・変換済みのコピーを別フォルダへ書き出します。進行状況の確認や途中のキャンセル（Esc）にも対応しています。</figcaption></figure>\n"
+                "<h2>1 回の無料オフライン一括処理でできること</h2>\n"
+                "<ul>\n"
+                "<li><strong>長辺ピクセル指定でリサイズ：</strong>幅・高さの長い辺を 1080、1600、2048 px など任意のピクセル数に一括で収めます。</li>\n"
+                "<li><strong>最大ファイルサイズ（MB）を指定して圧縮：</strong>書き出す全写真が指定した MB 上限以下に収まるよう自動で調整します。</li>\n"
+                "<li><strong>形式変換と sRGB 統一：</strong>JPEG・PNG・HEIC 間の相互変換に加え、Web 表示で色味を安定させる sRGB 変換も選択可能です。</li>\n"
+                "<li><strong>プライバシー情報の削除：</strong>露出情報を残したまま、GPS 位置情報やカメラ・レンズのシリアル番号を個別に削除できます。</li>\n"
+                "<li><strong>透かし＆EXIF フレームの一括適用：</strong>保存したテキスト・ロゴ透かし（<code>{index}</code> による連番差し込み対応）やシンプルな EXIF フォトフレームを全画像にまとめて適用できます。</li>\n"
+                "</ul>\n"
+                f'<figure><img class="shot" src="{SHOTS}wm-editor-en.webp" alt="角度と不透明度スライダーでタイル状のテキスト透かしをプレビューする Flipic Lens の透かしエディタ" width="1440" height="900" loading="lazy" decoding="async">'
+                "<figcaption>再利用可能なテキスト透かしやロゴ透かしを、元画像を傷つけずにバッチ全体へ適用できます。</figcaption></figure>\n"
+                '<p>iPhone の HEIC 写真だけを JPG へ変換したい場合は <a href="/ja/guides/batch-convert-heic-to-jpg-mac/">Mac で HEIC を JPG に一括変換する 4 つの無料方法</a>、'
+                '撮影データを美しく枠に印字したい場合は <a href="/ja/guides/exif-photo-frame-mac/">EXIF フォトフレーム（⇧B）</a> もご覧ください。</p>'
+            ),
+            "howto": [
+                "Flipic Lens でフォルダを開く（または処理したい写真を選択する）",
+                "⇧⌘C を押して一括変換ダイアログを開き、JPEG / PNG / HEIC、長辺ピクセル数、最大 MB サイズを指定する",
+                "必要に応じて sRGB 変換・GPS / シリアル番号削除・透かしを有効にし、保存先フォルダを選んで開始する",
+            ],
+            "faq": [
+                (
+                    "一括リサイズを実行すると元の写真が上書きされてしまいますか？",
+                    "いいえ、絶対に上書きしません。Flipic Lens は常に別の保存先フォルダやサブフォルダへ書き出し、同名ファイルの保護や処理途中のキャンセル（Esc）にも対応しています。",
+                ),
+                (
+                    "すべての写真を 1.5 MB や 2 MB 以下に収まるよう圧縮できますか？",
+                    "はい。単体書き出し（⌘S）と一括変換（⇧⌘C）のどちらも、MB 単位での目標ファイルサイズ上限設定に対応しています。",
+                ),
+            ],
+        },
+        # 28. /ja/guides/copy-text-from-image-mac-offline/
+        {
+            "path": "/ja/guides/copy-text-from-image-mac-offline/",
+            "short": "画像の文字をオフラインコピー",
+            "title": "Mac で画像の文字をオフラインコピー（無料 OCR）",
+            "title_suffix": False,
+            "desc": (
+                "スクショや書類・写真の文字を外部送信せず Mac 上で即コピー。"
+                "Flipic Lens の無料 OCR と約 13 MB モデルによる表の Excel 貼り付け対応を解説。"
+            ),
+            "summary": "画像を開いた瞬間に無料オフライン OCR、Excel / Numbers 対応の表コピー、外部送信ゼロ",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>スクリーンショット、領収書、ポスター、印刷された表から文字を抜き出したいだけなのに、"
+                "機密性の高い書類をオンライン OCR サイトへアップロードする必要はありません。"
+                '<strong><a href="/ja/">Flipic Lens</a></strong> は画像を開いた瞬間にオフラインで文字認識（OCR）を実行し、'
+                "待ち時間なし・完全無料でテキストをコピーできます。</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}browse-01.webp" alt="フォルダ閲覧中に即座にオフラインで文字選択できる Flipic Lens の画像ビューア" width="1440" height="900" loading="lazy" decoding="async">'
+                "<figcaption>写真やスクリーンショットを開いてそのままドラッグ選択できるほか、右クリック › 画像内のすべてのテキストをコピー も利用できます。</figcaption></figure>\n"
+                "<h2>Flipic Lens の OCR が快適な理由</h2>\n"
+                "<ul>\n"
+                "<li><strong>開いた瞬間に認識＋前後を先読み：</strong>矢印キーでフォルダをめくっている間に、前後の写真もバックグラウンドで認識が進んでいます。</li>\n"
+                "<li><strong>任意の約 13 MB オンデバイス高精度モデル：</strong><em>設定 › 表示 › テキスト</em> から一度ダウンロードするだけで（PP-OCRv6 Small / Apache-2.0）、"
+                "スクリーンショット・書類・領収書の認識精度がさらに向上し、<strong>認識した表をセル構造を保ったまま Excel や Numbers に直接貼り付け</strong>できます。</li>\n"
+                "<li><strong>100% プライベート＆オフライン：</strong>契約書・身分証・コードのスクショが Mac の外に送信されることは一切ありません。</li>\n"
+                "<li><strong>フォルダ内の画像を文字で横断検索（Pro）：</strong><kbd>⌘F</kbd> を押して「請求書」や「WiFi」などの語句を入力すると、その文字が含まれる写真だけを即座に絞り込めます。</li>\n"
+                "</ul>\n"
+                f'<figure><img class="shot" src="{SHOTS}pro-text-en.webp" alt="請求書などのキーワードでフォルダ内の画像を絞り込む Flipic Lens のテキスト検索画面" width="1440" height="900" loading="lazy" decoding="async">'
+                "<figcaption>開いている写真内の文字コピーは完全無料。Pro 版では ⌘F によるフォルダ全体のテキスト検索に対応します。</figcaption></figure>\n"
+                '<p>画像に埋め込まれたメタデータのキャプションを読みたい場合は、<a href="/ja/guides/read-iptc-caption-mac/">Mac で IPTC キャプションを確認する方法</a> をご覧ください。</p>'
+            ),
+            "howto": [
+                "Flipic Lens でスクリーンショット、書類写真、または任意の画像を開く",
+                "画像上の文字を直接ドラッグ選択するか、右クリック › 画像内のすべてのテキストをコピー を選ぶ",
+                "任意：より高い認識精度や表計算アプリ向けの表貼り付けを使う場合は、「設定 › 表示 › テキスト」から約 13 MB のオンデバイスモデルをダウンロードする",
+            ],
+            "faq": [
+                (
+                    "Flipic Lens の画像内文字コピーは無料でオフライン動作しますか？",
+                    "はい。標準内蔵の文字認識と、任意の約 13 MB 高精度モデルのどちらも Mac 上で完全オフラインかつ無料で動作し、データが送信されることはありません。",
+                ),
+                (
+                    "認識した表を Excel や Numbers にそのまま貼り付けられますか？",
+                    "はい。「設定 › 表示 › テキスト」から任意の約 13 MB モデルをダウンロードすると、コピーした表の行・列を保ったまま Excel や Numbers に貼り付けられます。",
                 ),
             ],
         },

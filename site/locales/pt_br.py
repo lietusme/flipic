@@ -77,7 +77,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
         "pro_path": "/pt-br/pro/",
         "guides_hub_path": "/pt-br/guides/",
         "changelog_path": "/en/changelog/",
-        "all_guides_link": "Ver todos os 5 guias →",
+        "all_guides_link": "Ver todos os 8 guias →",
         "legal_prefix": "/en",
         "app_features": [
             "Navegação instantânea com as teclas de seta na pasta inteira",
@@ -577,12 +577,15 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 [
                     "mac-preview-next-image",
                     "view-exif-data-photo-info-mac",
+                    "copy-text-from-image-mac-offline",
                 ],
             ),
             (
-                "Colagem e impressão",
+                "Colagem, lote e impressão",
                 [
                     "mac-photo-collage-maker-grid-freeform",
+                    "combine-photos-side-by-side-vertical-mac",
+                    "batch-resize-compress-images-mac",
                     "print-multiple-photos-one-page-contact-sheet-mac",
                 ],
             ),
@@ -945,6 +948,179 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "<p>Se você quer resolver de uma vez o problema das <a href=\"/pt-br/guides/mac-preview-next-image/\">setas no Mac</a> "
                 "e ainda ganhar EXIF, OCR, colagem, impressão em lote e suporte a RAW sem sair do visualizador, "
                 "comece pelo <a href=\"/pt-br/\">Flipic Lens</a>.</p>"
+            ),
+        },
+        {
+            "path": "/pt-br/guides/combine-photos-side-by-side-vertical-mac/",
+            "title": "Juntar fotos lado a lado, em faixa vertical e grade no Mac",
+            "short": "Juntar fotos lado a lado e em faixa",
+            "desc": (
+                "Junte fotos lado a lado, crie faixas verticais ou grades 2×2 e 9 fotos grátis "
+                "e offline no Mac com o Estúdio de Colagem do Flipic Lens."
+            ),
+            "summary": "Combine fotos lado a lado, em tiras verticais ou grades 2×2 e exporte em alta resolução sem marca d’água.",
+            "title_suffix": False,
+            "published": UPDATED,
+            "updated": UPDATED,
+            "howto": {
+                "name": "Como juntar fotos lado a lado ou em faixa vertical no Mac",
+                "steps": [
+                    "Selecione duas ou mais fotos no visualizador ou na mesa de trabalho do Flipic Lens (segure ⌘ ou aperte ⌘A).",
+                    "Abra Ferramentas › Estúdio de Colagem e escolha Faixa Longa, Grades de Modelo ou Tela Livre.",
+                    "Ajuste espaçamento, bordas e cantos arredondados e exporte em JPG ou PNG em alta resolução.",
+                ],
+            },
+            "faq": [
+                [
+                    "Juntar fotos em faixa longa ou grade é grátis no Mac?",
+                    "Sim. As grades de modelo e as faixas horizontais e verticais do Flipic Lens são totalmente gratuitas, sem marca d’água e sem limite de resolução.",
+                ],
+                [
+                    "O Estúdio de Colagem envia minhas fotos para algum servidor?",
+                    "Não. Toda a montagem e a exportação acontecem 100% localmente no seu Mac.",
+                ],
+            ],
+            "body": (
+                "<p>Colocar duas fotos lado a lado para um antes e depois, costurar várias imagens em uma "
+                "faixa vertical ou montar uma grade 2×2 limpa não deveria exigir o envio de fotos pessoais "
+                "para sites cheios de anúncios nem abrir o Photoshop.</p>"
+                "<p>O <strong><a href=\"/pt-br/\">Flipic Lens</a></strong> já traz o <strong>Estúdio de Colagem</strong> "
+                "(Ferramentas › Estúdio de Colagem): grades padrão e faixas horizontais ou verticais são "
+                "totalmente gratuitas e renderizadas localmente em qualidade de impressão.</p>"
+                "<div class=\"collage-samples\">"
+                f"<figure><img src=\"{SHOTS}collage-sample-editorial.webp\" alt=\"Fundo de papel quente com 1 foto principal e 3 detalhes equilibrados\" width=\"1600\" height=\"1200\" loading=\"lazy\" decoding=\"async\" />"
+                "<figcaption>Papel quente · 1 principal + 3 detalhes (Livre)</figcaption></figure>"
+                f"<figure><img src=\"{SHOTS}collage-sample-grid.webp\" alt=\"Fundo de linho com grade 2×2 uniforme e bordas finas escuras\" width=\"1600\" height=\"1200\" loading=\"lazy\" decoding=\"async\" />"
+                "<figcaption>Linho · Grade 2×2 com bordas finas</figcaption></figure>"
+                f"<figure><img src=\"{SHOTS}collage-sample-strip.webp\" alt=\"Tríptico horizontal em fundo escuro fosco com linhas brancas finas\" width=\"1600\" height=\"920\" loading=\"lazy\" decoding=\"async\" />"
+                "<figcaption>Câmara escura · Faixa horizontal de 3 fotos (Grátis)</figcaption></figure>"
+                "</div>"
+                "<h2>Três formas de juntar fotos offline no Mac</h2>"
+                "<table><thead><tr><th>Objetivo de layout</th><th>Modo</th><th>Controles</th><th>Grátis / Pro</th></tr></thead><tbody>"
+                "<tr><td>Lado a lado / tríptico horizontal</td><td>Faixa Longa (Horizontal)</td><td>Margens, espaçamento em px, bordas finas e cantos</td><td>Grátis</td></tr>"
+                "<tr><td>Tira vertical / história contínua</td><td>Faixa Longa (Vertical)</td><td>Alinhamento automático de largura, exportação em alta</td><td>Grátis</td></tr>"
+                "<tr><td>Grade 2×2 / 9 fotos ou página editorial</td><td>Grades / Tela Livre</td><td>Texturas de papel, 1 principal + 3 detalhes, subgrades 2×2</td><td>Grades grátis · Livre no Pro</td></tr>"
+                "</tbody></table>"
+                f"<figure><img src=\"{SHOTS}collage-studio-en.webp\" width=\"1600\" height=\"1018\" "
+                "alt=\"Interface do Estúdio de Colagem do Flipic Lens com fundo de papel, grupo 2×2 editável e controles de espaçamento e borda\" loading=\"lazy\" decoding=\"async\" />"
+                "<figcaption>Tudo renderiza em tempo real em Ferramentas › Estúdio de Colagem; layouts abertos são salvos localmente em Colagens Recentes.</figcaption></figure>"
+                "<h2>Como juntar fotos em 3 passos</h2>"
+                "<ol>"
+                "<li>Selecione as fotos que deseja unir dentro do Flipic Lens (segure <kbd>⌘</kbd> ou aperte <kbd>⌘A</kbd>).</li>"
+                "<li>Escolha <strong>Ferramentas › Estúdio de Colagem</strong>.</li>"
+                "<li>Selecione <strong>Faixa Longa</strong> para uniões verticais ou horizontais, <strong>Grades de Modelo</strong> para grades de 4 ou 9 fotos, ou <strong>Tela Livre</strong> (Pro / teste de 7 dias) para misturar subgrades em papel ou fundos personalizados, e exporte em JPG nítido ou PNG transparente.</li>"
+                "</ol>"
+                "<p>Veja todos os recursos no guia do <a href=\"/pt-br/guides/mac-photo-collage-maker-grid-freeform/\">Estúdio de Colagem no Mac</a>, "
+                "ou imprima folhas de prova com o guia de <a href=\"/pt-br/guides/print-multiple-photos-one-page-contact-sheet-mac/\">impressão em lote e folha de contato em PDF</a>.</p>"
+            ),
+        },
+        {
+            "path": "/pt-br/guides/batch-resize-compress-images-mac/",
+            "title": "Redimensionar e comprimir imagens em lote no Mac (grátis)",
+            "short": "Redimensionar e comprimir em lote",
+            "desc": (
+                "Redimensione pelo lado maior, limite o tamanho em MB, converta HEIC/PNG/JPG "
+                "para sRGB, aplique marca d’água e remova GPS offline no Mac (⇧⌘C)."
+            ),
+            "summary": "Lado maior em px, limite em MB, conversão sRGB, marca d’água e remoção de GPS em um só lote offline.",
+            "title_suffix": False,
+            "published": UPDATED,
+            "updated": UPDATED,
+            "howto": {
+                "name": "Como redimensionar e comprimir imagens em lote no Mac",
+                "steps": [
+                    "Abra a pasta no Flipic Lens (ou selecione apenas um grupo de imagens).",
+                    "Aperte ⇧⌘C para abrir Conversão em Lote e escolha JPEG/PNG/HEIC, pixels do lado maior ou limite em MB.",
+                    "Opcionalmente ative sRGB, remoção de GPS/número de série ou marca d’água, escolha a pasta de saída e inicie.",
+                ],
+            },
+            "faq": [
+                [
+                    "O redimensionamento em lote sobrescreve minhas fotos originais?",
+                    "Nunca. O Flipic Lens sempre grava os resultados em uma pasta ou subpasta separada, nunca sobrescreve arquivos com o mesmo nome e permite cancelar com Esc no meio do processo.",
+                ],
+                [
+                    "Consigo comprimir fotos para ficarem abaixo de 1,5 MB ou 2 MB cada?",
+                    "Sim. Tanto Exportar (⌘S) quanto Conversão em Lote (⇧⌘C) permitem definir um limite máximo de tamanho de arquivo em MB.",
+                ],
+            ],
+            "body": (
+                "<p>Formulários na web com limite de 1–2 MB, clientes pedindo cópias em sRGB com 1600 px "
+                "ou lotes que precisam de marca d’água e remoção de GPS antes de publicar: fazer isso uma "
+                "foto por vez no Pré-Visualização leva muito tempo, e compressores online exigem enviar "
+                "seus arquivos privados para a internet.</p>"
+                "<p>Aperte <kbd>⇧⌘C</kbd> no <strong><a href=\"/pt-br/\">Flipic Lens</a></strong> para abrir "
+                "a janela gratuita e offline de <strong>Conversão e Redimensionamento em Lote</strong> e "
+                "processar a pasta inteira sem mexer nos originais.</p>"
+                f"<figure><img src=\"{SHOTS}convert.webp\" width=\"1440\" height=\"900\" "
+                "alt=\"Janela de Conversão em Lote do Flipic Lens mostrando seletor de formato, controle de qualidade e pasta de saída\" loading=\"lazy\" decoding=\"async\" />"
+                "<figcaption>⇧⌘C salva cópias redimensionadas e convertidas em uma pasta separada, com progresso em tempo real e cancelamento por Esc.</figcaption></figure>"
+                "<h2>O que você resolve em uma única passada offline (Grátis)</h2>"
+                "<ul>"
+                "<li><strong>Redimensionar pelo lado maior:</strong> limite largura ou altura em 1080, 1600, 2048 px ou qualquer valor personalizado.</li>"
+                "<li><strong>Limite máximo de arquivo (MB):</strong> mantenha cada foto exportada abaixo de um limite exato em MB automaticamente.</li>"
+                "<li><strong>Converter formatos e sRGB:</strong> converta entre JPEG, PNG e HEIC com conversão opcional para sRGB e cores consistentes na web.</li>"
+                "<li><strong>Remoção de dados sensíveis:</strong> remova coordenadas GPS e números de série da câmera/lente preservando os dados de exposição.</li>"
+                "<li><strong>Marca d’água e moldura EXIF:</strong> aplique marcas de texto ou logo salvas (com numeração <code>{index}</code>) ou molduras EXIF limpas em todo o lote.</li>"
+                "</ul>"
+                f"<figure><img src=\"{SHOTS}wm-editor-en.webp\" width=\"1440\" height=\"900\" "
+                "alt=\"Editor de marca d’água do Flipic Lens mostrando prévia em mosaico com controles de ângulo e opacidade\" loading=\"lazy\" decoding=\"async\" />"
+                "<figcaption>Aplique marcas d’água reutilizáveis de texto ou logo em qualquer lote sem alterar os arquivos originais.</figcaption></figure>"
+                "<p>Quer conferir ou proteger metadados antes de exportar? Veja nosso guia de "
+                "<a href=\"/pt-br/guides/view-exif-data-photo-info-mac/\">como ver dados EXIF no Mac</a>, "
+                "ou combine várias imagens com o <a href=\"/pt-br/guides/combine-photos-side-by-side-vertical-mac/\">guia de fotos lado a lado e faixas verticais</a>.</p>"
+            ),
+        },
+        {
+            "path": "/pt-br/guides/copy-text-from-image-mac-offline/",
+            "title": "Copiar texto de imagem no Mac offline (OCR grátis e tabelas)",
+            "short": "Copiar texto de imagem (OCR offline)",
+            "desc": (
+                "Copie texto de capturas de tela, documentos e fotos direto no Mac sem enviar "
+                "nada. OCR grátis no Flipic Lens e modelo de 13 MB para tabelas."
+            ),
+            "summary": "OCR instantâneo ao abrir a foto, tabelas prontas para Excel ou Numbers e privacidade total sem upload.",
+            "title_suffix": False,
+            "published": UPDATED,
+            "updated": UPDATED,
+            "howto": {
+                "name": "Como copiar texto de uma imagem offline no Mac",
+                "steps": [
+                    "Abra qualquer captura de tela, foto de documento ou imagem no Flipic Lens.",
+                    "Arraste para selecionar o texto direto na imagem ou clique com o botão direito › Copiar todo o texto da imagem.",
+                    "Opcional: baixe o modelo local de ~13 MB em Ajustes › Visualização › Texto para maior precisão e colagem de tabelas em planilhas.",
+                ],
+            },
+            "faq": [
+                [
+                    "Copiar texto de imagens é grátis e offline no Flipic Lens?",
+                    "Sim. Tanto o reconhecimento nativo quanto o modelo opcional de ~13 MB rodam 100% offline no seu Mac, de graça — nada é enviado para servidores.",
+                ],
+                [
+                    "Posso colar tabelas reconhecidas diretamente no Excel ou Numbers?",
+                    "Sim. Após baixar o modelo opcional de ~13 MB em Ajustes › Visualização › Texto, as tabelas copiadas preservam linhas e colunas ao colar no Excel ou Numbers.",
+                ],
+            ],
+            "body": (
+                "<p>Extrair texto de uma captura de tela, recibo, cartaz ou tabela impressa não deveria "
+                "obrigar você a enviar documentos sensíveis para um site de OCR. O <strong><a href=\"/pt-br/\">Flipic Lens</a></strong> "
+                "executa reconhecimento de texto offline assim que a imagem abre — totalmente grátis e sem espera.</p>"
+                f"<figure><img src=\"{SHOTS}browse-01.webp\" width=\"1440\" height=\"900\" "
+                "alt=\"Visualizador Flipic Lens pronto para seleção instantânea de texto offline ao navegar em uma pasta\" loading=\"lazy\" decoding=\"async\" />"
+                "<figcaption>Abra qualquer foto ou captura e selecione o texto na hora, ou use botão direito › Copiar todo o texto da imagem.</figcaption></figure>"
+                "<h2>Por que o OCR do Flipic Lens é tão prático</h2>"
+                "<ul>"
+                "<li><strong>Instantâneo ao abrir + pré-leitura:</strong> enquanto você avança com as setas na pasta, a foto anterior e a próxima já estão reconhecidas em segundo plano.</li>"
+                "<li><strong>Modelo local opcional de ~13 MB:</strong> baixe uma única vez em <em>Ajustes › Visualização › Texto</em> (PP-OCRv6 Small, Apache-2.0) para textos muito mais limpos em capturas, documentos e recibos — e <strong>cole tabelas direto no Excel ou Numbers mantendo as células</strong>.</li>"
+                "<li><strong>100% privado e offline:</strong> contratos, documentos e trechos de código nunca saem do seu Mac.</li>"
+                "<li><strong>Busque em toda a pasta por texto (Pro):</strong> aperte <kbd>⌘F</kbd> e digite palavras como “fatura” ou “WiFi” para filtrar todas as fotos que contêm aquele texto.</li>"
+                "</ul>"
+                f"<figure><img src=\"{SHOTS}pro-text-en.webp\" width=\"1440\" height=\"900\" "
+                "alt=\"Busca por texto no Flipic Lens filtrando uma pasta pela palavra invoice\" loading=\"lazy\" decoding=\"async\" />"
+                "<figcaption>Copiar texto dentro da imagem aberta é gratuito; o Pro adiciona busca por texto em toda a pasta com ⌘F.</figcaption></figure>"
+                "<p>Precisa ler metadados de câmera ou legendas IPTC embutidas? Confira o guia de "
+                "<a href=\"/pt-br/guides/view-exif-data-photo-info-mac/\">dados EXIF e informações da foto no Mac</a>, "
+                "ou veja tudo o que o <a href=\"/pt-br/pro/\">Flipic Lens Pro</a> adiciona para fluxos em grande volume.</p>"
             ),
         },
     ]

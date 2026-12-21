@@ -8,13 +8,13 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         "lang_aria": "Sprache wählen",
         "guides_hub_path": "/de/guides/",
         "changelog_path": "/de/changelog/",
-        "all_guides_link": "Alle 30 Ratgeber ansehen →",
+        "all_guides_link": "Alle 33 Ratgeber ansehen →",
     }
 
     guides_hub = {
         "title": "Mac Bildbetrachter & RAW-Auswahl: Alle Ratgeber",
         "desc": (
-            "Alle 30 Praxis-Ratgeber zu Mac-Bildbetrachtern, RAW-Culling, Pfeiltasten in "
+            "Alle 33 Praxis-Ratgeber zu Mac-Bildbetrachtern, RAW-Culling, Pfeiltasten in "
             "macOS Vorschau, exFAT-Platten, Collage, EXIF-Nachweis und Stapeldruck."
         ),
         "h1": "Mac-Bildbetrachter & RAW-Auswahl: Alle Ratgeber",
@@ -65,6 +65,9 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     "exif-photo-frame-mac",
                     "cube-lut-preview-photos-mac",
                     "mac-photo-collage-maker-grid-freeform",
+                    "combine-photos-side-by-side-vertical-mac",
+                    "batch-resize-compress-images-mac",
+                    "copy-text-from-image-mac-offline",
                     "check-shutter-count-serial-copyright-proof-mac",
                     "print-multiple-photos-one-page-contact-sheet-mac",
                     "batch-convert-heic-to-jpg-mac",
@@ -1930,6 +1933,155 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 (
                     "Warum fehlen bei manchen Bildern Auslösungen oder Objektiv-Seriennummern?",
                     "Nur unveränderte Kamera-Originale (JPG oder RAW) behalten die herstellerspezifischen MakerNotes mit Auslösungen und Seriennummern. Soziale Netzwerke und Messenger entfernen diese Tags beim Hochladen in der Regel.",
+                ),
+            ],
+        },
+        # 26. combine-photos-side-by-side-vertical-mac
+        {
+            "path": "/de/guides/combine-photos-side-by-side-vertical-mac/",
+            "short": "Fotos & lange Streifen zusammenfügen",
+            "title": "Fotos nebeneinander, untereinander & als Raster am Mac",
+            "title_suffix": False,
+            "desc": (
+                "Zwei oder mehr Fotos nebeneinander, als langer Streifen oder 2×2-/9er-Raster "
+                "kostenlos & offline am Mac zusammenfügen – im Flipic Lens Collage-Studio."
+            ),
+            "summary": "Nebeneinander, vertikale Streifen, 2×2-Raster & scharfer Export",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>Zwei Fotos für einen Vorher-Nachher-Vergleich nebeneinanderlegen, mehrere Querformat-Aufnahmen "
+                "zu einem vertikalen Streifen zusammenfügen oder ein sauberes 4er-Raster erstellen – dafür solltest "
+                "du weder private Bilder auf werbelastige Websites hochladen noch Photoshop starten müssen.</p>\n"
+                '<p><strong><a href="/de/">Flipic Lens</a></strong> enthält das <strong>Collage-Studio</strong> '
+                "(Werkzeuge › Collage-Studio) – Standard-Raster sowie horizontale und vertikale lange Streifen "
+                "sind komplett kostenlos und werden lokal in voller Druckqualität gerendert.</p>\n"
+                '<div class="collage-samples">'
+                f'<figure><img class="shot" src="{SHOTS}collage-sample-editorial.webp" alt="Warmer Papierhintergrund mit 1 großen Hauptmotiv und 3 ausgewogenen Detailrahmen" width="1600" height="1200" loading="lazy" decoding="async"><figcaption>Warmes Papier · 1 Hauptbild + 3 Details (Freiform)</figcaption></figure>'
+                f'<figure><img class="shot" src="{SHOTS}collage-sample-grid.webp" alt="Leinenhintergrund mit gleichmäßigem 2×2-Fotoraster und feinen dunklen Rahmen" width="1600" height="1200" loading="lazy" decoding="async"><figcaption>Leinen · 2×2-Raster mit feinen Linien</figcaption></figure>'
+                f'<figure><img class="shot" src="{SHOTS}collage-sample-strip.webp" alt="Matter Dunkelkammer-Triptychon als horizontaler Fotostreifen mit klaren weißen Trennlinien" width="1600" height="920" loading="lazy" decoding="async"><figcaption>Dunkelkammer · 3er-Streifen horizontal (Kostenlos)</figcaption></figure>'
+                "</div>\n"
+                "<h2>Drei Wege, Fotos offline am Mac zusammenzufügen</h2>\n"
+                "<table><thead><tr><th>Layout-Ziel</th><th>Modus</th><th>Einstellungen</th><th>Kostenlos / Pro</th></tr></thead><tbody>\n"
+                "<tr><td>Nebeneinander / horizontales Triptychon</td><td>Langer Streifen (Horizontal)</td><td>Außenränder, Pixel-Abstand, feine Linien &amp; Eckenradius</td><td>Kostenlos</td></tr>\n"
+                "<tr><td>Vertikaler Fotostreifen / Scroll-Story</td><td>Langer Streifen (Vertikal)</td><td>Automatische Breitenanpassung, Export in voller Auflösung</td><td>Kostenlos</td></tr>\n"
+                "<tr><td>2×2-/9er-Raster oder Editorial-Doppelseite</td><td>Vorlagen-Raster / Freiform</td><td>Papiertexturen, 1 Hauptbild + 3 Details, lokale 2×2-Gruppen</td><td>Raster kostenlos · Freiform Pro</td></tr>\n"
+                "</tbody></table>\n"
+                f'<figure><img class="shot" src="{SHOTS}collage-studio-en.webp" alt="Flipic Lens Collage-Studio mit Papierhintergrund, bearbeitbarer 2×2-Gruppe sowie Reglern für Abstand, Rahmen und Eckenradius" width="1600" height="1018" loading="lazy" decoding="async"><figcaption>Alles wird live unter Werkzeuge › Collage-Studio gerendert; offene Layouts werden automatisch lokal unter „Zuletzt verwendete Collagen“ gespeichert.</figcaption></figure>\n'
+                "<h2>So fügst du Fotos in 3 Schritten zusammen</h2>\n"
+                "<ol>\n"
+                "<li>Wähle die gewünschten Fotos im Flipic Lens Betrachter oder Arbeitsbereich aus (halte <kbd>⌘</kbd> gedrückt oder drücke <kbd>⌘A</kbd>).</li>\n"
+                "<li>Öffne <strong>Werkzeuge › Collage-Studio</strong>.</li>\n"
+                "<li>Wähle <strong>Langer Streifen</strong> für vertikale oder horizontale Zusammenstellungen, <strong>Vorlagen-Raster</strong> für 4er- oder 9er-Raster oder <strong>Freiform-Leinwand</strong> (Pro / 7-Tage-Test) für lokale Unterraster auf Papier- oder eigenen Hintergründen – und exportiere als scharfes JPG oder transparentes PNG.</li>\n"
+                "</ol>\n"
+                '<p>Die vollständige Funktionsübersicht findest du im <a href="/de/guides/mac-photo-collage-maker-grid-freeform/">Ratgeber zum Mac Collage-Studio</a>, oder drucke mehrseitige Kontaktbögen über <a href="/de/guides/print-multiple-photos-one-page-contact-sheet-mac/">Stapeldruck &amp; PDF-Kontaktabzug (⌘P)</a>.</p>'
+            ),
+            "howto": [
+                "Zwei oder mehr Fotos in Flipic Lens auswählen",
+                "Werkzeuge › Collage-Studio öffnen und Langer Streifen, Vorlagen-Raster oder Freiform-Leinwand wählen",
+                "Abstand, Rahmen und Eckenradius anpassen und als JPG oder PNG in voller Auflösung exportieren",
+            ],
+            "faq": [
+                (
+                    "Ist das Zusammenfügen von Fotos zu einem langen Streifen oder Raster am Mac kostenlos?",
+                    "Ja. Vorlagen-Raster sowie horizontale und vertikale lange Streifen sind in Flipic Lens komplett kostenlos – ohne Wasserzeichen und ohne Auflösungslimit.",
+                ),
+                (
+                    "Lädt das Collage-Studio meine Fotos auf einen Server hoch?",
+                    "Nein. Jedes Layout und jeder Export laufen zu 100 % lokal auf deinem Mac.",
+                ),
+            ],
+        },
+        # 27. batch-resize-compress-images-mac
+        {
+            "path": "/de/guides/batch-resize-compress-images-mac/",
+            "short": "Bilder stapelweise verkleinern",
+            "title": "Bilder stapelweise verkleinern & komprimieren am Mac",
+            "title_suffix": False,
+            "desc": (
+                "Fotos am Mac offline per ⇧⌘C verkleinern, auf max. MB komprimieren, HEIC/PNG/JPG "
+                "nach sRGB konvertieren, Wasserzeichen setzen & GPS entfernen."
+            ),
+            "summary": "Lange Kante, MB-Limit, sRGB, Wasserzeichen & GPS entfernen",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>Web-Formulare mit 1–2-MB-Limit, Kundenwünsche nach 1600-px-sRGB-Kopien oder Bildserien, "
+                "die vor dem Veröffentlichen Wasserzeichen und GPS-Bereinigung brauchen – das einzeln in "
+                "Vorschau zu erledigen kostet Zeit, und Online-Komprimierer bedeuten, private Dateien hochzuladen.</p>\n"
+                '<p>Drücke in <strong><a href="/de/">Flipic Lens</a></strong> einfach <kbd>⇧⌘C</kbd>, um den '
+                "kostenlosen Offline-Dialog <strong>Stapelkonvertierung &amp; Skalierung</strong> zu öffnen "
+                "und einen ganzen Ordner zu verarbeiten, ohne deine Originale anzurühren.</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}convert.webp" alt="Flipic Lens Stapelkonvertierung mit Formatwahl, Qualitätsregler und Zielordner-Optionen" width="1440" height="900" loading="lazy" decoding="async"><figcaption>⇧⌘C schreibt verkleinerte und konvertierte Kopien in einen eigenen Ordner – mit Live-Fortschritt und Abbrechen/Esc.</figcaption></figure>\n'
+                "<h2>Was ein einziger Offline-Durchlauf kann (Kostenlos)</h2>\n"
+                "<ul>\n"
+                "<li><strong>Nach langer Kante skalieren:</strong> Begrenze Breiten oder Höhen auf 1080, 1600, 2048 px oder jedes eigene Pixel-Limit.</li>\n"
+                "<li><strong>Maximale Dateigröße (MB) vorgeben:</strong> Halte jedes exportierte Foto automatisch unter einer bestimmten MB-Grenze.</li>\n"
+                "<li><strong>Formate &amp; sRGB konvertieren:</strong> Wandle zwischen JPEG, PNG und HEIC um – mit optionaler sRGB-Konvertierung für konsistente Web-Farben.</li>\n"
+                "<li><strong>Datenschutz-Bereinigung:</strong> Entferne GPS-Koordinaten sowie Kamera- und Objektivseriennummern getrennt, während Belichtungsdaten erhalten bleiben.</li>\n"
+                "<li><strong>Wasserzeichen &amp; EXIF-Rahmen:</strong> Wende gespeicherte Text- oder Logo-Wasserzeichen (mit <code>{index}</code>-Nummerierung) oder saubere EXIF-Rahmen auf den gesamten Stapel an.</li>\n"
+                "</ul>\n"
+                f'<figure><img class="shot" src="{SHOTS}wm-editor-en.webp" alt="Flipic Lens Wasserzeichen-Editor mit gekachelter Textvorschau sowie Reglern für Winkel und Deckkraft" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Wiederverwendbare Text- oder Logo-Wasserzeichen auf jeden Stapel anwenden, ohne Originale zu verändern.</figcaption></figure>\n'
+                '<p>Willst du nur iPhone-Fotos umwandeln? Sieh dir <a href="/de/guides/batch-convert-heic-to-jpg-mac/">4 Wege an, HEIC am Mac stapelweise in JPG zu konvertieren</a>, oder ergänze Aufnahmedaten mit <a href="/de/guides/exif-photo-frame-mac/">EXIF-Fotorahmen (⇧B)</a>.</p>'
+            ),
+            "howto": [
+                "Ordner in Flipic Lens öffnen (oder eine Auswahl von Bildern markieren)",
+                "⇧⌘C drücken, um die Stapelkonvertierung zu öffnen, und JPEG/PNG/HEIC, lange Kante in Pixeln oder max. MB wählen",
+                "Optional sRGB, GPS-/Seriennummern-Entfernung oder Wasserzeichen aktivieren, Zielordner festlegen und starten",
+            ],
+            "faq": [
+                (
+                    "Überschreibt die Stapel-Skalierung meine Originalfotos?",
+                    "Niemals. Flipic Lens speichert Ergebnisse immer in einem eigenen Ziel- oder Unterordner, überschreibt keine gleichnamigen Originale und unterstützt Abbrechen bzw. Esc während des Laufs.",
+                ),
+                (
+                    "Kann ich Fotos gezielt unter 1,5 MB oder 2 MB pro Datei komprimieren?",
+                    "Ja. Sowohl der Export (⌘S) als auch die Stapelkonvertierung (⇧⌘C) unterstützen eine maximale Dateigröße in MB.",
+                ),
+            ],
+        },
+        # 28. copy-text-from-image-mac-offline
+        {
+            "path": "/de/guides/copy-text-from-image-mac-offline/",
+            "short": "Text aus Bildern offline kopieren",
+            "title": "Text aus Bild kopieren am Mac offline (Gratis OCR)",
+            "title_suffix": False,
+            "desc": (
+                "Text aus Screenshots, Dokumenten & Fotos offline am Mac kopieren – ganz ohne Upload. "
+                "Gratis-OCR in Flipic Lens plus optionales 13-MB-Tabellenmodell."
+            ),
+            "summary": "Sofortige Offline-OCR, Excel-Tabellen, kein Upload",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>Text aus einem Screenshot, Beleg, Plakat oder einer gedruckten Tabelle zu übernehmen, "
+                "sollte nicht erfordern, vertrauliche Dokumente auf eine Online-OCR-Seite hochzuladen. "
+                '<strong><a href="/de/">Flipic Lens</a></strong> führt die Offline-Texterkennung sofort '
+                "beim Öffnen jedes Bildes aus – komplett kostenlos und ohne Wartezeit.</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}browse-01.webp" alt="Flipic Lens Bildbetrachter bereit für sofortige Offline-Textauswahl beim Durchblättern eines Ordners" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Öffne ein beliebiges Foto oder einen Screenshot und markiere Text direkt per Ziehen – oder per Rechtsklick › Gesamten Text im Bild kopieren.</figcaption></figure>\n'
+                "<h2>Warum sich die OCR in Flipic Lens mühelos anfühlt</h2>\n"
+                "<ul>\n"
+                "<li><strong>Sofort beim Öffnen + Vorab-Scan der Nachbarn:</strong> Während du mit den Pfeiltasten durch einen Ordner blätterst, werden das vorherige und nächste Foto bereits im Hintergrund erkannt.</li>\n"
+                "<li><strong>Optionales lokales ~13-MB-Genauigkeitsmodell:</strong> Einmalig unter <em>Einstellungen › Ansicht › Text</em> herunterladen (PP-OCRv6 Small, Apache-2.0) für deutlich saubereren Text in Screenshots, Dokumenten und Belegen – und <strong>Tabellen direkt mit intakten Zellen in Excel oder Numbers einfügen</strong>.</li>\n"
+                "<li><strong>100 % privat &amp; offline:</strong> Deine Verträge, Ausweise und Code-Screenshots verlassen deinen Mac nie.</li>\n"
+                "<li><strong>Ganzen Ordner nach Text durchsuchen (Pro):</strong> Drücke <kbd>⌘F</kbd> und tippe Begriffe wie „Rechnung“ oder „WLAN“, um alle Fotos mit diesem Text zu filtern.</li>\n"
+                "</ul>\n"
+                f'<figure><img class="shot" src="{SHOTS}pro-text-en.webp" alt="Flipic Lens Textsuche filtert einen Ordner nach dem Wort invoice" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Text in jedem geöffneten Bild zu kopieren ist kostenlos; Pro ergänzt die ordnerweite Textsuche per ⌘F.</figcaption></figure>\n'
+                '<p>Möchtest du stattdessen eingebettete Metadaten-Bildunterschriften lesen? Siehe <a href="/de/guides/read-iptc-caption-mac/">IPTC-Bildbeschreibungen am Mac auslesen</a>.</p>'
+            ),
+            "howto": [
+                "Beliebigen Screenshot, Dokumentfoto oder Bild in Flipic Lens öffnen",
+                "Text direkt im Bild per Mausziehen markieren oder per Rechtsklick › Gesamten Text im Bild kopieren",
+                "Optional: Unter Einstellungen › Ansicht › Text das ~13 MB große Offline-Modell für höhere Genauigkeit und tabellentreues Einfügen herunterladen",
+            ],
+            "faq": [
+                (
+                    "Ist das Kopieren von Text aus Bildern in Flipic Lens kostenlos und offline?",
+                    "Ja. Sowohl die eingebaute Texterkennung als auch das optionale ~13-MB-Genauigkeitsmodell laufen komplett offline und kostenlos auf deinem Mac – nichts wird hochgeladen.",
+                ),
+                (
+                    "Kann ich erkannte Tabellen direkt in Excel oder Numbers einfügen?",
+                    "Ja. Nach dem Download des optionalen ~13-MB-Modells unter Einstellungen › Ansicht › Text behalten kopierte Tabellen ihre Zeilen und Spalten beim Einfügen in Excel oder Numbers.",
                 ),
             ],
         },

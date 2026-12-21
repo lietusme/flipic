@@ -623,13 +623,13 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
     GUIDES_HUB = {
         "title": "Mac Fotoğraf Görüntüleyici ve EXIF Rehberleri",
         "desc": (
-            "Mac'te Önizleme ile sonraki fotoğrafa geçme, EXIF bilgisi görme, kolaj yapma, tek sayfaya çoklu yazdırma ve "
-            "açık kaynaklı fotoğraf görüntüleyiciler hakkında pratik rehberler."
+            "Mac'te Önizleme ile sonraki fotoğrafa geçme, EXIF bilgisi görme, fotoğraf birleştirme, toplu boyutlandırma, "
+            "çevrimdışı OCR ve çoklu yazdırma rehberleri."
         ),
         "h1": "Mac fotoğraf rehberleri",
         "lede": (
-            "Günlük fotoğraf görüntüleme, EXIF inceleme, kolaj hazırlama, toplu baskı ve ücretsiz Mac görüntüleyicileri "
-            "karşılaştırmaya yönelik kısa ve pratik rehberler."
+            "Günlük fotoğraf görüntüleme, EXIF inceleme, kolaj ve fotoğraf birleştirme, toplu boyutlandırma, çevrimdışı metin "
+            "kopyalama ve toplu baskı için kısa ve pratik rehberler."
         ),
         "categories": [
             (
@@ -637,12 +637,15 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 [
                     "mac-preview-next-image",
                     "view-exif-data-photo-info-mac",
+                    "copy-text-from-image-mac-offline",
                 ],
             ),
             (
-                "Kolaj ve baskı",
+                "Kolaj, birleştirme ve toplu araçlar",
                 [
                     "mac-photo-collage-maker-grid-freeform",
+                    "combine-photos-side-by-side-vertical-mac",
+                    "batch-resize-compress-images-mac",
                     "print-multiple-photos-one-page-contact-sheet-mac",
                 ],
             ),
@@ -953,6 +956,180 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 [
                     "Flipic Lens'in hangi bölümleri açık kaynaklı?",
                     "Çekirdek görüntüleyici, ok tuşlarıyla gezinme, EXIF/IPTC okuma, yıldızlama, Temizlik Modu ve temel araçlar MIT lisansıyla açık kaynaklıdır. İsteğe bağlı Pro paketi kapalı kaynaktır.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/tr/guides/combine-photos-side-by-side-vertical-mac/",
+            "title": "Mac'te Fotoğraf Birleştirme: Yan Yana, Dikey Şerit ve Izgara",
+            "short": "Fotoğrafları yan yana ve dikey birleştirme",
+            "desc": (
+                "Flipic Lens Kolaj Stüdyosu ile Mac'te çevrimdışı ve ücretsiz olarak fotoğrafları yan yana, dikey uzun "
+                "şerit veya 2×2 / 9'lu ızgara halinde birleştirin."
+            ),
+            "summary": "Yan yana, dikey uzun şerit, 2×2 ızgara ve yüksek çözünürlüklü dışa aktarma",
+            "body": (
+                "<p>Öncesi/sonrası karşılaştırması için iki fotoğrafı yan yana koymak, birden fazla yatay kareyi dikey "
+                "bir uzun şeritte birleştirmek ya da düzenli bir 4'lü ızgara hazırlamak için özel fotoğraflarınızı reklamlı "
+                "web sitelerine yüklemenize veya Photoshop açmanıza gerek yok.</p>\n"
+                '<p><strong><a href="/tr/">Flipic Lens</a></strong> içinde yer alan <strong>Kolaj Stüdyosu</strong> '
+                "(Araçlar › Kolaj Stüdyosu) ile standart ızgaralar ile yatay ve dikey uzun şerit birleştirme tamamen "
+                "ücretsizdir; tüm işlemler baskı kalitesinde ve yerel olarak Mac'inizde yapılır.</p>\n"
+                '<div class="collage-samples">'
+                f'<figure><img src="{SHOTS}collage-sample-editorial.webp" alt="1 ana portre ve 3 dengeli detay karesiyle sıcak kağıt dokulu arka plan" '
+                'loading="lazy" width="1600" height="1200">'
+                "<figcaption>Sıcak kağıt · 1 ana + 3 detay (Serbest tuval)</figcaption></figure>"
+                f'<figure><img src="{SHOTS}collage-sample-grid.webp" alt="İnce koyu kenarlıklı düzenli 2×2 fotoğraf ızgarası ve keten dokulu arka plan" '
+                'loading="lazy" width="1600" height="1200">'
+                "<figcaption>Keten · İnce kenarlıklı 2×2 ızgara</figcaption></figure>"
+                f'<figure><img src="{SHOTS}collage-sample-strip.webp" alt="Keskin beyaz ince çizgili mat karanlık oda üçlü yatay fotoğraf şeridi" '
+                'loading="lazy" width="1600" height="920">'
+                "<figcaption>Karanlık oda · 3'lü yatay şerit (Ücretsiz)</figcaption></figure>"
+                "</div>\n"
+                "<h2>Mac'te fotoğrafları çevrimdışı birleştirmenin üç yolu</h2>\n"
+                "<table><thead><tr><th>Düzen amacı</th><th>Mod</th><th>Kontroller</th><th>Ücretsiz / Pro</th></tr></thead><tbody>"
+                "<tr><td>Yan yana / yatay üçlü</td><td>Uzun Şerit (Yatay)</td><td>Kenar boşluğu, piksel aralığı, ince çerçeve ve köşe yuvarlaklığı</td><td>Ücretsiz</td></tr>"
+                "<tr><td>Dikey fotoğraf şeridi / kaydırmalı hikâye</td><td>Uzun Şerit (Dikey)</td><td>Otomatik genişlik hizalama, tam çözünürlüklü dışa aktarma</td><td>Ücretsiz</td></tr>"
+                "<tr><td>2×2 / 9'lu ızgara veya dergi tipi albüm sayfası</td><td>Şablon Izgaralar / Serbest</td><td>Kağıt dokuları, 1 ana + 3 detay, yerel 2×2 gruplar</td><td>Izgaralar Ücretsiz · Serbest Pro</td></tr>"
+                "</tbody></table>\n"
+                f'<figure><img src="{SHOTS}collage-studio-en.webp" alt="Kağıt dokulu arka plan, düzenlenebilir 2×2 grup, aralık, kenarlık ve köşe yuvarlaklığı kontrolleriyle Flipic Lens Kolaj Stüdyosu" '
+                'loading="lazy" width="1600" height="1018">'
+                "<figcaption>Tüm değişiklikler Araçlar › Kolaj Stüdyosu içinde canlı işlenir; açık düzenler Son Kolajlar altında yerel olarak otomatik kaydedilir.</figcaption></figure>\n"
+                "<h2>3 adımda fotoğraf birleştirme</h2>\n"
+                "<ol>"
+                "<li>Flipic Lens Görüntüleyici veya Çalışma Masası içinde birleştirmek istediğiniz fotoğrafları seçin (<kbd>⌘</kbd> basılı tutun veya <kbd>⌘A</kbd> tuşuna basın).</li>"
+                "<li><strong>Araçlar › Kolaj Stüdyosu</strong> seçeneğini açın.</li>"
+                "<li>Dikey/yatay birleştirme için <strong>Uzun Şerit</strong>, 4'lü veya 9'lu ızgaralar için <strong>Şablon Izgaralar</strong> ya da kağıt dokulu/özel arka planlarda yerel alt ızgaraları birleştirmek için <strong>Serbest Tuval</strong> (Pro / 7 günlük deneme) seçin; ardından net JPG veya şeffaf PNG olarak dışa aktarın.</li>"
+                "</ol>\n"
+                '<p>Tüm özelliklerin ayrıntıları için <a href="/tr/guides/mac-photo-collage-maker-grid-freeform/">Mac Fotoğraf Kolajı Stüdyosu rehberine</a> '
+                'göz atabilir veya <a href="/tr/guides/print-multiple-photos-one-page-contact-sheet-mac/">Çoklu Fotoğraf Yazdırma ve PDF Kontak Baskı (⌘P)</a> '
+                "ile prova sayfası basabilirsiniz.</p>"
+            ),
+            "howto": {
+                "name": "Mac'te fotoğrafları yan yana, dikey şerit veya ızgara halinde birleştirme",
+                "steps": [
+                    ("Fotoğrafları seçin", "Flipic Lens içinde birleştirmek istediğiniz iki veya daha fazla fotoğrafı seçin."),
+                    ("Kolaj Stüdyosu'nu açın", "Araçlar › Kolaj Stüdyosu yolundan Uzun Şerit, Şablon Izgaralar veya Serbest Tuval modunu seçin."),
+                    ("İnce ayar yapıp kaydedin", "Aralık, kenarlık ve köşe yuvarlaklığını ayarlayıp tam çözünürlüklü JPG veya PNG olarak dışa aktarın."),
+                ],
+            },
+            "faq": [
+                [
+                    "Mac'te fotoğrafları uzun şerit veya ızgara olarak birleştirmek ücretsiz mi?",
+                    "Evet. Flipic Lens'te şablon ızgaralar ile hem yatay hem dikey uzun şerit birleştirme filigransız ve çözünürlük sınırı olmadan tamamen ücretsizdir.",
+                ],
+                [
+                    "Kolaj Stüdyosu fotoğraflarımı bir sunucuya yüklüyor mu?",
+                    "Hayır. Tüm yerleşim ve dışa aktarma işlemleri %100 yerel olarak kendi Mac'inizde çalışır.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/tr/guides/batch-resize-compress-images-mac/",
+            "title": "Mac'te Toplu Yeniden Boyutlandırma, Sıkıştırma ve Dönüştürme",
+            "short": "Toplu boyutlandırma ve sıkıştırma",
+            "desc": (
+                "Flipic Lens'te ⇧⌘C ile Mac'te çevrimdışı olarak uzun kenara göre boyutlandırın, MB sınırı koyun, "
+                "HEIC/PNG/JPG dönüştürün, filigran ve GPS temizliği yapın."
+            ),
+            "summary": "Uzun kenar boyutu, MB sınırı, sRGB, filigran ve GPS temizliği",
+            "body": (
+                "<p>1–2 MB sınırı olan web formları, 1600 px sRGB kopya isteyen müşteriler veya paylaşmadan önce hem filigran "
+                "hem de GPS temizliği gereken klasörler... Bunları Önizleme'de tek tek yapmak zaman kaybettirir; çevrimiçi "
+                "sıkıştırıcılar ise özel dosyalarınızı sunucuya yüklemenizi gerektirir.</p>\n"
+                '<p><strong><a href="/tr/">Flipic Lens</a></strong> içinde <kbd>⇧⌘C</kbd> tuşlarına basarak ücretsiz ve '
+                "çevrimdışı <strong>Toplu Dönüştürme ve Boyutlandırma</strong> penceresini açın; orijinallerinize hiç "
+                "dokunmadan tüm klasörü tek seferde işleyin.</p>\n"
+                f'<figure><img src="{SHOTS}convert.webp" alt="Format seçimi, kalite sürgüsü ve çıktı klasörü seçeneklerini gösteren Flipic Lens Toplu Dönüştürme penceresi" '
+                'loading="lazy" width="1440" height="900">'
+                "<figcaption><kbd>⇧⌘C</kbd> yeniden boyutlandırılmış ve dönüştürülmüş kopyaları canlı ilerleme çubuğu ve İptal/Esc desteğiyle ayrı bir klasöre kaydeder.</figcaption></figure>\n"
+                "<h2>Tek bir çevrimdışı toplu işlemde neler yapabilirsiniz? (Ücretsiz)</h2>\n"
+                "<ul>"
+                "<li><strong>Uzun kenara göre boyutlandırma:</strong> Genişlik veya yüksekliği 1080, 1600, 2048 px ya da istediğiniz herhangi bir piksel sınırına sabitleyin.</li>"
+                "<li><strong>Hedef maksimum dosya boyutu (MB):</strong> Dışa aktarılan her fotoğrafı otomatik olarak belirli bir MB eşiğinin altında tutun.</li>"
+                "<li><strong>Format dönüştürme ve sRGB:</strong> Web'de tutarlı renkler için isteğe bağlı sRGB dönüşümüyle JPEG, PNG ve HEIC arasında çevirin.</li>"
+                "<li><strong>Gizlilik temizliği:</strong> Pozlama bilgilerini koruyarak GPS koordinatlarını ve kamera/lens seri numaralarını ayrı ayrı temizleyin.</li>"
+                "<li><strong>Filigran ve EXIF çerçeveleri:</strong> Tüm toplu işleme kayıtlı metin/logo filigranlarını (<code>{index}</code> numaralandırmasıyla) veya temiz EXIF çerçevelerini uygulayın.</li>"
+                "</ul>\n"
+                f'<figure><img src="{SHOTS}wm-editor-en.webp" alt="Açı ve opaklık sürgüleriyle döşenmiş metin filigranı önizlemesini gösteren Flipic Lens filigran düzenleyicisi" '
+                'loading="lazy" width="1440" height="900">'
+                "<figcaption>Orijinalleri değiştirmeden herhangi bir toplu işleme tekrar kullanılabilir metin veya logo filigranı uygulayın.</figcaption></figure>\n"
+                '<p>Yalnızca fotoğraf boyutlandırma sonrası albüm hazırlamak istiyorsanız <a href="/tr/guides/combine-photos-side-by-side-vertical-mac/">Mac\'te fotoğraf birleştirme rehberine</a> '
+                'veya çekim bilgilerini incelemek için <a href="/tr/guides/view-exif-data-photo-info-mac/">Mac\'te EXIF verilerini görme rehberine</a> göz atabilirsiniz.</p>'
+            ),
+            "howto": {
+                "name": "Mac'te görselleri toplu yeniden boyutlandırma ve sıkıştırma",
+                "steps": [
+                    ("Klasörü açın", "Flipic Lens'te klasörünüzü açın veya işlemek istediğiniz görselleri seçin."),
+                    ("Toplu Dönüştürme'yi başlatın", "⇧⌘C tuşlarına basın; JPEG/PNG/HEIC formatını, uzun kenar piksel sınırını veya maksimum MB boyutunu seçin."),
+                    ("Ayarları tamamlayıp çalıştırın", "İsteğe bağlı olarak sRGB, GPS/seri numarası temizliği veya filigran açın, çıktı klasörünü belirleyin ve başlatın."),
+                ],
+            },
+            "faq": [
+                [
+                    "Toplu boyutlandırma orijinal fotoğraflarımın üzerine yazar mı?",
+                    "Asla. Flipic Lens sonuçları her zaman ayrı bir hedef klasöre veya alt klasöre kaydeder, aynı adlı orijinallerin üzerine yazmaz ve işlem ortasında İptal/Esc destekler.",
+                ],
+                [
+                    "Fotoğrafları tek tek 1,5 MB veya 2 MB altında kalacak şekilde sıkıştırabilir miyim?",
+                    "Evet. Hem Dışa Aktar (⌘S) hem de Toplu Dönüştürme (⇧⌘C) hedef dosya boyutunu MB cinsinden sınırlamanızı destekler.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/tr/guides/copy-text-from-image-mac-offline/",
+            "title": "Mac'te Görselden Çevrimdışı Metin Kopyalama (Ücretsiz OCR)",
+            "short": "Görselden çevrimdışı metin kopyalama",
+            "desc": (
+                "Ekran görüntüsü, belge ve fotoğraflardan yükleme yapmadan metin kopyalayın. Flipic Lens ile ücretsiz "
+                "anında OCR ve Excel uyumlu 13 MB tablo modeli."
+            ),
+            "summary": "Açılışta anında çevrimdışı OCR, Excel uyumlu tablolar, sıfır yükleme",
+            "body": (
+                "<p>Bir ekran görüntüsünden, fişten, afişten veya basılı tablodan metin almak için hassas belgelerinizi "
+                'çevrimiçi bir OCR sitesine yüklemeniz gerekmez. <strong><a href="/tr/">Flipic Lens</a></strong> herhangi '
+                "bir görsel açıldığı anda çevrimdışı metin tanımayı çalıştırır; tamamen ücretsizdir ve bekleme süresi yoktur.</p>\n"
+                f'<figure><img src="{SHOTS}browse-01.webp" alt="Klasörde gezinirken anında çevrimdışı metin seçimine hazır Flipic Lens fotoğraf görüntüleyici" '
+                'loading="lazy" width="1440" height="900">'
+                "<figcaption>Herhangi bir fotoğraf veya ekran görüntüsünü açıp metni doğrudan sürükleyerek seçin ya da sağ tık › Görseldeki Tüm Metni Kopyala deyin.</figcaption></figure>\n"
+                "<h2>Flipic Lens OCR neden zahmetsiz çalışır?</h2>\n"
+                "<ul>"
+                "<li><strong>Açılışta anında + komşu kareleri ön tarama:</strong> Klasörde ok tuşlarıyla gezerken önceki ve sonraki fotoğraflar arka planda zaten taranmış olur.</li>"
+                "<li><strong>İsteğe bağlı ~13 MB cihaz içi yüksek doğruluk modeli:</strong> <em>Ayarlar › Görünüm › Metin</em> altından bir kez indirin (PP-OCRv6 Small, Apache-2.0); ekran görüntüleri, belgeler ve fişlerde çok daha temiz sonuç alın ve <strong>tabloları hücreleri bozulmadan doğrudan Excel veya Numbers'a yapıştırın</strong>.</li>"
+                "<li><strong>%100 gizli ve çevrimdışı:</strong> Sözleşmeleriniz, kimlikleriniz ve kod ekran görüntüleriniz Mac'inizden asla dışarı çıkmaz.</li>"
+                "<li><strong>Tüm klasörde metne göre arama (Pro):</strong> <kbd>⌘F</kbd> tuşuna basıp «invoice» veya «WiFi» gibi kelimeler yazarak o metni içeren tüm fotoğrafları filtreleyin.</li>"
+                "</ul>\n"
+                f'<figure><img src="{SHOTS}pro-text-en.webp" alt="invoice kelimesi için klasörü filtreleyen Flipic Lens metin arama görünümü" '
+                'loading="lazy" width="1440" height="900">'
+                "<figcaption>Açık herhangi bir fotoğraftan metin kopyalamak ücretsizdir; Pro sürümü <kbd>⌘F</kbd> ile tüm klasörde metin araması ekler.</figcaption></figure>\n"
+                '<p>Bunun yerine fotoğrafa gömülü başlık ve açıklama (IPTC) verilerini mi okumak istiyorsunuz? '
+                '<a href="/tr/guides/view-exif-data-photo-info-mac/">Mac\'te EXIF ve IPTC verilerini görme rehberine</a> göz atabilirsiniz.</p>'
+            ),
+            "howto": {
+                "name": "Mac'te görselden çevrimdışı metin ve tablo kopyalama",
+                "steps": [
+                    ("Görseli açın", "Herhangi bir ekran görüntüsünü, belge fotoğrafını veya görseli Flipic Lens ile açın."),
+                    ("Metni seçip kopyalayın", "Görselin üzerinde metni doğrudan sürükleyip seçin veya sağ tık › Görseldeki Tüm Metni Kopyala seçeneğini kullanın."),
+                    ("İsteğe bağlı yüksek doğruluk modeli", "Daha yüksek doğruluk ve Excel/Numbers uyumlu tablo yapıştırma için Ayarlar › Görünüm › Metin altından ~13 MB cihaz içi modeli indirin."),
+                ],
+            },
+            "faq": [
+                [
+                    "Flipic Lens'te görsellerden metin kopyalamak ücretsiz ve çevrimdışı mı?",
+                    "Evet. Yerleşik metin tanıma ve isteğe bağlı ~13 MB yüksek doğruluk modeli tamamen ücretsiz olarak Mac'inizde çevrimdışı çalışır; hiçbir veri yüklenmez.",
+                ],
+                [
+                    "Tanınan tabloları doğrudan Excel veya Numbers'a yapıştırabilir miyim?",
+                    "Evet. Ayarlar › Görünüm › Metin altından isteğe bağlı ~13 MB modeli indirdikten sonra kopyalanan tablolar Excel veya Numbers'a satır ve sütunları korunarak yapıştırılır.",
                 ],
             ],
             "title_suffix": False,

@@ -76,7 +76,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
         "guides_hub_path": "/vi/guides/",
         "changelog_path": "/en/changelog/",
         "legal_prefix": "/en",
-        "all_guides_link": "Xem tất cả 5 hướng dẫn →",
+        "all_guides_link": "Xem tất cả 8 hướng dẫn →",
         "lang_aria": "Chọn ngôn ngữ",
         "app_features": [
             "Mở trực tiếp thư mục ảnh và hơn 46 định dạng kể cả RAW bằng phím mũi tên, không cần nhập thư viện",
@@ -457,12 +457,15 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 [
                     "mac-preview-next-image",
                     "view-exif-data-photo-info-mac",
+                    "copy-text-from-image-mac-offline",
                 ],
             ),
             (
-                "Ghép ảnh, in nhiều ảnh & công cụ so sánh",
+                "Ghép ảnh, xử lý hàng loạt, in ấn & so sánh",
                 [
                     "mac-photo-collage-maker-grid-freeform",
+                    "combine-photos-side-by-side-vertical-mac",
+                    "batch-resize-compress-images-mac",
                     "print-multiple-photos-one-page-contact-sheet-mac",
                     "open-source-image-viewers-mac",
                 ],
@@ -729,6 +732,150 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 [
                     "Ứng dụng nào gọn nhẹ nhất để thay thế Preview cho nhu cầu hằng ngày?",
                     "qView tối giản nhất nếu bạn chỉ xem ảnh; Flipic Lens cân bằng tốt nhất giữa tốc độ nhẹ nhàng và bộ công cụ hữu ích (EXIF, OCR, ghép ảnh, in nhiều ảnh, RAW/XMP).",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/vi/guides/combine-photos-side-by-side-vertical-mac/",
+            "title": "Ghép ảnh cạnh nhau, nối dọc & lưới trên Mac (miễn phí)",
+            "short": "Ghép ảnh cạnh nhau & nối dài trên Mac",
+            "desc": "Ghép hai hoặc nhiều ảnh cạnh nhau, nối dải dọc hay tạo lưới 2×2 / 9 ảnh miễn phí, ngoại tuyến trên Mac bằng Flipic Lens Collage Studio.",
+            "summary": "Ghép cạnh nhau, nối ảnh dọc/ngang, lưới 2×2 và xuất sắc nét",
+            "body": (
+                "<p>Đặt hai bức ảnh cạnh nhau để so sánh trước/sau, nối nhiều ảnh thành một dải dọc dài "
+                "hay xếp gọn bộ ảnh 4 tấm thành lưới không nhất thiết phải tải ảnh riêng tư lên các trang web đầy quảng cáo hoặc mở Photoshop.</p>"
+                '<p><strong><a href="/vi/">Flipic Lens</a></strong> tích hợp sẵn <strong>Collage Studio</strong> (Công cụ › Collage Studio) — '
+                "chế độ lưới chuẩn và nối dải ngang hoặc dọc hoàn toàn miễn phí, kết xuất cục bộ ngay trên máy Mac ở chất lượng in sắc nét.</p>"
+                '<div class="collage-samples">'
+                f'<figure><img src="{SHOTS}collage-sample-editorial.webp" alt="Nền giấy ấm với 1 ảnh chính lớn và 3 ảnh chi tiết bố trí cân đối" width="1600" height="1200" loading="lazy">'
+                "<figcaption>Nền giấy ấm · 1 ảnh chính + 3 chi tiết (Tự do)</figcaption></figure>"
+                f'<figure><img src="{SHOTS}collage-sample-grid.webp" alt="Nền vải lanh với lưới ảnh 2×2 đều nhau và viền mảnh tối màu" width="1600" height="1200" loading="lazy">'
+                "<figcaption>Nền vải lanh · lưới 2×2 viền mảnh</figcaption></figure>"
+                f'<figure><img src="{SHOTS}collage-sample-strip.webp" alt="Dải ngang 3 ảnh trên nền phòng tối với đường kẻ trắng sắc nét" width="1600" height="920" loading="lazy">'
+                "<figcaption>Nền tối · dải ngang 3 ảnh (Miễn phí)</figcaption></figure>"
+                "</div>\n"
+                "<h2>Ba cách ghép ảnh ngoại tuyến trên Mac</h2>"
+                "<table><thead><tr><th>Mục đích bố cục</th><th>Chế độ</th><th>Tùy chỉnh</th><th>Miễn phí / Pro</th></tr></thead><tbody>"
+                "<tr><td>Đặt cạnh nhau / bộ 3 ảnh ngang</td><td>Dải dài (Ngang)</td><td>Lề, khoảng cách pixel, viền mảnh &amp; bo góc</td><td>Miễn phí</td></tr>"
+                "<tr><td>Nối ảnh dọc / kể chuyện cuộn dài</td><td>Dải dài (Dọc)</td><td>Tự căn đều chiều rộng, xuất độ phân giải gốc</td><td>Miễn phí</td></tr>"
+                "<tr><td>Lưới 2×2 / 9 ảnh hoặc trang album biên tập</td><td>Lưới mẫu / Tự do</td><td>Nền giấy, 1 ảnh chính + 3 chi tiết, nhóm lưới 2×2 cục bộ</td><td>Lưới miễn phí · Tự do Pro</td></tr>"
+                "</tbody></table>"
+                f'<figure><img src="{SHOTS}collage-studio-en.webp" alt="Giao diện Collage Studio trong Flipic Lens với nền giấy, nhóm lưới 2×2, khoảng cách, viền và bo góc" width="1600" height="1018" loading="lazy">'
+                "<figcaption>Mọi thay đổi hiển thị trực tiếp trong Công cụ › Collage Studio; bố cục đang mở tự lưu cục bộ trong mục Ảnh ghép gần đây.</figcaption></figure>"
+                "<h2>Cách ghép ảnh chỉ trong 3 bước</h2>"
+                "<ol>"
+                "<li>Chọn các bức ảnh muốn ghép trong trình xem hoặc Bàn làm việc của Flipic Lens (giữ <kbd>⌘</kbd> hoặc nhấn <kbd>⌘A</kbd>).</li>"
+                "<li>Mở <strong>Công cụ › Collage Studio</strong>.</li>"
+                "<li>Chọn <strong>Dải dài (Long Strip)</strong> để nối dọc/ngang, <strong>Lưới mẫu (Template Grids)</strong> cho bố cục 4 hoặc 9 ảnh, "
+                "hoặc <strong>Bố cục tự do (Freeform Canvas)</strong> (Pro / dùng thử 7 ngày) để phối lưới con trên nền giấy hoặc nền tùy chỉnh, rồi xuất JPG sắc nét hoặc PNG trong suốt.</li>"
+                "</ol>"
+                '<p>Xem chi tiết tính năng trong <a href="/vi/guides/mac-photo-collage-maker-grid-freeform/">hướng dẫn ghép ảnh lưới và tự do trên Mac</a>, '
+                'hoặc in nhiều ảnh cùng lúc với <a href="/vi/guides/print-multiple-photos-one-page-contact-sheet-mac/">hướng dẫn in nhiều ảnh 1 trang &amp; Contact Sheet PDF (⌘P)</a>.</p>'
+            ),
+            "howto": [
+                "Chọn hai hoặc nhiều ảnh trong Flipic Lens",
+                "Mở Công cụ › Collage Studio và chọn Dải dài, Lưới mẫu hoặc Bố cục tự do",
+                "Chỉnh khoảng cách, viền và bo góc, sau đó xuất JPG hoặc PNG độ phân giải gốc",
+            ],
+            "faq": [
+                [
+                    "Ghép ảnh thành dải dài hoặc lưới trên Mac có miễn phí không?",
+                    "Có. Chế độ lưới mẫu và nối dải ngang/dọc trong Flipic Lens đều miễn phí hoàn toàn, không đóng dấu logo và không giới hạn độ phân giải.",
+                ],
+                [
+                    "Collage Studio có tải ảnh của tôi lên máy chủ không?",
+                    "Không. Mọi thao tác dàn trang và xuất ảnh đều chạy 100% cục bộ trên máy Mac của bạn.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/vi/guides/batch-resize-compress-images-mac/",
+            "title": "Thu nhỏ, nén & đổi định dạng ảnh hàng loạt trên Mac",
+            "short": "Thu nhỏ & nén ảnh hàng loạt trên Mac",
+            "desc": "Thu nhỏ theo cạnh dài, giới hạn dung lượng MB, đổi HEIC/PNG/JPG sang sRGB, đóng dấu bản quyền và xóa GPS ngoại tuyến trên Mac với ⇧⌘C.",
+            "summary": "Thu nhỏ cạnh dài, giới hạn MB, sRGB, đóng dấu & xóa GPS",
+            "body": (
+                "<p>Biểu mẫu web giới hạn 1–2 MB, khách hàng yêu cầu bộ ảnh 1600 px hệ màu sRGB, hay cần đóng dấu bản quyền kèm xóa tọa độ GPS trước khi đăng tải — "
+                "làm thủ công từng tấm trong Preview rất mất thời gian, còn các trang nén ảnh trực tuyến lại buộc bạn tải tệp riêng tư lên mạng.</p>"
+                '<p>Nhấn <kbd>⇧⌘C</kbd> trong <strong><a href="/vi/">Flipic Lens</a></strong> để mở hộp thoại <strong>Chuyển đổi &amp; Thu nhỏ hàng loạt</strong> '
+                "miễn phí, chạy hoàn toàn ngoại tuyến và xử lý cả thư mục mà không chạm tới ảnh gốc.</p>"
+                f'<figure><img src="{SHOTS}convert.webp" alt="Hộp thoại Chuyển đổi hàng loạt trong Flipic Lens với bộ chọn định dạng, thanh trượt chất lượng và thư mục xuất" width="1440" height="900" loading="lazy">'
+                "<figcaption>⇧⌘C lưu các bản sao đã thu nhỏ và chuyển đổi vào thư mục riêng kèm tiến độ trực tiếp và hỗ trợ Hủy/Esc.</figcaption></figure>"
+                "<h2>Một lượt xử lý hàng loạt ngoại tuyến làm được gì (Miễn phí)</h2>"
+                "<ul>"
+                "<li><strong>Thu nhỏ theo cạnh dài:</strong> giới hạn chiều rộng/cao ở 1080, 1600, 2048 px hoặc bất kỳ kích thước pixel tùy chỉnh nào.</li>"
+                "<li><strong>Giới hạn dung lượng tối đa (MB):</strong> tự động giữ mỗi ảnh xuất ra dưới mức MB bạn đặt.</li>"
+                "<li><strong>Đổi định dạng &amp; sRGB:</strong> chuyển đổi giữa JPEG, PNG và HEIC kèm tùy chọn chuyển về sRGB để màu sắc ổn định trên web.</li>"
+                "<li><strong>Xóa dữ liệu nhạy cảm:</strong> gỡ riêng tọa độ GPS và số seri máy ảnh/ống kính trong khi vẫn giữ lại thông số phơi sáng.</li>"
+                "<li><strong>Đóng dấu bản quyền &amp; khung EXIF:</strong> áp dụng mẫu dấu chữ/logo đã lưu (hỗ trợ đánh số <code>{index}</code>) hoặc khung viền EXIF gọn gàng cho cả lô ảnh.</li>"
+                "</ul>"
+                f'<figure><img src="{SHOTS}wm-editor-en.webp" alt="Trình chỉnh sửa dấu bản quyền trong Flipic Lens hiển thị xem trước dấu chữ lặp chéo với thanh trượt góc xoay và độ mờ" width="1440" height="900" loading="lazy">'
+                "<figcaption>Áp dụng dấu bản quyền chữ hoặc logo dùng lại nhiều lần cho bất kỳ lô ảnh nào mà không sửa đổi ảnh gốc.</figcaption></figure>"
+                '<p>Cần kiểm tra kỹ siêu dữ liệu trước khi xuất? Xem thêm <a href="/vi/guides/view-exif-data-photo-info-mac/">cách xem EXIF và thông tin ảnh đầy đủ trên Mac</a>, '
+                'hoặc ghép nhiều ảnh đã nén thành một tấm bằng <a href="/vi/guides/combine-photos-side-by-side-vertical-mac/">hướng dẫn ghép ảnh cạnh nhau &amp; nối dài trên Mac</a>.</p>'
+            ),
+            "howto": [
+                "Mở thư mục ảnh trong Flipic Lens (hoặc chọn một nhóm ảnh cụ thể)",
+                "Nhấn ⇧⌘C để mở Chuyển đổi hàng loạt, chọn JPEG/PNG/HEIC, kích thước cạnh dài hoặc giới hạn dung lượng MB",
+                "Tùy chọn bật sRGB, xóa GPS/số seri hoặc đóng dấu bản quyền, chọn thư mục xuất rồi bắt đầu",
+            ],
+            "faq": [
+                [
+                    "Thu nhỏ hàng loạt có ghi đè lên ảnh gốc không?",
+                    "Không bao giờ. Flipic Lens luôn lưu kết quả vào thư mục đích hoặc thư mục con riêng biệt, không ghi đè tệp trùng tên và cho phép nhấn Hủy/Esc giữa chừng.",
+                ],
+                [
+                    "Tôi có thể nén ảnh để mỗi tấm dưới 1.5 MB hoặc 2 MB không?",
+                    "Có. Cả Xuất ảnh (⌘S) và Chuyển đổi hàng loạt (⇧⌘C) đều hỗ trợ đặt ngưỡng dung lượng tối đa theo MB.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/vi/guides/copy-text-from-image-mac-offline/",
+            "title": "Sao chép chữ từ ảnh trên Mac ngoại tuyến (OCR miễn phí)",
+            "short": "Sao chép chữ từ ảnh ngoại tuyến (Mac)",
+            "desc": "Sao chép chữ trực tiếp từ ảnh chụp màn hình, tài liệu và ảnh trên Mac không cần tải lên. OCR miễn phí tức thì và model bảng 13 MB.",
+            "summary": "OCR ngoại tuyến tức thì khi mở ảnh, dán bảng vào Excel, không tải lên",
+            "body": (
+                "<p>Lấy đoạn văn bản từ ảnh chụp màn hình, hóa đơn, áp phích hay bảng biểu in sẵn không đáng để phải tải tài liệu nhạy cảm lên một trang web OCR trực tuyến. "
+                '<strong><a href="/vi/">Flipic Lens</a></strong> chạy nhận diện chữ ngoại tuyến ngay khoảnh khắc bạn mở ảnh — hoàn toàn miễn phí và không phải chờ đợi.</p>'
+                f'<figure><img src="{SHOTS}browse-01.webp" alt="Trình xem ảnh Flipic Lens sẵn sàng chọn và sao chép chữ ngoại tuyến ngay khi duyệt thư mục" width="1440" height="900" loading="lazy">'
+                "<figcaption>Mở bất kỳ ảnh hay ảnh chụp màn hình nào rồi kéo chuột bôi đen chữ ngay, hoặc chuột phải › Sao chép toàn bộ chữ trong ảnh.</figcaption></figure>"
+                "<h2>Vì sao OCR trong Flipic Lens rất nhẹ nhàng và tiện lợi</h2>"
+                "<ul>"
+                "<li><strong>Nhận diện ngay khi mở + quét trước ảnh kế cận:</strong> khi bạn nhấn phím mũi tên lướt thư mục, ảnh trước và ảnh sau đã được nhận diện sẵn ở nền.</li>"
+                "<li><strong>Model độ chính xác cao tùy chọn ~13 MB:</strong> tải một lần trong <em>Cài đặt › Xem ảnh › Văn bản</em> (PP-OCRv6 Small, Apache-2.0) để đọc chữ trên ảnh chụp màn hình, "
+                "tài liệu và hóa đơn sạch hơn hẳn — đồng thời <strong>dán bảng biểu trực tiếp vào Excel hoặc Numbers giữ nguyên từng ô</strong>.</li>"
+                "<li><strong>Riêng tư &amp; ngoại tuyến 100%:</strong> hợp đồng, giấy tờ tùy thân và ảnh chụp code của bạn không bao giờ rời khỏi máy Mac.</li>"
+                "<li><strong>Tìm kiếm theo chữ trong cả thư mục (Pro):</strong> nhấn <kbd>⌘F</kbd> và gõ từ khóa như “hóa đơn” hay “WiFi” để lọc ra mọi tấm ảnh có chứa nội dung đó.</li>"
+                "</ul>"
+                f'<figure><img src="{SHOTS}pro-text-en.webp" alt="Tìm kiếm văn bản trong Flipic Lens đang lọc thư mục ảnh theo từ khóa invoice" width="1440" height="900" loading="lazy">'
+                "<figcaption>Sao chép chữ trong từng ảnh đang mở là miễn phí; bản Pro bổ sung tìm kiếm chữ trên toàn thư mục bằng ⌘F.</figcaption></figure>"
+                '<p>Bạn muốn đọc chú thích hay thông số nhúng sẵn trong tệp ảnh thay vì chữ trên hình? Hãy xem <a href="/vi/guides/view-exif-data-photo-info-mac/">cách xem EXIF và thông tin ảnh đầy đủ trên Mac</a> '
+                'hoặc tìm hiểu <a href="/vi/guides/mac-preview-next-image/">cách chuyển ảnh tiếp theo trong Preview trên Mac</a>.</p>'
+            ),
+            "howto": [
+                "Mở bất kỳ ảnh chụp màn hình, ảnh tài liệu hoặc bức ảnh nào trong Flipic Lens",
+                "Kéo chuột chọn trực tiếp văn bản trên ảnh hoặc chuột phải › Sao chép toàn bộ chữ trong ảnh",
+                "Tùy chọn: tải model ngoại tuyến ~13 MB trong Cài đặt › Xem ảnh › Văn bản để tăng độ chính xác và dán bảng biểu giữ nguyên cột vào Excel/Numbers",
+            ],
+            "faq": [
+                [
+                    "Sao chép chữ từ ảnh trong Flipic Lens có miễn phí và ngoại tuyến không?",
+                    "Có. Nhận diện chữ tích hợp sẵn và model độ chính xác cao tùy chọn ~13 MB đều chạy hoàn toàn ngoại tuyến, miễn phí trên máy Mac của bạn — không có dữ liệu nào bị tải lên mạng.",
+                ],
+                [
+                    "Tôi có thể dán bảng biểu đã nhận diện trực tiếp vào Excel hoặc Numbers không?",
+                    "Có. Sau khi tải model tùy chọn ~13 MB trong Cài đặt › Xem ảnh › Văn bản, bảng biểu sao chép ra sẽ giữ nguyên hàng và cột khi dán vào Excel hoặc Numbers.",
                 ],
             ],
             "title_suffix": False,
