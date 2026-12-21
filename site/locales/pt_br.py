@@ -674,13 +674,13 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
         },
         {
             "path": "/pt-br/guides/view-exif-data-photo-info-mac/",
-            "title": "Como ver dados EXIF e informações da foto no Mac",
-            "short": "Ver dados EXIF no Mac",
+            "title": "Ver e remover dados EXIF e metadados no Mac (grátis)",
+            "short": "Ver EXIF e metadados no Mac",
             "desc": (
-                "Veja câmera, lente, ISO, abertura, GPS e direitos autorais no Mac usando "
-                "Finder, Pré-Visualização e Flipic Lens — e crie molduras EXIF grátis."
+                "Visualizador EXIF grátis offline no Mac: tecla I mostra câmera, lente, ISO, GPS e IPTC; "
+                "⌘I busca nº de disparos e remova o GPS ao exportar."
             ),
-            "summary": "Aprenda a consultar metadados EXIF, IPTC e GPS no macOS e a exportar molduras com os dados da câmera.",
+            "summary": "Consulte metadados EXIF, IPTC e GPS no macOS, busque disparos e remova localização ao exportar.",
             "title_suffix": False,
             "published": UPDATED,
             "updated": UPDATED,

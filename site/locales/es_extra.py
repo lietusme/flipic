@@ -1840,13 +1840,13 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
             {
                 "path": "/es/guides/view-exif-data-photo-info-mac/",
                 "short": "Ver datos EXIF en Mac",
-                "title": "Ver datos EXIF en Mac: cámara, lente, GPS y disparos",
+                "title": "Ver y borrar datos EXIF y metadatos en Mac (gratis)",
                 "title_suffix": False,
                 "desc": (
-                    "Consulta cámara, lente, obturación, apertura, ISO, mapa GPS y IPTC gratis pulsando I en Flipic Lens. "
-                    "Busca disparos y números de serie con ⌘I sin conexión."
+                    "Visor EXIF gratis sin conexión en Mac: mira cámara, lente, ISO, mapa GPS e IPTC "
+                    "con I, disparos con ⌘I y elimina el GPS o serie al exportar."
                 ),
-                "summary": "Pulsa I para EXIF y mapa, ⌘I para series/disparos y borra el GPS al exportar",
+                "summary": "Consulta metadatos EXIF y GPS con I, disparos con ⌘I y borra datos de ubicación al exportar",
                 "published": UPDATED,
                 "updated": UPDATED,
                 "body": (

@@ -1748,13 +1748,13 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         {
             "path": "/ko/guides/view-exif-data-photo-info-mac/",
             "short": "Mac 사진 EXIF 정보 보기",
-            "title": "Mac 사진 EXIF 보기: 카메라·렌즈·GPS·셔터카운트",
+            "title": "Mac 사진 EXIF·메타데이터 보기 및 위치정보 제거",
             "title_suffix": False,
             "desc": (
-                "Flipic Lens에서 I 키(무료)로 카메라·렌즈·노출·GPS 지도·IPTC 캡션을 오프라인 확인하고, "
-                "⌘I(Pro)로 셔터카운트·시리얼 번호를 검색하세요."
+                "무료 오프라인 Mac EXIF 뷰어. I 키로 카메라·렌즈·ISO·촬영일·GPS 지도를 확인하고, "
+                "⌘I로 셔터카운트·시리얼 검색 및 내보내기 시 EXIF·GPS 제거까지 지원."
             ),
-            "summary": "I 키로 EXIF·GPS 지도 확인, ⌘I로 셔터카운트·일련번호 검색, 내보내기 시 위치 정보 제거",
+            "summary": "I 키로 EXIF·메타데이터·위치정보 확인, ⌘I 셔터카운트 검색, 공유 전 GPS·EXIF 제거",
             "published": UPDATED,
             "updated": UPDATED,
             "body": (

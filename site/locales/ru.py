@@ -616,15 +616,15 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
         {
             "path": "/ru/guides/view-exif-data-photo-info-mac/",
             "short": "Как посмотреть EXIF на Mac",
-            "title": "Как посмотреть EXIF, камеру, GPS и пробег затвора на Mac",
+            "title": "EXIF и метаданные фото на Mac: просмотр и удаление GPS",
             "title_suffix": False,
             "desc": (
-                "Полный гид по просмотру EXIF на Mac: модель камеры, объектив, GPS, серийный номер, "
-                "счётчик затвора и рамки EXIF."
+                "Бесплатный офлайн-просмотрщик EXIF на Mac: камера, объектив, ISO, GPS и IPTC по клавише I, "
+                "пробег затвора по ⌘I и удаление GPS при экспорте."
             ),
             "summary": (
-                "Как быстро узнать параметры съёмки, координаты GPS, описание IPTC, серийный номер "
-                "и реальный пробег затвора фотографии на macOS — встроенными средствами и в Flipic Lens."
+                "Как бесплатно посмотреть метаданные EXIF, GPS, серийный номер, пробег затвора "
+                "и удалить геолокацию на Mac"
             ),
             "published": UPDATED,
             "updated": UPDATED,

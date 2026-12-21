@@ -563,7 +563,7 @@ HOME = {
              "<p>删哪些还是你说了算，点了「移到废纸篓」才会删，删错了 <kbd>⌘Z</kbd> 能撤回来。同名的 RAW 和 JPG 会一起处理。</p>"),
             ("exif.webp", "Flipic Lens 照片信息面板显示相机、镜头与拍摄参数", "参数按 I 才出来",
              "<p>平时画面上只有照片，想看参数就按 <kbd>I</kbd>，窗口右边会列出相机、镜头、快门、光圈、ISO、拍摄时间、IPTC 标题图说与色域，照片自动让到左边，不会被挡住，看完按 <kbd>Esc</kbd> 关掉。</p>"
-             "<p>带位置的照片下面有一块小地图，点「显示地图」才联网加载。在国内拍的照片会自动换算国内地图坐标，红点落在实际拍摄位置，不会偏几百米。iPhone 拍的 HDR 照片也能按 HDR 显示，跟系统「预览」看到的一样。</p>"),
+             "<p>带位置的照片下面有一块小地图，点「显示地图」才联网加载。在国内拍的照片会自动换算国内地图坐标，红点落在实际拍摄位置，不会偏几百米。iPhone 拍的 HDR 照片也能按 HDR 显示。完整说明见 <a href=\"/guides/mac-view-exif-photo-info/\">Mac 查看照片 EXIF 与元数据信息指南</a>。</p>"),
             ("exif-frame.webp", "Flipic Lens EXIF 参数相框：圣托里尼照片配上白色留白边框，底边自动排版 SONY ILCE-7M4、FE 35mm F1.4 GM 与 35mm ƒ/8 1/2000s ISO 100 拍摄参数", "带拍摄参数的相框，一键加好",
              "<p>发小红书、朋友圈或者做作品集想留白并标出机身镜头，按 <kbd>⇧B</kbd> 打开加边框，勾选「拍摄参数」就会在底边自动排版相机型号、镜头、焦距、光圈、快门、ISO 和拍摄日期。</p>"
              "<p>支持原比例等宽、4:5、1:1、16:9 等常见社媒比例，以及白、黑、模糊背景和自定义底色，深浅底色自动切换字色。单张另存、⌘S 导出、批量转换格式和 Pro 导出预设都能直接套用，全部免费。</p>"),
@@ -670,7 +670,7 @@ HOME = {
              "<p>You decide what goes. Nothing is deleted until you click Move to Trash, and <kbd>⌘Z</kbd> undoes it. RAW and JPG files with the same name are handled together.</p>"),
             ("exif.webp", "Flipic Lens photo info panel with camera, lens and exposure", "Shooting details when you need them",
              "<p>Normally the window shows only the photo. Press <kbd>I</kbd> to see the camera, lens, shutter speed, aperture, ISO, date taken, IPTC captions and color profile along the right side; the photo slides over so nothing is covered. Press <kbd>Esc</kbd> to close it.</p>"
-             "<p>Photos with GPS data get a small map that loads only when you click Show Map, with automatic coordinate alignment for photos taken in mainland China. iPhone HDR photos also render in true HDR on HDR displays.</p>"),
+             "<p>Photos with GPS data get a small map that loads only when you click Show Map, with automatic coordinate alignment for photos taken in mainland China. See our <a href=\"/en/guides/view-exif-data-photo-info-mac/\">Mac EXIF metadata viewer guide</a>.</p>"),
             ("exif-frame-en.webp", "Flipic Lens EXIF photo frame on a Santorini photo inside a white museum border, typesetting SONY ILCE-7M4, FE 35mm F1.4 GM, and 35mm f/8 1/2000s ISO 100 along the bottom edge", "EXIF photo frames in one shortcut",
              "<p>Press <kbd>⇧B</kbd> to frame a photo for Instagram, portfolios or print previews, and tick Photo info to automatically typeset the camera body, lens, focal length, aperture, shutter speed, ISO and date along the bottom edge.</p>"
              "<p>Choose even original-ratio margins or social presets like 4:5, 1:1 and 16:9 with white, black, blurred or custom backgrounds—text contrast adapts automatically. Works for single saves, Export (⌘S), Batch Convert and Pro export presets, completely free.</p>"),
@@ -2617,9 +2617,9 @@ guide("zh", "/guides/mac-view-psd-ico-icns-webp-avif-finder-icons/", "Mac 看 PS
            "可以。Flipic Lens 兼容 macOS 12 或更新版本的 Apple 芯片与 Intel Mac（其中 JPEG XL 需要系统版本 macOS 14 或更新）。"),
       ], title_suffix=False)
 
-guide("zh", "/guides/mac-view-exif-photo-info/", "Mac 查看照片 EXIF 信息：拍摄参数、GPS 地点与快门次数",
+guide("zh", "/guides/mac-view-exif-photo-info/", "Mac 查看照片 EXIF 信息与元数据：拍摄参数、GPS、去隐私",
       "Mac 照片 EXIF 查看与参数对比",
-      "不用上传原图到网页，在 Mac 上用 Flipic Lens 按 I 免费查看相机/镜头/快门/光圈/ISO/GPS 地图与 IPTC 图说；按 ⌘I 搜快门次数与序列号，支持一键去 GPS 导出。",
+      "在 Mac 离线免费查看照片 EXIF 元数据：按 I 看相机/镜头/快门/光圈/ISO/GPS 地点与拍摄时间，按 ⌘I 搜快门次数与序列号，支持一键清除 GPS 与位置隐私。",
       "按 I 免费查拍摄参数与地图、⌘I 搜序列号快门、去隐私导出",
       f"""<p>想知道一张照片是什么手机或相机拍的、拍摄时间与光圈快门是多少、在地图上哪个位置拍的，或者发图前担心泄露 GPS 与序列号——在 Mac 上打开访达「显示简介」只能看到寥寥几行基础尺寸，而在线 EXIF 网站又要把几十 MB 的原图上传到陌生服务器。</p>
 <p><strong><a href="/">Flipic Lens</a></strong> 把日常查看和专业器材核验做成了两层递进的原生体验：<strong>免费版按 <kbd>I</kbd> 随时展开右侧照片信息栏</strong>，<strong>Pro 版按 <kbd>⌘I</kbd> 打开可搜索的专业 EXIF 检视器</strong>，全程在 Mac 本机离线读取，照片不会离开你的电脑。</p>
@@ -2897,9 +2897,9 @@ guide("en", "/en/guides/mac-image-viewer-psd-ico-icns-webp-avif-finder-icons/", 
            "Yes. Flipic Lens is a universal Apple silicon + Intel app supporting macOS 12 and later (only JPEG XL decoding requires macOS 14 or newer)."),
       ], title_suffix=False)
 
-guide("en", "/en/guides/view-exif-data-photo-info-mac/", "View EXIF Data on Mac: Camera, Lens, GPS & Shutter Count",
+guide("en", "/en/guides/view-exif-data-photo-info-mac/", "EXIF Viewer for Mac: Check Metadata, GPS & Strip Info",
       "View photo EXIF data on Mac",
-      "Inspect camera, lens, shutter, aperture, ISO, GPS map & IPTC captions free by pressing I in Flipic Lens. Search shutter count & serials with ⌘I offline.",
+      "Free offline EXIF metadata viewer for Mac: press I for camera, lens, ISO, date, GPS map & IPTC; ⌘I for shutter count & serials; strip GPS on export.",
       "Press I for EXIF & map, ⌘I for serials/shutter, strip GPS on export",
       f"""<p>Checking what camera and lens took a photo, reading its capture date and GPS location, verifying shutter count, or making sure you don’t leak sensitive metadata before sharing online shouldn’t require uploading 40 MB originals to random websites.</p>
 <p><strong><a href="/en/">Flipic Lens</a></strong> gives Mac users a fast, completely offline two-tier EXIF viewer: <strong>press <kbd>I</kbd> (free)</strong> for a clean docked info sidebar that updates as you arrow through a folder, or <strong>press <kbd>⌘I</kbd> (Pro)</strong> to search every raw tag, serial number and MakerNote—everything runs locally on your Mac.</p>

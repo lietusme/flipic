@@ -1865,13 +1865,13 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         {
             "path": "/de/guides/view-exif-data-photo-info-mac/",
             "short": "EXIF-Daten am Mac anzeigen",
-            "title": "EXIF-Daten am Mac anzeigen: Kamera, GPS & Auslösungen",
+            "title": "EXIF-Daten & Metadaten am Mac anzeigen / entfernen",
             "title_suffix": False,
             "desc": (
-                "Kamera, Objektiv, Blende, ISO, GPS-Karte & IPTC kostenlos mit I prüfen. "
-                "Auslösungen & Seriennummern offline per ⌘I durchsuchen – lokal am Mac."
+                "Kostenloser Offline-EXIF-Viewer für Mac: Kamera, Objektiv, ISO, GPS-Karte & "
+                "IPTC mit I prüfen, Auslösungen per ⌘I suchen & GPS beim Export entfernen."
             ),
-            "summary": "Mit I für EXIF & Karte, ⌘I für Seriennummern/Auslösungen, GPS beim Export entfernen",
+            "summary": "EXIF-Metadaten & GPS-Karte mit I prüfen, Auslösungen mit ⌘I suchen, EXIF entfernen",
             "published": UPDATED,
             "updated": UPDATED,
             "body": (

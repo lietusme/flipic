@@ -528,10 +528,10 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
         },
         {
             "path": "/vi/guides/view-exif-data-photo-info-mac/",
-            "title": "Cách xem EXIF và thông tin ảnh đầy đủ trên Mac",
-            "short": "Xem EXIF & thông tin ảnh trên Mac",
-            "desc": "Hướng dẫn xem EXIF, máy ảnh, ống kính, khẩu/tốc/ISO, số lần chụp (shutter count), bằng chứng bản quyền và tạo khung EXIF trên Mac.",
-            "summary": "Xem nhanh thông số EXIF, IPTC, số lần chụp và tạo khung ảnh trên macOS",
+            "title": "Xem dữ liệu EXIF, siêu dữ liệu & xóa GPS trên Mac",
+            "short": "Xem EXIF & siêu dữ liệu trên Mac",
+            "desc": "Trình xem EXIF miễn phí ngoại tuyến trên Mac: nhấn I xem máy ảnh, ống kính, ISO, GPS, IPTC; ⌘I tìm số lần chụp; xóa GPS khi xuất ảnh.",
+            "summary": "Xem siêu dữ liệu EXIF, bản đồ GPS, số lần chụp và xóa vị trí khi chia sẻ trên Mac",
             "body": (
                 "<p>Dữ liệu <strong>EXIF</strong> (Exchangeable Image File Format) lưu trữ mọi thông số kỹ thuật ngay bên trong file ảnh: "
                 "máy ảnh, ống kính, khẩu độ, tốc độ màn trập, ISO, tiêu cự, ngày giờ chụp, cấu hình màu ICC và đôi khi cả tọa độ GPS hoặc số lần chụp (shutter count). "

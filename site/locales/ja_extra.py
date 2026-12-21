@@ -1732,13 +1732,13 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         {
             "path": "/ja/guides/view-exif-data-photo-info-mac/",
             "short": "Mac で写真の EXIF 情報を確認",
-            "title": "Mac で EXIF 確認：撮影情報・GPS・シャッター回数",
+            "title": "Mac で写真の EXIF・メタデータ確認・GPS 削除",
             "title_suffix": False,
             "desc": (
-                "Flipic Lens なら I キーでカメラ・レンズ・露出・GPS 地図・IPTC 情報を無料・オフラインで確認可能。"
-                "⌘I でシャッター回数やシリアル番号も検索できます。"
+                "無料・オフラインの Mac EXIF ビューア。I キーでカメラ・レンズ・露出・位置情報(GPS)・"
+                "IPTC を確認し、⌘I でシャッター回数検索、書き出しで EXIF 削除も可能。"
             ),
-            "summary": "I キーで EXIF と地図を無料表示、⌘I でシャッター回数・シリアル番号検索、書き出し時に GPS 削除",
+            "summary": "I キーで EXIF・メタデータ・位置情報確認、⌘I でシャッター回数検索、共有前の GPS 削除",
             "published": UPDATED,
             "updated": UPDATED,
             "body": (

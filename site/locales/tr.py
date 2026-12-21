@@ -723,13 +723,13 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
         },
         {
             "path": "/tr/guides/view-exif-data-photo-info-mac/",
-            "title": "Mac'te EXIF verilerini ve fotoğraf bilgilerini görme",
-            "short": "Mac'te EXIF verilerini görme",
+            "title": "Mac'te EXIF ve Meta Veri Görme / Konum Silme (Ücretsiz)",
+            "short": "Mac'te EXIF ve meta veri görme",
             "desc": (
-                "Mac'te kamera, lens, enstantane, diyafram, ISO, GPS ve telif (IPTC) bilgilerini görmenin ve EXIF çerçevesi "
-                "eklemenin en hızlı yolları."
+                "Mac için ücretsiz çevrimdışı EXIF görüntüleyici: I tuşuyla kamera, lens, ISO, GPS ve IPTC görün, "
+                "⌘I ile seri no arayın ve dışa aktarırken GPS silin."
             ),
-            "summary": "Önizleme Denetçisi, Finder Bilgi Ver ve Flipic Lens ile EXIF/IPTC inceleme karşılaştırması",
+            "summary": "Ücretsiz EXIF, meta veri, GPS ve IPTC görüntüleme ile paylaşmadan önce konum silme",
             "body": (
                 "<p>Bir fotoğrafın hangi kamera ve lensle çekildiğini, diyafram/enstantane/ISO ayarlarını, çekim tarihini, "
                 "GPS konumunu veya içine gömülü telif hakkı (IPTC) notlarını öğrenmek istiyorsanız Mac'te birkaç farklı yol "

@@ -1414,10 +1414,10 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         {
             "path": "/zh-hant/guides/view-exif-data-photo-info-mac/",
             "short": "Mac 查看照片 EXIF 資訊",
-            "title": "Mac 查看照片 EXIF 資訊：拍攝參數、GPS 與快門數",
+            "title": "Mac 查看照片 EXIF 與中繼資料：參數、GPS、移除定位",
             "title_suffix": False,
-            "desc": "按 I 免費離線查看相機、鏡頭、快門、光圈、ISO、GPS 地圖與 IPTC 圖說；按 ⌘I 搜尋快門數與序號，匯出可一鍵移除 GPS 與序號。",
-            "summary": "按 I 查 EXIF 參數與地圖，按 ⌘I 查快門數與序號，匯出一鍵移除隱私資訊",
+            "desc": "免費離線查看 Mac 照片 EXIF 中繼資料：按 I 看相機/鏡頭/快門/光圈/ISO/GPS 地圖與拍攝時間，⌘I 搜快門數與序號，匯出可清除 GPS 隱私。",
+            "summary": "Mac 免費離線看 EXIF 中繼資料、GPS 地圖、快門數與序號，匯出可清除位置隱私",
             "published": UPDATED,
             "updated": UPDATED,
             "body": (

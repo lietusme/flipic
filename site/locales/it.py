@@ -766,13 +766,13 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
         },
         {
             "path": "/it/guides/view-exif-data-photo-info-mac/",
-            "title": "Dati EXIF e info foto su Mac: come vederli subito",
-            "short": "Dati EXIF e info foto su Mac",
+            "title": "Dati EXIF e metadati su Mac: vedere e rimuovere GPS",
+            "short": "Dati EXIF e metadati su Mac",
             "desc": (
-                "Come leggere fotocamera, obiettivo, esposizione, contatore scatti, copyright e GPS su Mac con "
-                "Anteprima, Finder o Flipic Lens (tasto I)."
+                "Visualizzatore EXIF gratuito offline per Mac: leggi fotocamera, obiettivo, ISO, GPS e IPTC "
+                "con I, scatti con ⌘I e rimuovi il GPS all'esportazione."
             ),
-            "summary": "Leggere EXIF, scatti, copyright e creare cornici con dati di scatto su Mac",
+            "summary": "Leggere metadati EXIF, GPS, contatore scatti e rimuovere dati sensibili su Mac",
             "body": (
                 "<p>Vuoi controllare con che obiettivo è stata scattata una foto, qual era l'ISO, se l'immagine contiene "
                 "coordinate GPS o una didascalia IPTC? Su Mac puoi farlo con gli strumenti integrati, ma ogni metodo mostra "
