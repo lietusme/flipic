@@ -6,12 +6,12 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         "lang_aria": "切換語言",
         "guides_hub_path": "/zh-hant/guides/",
         "changelog_path": "/zh-hant/changelog/",
-        "all_guides_link": "查看全部 29 篇指南 →",
+        "all_guides_link": "查看全部 30 篇指南 →",
     }
 
     guides_hub = {
         "title": "Mac 看圖軟體與 RAW 挑片指南總覽",
-        "desc": "完整彙整 29 篇 Mac 看圖軟體、相機 RAW 挑片、外接硬碟加速、速度實測與各大挑片工具評比指南，協助攝影師建立免建庫的高速選片流程。",
+        "desc": "完整彙整 30 篇 Mac 看圖軟體、相機 RAW 挑片、外接硬碟加速、速度實測與各大挑片工具評比指南，協助攝影師建立免建庫的高速選片流程。",
         "h1": "Mac 看圖與 RAW 挑片指南",
         "lede": (
             "從解決 macOS「預覽程式」無法按方向鍵看下一張開始，涵蓋相機 RAW 檢視、"
@@ -22,6 +22,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 "看圖入門、RAW 與外接硬碟加速",
                 [
                     "mac-preview-next-image",
+                    "view-exif-data-photo-info-mac",
                     "view-raw-files-mac",
                     "mac-image-viewer-psd-ico-icns-webp-avif-finder-icons",
                     "fix-wrong-image-extension-mac",
@@ -1403,6 +1404,67 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 (
                     "修復錯誤圖片副檔名功能需要付費嗎？",
                     "完全免費，內建於 Flipic Lens 開源核心版本，無須購買 Pro。",
+                ),
+            ],
+        },
+        # 25. view-exif-data-photo-info-mac
+        {
+            "path": "/zh-hant/guides/view-exif-data-photo-info-mac/",
+            "short": "Mac 查看照片 EXIF 資訊",
+            "title": "Mac 查看照片 EXIF 資訊：拍攝參數、GPS 與快門數",
+            "title_suffix": False,
+            "desc": "按 I 免費離線查看相機、鏡頭、快門、光圈、ISO、GPS 地圖與 IPTC 圖說；按 ⌘I 搜尋快門數與序號，匯出可一鍵移除 GPS 與序號。",
+            "summary": "按 I 查 EXIF 參數與地圖，按 ⌘I 查快門數與序號，匯出一鍵移除隱私資訊",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>想確認一張照片是用哪台相機與鏡頭拍攝、檢視拍攝日期與 GPS 定位、查詢快門數，或是在上傳網路前確保不會外洩敏感中繼資料，根本不需要把 40 MB 的原始檔案上傳到不明網站。</p>\n"
+                '<p><strong><a href="/zh-hant/">Flipic Lens</a></strong> 為 Mac 使用者提供快速、完全離線的雙層 EXIF 檢視工具：<strong>按 <kbd>I</kbd>（免費）</strong>開啟停靠在畫面側邊的「照片資訊」欄，邊用方向鍵翻圖邊即時更新；或<strong>按 <kbd>⌘I</kbd>（Pro）</strong>搜尋每一個原始標籤、機身與鏡頭序號和 MakerNotes——所有分析 100% 在你的 Mac 本機完成。</p>\n'
+                "<h2>1. 免費查看 EXIF、IPTC 與 GPS 資訊（按 I）</h2>\n"
+                f'<figure><img class="shot" src="{SHOTS}exif.webp" alt="Flipic Lens 照片資訊側邊欄顯示相機機型、鏡頭、快門速度、光圈、ISO、拍攝日期、IPTC 圖說與色彩描述檔" width="1440" height="900" loading="lazy" decoding="async"><figcaption>按 I 將「照片資訊」停靠在照片右側不遮擋畫面；按 ⇧I 可在「精簡」與「全部欄位」之間切換。</figcaption></figure>\n'
+                "<ul>\n"
+                "<li><strong>隨翻頁即時更新：</strong>保持資訊欄開啟，直接按 <kbd>←</kbd> <kbd>→</kbd> 就能逐張對照快門速度、光圈、ISO、焦距、解析度、色彩空間與檔案大小。</li>\n"
+                "<li><strong>讀取並翻譯 IPTC 圖說：</strong>標題、描述、創作者、版權與關鍵字都會列在最上方方便複製，在 macOS 15+ 上還支援本機離線翻譯。</li>\n"
+                "<li><strong>按需載入 GPS 地圖：</strong>含有位置座標的照片會顯示精簡地圖入口，只有在你按下「顯示地圖」後才會載入，兼顧隱私與開圖速度。</li>\n"
+                "</ul>\n"
+                "<h2>Finder「取得資訊」vs 預覽程式 vs Flipic Lens</h2>\n"
+                "<table><thead><tr><th>中繼資料需求</th><th>Finder / 預覽程式</th><th>Flipic Lens 免費 (I)</th><th>Flipic Lens Pro (⌘I)</th></tr></thead><tbody>\n"
+                "<tr><td>尺寸、格式、檔案大小、日期</td><td>基本資訊</td><td>完整，翻頁即時更新</td><td>完整且可搜尋</td></tr>\n"
+                "<tr><td>相機、鏡頭、曝光、ISO、色彩描述檔</td><td>預覽程式檢閱器</td><td>單頁側欄（⇧I 切換全部）</td><td>6 大分類＋原始標籤搜尋</td></tr>\n"
+                "<tr><td>IPTC 圖說、關鍵字與翻譯</td><td>不支援翻譯</td><td>可複製＋本機翻譯</td><td>完整檢視＋複製</td></tr>\n"
+                "<tr><td>快門數與機身／鏡頭序號</td><td>通常隱藏</td><td>—</td><td>MakerNotes 搜尋＋釘選到側欄</td></tr>\n"
+                "<tr><td>匯出時移除 GPS／序號</td><td>步驟繁瑣</td><td>一鍵勾選（⌘S）</td><td>內建支援</td></tr>\n"
+                "<tr><td>離線原創舉證文件（PDF / PNG）</td><td>不支援</td><td>—</td><td>相鄰連拍＋SHA-256 雜湊</td></tr>\n"
+                "</tbody></table>\n"
+                "<h2>2. 離線搜尋快門數與序號（⌘I，Pro）</h2>\n"
+                f'<figure><img class="shot" src="{SHOTS}pro-exif.webp" alt="Flipic Lens Pro EXIF 檢視器顯示 NIKON Z 8 機身序號、快門數與鏡頭序號，並可釘選到日常側邊欄" width="1680" height="1338" loading="lazy" decoding="async"><figcaption>按 ⌘I 可搜尋任意欄位或英文原始 EXIF 標籤（如 shutter、serial、AF、ISO），點一下釘選圖示就能將關鍵硬體資訊固定在日常側邊欄。</figcaption></figure>\n'
+                '<p>手邊有兩台相同型號的相機，或是正準備入手二手鏡頭與機身？打開 <strong>Pro EXIF 檢視器（<kbd>⌘I</kbd>）</strong>即可直接搜尋 MakerNotes，並將機身序號、鏡頭序號與快門數釘選回平時的側邊欄。更多細節請參考 <a href="/zh-hant/guides/check-shutter-count-serial-copyright-proof-mac/">Mac 查詢快門數、序號與原創舉證指南</a>。</p>\n'
+                f'<figure><img class="shot" src="{SHOTS}copyright-proof.webp" alt="Flipic Lens 原創權與中繼資料舉證匯出介面，支援完整版與公開遮罩版、相鄰畫面證據與 SHA-256 雜湊值" width="1920" height="1458" loading="lazy" decoding="async"><figcaption>直接從 ⌘I 離線產生「原創權與中繼資料證明」PDF 或 PNG，提供「完整版（申訴用）」與「遮罩版（公開用）」兩種隱私模式。</figcaption></figure>\n'
+                "<h2>3. 把 EXIF 變成質感相框，或分享前先清除隱私資訊</h2>\n"
+                f'<figure><img class="shot" src="{SHOTS}exif-frame.webp" alt="Flipic Lens EXIF 參數相框在聖托里尼照片底部自動排版相機型號、鏡頭、焦距、光圈、快門與 ISO" width="1440" height="900" loading="lazy" decoding="async"><figcaption>按 ⇧B 即可免費為照片加上自動排版的相機、鏡頭與曝光參數邊框，適合作品集與 IG／Threads 分享。</figcaption></figure>\n'
+                "<ul>\n"
+                '<li><strong>免費 EXIF 參數相框（<kbd>⇧B</kbd>）：</strong>自動在簡約白框、黑框或模糊背景邊框上排入機身、鏡頭、焦距、光圈、快門與 ISO。詳見 <a href="/zh-hant/guides/exif-photo-frame-mac/">Mac 製作 EXIF 參數相框教學</a>。</li>\n'
+                "<li><strong>發圖前移除 GPS 與序號（免費）：</strong>在 <kbd>⌘S</kbd> 匯出或 <kbd>⇧⌘C</kbd> 批次轉檔中，可獨立勾選移除 GPS 位置或相機／鏡頭序號，同時完整保留其他拍攝參數。</li>\n"
+                "</ul>"
+            ),
+            "howto": [
+                "用 Flipic Lens 開啟任意 JPEG、HEIC、PNG、WebP 或相機 RAW 檔案",
+                "按 I 查看相機、鏡頭、曝光參數、IPTC 圖說與 GPS 地圖；按 ⇧I 在精簡與全部欄位間切換",
+                "按 ⌘I（Pro／7 天完整試用）搜尋快門數、機身與鏡頭序號和 MakerNotes，將欄位釘選到側欄或匯出原創舉證 PDF",
+                "公開分享副本時按 ⌘S，勾選移除 GPS 或移除序號後匯出",
+            ],
+            "faq": [
+                (
+                    "在 Flipic Lens 查看照片 EXIF 資訊需要付費嗎？",
+                    "不需要。停靠式照片資訊側邊欄（I / ⇧I）、IPTC 讀取與本機翻譯、按需載入的 GPS 地圖、EXIF 參數相框（⇧B）以及匯出移除 GPS／序號皆永久免費。可搜尋的 ⌘I Pro EXIF 檢視器（快門數、序號、釘選）與離線原創舉證 PDF 則包含於 7 天試用與選購 Pro 中。",
+                ),
+                (
+                    "Flipic Lens 會上傳我的照片來讀取 EXIF 中繼資料嗎？",
+                    "絕對不會。所有 EXIF、IPTC、MakerNotes 與 SHA-256 雜湊計算皆 100% 在你的 Mac 本機離線執行；GPS 地圖也只會在你點擊「顯示地圖」後才按需載入。",
+                ),
+                (
+                    "為什麼有些照片看不到快門數或鏡頭序號？",
+                    "只有未經清除中繼資料的相機原始檔（JPG 或 RAW）才會保留內含快門數與序號的原廠 MakerNotes；社群平台與通訊軟體通常會在傳輸時自動移除這些標籤。",
                 ),
             ],
         },

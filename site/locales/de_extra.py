@@ -8,13 +8,13 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         "lang_aria": "Sprache wählen",
         "guides_hub_path": "/de/guides/",
         "changelog_path": "/de/changelog/",
-        "all_guides_link": "Alle 29 Ratgeber ansehen →",
+        "all_guides_link": "Alle 30 Ratgeber ansehen →",
     }
 
     guides_hub = {
         "title": "Mac Bildbetrachter & RAW-Auswahl: Alle Ratgeber",
         "desc": (
-            "Alle 29 Praxis-Ratgeber zu Mac-Bildbetrachtern, RAW-Culling, Pfeiltasten in "
+            "Alle 30 Praxis-Ratgeber zu Mac-Bildbetrachtern, RAW-Culling, Pfeiltasten in "
             "macOS Vorschau, exFAT-Platten, Collage, EXIF-Nachweis und Stapeldruck."
         ),
         "h1": "Mac-Bildbetrachter & RAW-Auswahl: Alle Ratgeber",
@@ -29,6 +29,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 "Schnelles Blättern, RAW, Formate & externe Festplatten",
                 [
                     "mac-preview-next-image",
+                    "view-exif-data-photo-info-mac",
                     "view-raw-files-mac",
                     "mac-image-viewer-psd-ico-icns-webp-avif-finder-icons",
                     "fix-wrong-image-extension-mac",
@@ -1854,6 +1855,81 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 (
                     "Ist das Korrigieren falscher Bildendungen kostenlos?",
                     "Ja, die Funktion gehört komplett kostenlos zum Open-Source-Kern von Flipic Lens.",
+                ),
+            ],
+        },
+        # 25. view-exif-data-photo-info-mac
+        {
+            "path": "/de/guides/view-exif-data-photo-info-mac/",
+            "short": "EXIF-Daten am Mac anzeigen",
+            "title": "EXIF-Daten am Mac anzeigen: Kamera, GPS & Auslösungen",
+            "title_suffix": False,
+            "desc": (
+                "Kamera, Objektiv, Blende, ISO, GPS-Karte & IPTC kostenlos mit I prüfen. "
+                "Auslösungen & Seriennummern offline per ⌘I durchsuchen – lokal am Mac."
+            ),
+            "summary": "Mit I für EXIF & Karte, ⌘I für Seriennummern/Auslösungen, GPS beim Export entfernen",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>Wer prüfen möchte, mit welcher Kamera und welchem Objektiv ein Foto aufgenommen wurde, "
+                "wann und wo es entstand, wie viele Auslösungen die Kamera hat oder ob vor dem Teilen noch "
+                "sensible Metadaten in der Datei stecken, sollte keine 40-MB-Originale auf fremde Websites "
+                "hochladen müssen.</p>\n"
+                '<p><strong><a href="/de/">Flipic Lens</a></strong> bringt auf dem Mac einen schnellen, '
+                "vollständig lokalen EXIF-Betrachter mit zwei Ebenen mit: <strong>Drücke <kbd>I</kbd> "
+                "(kostenlos)</strong> für eine aufgeräumte, angedockte Info-Seitenleiste, die beim Blättern "
+                "live mitaktualisiert, oder <strong>drücke <kbd>⌘I</kbd> (Pro)</strong>, um sämtliche "
+                "Roh-Tags, Seriennummern und MakerNotes offline zu durchsuchen.</p>\n"
+                "<h2>1. Kostenloser EXIF-, IPTC- &amp; GPS-Betrachter (Taste I)</h2>\n"
+                f'<figure><img class="shot" src="{SHOTS}exif.webp" alt="Flipic Lens Foto-Info-Seitenleiste mit Kameramodell, Objektiv, Verschlusszeit, Blende, ISO, Aufnahmedatum, IPTC-Bildunterschrift und Farbprofil" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Mit I dockst du die Foto-Infos neben das Bild, ohne es zu verdecken; mit ⇧I wechselst du zwischen den wichtigsten und allen Feldern.</figcaption></figure>\n'
+                "<ul>\n"
+                "<li><strong>Aktualisiert live beim Blättern:</strong> Lass die Leiste geöffnet und vergleiche mit <kbd>←</kbd> <kbd>→</kbd> Verschlusszeit, Blende, ISO, Brennweite, Auflösung, Farbraum und Dateigröße quer durch den ganzen Ordner.</li>\n"
+                "<li><strong>IPTC-Bildunterschriften lesen &amp; übersetzen:</strong> Überschrift, Beschreibung, Urheber, Copyright und Schlagwörter stehen direkt oben zum Kopieren bereit – inklusive Offline-Übersetzung ab macOS 15.</li>\n"
+                "<li><strong>GPS-Karte nur auf Wunsch:</strong> Bei Fotos mit Standortdaten erscheint eine kleine Karte, die erst nach einem Klick auf <em>Karte anzeigen</em> geladen wird – datenschutzfreundlich und verzögerungsfrei (inkl. automatischer Koordinatenkorrektur für Festlandchina).</li>\n"
+                "</ul>\n"
+                "<h2>Finder-Info vs. Vorschau vs. Flipic Lens</h2>\n"
+                "<table><thead><tr><th>Metadaten-Aufgabe</th><th>Finder / Vorschau</th><th>Flipic Lens Kostenlos (I)</th><th>Flipic Lens Pro (⌘I)</th></tr></thead><tbody>\n"
+                "<tr><td>Abmessungen, Format, Dateigröße, Datum</td><td>Basis</td><td>Vollständig, live beim Blättern</td><td>Vollständig &amp; durchsuchbar</td></tr>\n"
+                "<tr><td>Kamera, Objektiv, Belichtung, ISO, Farbprofil</td><td>Vorschau-Info</td><td>Seitenleiste auf einen Blick (⇧I für Alle)</td><td>6 Kategorien + Roh-Tag-Suche</td></tr>\n"
+                "<tr><td>IPTC-Beschreibung, Schlagwörter &amp; Übersetzung</td><td>Keine Übersetzung</td><td>Kopieren + lokale Übersetzung</td><td>Vollansicht + Kopieren</td></tr>\n"
+                "<tr><td>Auslösungen &amp; Gehäuse-/Objektiv-Seriennummern</td><td>Meist verborgen</td><td>—</td><td>MakerNotes-Suche + an Seitenleiste anheften</td></tr>\n"
+                "<tr><td>GPS / Seriennummern beim Export entfernen</td><td>Umständlich</td><td>Ein-Klick-Optionen (⌘S)</td><td>Enthalten</td></tr>\n"
+                "<tr><td>Offline-Urhebernachweis (PDF / PNG)</td><td>Nicht unterstützt</td><td>—</td><td>Nachbaraufnahmen + SHA-256-Hash</td></tr>\n"
+                "</tbody></table>\n"
+                "<h2>2. Auslösungen &amp; Seriennummern offline durchsuchen (⌘I, Pro)</h2>\n"
+                f'<figure><img class="shot" src="{SHOTS}pro-exif-en.webp" alt="Flipic Lens Pro EXIF-Inspektor mit angehefteter NIKON-Z-8-Gehäuseseriennummer, 42.857 Auslösungen und Objektivseriennummer" width="1680" height="1338" loading="lazy" decoding="async"><figcaption>Mit ⌘I durchsuchst du jedes Feld und jedes englische EXIF-Roh-Tag (shutter, serial, AF, ISO) und heftest wichtige Hardware-Daten per Pin an deine Seitenleiste.</figcaption></figure>\n'
+                "<p>Du fotografierst mit zwei baugleichen Gehäusen oder kaufst eine gebrauchte Kamera bzw. ein "
+                "Objektiv? Öffne den <strong>Pro EXIF-Inspektor (<kbd>⌘I</kbd>)</strong>, durchsuche die "
+                "MakerNotes direkt und hefte Felder wie Gehäuseseriennummer, Objektivseriennummer und "
+                "Auslösungen an deine normale Seitenleiste an. Mehr dazu im "
+                '<a href="/de/guides/check-shutter-count-serial-copyright-proof-mac/">Ratgeber zu Auslösungen, Seriennummern &amp; Urhebernachweis</a>.</p>\n'
+                f'<figure><img class="shot" src="{SHOTS}copyright-proof-en.webp" alt="Flipic Lens Generator für Originalitäts- und Metadaten-Nachweise mit Voll- vs. Maskiert-Modus, Nachbaraufnahmen und SHA-256-Hash" width="1920" height="1458" loading="lazy" decoding="async"><figcaption>Erstelle direkt aus ⌘I einen Offline-Urhebernachweis als PDF oder PNG – wahlweise im Voll-Modus (Einspruch) oder im maskierten Modus (Veröffentlichung).</figcaption></figure>\n'
+                "<h2>3. EXIF als Fotorahmen nutzen – oder vor dem Teilen entfernen</h2>\n"
+                f'<figure><img class="shot" src="{SHOTS}exif-frame-en.webp" alt="Flipic Lens EXIF-Fotorahmen auf einer Santorin-Aufnahme mit Kameramodell, Objektiv, Brennweite, Blende, Verschlusszeit und ISO am unteren Rand" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Mit ⇧B rahmst du jedes Foto automatisch mit Kamera-, Objektiv- und Belichtungsdaten für Portfolio und Social Media – komplett kostenlos.</figcaption></figure>\n'
+                "<ul>\n"
+                '<li><strong>Kostenlose EXIF-Fotorahmen (<kbd>⇧B</kbd>):</strong> Kamera, Objektiv, Brennweite, Blende, Verschlusszeit und ISO automatisch auf weißem, schwarzem oder weichgezeichnetem Rand setzen. Mehr dazu in <a href="/de/guides/exif-photo-frame-mac/">EXIF-Fotorahmen am Mac erstellen</a>.</li>\n'
+                "<li><strong>GPS &amp; Seriennummern vor dem Posten entfernen (kostenlos):</strong> Beim Export (<kbd>⌘S</kbd>) oder in der Stapelkonvertierung (<kbd>⇧⌘C</kbd>) lassen sich GPS-Standortdaten sowie Kamera- und Objektivseriennummern getrennt entfernen, während die übrigen Aufnahmedaten erhalten bleiben.</li>\n"
+                "</ul>"
+            ),
+            "howto": [
+                "Beliebiges JPEG, HEIC, PNG, WebP oder Kamera-RAW in Flipic Lens öffnen",
+                "Taste I drücken, um Kamera, Objektiv, Belichtung, IPTC-Texte und GPS-Karte zu prüfen; mit ⇧I zwischen Basis- und Vollansicht umschalten",
+                "⌘I (Pro / 7-Tage-Test) drücken, um Auslösungen, Seriennummern und MakerNotes zu durchsuchen, Felder anzuheften oder einen Urhebernachweis als PDF zu exportieren",
+                "⌘S drücken und bei Bedarf „GPS entfernen“ oder „Seriennummern entfernen“ aktivieren, bevor Kopien öffentlich geteilt werden",
+            ],
+            "faq": [
+                (
+                    "Ist das Anzeigen von EXIF-Daten in Flipic Lens kostenlos?",
+                    "Ja. Die angedockte Foto-Info-Leiste (I / ⇧I), das Lesen und Übersetzen von IPTC-Daten, die GPS-Karte auf Wunsch, EXIF-Fotorahmen (⇧B) sowie das Entfernen von GPS und Seriennummern beim Export sind komplett kostenlos. Der durchsuchbare Pro EXIF-Inspektor (⌘I für Auslösungen, Seriennummern und Pin-Funktion) sowie der Offline-Urhebernachweis sind in der 7-tägigen Testphase und im optionalen Pro-Upgrade enthalten.",
+                ),
+                (
+                    "Lädt Flipic Lens meine Fotos hoch, um EXIF-Daten auszulesen?",
+                    "Niemals. Alle EXIF-, IPTC-, MakerNotes- und SHA-256-Berechnungen laufen zu 100 % lokal auf deinem Mac. Die optionale Karte wird erst geladen, wenn du ausdrücklich auf „Karte anzeigen“ klickst.",
+                ),
+                (
+                    "Warum fehlen bei manchen Bildern Auslösungen oder Objektiv-Seriennummern?",
+                    "Nur unveränderte Kamera-Originale (JPG oder RAW) behalten die herstellerspezifischen MakerNotes mit Auslösungen und Seriennummern. Soziale Netzwerke und Messenger entfernen diese Tags beim Hochladen in der Regel.",
                 ),
             ],
         },

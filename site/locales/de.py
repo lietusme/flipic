@@ -87,20 +87,20 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
     }
 
     HOME = {
-        "title": "Flipic Lens: Kostenloser Mac-Bildbetrachter zum Fotos aussortieren per Pfeiltaste",
+        "title": "Flipic Lens: Kostenloser, schneller Bildbetrachter für Mac",
         "desc": (
-            "Kostenloser Mac-Bildbetrachter fürs Culling: Foto doppelklicken, mit den Pfeiltasten "
-            "weiterblättern, 0 für 100-%-Schärfe halten, 1–5 Sterne vergeben. Lightroom liest die XMP-Sterne."
+            "Kostenloser, leichter Mac-Bildbetrachter: Pfeiltasten, 46+ Formate, EXIF (I), "
+            "Text kopieren, Collage & Stapeldruck – plus RAW-Culling & XMP-Sterne."
         ),
-        "eyebrow": "Ein Mac-Bildbetrachter zum schnellen Fotos aussortieren",
-        "h1": "Fotos aussortieren am Mac,<br>einfach mit den Pfeiltasten",
+        "eyebrow": "Kostenloser, leichter Bildbetrachter für macOS",
+        "h1": "Schneller Bildbetrachter am Mac,<br>einfach per Pfeiltaste",
         "lede": (
-            "Flipic Lens ist kostenlose Culling-Software für den Mac. Nach einem Shooting blättert macOS Vorschau "
-            "nur durch gemeinsam geöffnete Dateien, und Lightroom verlangt zuerst einen Katalogimport. "
-            "Flipic Lens öffnet den Ordner direkt so, wie er ist: ein beliebiges Foto doppelklicken, mit → zum nächsten "
-            "wechseln, 0 gedrückt halten für die 100-%-Ansicht am Mauszeiger zur Schärfeprüfung, mit 1 bis 5 bewerten "
-            "und mit P Favoriten markieren. Alle Bewertungen landen als Standard-XMP in den Dateien – Lightroom und "
-            "Capture One übernehmen sie sofort."
+            "Flipic Lens ist ein schneller, kostenloser und leichter Bildbetrachter für den Mac – ohne "
+            "Katalogimport. Ein beliebiges Foto doppelklicken und mit den Pfeiltasten durch den ganzen "
+            "Ordner blättern: 46+ Formate (JPG, HEIC, PNG, WebP, RAW, PSD), EXIF-Daten per I, Text direkt "
+            "aus Bildern kopieren, Collagen und Stapeldruck. Für Fotografen gibt es zusätzlich sofortiges "
+            "RAW-Culling, 100-%-Schärfeprüfung per 0 und 1–5-Sterne-Bewertungen als Standard-XMP für "
+            "Lightroom und Capture One."
         ),
         "deck_hint": "Das ist das echte Flipic-Lens-Fenster. Drücke <kbd>←</kbd><kbd>→</kbd> auf deiner Tastatur zum Blättern",
         "deck_alt": "Flipic Lens zeigt Foto {n} in einem Ordner",

@@ -87,19 +87,19 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
     }
 
     HOME = {
-        "title": "Flipic Lens: visor de fotos gratis para Mac y selección con flechas",
+        "title": "Flipic Lens: visor de fotos gratis para Mac, rápido y ligero",
         "desc": (
-            "Visor de fotos gratuito para Mac pensado para selección y descarte (culling): doble clic en una foto, "
-            "flechas para pasar, mantén 0 para comprobar el enfoque al 100 % y puntúa de 1 a 5. Lightroom lee tus estrellas."
+            "Visor de fotos gratis y ligero para Mac: flechas, 46+ formatos, EXIF (I), copiar texto, collage e impresión, "
+            "más culling RAW y XMP de Lightroom."
         ),
-        "eyebrow": "Un visor de fotos para Mac diseñado para seleccionar tu sesión",
-        "h1": "Selección de fotos en Mac,<br>con las teclas de flecha",
+        "eyebrow": "Visor de fotos rápido, gratis y ligero para Mac",
+        "h1": "El visor de fotos en Mac<br>como debería ser",
         "lede": (
-            "Flipic Lens es un programa gratuito de selección y descarte de fotos (culling) para Mac. "
-            "Tras una sesión, Vista Previa solo pasa entre los archivos que abriste a la vez y Lightroom exige importar primero. "
-            "Flipic Lens abre la carpeta tal cual está: haz doble clic en cualquier foto, pulsa → para pasar a la siguiente, "
-            "mantén 0 para ampliar al 100 % bajo el puntero y comprobar el enfoque, puntúa del 1 al 5 y pulsa P para marcar "
-            "las elegidas. Las valoraciones se guardan como XMP estándar, así que aparecen directamente en Lightroom y Capture One."
+            "Flipic Lens es un visor de fotos gratuito, rápido y ligero para Mac. "
+            "Haz doble clic en cualquier imagen y recorre toda la carpeta con las teclas de flecha en más de 46 formatos "
+            "(JPG, PNG, HEIC, WebP, AVIF, PSD y más de 20 RAW). Pulsa I para ver los datos EXIF, copia texto directamente "
+            "desde la foto, crea collages o imprime varias fotos por página; y cuando vuelvas de una sesión, mantén 0 para "
+            "comprobar el enfoque al 100 % y puntúa de 1 a 5 estrellas en XMP compatible con Lightroom y Capture One."
         ),
         "deck_hint": "Esta es la ventana real de Flipic Lens. Pulsa <kbd>←</kbd><kbd>→</kbd> en tu teclado para pasar fotos",
         "deck_alt": "Flipic Lens mostrando la foto {n} de una carpeta",

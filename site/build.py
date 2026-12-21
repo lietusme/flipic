@@ -105,6 +105,7 @@ MULTI_LOCALE_EN_PATHS = {
     "/en/guides/exif-batch-rename-photos-mac/",
     "/en/guides/cube-lut-preview-photos-mac/",
     "/en/guides/fix-wrong-image-extension-mac/",
+    "/en/guides/view-exif-data-photo-info-mac/",
 }
 GLOBE_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
               'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -142,6 +143,7 @@ PAIRS = {
     "/guides/mac-check-shutter-count-exif-copyright-proof/": "/en/guides/check-shutter-count-serial-copyright-proof-mac/",
     "/guides/mac-batch-print-photos-contact-sheet-pdf/": "/en/guides/print-multiple-photos-one-page-contact-sheet-mac/",
     "/guides/mac-view-psd-ico-icns-webp-avif-finder-icons/": "/en/guides/mac-image-viewer-psd-ico-icns-webp-avif-finder-icons/",
+    "/guides/mac-view-exif-photo-info/": "/en/guides/view-exif-data-photo-info-mac/",
     "/guides/": "/en/guides/",
     "/changelog/": "/en/changelog/",
 }
@@ -467,11 +469,11 @@ def shot(name, alt, w=1440, h=900, eager=False):
 
 HOME = {
     "zh": {
-        "title": "Flipic Lens：免费 Mac 看图软件，摄影师挑片用",
-        "desc": "Flipic Lens 是给摄影师挑片用的免费 Mac 看图软件。导完卡，双击一张照片，用方向键翻完整个文件夹，按住 0 在鼠标处放大到 100% 看焦点，按 1–5 打星、P 标记要留的，星级 Lightroom 和 Capture One 都能读。支持主流相机 RAW，免费开源。",
-        "eyebrow": "给摄影师挑片用的 Mac 看图软件",
-        "h1": "导完卡，<br>用方向键挑一遍",
-        "lede": "拍完一组想先挑一挑，Mac 自带的「预览」只能在一起打开的那几张里翻，开 Lightroom 又得先导入。我自己嫌麻烦，就做了 Flipic Lens：双击文件夹里随便一张，左右键往下翻，看中的打个星，回到 Lightroom 里星还在。现在用它的基本都是摄影师。",
+        "title": "Flipic Lens：免费开源 Mac 看图软件｜方向键翻图、EXIF、识字与挑片",
+        "desc": "轻量免费的 Mac 看图软件：双击一张就能用方向键翻完整个文件夹，支持 46+ 图片与相机 RAW 格式、按 I 查 EXIF 拍摄参数与地点、直接复制图里的文字、批量打印与拼图，还能打星挑片对接 Lightroom。",
+        "eyebrow": "轻量快速的免费 Mac 看图软件",
+        "h1": "双击一张，<br>方向键翻遍整个文件夹",
+        "lede": "Mac 自带的「预览」只能翻一起打开的那几张。用 Flipic Lens 打开任意图片，左右键就能翻完整个文件夹——支持 46+ 格式与动图，按 I 查看 EXIF 拍摄参数与地点，打开即复制图中文字，还能拼图和批量打印。摄影师也可以直接看 RAW、查焦点、打星对接 Lightroom。",
         "deck_hint": "这是 Flipic Lens 的实际界面，按键盘上的 <kbd>←</kbd><kbd>→</kbd> 可以翻页",
         "deck_alt": "Flipic Lens 浏览文件夹中的第 {n} 张照片", "prev": "上一张", "next": "下一张",
         "features": [
@@ -574,11 +576,11 @@ HOME = {
         "end": "下载 Flipic Lens",
     },
     "en": {
-        "title": "Flipic Lens: free Mac photo viewer for arrow-key culling",
-        "desc": "Free Mac photo viewer for culling: double-click a photo, arrow keys for the next photo, hold 0 to check focus, rate 1 to 5. Lightroom reads the stars.",
-        "eyebrow": "A Mac photo viewer for culling a shoot",
-        "h1": "Photo culling on a Mac,<br>with the arrow keys",
-        "lede": "Flipic Lens is free photo culling software for Mac. After a shoot, Preview only pages through the files you opened together, and Lightroom wants an import first. Flipic Lens opens the folder as it is: double-click any photo, press → for the next one, hold 0 to zoom to 100% at the pointer and check focus, 1 to 5 to rate and P to mark keepers. Ratings are saved as standard XMP, so they are still there in Lightroom and Capture One.",
+        "title": "Flipic Lens: Fast, Free Mac Photo Viewer (Arrow Keys, EXIF & RAW)",
+        "desc": "Free open-source Mac image viewer for everyone: double-click one photo to browse the whole folder with arrow keys. View 46+ formats & RAW, inspect EXIF info (I), copy text, print, make collages, and rate for Lightroom.",
+        "eyebrow": "Fast, lightweight, free Mac photo viewer",
+        "h1": "Open one photo,<br>arrow through the folder",
+        "lede": "macOS Preview stops at the files you opened together. Flipic Lens reads the whole folder instantly—just double-click any image and press ← →. Open 46+ formats and camera RAW, press I to inspect EXIF & location, copy text straight from photos, print multi-up PDFs, make collages, and rate shots for Lightroom.",
         "deck_hint": "This is the real Flipic Lens window. Press <kbd>←</kbd><kbd>→</kbd> on your keyboard to page through",
         "deck_alt": "Flipic Lens showing photo {n} in a folder", "prev": "Previous", "next": "Next",
         "features": [
@@ -813,9 +815,9 @@ guide("zh", "/guides/cull-event-photos/", "Mac 上怎么挑活动照片",
 <p>打完星在 Lightroom 里怎么读，见 <a href="/guides/star-rating-lightroom/">Mac 照片打星，Lightroom 能认吗</a>；连拍、闭眼和拍糊的照片怎么先分组，见 <a href="/guides/burst-closed-eyes-cleanup/">连拍、闭眼、拍糊的照片，Mac 上先挑再删</a>。</p>""",
       howto=["用 Flipic Lens 打开整个文件夹，按 ⇧⌘K 进入清理模式", "确认要删的连拍、闭眼、模糊照片，移到废纸篓", "翻看剩下的照片，按 1–5 打星", "按 ⌘E 把选中的照片交给 Lightroom 或 Photoshop"], updated="2026-11-07")
 
-guide("en", "/en/guides/mac-preview-next-image/", "How to Go to the Next Photo in Mac Preview",
+guide("en", "/en/guides/mac-preview-next-image/", "Next Photo in Mac Preview? Arrow Keys Fix (Free App Inside)",
       "Next photo in Mac Preview",
-      "Open several photos together in Preview, click a thumbnail and press ↓. Learn the MacBook shortcut and how to browse a whole folder from one photo.",
+      "Arrow keys stuck in Mac Preview? Press ⌘A then ⌘↓, use Quick Look (Space), or double-click one photo in Flipic Lens (free) to browse the whole folder.",
       "Use Preview’s thumbnail sidebar, Quick Look or the arrow keys in a folder viewer",
       f"""<p><strong>In Preview, choose View › Thumbnails, click a thumbnail and press <kbd>↓</kbd> for the next photo or <kbd>↑</kbd> for the previous one.</strong> If the sidebar shows just one image, Preview has only that file open. It won’t automatically load the next file in your Finder folder.</p>
 <h2>How to open several photos in one Preview window</h2>
@@ -857,9 +859,9 @@ guide("en", "/en/guides/batch-convert-heic-to-jpg-mac/", "How to batch convert H
 <figure>{shot('convert.webp', 'Flipic Lens batch convert dialog with JPEG, PNG and HEIC')}<figcaption>Converted files go into a subfolder; originals stay untouched.</figcaption></figure>""",
       howto=["Open the folder in Flipic Lens", "Choose Tools › Batch Convert (⇧⌘C)", "Pick JPEG, set the quality and start the conversion"])
 
-guide("en", "/en/guides/irfanview-for-mac/", "IrfanView for Mac? 3 Alternatives to View and Convert Photos",
+guide("en", "/en/guides/irfanview-for-mac/", "IrfanView for Mac (2026): 3 Best Free Native Alternatives",
       "IrfanView alternatives for Mac",
-      "IrfanView has no native Mac download. Try arrow-key browsing in Flipic Lens, compare qView and XnView MP, and see how to batch convert photos on macOS.",
+      "No official IrfanView DMG exists for macOS. Compare Flipic Lens (arrow keys, EXIF, batch convert), qView & XnView MP—all free native Mac apps.",
       "Choose a native viewer by how you browse, resize or convert photos",
       f"""<p><strong>There is no native IrfanView for Mac.</strong> The <a href="https://www.irfanview.com/faq.htm">IrfanView FAQ</a> describes running the Windows app with a compatibility layer. If a Windows-only plug-in is essential, check it there first.</p>
 <h2>Which Mac app fits your IrfanView workflow?</h2>
@@ -875,9 +877,9 @@ guide("en", "/en/guides/irfanview-for-mac/", "IrfanView for Mac? 3 Alternatives 
       faq=[("Can I download an IrfanView DMG for macOS?", "IrfanView distributes a Windows program. Flipic Lens, qView and XnView MP have native Mac downloads.")],
       title_suffix=False, updated="2026-12-20", published="2026-12-18")
 
-guide("en", "/en/guides/mac-photo-viewer-like-windows/", "Free Mac photo viewer like Windows, with arrow keys",
+guide("en", "/en/guides/mac-photo-viewer-like-windows/", "Mac Photo Viewer Like Windows (Free, Arrow Keys & Wheel Zoom)",
       "Mac photo viewer like Windows",
-      "Free Mac photo viewer like Windows Photos: double-click one photo, page the whole folder with the arrow keys, zoom with the wheel, delete with ⌘⌫.",
+      "Missing Windows Photos or Honeyview on Mac? Open one image and press ← → to browse the whole folder, scroll to zoom, inspect EXIF & hit ⌘⌫ to delete.",
       "The double-click, arrow, zoom and delete loop, rebuilt on a Mac",
       f"""<p>Right-click one photo in Finder and choose <strong>Open With › Flipic Lens</strong>. Use <kbd>←</kbd> or <kbd>→</kbd> to move through its folder and scroll to zoom. Try the same arrow keys on these eight screenshots.</p>
 {paging_demo("en")}
@@ -2546,6 +2548,54 @@ guide("zh", "/guides/mac-view-psd-ico-icns-webp-avif-finder-icons/", "Mac 看 PS
            "可以。Flipic Lens 兼容 macOS 12 或更新版本的 Apple 芯片与 Intel Mac（其中 JPEG XL 需要系统版本 macOS 14 或更新）。"),
       ], title_suffix=False)
 
+guide("zh", "/guides/mac-view-exif-photo-info/", "Mac 查看照片 EXIF 信息：拍摄参数、GPS 地点与快门次数",
+      "Mac 照片 EXIF 查看与参数对比",
+      "不用上传原图到网页，在 Mac 上用 Flipic Lens 按 I 免费查看相机/镜头/快门/光圈/ISO/GPS 地图与 IPTC 图说；按 ⌘I 搜快门次数与序列号，支持一键去 GPS 导出。",
+      "按 I 免费查拍摄参数与地图、⌘I 搜序列号快门、去隐私导出",
+      f"""<p>想知道一张照片是什么手机或相机拍的、拍摄时间与光圈快门是多少、在地图上哪个位置拍的，或者发图前担心泄露 GPS 与序列号——在 Mac 上打开访达「显示简介」只能看到寥寥几行基础尺寸，而在线 EXIF 网站又要把几十 MB 的原图上传到陌生服务器。</p>
+<p><strong><a href="/">Flipic Lens</a></strong> 把日常查看和专业器材核验做成了两层递进的原生体验：<strong>免费版按 <kbd>I</kbd> 随时展开右侧照片信息栏</strong>，<strong>Pro 版按 <kbd>⌘I</kbd> 打开可搜索的专业 EXIF 检视器</strong>，全程在 Mac 本机离线读取，照片不会离开你的电脑。</p>
+<h2>方式一：按 I 免费查看常用 EXIF、IPTC 图说与拍摄地图</h2>
+<figure>{shot('exif.webp', 'Flipic Lens 右侧照片信息面板：展示相机型号、镜头、快门、光圈、ISO、拍摄时间、IPTC 说明与色域', 1440, 900)}<figcaption>按 I 在右侧贴边展开信息面板，照片自动左移不被遮挡；按 ⇧I 在「常用」与「全部」字段间一键切换。</figcaption></figure>
+<ul>
+<li><strong>翻页实时刷新：</strong>开着信息栏用 <kbd>←</kbd> <kbd>→</kbd> 翻看整个文件夹，每张照片的相机型号、镜头、焦距、光圈、快门、ISO、曝光补偿、分辨率、色彩配置文件与文件大小同步更新。</li>
+<li><strong>IPTC 标题图说与本机翻译：</strong>文件里自带的标题、说明、版权和关键词可直接选中复制；说明语言不同时点「翻译」即可用 macOS 系统本机翻译（macOS 15+）。</li>
+<li><strong>国内不偏移的拍摄地点地图：</strong>点击「显示地图」才会联网加载；中国大陆拍摄的照片自动换算坐标，红点落在真实拍摄位置，不再偏出几百米。</li>
+</ul>
+<h2>对比：Mac 自带「显示简介」与 Flipic Lens 查看 EXIF</h2>
+<table><thead><tr><th>查看内容</th><th>访达 ⌘I / 预览</th><th>Flipic Lens 免费（I）</th><th>Flipic Lens Pro（⌘I）</th></tr></thead><tbody>
+<tr><td>尺寸、格式、文件大小、拍摄时间</td><td>基础</td><td>完整且翻页联动</td><td>完整且可搜索</td></tr>
+<tr><td>相机、镜头、快门、光圈、ISO、色域</td><td>预览需打开检查器</td><td>一屏直显（⇧I 切全部）</td><td>按 6 大分类浏览 + Tag 搜索</td></tr>
+<tr><td>IPTC 图说、关键词与本机翻译</td><td>不支持翻译</td><td>支持复制与翻译</td><td>完整显示 + 一键复制</td></tr>
+<tr><td>拍摄地点地图（国内纠偏）</td><td>无国内纠偏</td><td>点按加载，自动纠偏</td><td>保留原始坐标字段</td></tr>
+<tr><td>快门次数、机身 / 镜头序列号</td><td>常不显示或难找</td><td>—</td><td>MakerNotes 实时检索 + 图钉固定侧栏</td></tr>
+<tr><td>导出抹掉 GPS / 序列号隐私保护</td><td>需额外工具</td><td>支持（导出独立勾选）</td><td>支持</td></tr>
+<tr><td>离线生成原创版权证明（PDF/PNG）</td><td>不支持</td><td>—</td><td>支持（含相邻底片与 SHA-256）</td></tr>
+</tbody></table>
+<h2>方式二：按 ⌘I 搜索快门次数、序列号并固定到侧栏（Pro）</h2>
+<figure>{shot('pro-exif.webp', 'Flipic Lens 专业 EXIF 检视器：分类查看并搜索 NIKON Z 8 机身序列号、42,857 快门次数与镜头序列号', 1680, 1338)}<figcaption>按 ⌘I 打开「专业照片信息」：直接搜索「快门」「序列号」「AF」「ISO」等中英文关键词，点击图钉把常用专业字段固定到看图侧栏。</figcaption></figure>
+<p>如果你平时用两台同款相机混拍，或者买二手相机想查快门次数，按 <kbd>⌘I</kbd> 就能直接检索全部原始 EXIF 与厂商 <strong>MakerNotes</strong> 字段，并把机身序列号、镜头序列号、快门次数等钉回日常信息栏。完整举证玩法见 <a href="/guides/mac-check-shutter-count-exif-copyright-proof/">Mac 查看快门次数与离线原创版权证明</a>。</p>
+<figure>{shot('copyright-proof.webp', 'Flipic Lens 一键离线生成原创作品权属与元数据证明，支持平台申诉完整版与公开维权脱敏版', 1920, 1458)}<figcaption>从专业 EXIF 右上角点「生成版权证明…」，自动匹配同机身连续相邻底片并计算原图 SHA-256 指纹，直接导出 PDF 或 PNG。</figcaption></figure>
+<h2>顺手把 EXIF 变成好看的相框，或发图前抹掉隐私</h2>
+<figure>{shot('exif-frame.webp', 'Flipic Lens EXIF 参数相框：白边画框底部自动排版相机型号、镜头、焦距、光圈、快门与 ISO', 1440, 900)}<figcaption>按 ⇧B 一键生成带拍摄参数的极简白边/黑边/模糊背景相框，支持原比例、4:5、1:1、16:9 等社媒尺寸，全部免费。</figcaption></figure>
+<ul>
+<li><strong>一键加 EXIF 参数相框（免费）：</strong>按 <kbd>⇧B</kbd> 勾选「拍摄参数」，自动在底边排版相机、镜头、焦距、光圈、快门与 ISO，详情见 <a href="/guides/exif-photo-frame-mac/">Mac 添加 EXIF 参数相框教程</a>。</li>
+<li><strong>发图前清除敏感信息（免费）：</strong>在 <kbd>⌘S</kbd> 导出或 <kbd>⇧⌘C</kbd> 批量转换中，可分别勾选「抹掉拍摄地点（GPS）」和「抹掉相机/镜头序列号」，保留光圈快门的同时保护个人隐私。</li>
+</ul>""",
+      howto=[
+          "在 Flipic Lens 中双击打开任意照片（JPG、HEIC、PNG、WebP 或 26 种相机 RAW）",
+          "按 I 展开右侧照片信息栏查看拍摄参数、IPTC 图说与地点地图；按 ⇧I 在常用和全部信息之间切换",
+          "需要查询快门次数、机身/镜头序列号或生成版权证明时按 ⌘I 搜索并图钉固定字段（Pro，下载带 7 天试用）",
+          "发图前如需保护隐私，按 ⌘S 导出时勾选抹掉 GPS 或序列号即可",
+      ],
+      faq=[
+          ("在 Mac 上用 Flipic Lens 查看照片 EXIF 信息收费吗？",
+           "基础和完整常用 EXIF 信息（按 I / ⇧I）、IPTC 图说读取与翻译、国内纠偏地点地图、EXIF 参数相框（⇧B）以及导出抹掉 GPS/序列号均完全免费。按 ⌘I 搜索厂商 MakerNotes（快门次数、序列号）、图钉自定义侧栏与生成原创版权证明属于可选 Pro 功能，下载自带 7 天完整试用。"),
+          ("查看 EXIF 或生成版权证明会把照片上传到服务器吗？",
+           "不会。所有 EXIF / IPTC / MakerNotes 解析与 SHA-256 哈希计算都在你的 Mac 本机离线完成；只有你主动点击「显示地图」时才会联网加载地图切片。"),
+          ("为什么有的照片看不到快门次数或相机序列号？",
+           "只有保留原始厂商元数据（MakerNotes）的相机直出 JPG 或 RAW 文件才包含快门计数与序列号；经过微信、社交平台或网页二次压缩的照片通常会被移除这些信息。"),
+      ], title_suffix=False)
+
 # ---- English new SEO guides ----
 
 guide("en", "/en/guides/mac-photo-collage-maker-grid-freeform/", "Photo Collages on Mac With Grids, Strips and Transparent PNGs",
@@ -2686,6 +2736,53 @@ guide("en", "/en/guides/mac-image-viewer-psd-ico-icns-webp-avif-finder-icons/", 
            "Yes. Double-clicking any ICO, ICNS, PSD, TGA, OpenEXR, Radiance HDR, WebP or AVIF file opens it immediately and lets you arrow through the rest of the folder."),
           ("Does it still work on macOS 12 Monterey and Intel Macs?",
            "Yes. Flipic Lens is a universal Apple silicon + Intel app supporting macOS 12 and later (only JPEG XL decoding requires macOS 14 or newer)."),
+      ], title_suffix=False)
+
+guide("en", "/en/guides/view-exif-data-photo-info-mac/", "View EXIF Data on Mac: Camera, Lens, GPS & Shutter Count",
+      "View photo EXIF data on Mac",
+      "Inspect camera, lens, shutter, aperture, ISO, GPS map & IPTC captions free by pressing I in Flipic Lens. Search shutter count & serials with ⌘I offline.",
+      "Press I for EXIF & map, ⌘I for serials/shutter, strip GPS on export",
+      f"""<p>Checking what camera and lens took a photo, reading its capture date and GPS location, verifying shutter count, or making sure you don’t leak sensitive metadata before sharing online shouldn’t require uploading 40 MB originals to random websites.</p>
+<p><strong><a href="/en/">Flipic Lens</a></strong> gives Mac users a fast, completely offline two-tier EXIF viewer: <strong>press <kbd>I</kbd> (free)</strong> for a clean docked info sidebar that updates as you arrow through a folder, or <strong>press <kbd>⌘I</kbd> (Pro)</strong> to search every raw tag, serial number and MakerNote—everything runs locally on your Mac.</p>
+<h2>1. Free EXIF, IPTC &amp; GPS viewer (press I)</h2>
+<figure>{shot('exif.webp', 'Flipic Lens photo info sidebar displaying camera model, lens, shutter speed, aperture, ISO, date taken, IPTC caption and color profile', 1440, 900)}<figcaption>Press I to dock Photo Info beside your image without blocking it; press ⇧I to toggle between Essentials and All fields.</figcaption></figure>
+<ul>
+<li><strong>Updates live as you browse:</strong> Keep the panel open while pressing <kbd>←</kbd> <kbd>→</kbd> to compare shutter speed, aperture, ISO, focal length, resolution, color space and file size across every shot in the folder.</li>
+<li><strong>Read &amp; translate IPTC captions:</strong> Headline, description, creator, copyright and keywords sit right at the top for copying—with on-device translation on macOS 15+.</li>
+<li><strong>On-demand GPS map:</strong> Photos with location tags show a small map that only loads when you click <em>Show Map</em>, keeping browsing private and instant (with automatic coordinate correction in mainland China).</li>
+</ul>
+<h2>Finder Get Info vs Preview vs Flipic Lens</h2>
+<table><thead><tr><th>Metadata task</th><th>Finder / Preview</th><th>Flipic Lens Free (I)</th><th>Flipic Lens Pro (⌘I)</th></tr></thead><tbody>
+<tr><td>Dimensions, format, file size, date</td><td>Basic</td><td>Full, live on paging</td><td>Full &amp; searchable</td></tr>
+<tr><td>Camera, lens, exposure, ISO, color profile</td><td>Preview Inspector</td><td>One-screen sidebar (⇧I for All)</td><td>6 categories + raw tag search</td></tr>
+<tr><td>IPTC caption, keywords &amp; translate</td><td>No translation</td><td>Copy + on-device translate</td><td>Full view + copy</td></tr>
+<tr><td>Shutter count &amp; body/lens serials</td><td>Usually hidden</td><td>—</td><td>MakerNotes search + pin to sidebar</td></tr>
+<tr><td>Strip GPS / serials on export</td><td>Extra steps</td><td>One-click checkboxes (⌘S)</td><td>Included</td></tr>
+<tr><td>Offline copyright proof (PDF / PNG)</td><td>Not supported</td><td>—</td><td>Adjacent frames + SHA-256 hash</td></tr>
+</tbody></table>
+<h2>2. Search shutter count &amp; serial numbers offline (⌘I, Pro)</h2>
+<figure>{shot('pro-exif-en.webp', 'Flipic Lens Pro EXIF Inspector showing NIKON Z 8 body serial number, 42,857 shutter count and lens serial number pinned to the sidebar', 1680, 1338)}<figcaption>Press ⌘I to search any field or raw English EXIF tag (shutter, serial, AF, ISO) and click the pin icon to keep key hardware specs visible in your daily sidebar.</figcaption></figure>
+<p>Shooting with two identical camera bodies or buying a used lens/body? Open the <strong>Pro EXIF Inspector (<kbd>⌘I</kbd>)</strong> to search MakerNotes directly and pin fields like Body Serial Number, Lens Serial Number and Shutter Count back to your everyday sidebar. See more in our <a href="/en/guides/check-shutter-count-serial-copyright-proof-mac/">shutter count &amp; copyright proof guide</a>.</p>
+<figure>{shot('copyright-proof-en.webp', 'Flipic Lens Original Authorship & Metadata Proof builder with Full vs Masked modes, adjacent frame evidence and SHA-256 hash', 1920, 1458)}<figcaption>Generate an offline Original Authorship &amp; Metadata Proof PDF or PNG straight from ⌘I—with Full (Appeal) and Masked (Public) privacy modes.</figcaption></figure>
+<h2>3. Turn EXIF into clean borders—or strip it before sharing</h2>
+<figure>{shot('exif-frame-en.webp', 'Flipic Lens EXIF photo frame on a Santorini image with camera model, lens, focal length, aperture, shutter speed and ISO along the bottom border', 1440, 900)}<figcaption>Press ⇧B to frame any photo with automatic camera, lens and exposure captions for portfolios and social posts—completely free.</figcaption></figure>
+<ul>
+<li><strong>Free EXIF Photo Frames (<kbd>⇧B</kbd>):</strong> Automatically typeset body, lens, focal length, aperture, shutter and ISO on clean white, black or blurred borders. Learn more in <a href="/en/guides/exif-photo-frame-mac/">How to add an EXIF photo frame on Mac</a>.</li>
+<li><strong>Strip GPS &amp; serial numbers before posting (free):</strong> Under <kbd>⌘S</kbd> Export or <kbd>⇧⌘C</kbd> Batch Convert, independently strip GPS location or camera/lens serial numbers while keeping the rest of your shooting info intact.</li>
+</ul>""",
+      howto=[
+          "Open any JPEG, HEIC, PNG, WebP or camera RAW file in Flipic Lens",
+          "Press I to inspect camera, lens, exposure, IPTC caption and GPS map; press ⇧I for Essentials vs All fields",
+          "Press ⌘I (Pro / 7-day trial) to search shutter count, body/lens serial numbers and MakerNotes, pin fields to the sidebar, or export a copyright proof PDF",
+          "Press ⌘S and check Strip GPS or Strip Serial Numbers when sharing copies publicly",
+      ],
+      faq=[
+          ("Is viewing photo EXIF data free in Flipic Lens?",
+           "Yes. The docked Photo Info panel (I / ⇧I), IPTC reading & translation, on-demand GPS map, EXIF Photo Frames (⇧B) and GPS/serial stripping on export are completely free. The searchable ⌘I Pro EXIF Inspector (shutter count, serials, pinning) and offline Copyright Proof PDF are included in the 7-day trial and optional Pro upgrade."),
+          ("Does Flipic Lens upload my photos to read EXIF metadata?",
+           "Never. All EXIF, IPTC, MakerNotes and SHA-256 calculations run 100% locally on your Mac. The optional map loads only after you click Show Map."),
+          ("Why do some images lack shutter count or lens serial numbers?",
+           "Only unstripped camera originals (JPG or RAW) retain vendor MakerNotes containing shutter counts and serial numbers. Social networks and messaging apps usually strip those tags on upload."),
       ], title_suffix=False)
 
 # ---------------------------------------------------------------- 渲染
@@ -2943,7 +3040,7 @@ GUIDES_HUB = {
         "h1": "Mac 看图与挑片指南",
         "lede": "面向 Mac 摄影师的实测指南、软件横评与提速方法：从「预览」不能方向键翻图，到外接 exFAT 硬盘十几万张照片挑片与多机位 RAW 交付。",
         "categories": [
-            ("看图提速、全格式与外接硬盘", ["mac-next-image", "mac-view-raw", "mac-view-psd-ico-icns-webp-avif-finder-icons", "external-drive-slow-photos-mac", "mac-large-photo-folder-exfat-compare", "mac-photo-viewer-benchmark", "windows-image-viewer-for-mac"]),
+            ("看图提速、全格式与外接硬盘", ["mac-next-image", "mac-view-exif-photo-info", "mac-view-raw", "mac-view-psd-ico-icns-webp-avif-finder-icons", "external-drive-slow-photos-mac", "mac-large-photo-folder-exfat-compare", "mac-photo-viewer-benchmark", "windows-image-viewer-for-mac"]),
             ("Mac 看图与挑片软件横评", ["compare", "photo-mechanic-mac", "fastrawviewer-mac", "adobe-bridge-mac", "xnview-mp-mac", "flowvision-mac", "mac-image-viewer-recommend"]),
             ("RAW 挑片、拼图、举证与导出", ["cull-event-photos", "mac-raw-jpg-culling-export-compare", "star-rating-lightroom", "burst-closed-eyes-cleanup", "check-focus-histogram-zebra-mac", "mac-photo-collage-grid-freeform", "mac-check-shutter-count-exif-copyright-proof", "mac-batch-print-photos-contact-sheet-pdf", "heic-to-jpg-mac", "exif-photo-frame-mac", "exif-batch-rename-photos-mac", "cube-lut-preview-photos-mac", "match-client-photo-list-mac", "read-iptc-caption-mac", "fix-wrong-image-extension-mac"]),
         ],
@@ -2954,7 +3051,7 @@ GUIDES_HUB = {
         "h1": "Mac Photo Viewing & Culling Guides",
         "lede": "Practical workflows, reproducible benchmarks, and honest comparisons for photographers moving between Finder, Preview, Lightroom Classic, Photo Mechanic, FastRawViewer, and Adobe Bridge.",
         "categories": [
-            ("Fast Browsing, All Formats & External Drives", ["mac-preview-next-image", "view-raw-files-mac", "mac-image-viewer-psd-ico-icns-webp-avif-finder-icons", "fast-photo-viewer-external-hard-drive-mac", "cull-large-photo-folders-exfat-mac", "mac-photo-viewer-benchmark", "irfanview-for-mac", "mac-photo-viewer-like-windows"]),
+            ("Fast Browsing, All Formats & External Drives", ["mac-preview-next-image", "view-exif-data-photo-info-mac", "view-raw-files-mac", "mac-image-viewer-psd-ico-icns-webp-avif-finder-icons", "fast-photo-viewer-external-hard-drive-mac", "cull-large-photo-folders-exfat-mac", "mac-photo-viewer-benchmark", "irfanview-for-mac", "mac-photo-viewer-like-windows"]),
             ("Mac Photo Viewer Comparisons", ["compare", "photo-mechanic-alternative-mac", "fastrawviewer-alternative-mac", "adobe-bridge-alternative-mac", "xnview-mp-alternative-mac", "apolloone-alternative", "flowvision-alternative", "open-source-image-viewers-mac"]),
             ("RAW Culling, Collage, EXIF & Print", ["cull-photos-on-mac", "cull-before-lightroom", "multi-camera-raw-jpg-culling-export-mac", "check-focus-histogram-zebra-mac", "compare-photos-side-by-side-mac", "mac-photo-collage-maker-grid-freeform", "check-shutter-count-serial-copyright-proof-mac", "print-multiple-photos-one-page-contact-sheet-mac", "batch-convert-heic-to-jpg-mac", "exif-photo-frame-mac", "exif-batch-rename-photos-mac", "cube-lut-preview-photos-mac", "match-client-photo-list-mac", "read-iptc-caption-mac", "fix-wrong-image-extension-mac"]),
         ],
@@ -4097,6 +4194,7 @@ Key facts:
 - Export to Folder (⇧⌘E) defaults to the current photo or your selection. Choose Current filter results or Entire folder for a batch. Right-click a photo to copy or move originals to a recent folder. Export As changes the format or quality.
 - Selective multi-camera export & progress (1.0.83–1.0.85): Export to Folder lets you check individual RAW formats (CR3, ARW, NEF, RAF, etc. with counts) + toggle .xmp sidecars, or pick JPG/HEIC/PNG only; Workbench adds File Type filtering combinable with stars & marks; instant Date Range filter (⇧D) even on 100k+ folders; live progress sheet (count, %, current filename, Cancel/Esc) on Export to Folder, Split by Star Rating and Batch Convert.
 - [Collage Studio]({BASE}/en/guides/mac-photo-collage-maker-grid-freeform/) offers free grid layouts, horizontal/vertical strips, [multi-page PNG exports with transparent backgrounds]({BASE}/en/guides/mac-photo-collage-maker-grid-freeform/#png-export), and automatic local draft saving ("Recent Collages"). Pro adds a freeform canvas, local 2×2/3×3 subset grids, ⌘G editable groups, custom backdrop library and reusable Output Box entries.
+- [EXIF Info Viewer]({BASE}/en/guides/view-exif-data-photo-info-mac/): press I (free) to inspect camera, lens, exposure, IPTC captions & on-demand GPS map offline; press ⌘I (Pro) to search shutter count, serials & MakerNotes and generate copyright proof PDFs.
 - [Pro EXIF Inspector]({BASE}/en/guides/check-shutter-count-serial-copyright-proof-mac/) (⌘I) searches all camera metadata including body/lens serial numbers and shutter counts, pins fields to the sidebar, and includes 100% offline Original Copyright Proof PDF/PNG generation (Full appeal vs Masked public mode, adjacent shutter sequence frames, SHA-256 fingerprint). Basic photo info (I) is free.
 - [Native Batch Print & PDF Contact Sheets]({BASE}/en/guides/print-multiple-photos-one-page-contact-sheet-mac/) (free, ⌘P): lay out 1, 2, 4, 6, 9 or 16 photos per page with Fit/Fill, margins, auto-rotate, filename captions and Save as PDF.
 - Cleanup Mode (free): finds similar bursts, exact duplicates, closed eyes and blurry photos on-device using Apple Vision.

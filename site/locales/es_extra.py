@@ -9,7 +9,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
             "lang_aria": "Seleccionar idioma",
             "guides_hub_path": "/es/guides/",
             "changelog_path": "/es/changelog/",
-            "all_guides_link": "Ver las 29 guías →",
+            "all_guides_link": "Ver las 30 guías →",
         },
         "guides_hub": {
             "title": "Guías de visor de fotos y selección RAW en Mac",
@@ -27,6 +27,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     "Navegación rápida, RAW y discos externos",
                     [
                         "mac-preview-next-image",
+                        "view-exif-data-photo-info-mac",
                         "view-raw-files-mac",
                         "mac-image-viewer-psd-ico-icns-webp-avif-finder-icons",
                         "fast-photo-viewer-external-hard-drive-mac",
@@ -1830,6 +1831,88 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     (
                         "¿Es gratis Corregir extensiones erróneas?",
                         "Sí, es completamente gratuito en el núcleo de código abierto de Flipic Lens.",
+                    ),
+                ],
+            },
+            {
+                "path": "/es/guides/view-exif-data-photo-info-mac/",
+                "short": "Ver datos EXIF en Mac",
+                "title": "Ver datos EXIF en Mac: cámara, lente, GPS y disparos",
+                "title_suffix": False,
+                "desc": (
+                    "Consulta cámara, lente, obturación, apertura, ISO, mapa GPS y IPTC gratis pulsando I en Flipic Lens. "
+                    "Busca disparos y números de serie con ⌘I sin conexión."
+                ),
+                "summary": "Pulsa I para EXIF y mapa, ⌘I para series/disparos y borra el GPS al exportar",
+                "published": UPDATED,
+                "updated": UPDATED,
+                "body": (
+                    "<p>Comprobar con qué cámara y objetivo se tomó una foto, consultar la fecha de captura y la ubicación GPS, "
+                    "verificar el número de disparos o asegurarte de no filtrar metadatos sensibles antes de compartir en internet "
+                    "no debería obligarte a subir originales de 40 MB a webs desconocidas.</p>\n"
+                    '<p><strong><a href="/es/">Flipic Lens</a></strong> ofrece a los usuarios de Mac un visor EXIF rápido, '
+                    "completamente sin conexión y en dos niveles: <strong>pulsa <kbd>I</kbd> (gratis)</strong> para abrir una barra "
+                    "lateral acoplada y limpia que se actualiza al pasar fotos con las flechas, o <strong>pulsa <kbd>⌘I</kbd> (Pro)</strong> "
+                    "para buscar cualquier etiqueta en bruto, número de serie y MakerNote —todo se ejecuta en local en tu Mac.</p>\n"
+                    "<h2>1. Visor EXIF, IPTC y GPS gratuito (pulsa I)</h2>\n"
+                    f'<figure><img class="shot" src="{SHOTS}exif.webp" alt="Barra lateral de información de foto de Flipic Lens mostrando modelo de cámara, objetivo, velocidad de obturación, apertura, ISO, fecha de captura, pie de foto IPTC y perfil de color" width="1440" height="900" loading="lazy" decoding="async">'
+                    "<figcaption>Pulsa I para acoplar Información de foto junto a la imagen sin taparla; pulsa ⇧I para alternar entre Esenciales y Todos los campos.</figcaption></figure>\n"
+                    "<ul>\n"
+                    "<li><strong>Se actualiza en vivo mientras navegas:</strong> Mantén el panel abierto mientras pulsas <kbd>←</kbd> <kbd>→</kbd> "
+                    "para comparar velocidad de obturación, apertura, ISO, distancia focal, resolución, espacio de color y tamaño de archivo en toda la carpeta.</li>\n"
+                    "<li><strong>Lee y traduce pies de foto IPTC:</strong> Titular, descripción, autor, copyright y palabras clave aparecen arriba "
+                    "listos para copiar, con traducción en el propio dispositivo en macOS 15+.</li>\n"
+                    "<li><strong>Mapa GPS bajo demanda:</strong> Las fotos con etiquetas de ubicación muestran un mapa compacto que solo se carga "
+                    "al pulsar <em>Mostrar mapa</em>, manteniendo la navegación privada e instantánea (con corrección automática de coordenadas en China continental).</li>\n"
+                    "</ul>\n"
+                    "<h2>Finder Obtener información vs Vista Previa vs Flipic Lens</h2>\n"
+                    "<table><thead><tr><th>Tarea de metadatos</th><th>Finder / Vista Previa</th><th>Flipic Lens Gratis (I)</th><th>Flipic Lens Pro (⌘I)</th></tr></thead><tbody>\n"
+                    "<tr><td>Dimensiones, formato, tamaño, fecha</td><td>Básico</td><td>Completo, en vivo al pasar</td><td>Completo y buscable</td></tr>\n"
+                    "<tr><td>Cámara, objetivo, exposición, ISO, perfil de color</td><td>Inspector de Vista Previa</td><td>Barra lateral en una pantalla (⇧I para Todos)</td><td>6 categorías + búsqueda de etiquetas</td></tr>\n"
+                    "<tr><td>Pie de foto IPTC, palabras clave y traducción</td><td>Sin traducción</td><td>Copiar + traducción local</td><td>Vista completa + copiar</td></tr>\n"
+                    "<tr><td>Disparos y números de serie de cuerpo/lente</td><td>Normalmente ocultos</td><td>—</td><td>Búsqueda MakerNotes + fijar en barra lateral</td></tr>\n"
+                    "<tr><td>Borrar GPS / series al exportar</td><td>Pasos adicionales</td><td>Casillas en un clic (⌘S)</td><td>Incluido</td></tr>\n"
+                    "<tr><td>Prueba de autoría sin conexión (PDF / PNG)</td><td>No compatible</td><td>—</td><td>Tomas adyacentes + hash SHA-256</td></tr>\n"
+                    "</tbody></table>\n"
+                    "<h2>2. Busca disparos y números de serie sin conexión (⌘I, Pro)</h2>\n"
+                    f'<figure><img class="shot" src="{SHOTS}pro-exif-en.webp" alt="Inspector EXIF Pro de Flipic Lens mostrando número de serie del cuerpo NIKON Z 8, 42.857 disparos y número de serie del objetivo fijados a la barra lateral" width="1680" height="1338" loading="lazy" decoding="async">'
+                    "<figcaption>Pulsa ⌘I para buscar cualquier campo o etiqueta EXIF en bruto en inglés (shutter, serial, AF, ISO) y haz clic en la chincheta para mantener los datos clave visibles en tu barra lateral habitual.</figcaption></figure>\n"
+                    "<p>¿Disparas con dos cuerpos de cámara idénticos o vas a comprar una cámara u objetivo de segunda mano? Abre el "
+                    "<strong>Inspector EXIF Pro (<kbd>⌘I</kbd>)</strong> para buscar directamente en MakerNotes y fijar campos como "
+                    "Número de serie del cuerpo, Número de serie del objetivo y Recuento de disparos en tu barra lateral diaria. "
+                    'Más detalles en nuestra <a href="/es/guides/check-shutter-count-serial-copyright-proof-mac/">guía de disparos y prueba de autoría</a>.</p>\n'
+                    f'<figure><img class="shot" src="{SHOTS}copyright-proof-en.webp" alt="Generador de Prueba original de autoría y metadatos de Flipic Lens con modos Completo frente a Enmascarado, evidencia de tomas adyacentes y hash SHA-256" width="1920" height="1458" loading="lazy" decoding="async">'
+                    "<figcaption>Genera un PDF o PNG sin conexión de Prueba original de autoría y metadatos directamente desde ⌘I, con modos de privacidad Completo (Apelación) y Enmascarado (Público).</figcaption></figure>\n"
+                    "<h2>3. Convierte el EXIF en marcos limpios —o bórralo antes de compartir</h2>\n"
+                    f'<figure><img class="shot" src="{SHOTS}exif-frame-en.webp" alt="Marco con datos EXIF de Flipic Lens en una foto de Santorini con modelo de cámara, objetivo, focal, apertura, velocidad e ISO en el margen inferior" width="1440" height="900" loading="lazy" decoding="async">'
+                    "<figcaption>Pulsa ⇧B para enmarcar cualquier foto con texto automático de cámara, objetivo y exposición para tu porfolio o redes sociales, totalmente gratis.</figcaption></figure>\n"
+                    "<ul>\n"
+                    "<li><strong>Marcos de fotos EXIF gratis (<kbd>⇧B</kbd>):</strong> Maqueta automáticamente el cuerpo, el objetivo, "
+                    "la distancia focal, la apertura, la velocidad y el ISO sobre bordes blancos, negros o desenfocados. "
+                    'Consulta <a href="/es/guides/exif-photo-frame-mac/">cómo añadir un marco de foto EXIF en Mac</a>.</li>\n'
+                    "<li><strong>Elimina GPS y números de serie antes de publicar (gratis):</strong> Desde Exportar (<kbd>⌘S</kbd>) o "
+                    "Conversión por lotes (<kbd>⇧⌘C</kbd>), borra de forma independiente la ubicación GPS o los números de serie de "
+                    "cámara y objetivo manteniendo intacto el resto de los datos de disparo.</li>\n"
+                    "</ul>"
+                ),
+                "howto": [
+                    "Abre cualquier archivo JPEG, HEIC, PNG, WebP o RAW de cámara en Flipic Lens",
+                    "Pulsa I para ver cámara, objetivo, exposición, pie de foto IPTC y mapa GPS; pulsa ⇧I para alternar entre Esenciales y Todos los campos",
+                    "Pulsa ⌘I (Pro / prueba de 7 días) para buscar disparos, números de serie de cuerpo/lente y MakerNotes, fijar campos en la barra lateral o exportar un PDF de prueba de autoría",
+                    "Pulsa ⌘S y marca Eliminar GPS o Eliminar números de serie cuando compartas copias públicamente",
+                ],
+                "faq": [
+                    (
+                        "¿Es gratis ver los datos EXIF en Flipic Lens?",
+                        "Sí. El panel acoplado Información de foto (I / ⇧I), la lectura y traducción IPTC, el mapa GPS bajo demanda, los Marcos EXIF (⇧B) y la eliminación de GPS/series al exportar son totalmente gratuitos. El Inspector EXIF Pro con búsqueda (⌘I: disparos, números de serie y fijado) y el PDF de Prueba de autoría sin conexión se incluyen en la prueba de 7 días y en la mejora Pro opcional.",
+                    ),
+                    (
+                        "¿Flipic Lens sube mis fotos para leer los metadatos EXIF?",
+                        "Nunca. Todo el análisis EXIF, IPTC, MakerNotes y los cálculos SHA-256 se ejecutan al 100 % en local en tu Mac. El mapa opcional solo se carga cuando pulsas Mostrar mapa.",
+                    ),
+                    (
+                        "¿Por qué algunas imágenes no muestran disparos ni número de serie del objetivo?",
+                        "Solo los originales de cámara sin recortar (JPG o RAW) conservan los MakerNotes del fabricante con el recuento de disparos y los números de serie. Las redes sociales y apps de mensajería suelen eliminar esas etiquetas al subir la foto.",
                     ),
                 ],
             },

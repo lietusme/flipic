@@ -79,15 +79,15 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
     }
 
     HOME = {
-        "title": "Flipic Lens：免費 Mac 看圖與方向鍵挑片軟體",
-        "desc": "專為攝影師打造的免費 Mac 看圖挑片軟體：按兩下開圖、方向鍵翻頁、按住 0 檢查 100% 對焦、1–5 星等評分直接寫入標準 XMP，Lightroom 完美相容。",
-        "eyebrow": "專為收工挑片設計的 Mac 看圖軟體",
-        "h1": "在 Mac 上挑片，<br>用方向鍵就能搞定",
+        "title": "Flipic Lens：免費 Mac 看圖｜方向鍵翻圖與 EXIF",
+        "desc": "輕量免費的 Mac 看圖軟體：按兩下開圖即可用方向鍵翻完資料夾，支援 46+ 格式、按 I 查 EXIF 參數與地圖、複製圖中文字、拼圖列印，也能評星挑片。",
+        "eyebrow": "輕量快速的免費 Mac 看圖軟體",
+        "h1": "按兩下開圖，<br>方向鍵翻遍整個資料夾",
         "lede": (
-            "Flipic Lens 是一款免費的 Mac 攝影挑片軟體。拍完一整場，macOS 內建的「預覽程式」只會翻你同時選取的那幾張，"
-            "Lightroom 又要求先匯入建庫。Flipic Lens 直接讀取原本的資料夾：按兩下任一張照片，按 → 看下一張，"
-            "按住 0 在滑鼠游標處放大至 100% 檢查對焦，按 1 到 5 給予星等評分、按 P 標記保留。"
-            "星等評分以標準 XMP 儲存，匯入 Lightroom 或 Capture One 後依然完整保留。"
+            "Flipic Lens 是一款輕量免費的 Mac 看圖軟體。macOS 內建的「預覽程式」只能翻閱你同時選取的那幾張照片，"
+            "Flipic Lens 則直接讀取整個資料夾：按兩下任一張圖就能用 → ← 方向鍵一路翻到底，支援 46+ 種影像格式與相機 RAW。"
+            "按 I 立刻查看 EXIF 拍攝參數與地圖、一鍵複製圖中文字、製作拼圖與批次列印，整理完直接分享到 IG 或 Threads；"
+            "若你有攝影挑片需求，也支援按住 0 檢查 100% 對焦、按 P 標記保留，並將 1–5 星評分寫入 Lightroom 標準 XMP。"
         ),
         "deck_hint": "這就是 Flipic Lens 實際的視窗介面。直接按鍵盤 <kbd>←</kbd><kbd>→</kbd> 試試翻頁",
         "deck_alt": "Flipic Lens 正在顯示資料夾中的第 {n} 張照片",

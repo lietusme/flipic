@@ -8,7 +8,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
             "lang_aria": "Choisir la langue",
             "guides_hub_path": "/fr/guides/",
             "changelog_path": "/fr/changelog/",
-            "all_guides_link": "Voir les 29 guides →",
+            "all_guides_link": "Voir les 30 guides →",
         },
         "guides_hub": {
             "title": "Guides visionneuse photo Mac & tri RAW",
@@ -27,6 +27,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     "Navigation, RAW, formats & vitesse sur Mac",
                     [
                         "mac-preview-next-image",
+                        "view-exif-data-photo-info-mac",
                         "view-raw-files-mac",
                         "mac-image-viewer-psd-ico-icns-webp-avif-finder-icons",
                         "fast-photo-viewer-external-hard-drive-mac",
@@ -1962,6 +1963,80 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     (
                         "La fonction Réparer les extensions erronées est-elle gratuite ?",
                         "Oui, elle est entièrement gratuite dans le cœur open source de Flipic Lens.",
+                    ),
+                ],
+            },
+            # 25. view-exif-data-photo-info-mac
+            {
+                "path": "/fr/guides/view-exif-data-photo-info-mac/",
+                "short": "Voir les données EXIF sur Mac",
+                "title": "Voir les données EXIF sur Mac : appareil, GPS et obturateur",
+                "title_suffix": False,
+                "desc": (
+                    "Consultez appareil, objectif, vitesse, ouverture, ISO, carte GPS et IPTC avec I dans Flipic Lens. "
+                    "Cherchez les déclenchements avec ⌘I hors ligne."
+                ),
+                "summary": "Appuyez sur I pour EXIF et carte GPS, ⌘I pour les déclenchements et séries, retrait GPS à l’export",
+                "published": UPDATED,
+                "updated": UPDATED,
+                "body": (
+                    "<p>Vérifier avec quel appareil et quel objectif une photo a été prise, lire sa date de prise de vue "
+                    "et sa position GPS, contrôler le nombre de déclenchements ou vous assurer de ne pas divulguer de "
+                    "métadonnées sensibles avant de partager en ligne ne devrait pas obliger à envoyer vos originaux de "
+                    "40 Mo sur des sites web inconnus.</p>\n"
+                    '<p><strong><a href="/fr/">Flipic Lens</a></strong> offre aux utilisateurs Mac une visionneuse EXIF '
+                    "rapide, entièrement hors ligne et à deux niveaux : <strong>appuyez sur <kbd>I</kbd> (gratuit)</strong> "
+                    "pour un panneau latéral épuré qui se met à jour au fil du dossier, ou <strong>appuyez sur <kbd>⌘I</kbd> "
+                    "(Pro)</strong> pour rechercher chaque balise brute, numéro de série et MakerNote — tout s’exécute "
+                    "localement sur votre Mac.</p>\n"
+                    "<h2>1. Visionneuse EXIF, IPTC et GPS gratuite (touche I)</h2>\n"
+                    f'<figure><img class="shot" src="{SHOTS}exif.webp" alt="Panneau d’infos photo de Flipic Lens affichant le modèle d’appareil, l’objectif, la vitesse, l’ouverture, les ISO, la date de prise de vue, la légende IPTC et le profil colorimétrique" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Appuyez sur I pour ancrer les infos photo à côté de l’image sans la masquer ; appuyez sur ⇧I pour basculer entre Essentiel et Tous les champs.</figcaption></figure>\n'
+                    "<ul>\n"
+                    "<li><strong>Mise à jour en direct pendant la navigation :</strong> gardez le panneau ouvert tout en appuyant sur <kbd>←</kbd> <kbd>→</kbd> pour comparer vitesse, ouverture, ISO, focale, définition, espace colorimétrique et poids de chaque photo du dossier.</li>\n"
+                    "<li><strong>Lecture et traduction des légendes IPTC :</strong> titre, description, auteur, copyright et mots-clés s’affichent en haut pour être copiés — avec traduction locale sur macOS 15+.</li>\n"
+                    "<li><strong>Carte GPS à la demande :</strong> les photos géolocalisées affichent une petite carte qui ne se charge que lorsque vous cliquez sur <em>Afficher la carte</em>, afin de garder une navigation privée et instantanée (avec correction automatique des coordonnées en Chine continentale).</li>\n"
+                    "</ul>\n"
+                    "<h2>Finder Lire les informations vs Aperçu vs Flipic Lens</h2>\n"
+                    "<table><thead><tr><th>Tâche sur les métadonnées</th><th>Finder / Aperçu</th><th>Flipic Lens Gratuit (I)</th><th>Flipic Lens Pro (⌘I)</th></tr></thead><tbody>\n"
+                    "<tr><td>Dimensions, format, taille, date</td><td>Basique</td><td>Complet, en direct</td><td>Complet et interrogeable</td></tr>\n"
+                    "<tr><td>Boîtier, objectif, exposition, ISO, profil couleur</td><td>Inspecteur d’Aperçu</td><td>Panneau latéral (⇧I pour Tout)</td><td>6 catégories + recherche brute</td></tr>\n"
+                    "<tr><td>Légende IPTC, mots-clés et traduction</td><td>Sans traduction</td><td>Copie + traduction locale</td><td>Vue complète + copie</td></tr>\n"
+                    "<tr><td>Déclenchements et numéros de série boîtier/objectif</td><td>Souvent masqués</td><td>—</td><td>Recherche MakerNotes + épinglage</td></tr>\n"
+                    "<tr><td>Retirer GPS / numéros de série à l’export</td><td>Étapes supplémentaires</td><td>Cases à cocher (⌘S)</td><td>Inclus</td></tr>\n"
+                    "<tr><td>Preuve d’auteur hors ligne (PDF / PNG)</td><td>Non pris en charge</td><td>—</td><td>Vues adjacentes + empreinte SHA-256</td></tr>\n"
+                    "</tbody></table>\n"
+                    "<h2>2. Rechercher déclenchements et numéros de série hors ligne (⌘I, Pro)</h2>\n"
+                    f'<figure><img class="shot" src="{SHOTS}pro-exif-en.webp" alt="Inspecteur EXIF Pro de Flipic Lens affichant le numéro de série du boîtier NIKON Z 8, 42 857 déclenchements et le numéro de série de l’objectif épinglés au panneau latéral" width="1680" height="1338" loading="lazy" decoding="async"><figcaption>Appuyez sur ⌘I pour rechercher n’importe quel champ ou tag EXIF brut (shutter, serial, AF, ISO) et cliquez sur l’épingle pour garder les infos matérielles visibles dans votre panneau quotidien.</figcaption></figure>\n'
+                    '<p>Vous photographiez avec deux boîtiers identiques ou achetez un objectif d’occasion ? Ouvrez '
+                    "l’<strong>Inspecteur EXIF Pro (<kbd>⌘I</kbd>)</strong> pour fouiller directement les MakerNotes et "
+                    "épingler les champs comme le numéro de série du boîtier, celui de l’objectif et le compteur de "
+                    'déclenchements dans votre panneau habituel. Consultez aussi notre <a href="/fr/guides/check-shutter-count-serial-copyright-proof-mac/">guide sur le nombre de déclenchements et la preuve de paternité</a>.</p>\n'
+                    f'<figure><img class="shot" src="{SHOTS}copyright-proof-en.webp" alt="Générateur de preuve d’auteur et de métadonnées de Flipic Lens avec modes Complet et Masqué, photos adjacentes et empreinte SHA-256" width="1920" height="1458" loading="lazy" decoding="async"><figcaption>Générez une preuve d’auteur et de métadonnées hors ligne en PDF ou PNG directement depuis ⌘I — avec modes de confidentialité Complet (recours) et Masqué (public).</figcaption></figure>\n'
+                    "<h2>3. Transformer les EXIF en bordure photo — ou les retirer avant partage</h2>\n"
+                    f'<figure><img class="shot" src="{SHOTS}exif-frame-en.webp" alt="Cadre photo EXIF de Flipic Lens sur une image de Santorin affichant boîtier, objectif, focale, ouverture, vitesse et ISO sur la bordure inférieure" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Appuyez sur ⇧B pour encadrer n’importe quelle photo avec les infos boîtier, objectif et exposition pour vos portfolios et réseaux — entièrement gratuit.</figcaption></figure>\n'
+                    "<ul>\n"
+                    '<li><strong>Cadres photo EXIF gratuits (<kbd>⇧B</kbd>) :</strong> composez automatiquement boîtier, objectif, focale, ouverture, vitesse et ISO sur une bordure blanche, noire ou floutée. Voir aussi <a href="/fr/guides/exif-photo-frame-mac/">comment ajouter un cadre photo EXIF sur Mac</a>.</li>\n'
+                    "<li><strong>Retirer le GPS et les numéros de série avant publication (gratuit) :</strong> depuis Exporter (<kbd>⌘S</kbd>) ou Conversion par lot (<kbd>⇧⌘C</kbd>), supprimez séparément la position GPS ou les numéros de série boîtier/objectif tout en conservant le reste des infos de prise de vue.</li>\n"
+                    "</ul>"
+                ),
+                "howto": [
+                    "Ouvrez n’importe quel JPEG, HEIC, PNG, WebP ou fichier RAW d’appareil photo dans Flipic Lens",
+                    "Appuyez sur I pour consulter boîtier, objectif, exposition, légende IPTC et carte GPS ; appuyez sur ⇧I pour basculer entre Essentiel et Tous les champs",
+                    "Appuyez sur ⌘I (Pro / essai de 7 jours) pour rechercher le nombre de déclenchements, les numéros de série et les MakerNotes, épingler des champs ou exporter une preuve d’auteur PDF",
+                    "Appuyez sur ⌘S et cochez Retirer le GPS ou Retirer les numéros de série lors du partage public de vos copies",
+                ],
+                "faq": [
+                    (
+                        "La consultation des données EXIF est-elle gratuite dans Flipic Lens ?",
+                        "Oui. Le panneau Infos photo ancré (I / ⇧I), la lecture et la traduction IPTC, la carte GPS à la demande, les cadres photo EXIF (⇧B) et le retrait du GPS ou des numéros de série à l’export sont entièrement gratuits. L’Inspecteur EXIF Pro interrogeable ⌘I (déclenchements, numéros de série, épinglage) et le PDF de preuve d’auteur hors ligne sont inclus dans l’essai de 7 jours et l’option Pro.",
+                    ),
+                    (
+                        "Flipic Lens envoie-t-il mes photos sur un serveur pour lire les EXIF ?",
+                        "Jamais. Tous les calculs EXIF, IPTC, MakerNotes et SHA-256 s’exécutent à 100 % en local sur votre Mac. La carte optionnelle ne se charge qu’après un clic sur Afficher la carte.",
+                    ),
+                    (
+                        "Pourquoi certaines images n’ont-elles pas de nombre de déclenchements ou de numéro de série ?",
+                        "Seuls les originaux d’appareil non nettoyés (JPG ou RAW) conservent les MakerNotes constructeur contenant les déclenchements et les numéros de série. Les réseaux sociaux et messageries suppriment généralement ces balises à l’envoi.",
                     ),
                 ],
             },

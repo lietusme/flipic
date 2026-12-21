@@ -7,7 +7,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         "lang_aria": "언어 선택",
         "guides_hub_path": "/ko/guides/",
         "changelog_path": "/ko/changelog/",
-        "all_guides_link": "전체 29개 가이드 보기 →",
+        "all_guides_link": "전체 30개 가이드 보기 →",
     }
 
     guides_hub = {
@@ -20,13 +20,14 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         "lede": (
             "맥 미리보기에서 방향키로 다음 사진을 넘기는 방법부터 외장하드·exFAT 대용량 RAW 폴더 셀렉, "
             "꿀뷰·Photo Mechanic·FastRawViewer 등 주요 Mac 사진 뷰어 비교, 100% 초점·히스토그램 점검까지 "
-            "실제 촬영 워크플로에 바로 쓸 수 있는 29개의 가이드를 모았습니다."
+            "실제 촬영 워크플로에 바로 쓸 수 있는 30개의 가이드를 모았습니다."
         ),
         "categories": [
             (
                 "Mac 사진 보기 · 외장하드 속도 · 윈도우 전환",
                 [
                     "mac-preview-next-image",
+                    "view-exif-data-photo-info-mac",
                     "view-raw-files-mac",
                     "mac-image-viewer-psd-ico-icns-webp-avif-finder-icons",
                     "fast-photo-viewer-external-hard-drive-mac",
@@ -1737,6 +1738,79 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 (
                     "잘못된 확장자 수정 기능은 무료인가요?",
                     "네. Flipic Lens 오픈소스 코어에 포함된 완전 무료 기능입니다.",
+                ),
+            ],
+        },
+        # 30. view-exif-data-photo-info-mac
+        {
+            "path": "/ko/guides/view-exif-data-photo-info-mac/",
+            "short": "Mac 사진 EXIF 정보 보기",
+            "title": "Mac 사진 EXIF 보기: 카메라·렌즈·GPS·셔터카운트",
+            "title_suffix": False,
+            "desc": (
+                "Flipic Lens에서 I 키(무료)로 카메라·렌즈·노출·GPS 지도·IPTC 캡션을 오프라인 확인하고, "
+                "⌘I(Pro)로 셔터카운트·시리얼 번호를 검색하세요."
+            ),
+            "summary": "I 키로 EXIF·GPS 지도 확인, ⌘I로 셔터카운트·일련번호 검색, 내보내기 시 위치 정보 제거",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>어떤 카메라와 렌즈로 찍은 사진인지 확인하거나, 촬영 날짜와 GPS 위치, 셔터 카운트를 점검하고, "
+                "온라인 공유 전에 민감한 메타데이터를 지우려고 40MB 원본을 외부 웹사이트에 올릴 필요는 없습니다.</p>\n"
+                '<p><strong><a href="/ko/">Flipic Lens</a></strong>는 Mac에서 100% 오프라인으로 동작하는 2단계 EXIF 뷰어를 제공합니다. '
+                "<strong><kbd>I</kbd> 키(무료)</strong>를 누르면 폴더를 넘기는 동안 실시간으로 갱신되는 깔끔한 사이드바에서 촬영 정보를 바로 확인하고, "
+                "<strong><kbd>⌘I</kbd>(Pro)</strong>를 누르면 모든 원시 태그·일련번호·MakerNotes까지 직접 검색할 수 있습니다.</p>\n"
+                "<h2>1. 무료 EXIF · IPTC · GPS 뷰어 (I 키)</h2>\n"
+                f'<figure><img class="shot" src="{SHOTS}exif.webp" alt="카메라 모델, 렌즈, 셔터 속도, 조리개, ISO, 촬영 날짜, IPTC 캡션, 색상 프로파일을 표시하는 Flipic Lens 사진 정보 사이드바" width="1440" height="900" loading="lazy" decoding="async">'
+                "<figcaption>I 키를 눌러 사진을 가리지 않고 옆에 정보 패널을 고정하세요. ⇧I 키로 핵심 정보와 전체 항목 사이를 전환합니다.</figcaption></figure>\n"
+                "<ul>\n"
+                "<li><strong>탐색 중 실시간 갱신:</strong> 패널을 열어 둔 채 <kbd>←</kbd> <kbd>→</kbd> 키로 사진을 넘기면 셔터 속도, 조리개, ISO, 초점거리, 해상도, 색공간, 파일 크기가 즉시 바뀝니다.</li>\n"
+                "<li><strong>IPTC 캡션 확인 및 번역:</strong> 제목, 설명, 촬영자, 저작권, 키워드가 상단에 모여 있어 쉽게 복사할 수 있으며, macOS 15+에서는 온디바이스 번역을 지원합니다.</li>\n"
+                "<li><strong>요청 시에만 불러오는 GPS 지도:</strong> 위치 정보가 있는 사진은 <em>지도 보기</em>를 클릭할 때만 작은 지도를 불러와 개인정보를 보호하며 탐색 속도도 유지합니다(중국 본토 좌표 오차 자동 보정).</li>\n"
+                "</ul>\n"
+                "<h2>Finder 정보 가져오기 vs 미리보기 vs Flipic Lens</h2>\n"
+                "<table><thead><tr><th>메타데이터 작업</th><th>Finder / 미리보기</th><th>Flipic Lens 무료 (I)</th><th>Flipic Lens Pro (⌘I)</th></tr></thead><tbody>\n"
+                "<tr><td>해상도, 형식, 용량, 날짜</td><td>기본 정보</td><td>전체 표시, 넘길 때 실시간 갱신</td><td>전체 표시 및 검색</td></tr>\n"
+                "<tr><td>카메라, 렌즈, 노출, ISO, 색프로파일</td><td>미리보기 인스펙터</td><td>한눈에 보는 사이드바 (⇧I 전체)</td><td>6개 분류 + 원시 태그 검색</td></tr>\n"
+                "<tr><td>IPTC 캡션, 키워드 및 번역</td><td>번역 미지원</td><td>복사 + 온디바이스 번역</td><td>전체 보기 및 복사</td></tr>\n"
+                "<tr><td>셔터 카운트 및 바디/렌즈 시리얼</td><td>대부분 숨김</td><td>—</td><td>MakerNotes 검색 + 사이드바 고정</td></tr>\n"
+                "<tr><td>내보낼 때 GPS · 시리얼 제거</td><td>추가 작업 필요</td><td>원클릭 체크박스 (⌘S)</td><td>포함</td></tr>\n"
+                "<tr><td>오프라인 저작권 증빙 (PDF / PNG)</td><td>미지원</td><td>—</td><td>연속 인접 컷 + SHA-256 해시</td></tr>\n"
+                "</tbody></table>\n"
+                "<h2>2. 셔터 카운트와 시리얼 번호 오프라인 검색 (⌘I, Pro)</h2>\n"
+                f'<figure><img class="shot" src="{SHOTS}pro-exif-en.webp" alt="NIKON Z 8 바디 일련번호, 셔터 카운트 42,857회, 렌즈 일련번호를 사이드바에 고정한 Flipic Lens Pro EXIF 검사기 화면" width="1680" height="1338" loading="lazy" decoding="async">'
+                "<figcaption>⌘I를 눌러 원하는 항목이나 영문 원시 EXIF 태그(shutter, serial, AF, ISO)를 검색하고 핀 아이콘으로 일상 사이드바에 고정하세요.</figcaption></figure>\n"
+                "<p>동일한 카메라 바디 두 대를 함께 쓰거나 중고 바디·렌즈를 확인할 때는 <strong>Pro EXIF 검사기(<kbd>⌘I</kbd>)</strong>로 MakerNotes를 직접 검색하고 "
+                "바디 일련번호, 렌즈 일련번호, 셔터 카운트를 평소 사이드바에 고정해 두세요. 자세한 내용은 "
+                '<a href="/ko/guides/check-shutter-count-serial-copyright-proof-mac/">셔터 카운트·시리얼 및 저작권 증명서 가이드</a>에서 확인할 수 있습니다.</p>\n'
+                f'<figure><img class="shot" src="{SHOTS}copyright-proof-en.webp" alt="전체 증빙 모드와 마스킹 모드, 연속 인접 컷 증거 및 SHA-256 해시를 제공하는 Flipic Lens 원본 저작권 증명서 생성 화면" width="1920" height="1458" loading="lazy" decoding="async">'
+                "<figcaption>⌘I에서 곧바로 오프라인 원본 저작권·메타데이터 증명서(PDF/PNG)를 생성하세요. 이의 제기용 전체 모드와 공개용 마스킹 모드를 모두 지원합니다.</figcaption></figure>\n"
+                "<h2>3. EXIF로 깔끔한 포토 프레임 만들기 — 또는 공유 전 제거하기</h2>\n"
+                f'<figure><img class="shot" src="{SHOTS}exif-frame-en.webp" alt="산토리니 사진 하단 여백에 카메라 모델, 렌즈, 초점거리, 조리개, 셔터 속도, ISO를 배치한 Flipic Lens EXIF 포토 프레임 화면" width="1440" height="900" loading="lazy" decoding="async">'
+                "<figcaption>⇧B 키를 눌러 포트폴리오나 SNS 게시용 카메라·렌즈·노출 정보 프레임을 무료로 자동 생성하세요.</figcaption></figure>\n"
+                "<ul>\n"
+                '<li><strong>무료 EXIF 포토 프레임 (<kbd>⇧B</kbd>):</strong> 흰색·검정·블러 여백 위에 바디, 렌즈, 초점거리, 조리개, 셔터 속도, ISO를 자동 조판합니다. 자세한 방법은 <a href="/ko/guides/exif-photo-frame-mac/">Mac에서 EXIF 포토 프레임 만들기</a>에서 확인하세요.</li>\n'
+                "<li><strong>게시 전 GPS·시리얼 번호 제거 (무료):</strong> <kbd>⌘S</kbd> 내보내기나 <kbd>⇧⌘C</kbd> 일괄 변환에서 나머지 촬영 정보는 유지한 채 GPS 위치 정보나 카메라·렌즈 시리얼 번호만 개별적으로 지울 수 있습니다.</li>\n"
+                "</ul>"
+            ),
+            "howto": [
+                "Flipic Lens에서 JPEG, HEIC, PNG, WebP 또는 카메라 RAW 파일을 엽니다.",
+                "I 키를 눌러 카메라, 렌즈, 노출, IPTC 캡션, GPS 지도를 확인하고 ⇧I 키로 핵심 정보와 전체 항목을 전환합니다.",
+                "⌘I(Pro / 7일 체험)를 눌러 셔터 카운트, 바디·렌즈 일련번호, MakerNotes를 검색해 사이드바에 고정하거나 저작권 증명서 PDF를 내보냅니다.",
+                "공개 공유용 사본을 만들 때는 ⌘S 내보내기에서 GPS 제거 또는 시리얼 번호 제거에 체크합니다.",
+            ],
+            "faq": [
+                (
+                    "Flipic Lens에서 사진 EXIF 정보 보기는 무료인가요?",
+                    "네. 고정형 사진 정보 패널(I / ⇧I), IPTC 읽기 및 번역, 요청 시 GPS 지도, EXIF 포토 프레임(⇧B), 내보내기 시 GPS·시리얼 번호 제거는 모두 무료입니다. 검색 가능한 ⌘I Pro EXIF 검사기(셔터 카운트, 시리얼, 고정 기능)와 오프라인 저작권 증명서 PDF는 7일 체험과 선택형 Pro 업그레이드에 포함됩니다.",
+                ),
+                (
+                    "EXIF 메타데이터를 읽을 때 사진이 외부로 업로드되나요?",
+                    "전혀 업로드되지 않습니다. 모든 EXIF, IPTC, MakerNotes, SHA-256 계산은 Mac 내부에서 100% 오프라인으로 처리됩니다. 선택형 지도는 '지도 보기'를 클릭할 때만 불러옵니다.",
+                ),
+                (
+                    "일부 사진에 셔터 카운트나 렌즈 일련번호가 없는 이유는 무엇인가요?",
+                    "원본 그대로의 카메라 파일(JPG 또는 RAW)에만 셔터 카운트와 일련번호가 담긴 제조사 MakerNotes가 유지됩니다. SNS나 메신저에 올린 파일은 대개 업로드 과정에서 이 태그가 제거됩니다.",
                 ),
             ],
         },

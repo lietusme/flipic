@@ -87,19 +87,19 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
     }
 
     HOME = {
-        "title": "Flipic Lens : visionneuse photo Mac gratuite pour trier aux flèches",
+        "title": "Flipic Lens : visionneuse photo Mac gratuite, rapide et légère",
         "desc": (
-            "Visionneuse photo Mac gratuite pour le tri photo : double-cliquez sur une image, "
-            "passez à la suivante aux flèches, maintenez 0 pour la netteté à 100 %, notez de 1 à 5★. Lightroom lit vos étoiles."
+            "Visionneuse photo Mac gratuite et légère : 46+ formats aux flèches, infos EXIF (I), "
+            "copie de texte, collage, impression par lot et tri RAW/XMP."
         ),
-        "eyebrow": "Une visionneuse photo Mac pensée pour le dérushage",
-        "h1": "Le tri photo sur Mac,<br>simplement aux flèches",
+        "eyebrow": "Visionneuse photo Mac gratuite, rapide et légère",
+        "h1": "Votre visionneuse photo Mac,<br>rapide et aux flèches",
         "lede": (
-            "Flipic Lens est un logiciel gratuit de tri photo sur Mac. Après une séance, Aperçu ne fait défiler "
-            "que les fichiers ouverts ensemble, et Lightroom impose d’importer dans un catalogue. "
-            "Flipic Lens ouvre le dossier tel quel : double-cliquez sur une photo, appuyez sur → pour la suivante, "
-            "maintenez 0 pour zoomer à 100 % sous le curseur et vérifier la netteté, tapez 1 à 5 pour noter et P pour marquer "
-            "vos sélections. Les notes sont enregistrées en XMP standard : Lightroom et Capture One les retrouvent directement."
+            "Flipic Lens est une visionneuse photo gratuite et légère pour Mac. Aperçu ne fait défiler que les fichiers "
+            "ouverts ensemble, et Lightroom impose d’importer dans un catalogue. Flipic Lens ouvre le dossier tel quel : "
+            "double-cliquez sur une image, parcourez plus de 46 formats aux flèches, appuyez sur I pour les infos EXIF, "
+            "copiez le texte d’une photo, créez un collage ou imprimez par lot. Et pour vos RAW, maintenez 0 pour vérifier "
+            "la netteté à 100 % et notez de 1 à 5★ en XMP pour Lightroom et Capture One."
         ),
         "deck_hint": "Voici la vraie fenêtre de Flipic Lens. Appuyez sur <kbd>←</kbd><kbd>→</kbd> au clavier pour faire défiler",
         "deck_alt": "Flipic Lens affichant la photo {n} d’un dossier",
