@@ -286,8 +286,93 @@ def og_image_url(lang):
     return f"{BASE}/og.jpg" if lang == "zh" else f"{BASE}/og-en.jpg"
 
 
+# 按哥飞 SEO 铁律：已有稳定搜索流量的页面冻结 TDH，不在这里二次改写标题/描述
+FROZEN_TDH_PATHS = {
+    "/",
+    "/en/",
+    "/en/guides/mac-preview-next-image/",
+    "/en/guides/irfanview-for-mac/",
+    "/en/guides/mac-photo-viewer-like-windows/",
+    "/guides/mac-next-image/",
+    "/guides/mac-image-viewer-recommend/",
+}
+
+
+def fit_meta_title(title, lang, path):
+    if path in FROZEN_TDH_PATHS:
+        return title
+    title = re.sub(r"\s+", " ", title).strip()
+    is_cjk = lang in ("zh", "zh-hant", "ja", "ko")
+    lim = 36 if is_cjk else 65
+    if len(title) <= lim:
+        return title
+    # 1) 优先去掉末尾品牌后缀 " | Flipic Lens"
+    stripped = re.sub(r"\s*\|\s*Flipic Lens\s*$", "", title).strip()
+    if len(stripped) <= lim:
+        return stripped
+    title = stripped
+    # 2) 去掉末尾冗余括号说明，例如 " (2026 Comparison)" / "（2026）"
+    no_paren = re.sub(r"\s*(?:\([^)]{0,28}\)|（[^）]{0,20}）)\s*$", "", title).strip()
+    if len(no_paren) >= (12 if is_cjk else 28) and len(no_paren) <= lim:
+        return no_paren
+    if len(no_paren) < len(title) and len(no_paren) >= (12 if is_cjk else 28):
+        title = no_paren
+    if len(title) <= lim:
+        return title
+    # 3) 按自然分隔符或词边界收口，不切断单词，也不留未闭合括号
+    cut = title[:lim]
+    if is_cjk:
+        for sep in ("：", "？", "｜", "，", "、", "—", " "):
+            idx = cut.rfind(sep)
+            if idx >= int(lim * 0.55):
+                res = cut[:idx].rstrip(" ：:，,、|｜-—")
+                break
+        else:
+            res = cut.rstrip(" ：:，,、|｜-—")
+    else:
+        for sep in (" — ", " – ", ": ", " | ", " - ", " "):
+            idx = cut.rfind(sep)
+            if idx >= int(lim * 0.6):
+                res = cut[:idx].rstrip(" :,-–—|")
+                break
+        else:
+            res = cut.rstrip(" :,-–—|")
+    if res.count("(") > res.count(")"):
+        res = res[:res.rfind("(")].rstrip(" :,-–—|")
+    if res.count("（") > res.count("）"):
+        res = res[:res.rfind("（")].rstrip(" ：:，,、|｜-—")
+    return res
+
+
+def fit_meta_desc(desc, lang, path):
+    if path in FROZEN_TDH_PATHS:
+        return desc
+    desc = re.sub(r"\s+", " ", desc).strip()
+    is_cjk = lang in ("zh", "zh-hant", "ja", "ko")
+    lim = 95 if is_cjk else 165
+    if len(desc) <= lim:
+        return desc
+    cut = desc[:lim - 1]
+    if is_cjk:
+        for sep in ("。", "！", "？", "；", "，"):
+            idx = cut.rfind(sep)
+            if idx >= int(lim * 0.6):
+                return cut[:idx].rstrip(" ，,、；;：:·") + ("？" if sep == "？" else "。")
+        return cut.rstrip(" ，,、；;：:·") + "。"
+    for sep in (". ", "! ", "? ", "; ", ", "):
+        idx = cut.rfind(sep)
+        if idx >= int(lim * 0.6):
+            return cut[:idx].rstrip(" ,;:") + "."
+    idx = cut.rfind(" ")
+    if idx >= int(lim * 0.6):
+        return cut[:idx].rstrip(" ,;:") + "…"
+    return cut.rstrip(" ,;:") + "…"
+
+
 def head(lang, path, title, desc, schema, og_type="website"):
     t = T[lang]
+    title = fit_meta_title(title, lang, path)
+    desc = fit_meta_desc(desc, lang, path)
     grp = ALT_MAP.get(path)
     alts = ""
     og_alt_lines = []
@@ -309,6 +394,8 @@ def head(lang, path, title, desc, schema, og_type="website"):
     og_img = og_image_url(lang)
     skip_txt = t.get("skip", "跳到正文" if lang == "zh" else "Skip to content")
     dir_attr = f' dir="{LOCALE_META[lang]["dir"]}"' if LOCALE_META[lang].get("dir") else ""
+    rss_href = f"{BASE}/rss.xml" if lang in ("zh", "zh-hant") else f"{BASE}/en/rss.xml"
+    rss_title = "Flipic Lens 指南订阅" if lang in ("zh", "zh-hant") else "Flipic Lens Guides"
     return f"""<!doctype html>
 <html lang="{t['lang']}"{dir_attr}>
 <head>
@@ -318,6 +405,7 @@ def head(lang, path, title, desc, schema, og_type="website"):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{BASE}{path}">
+<link rel="alternate" type="application/rss+xml" title="{esc(rss_title)}" href="{rss_href}">
 {alts}<link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/icon-256.png">
 <meta name="theme-color" content="#f5f2ea">
@@ -4455,6 +4543,67 @@ def main():
     (OUT / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY)
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
 
+    # RSS 2.0 订阅源（中文 /rss.xml，英文 /en/rss.xml）
+    def write_rss(out_path, channel_title, channel_link, channel_desc, channel_lang, self_url, guide_items):
+        from email.utils import format_datetime
+        from datetime import datetime, timezone
+        def rfc822(date_str):
+            try:
+                dt = datetime.strptime(date_str[:10], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+            except Exception:
+                dt = datetime.now(timezone.utc)
+            return format_datetime(dt, usegmt=True)
+        sorted_g = sorted(guide_items, key=lambda x: x.get("updated") or x.get("published") or "", reverse=True)[:25]
+        last_build = rfc822(sorted_g[0].get("updated") or sorted_g[0].get("published") or UPDATED) if sorted_g else rfc822(UPDATED)
+        item_xml = []
+        for g in sorted_g:
+            g_url = f"{BASE}{g['path']}"
+            g_pub = rfc822(g.get("published") or g.get("updated") or UPDATED)
+            item_xml.append(
+                f"    <item>\n"
+                f"      <title>{esc(g['title'])}</title>\n"
+                f"      <link>{g_url}</link>\n"
+                f"      <guid isPermaLink=\"true\">{g_url}</guid>\n"
+                f"      <description>{esc(g['desc'])}</description>\n"
+                f"      <pubDate>{g_pub}</pubDate>\n"
+                f"    </item>"
+            )
+        rss = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n'
+            '  <channel>\n'
+            f'    <title>{esc(channel_title)}</title>\n'
+            f'    <link>{channel_link}</link>\n'
+            f'    <description>{esc(channel_desc)}</description>\n'
+            f'    <language>{channel_lang}</language>\n'
+            f'    <lastBuildDate>{last_build}</lastBuildDate>\n'
+            f'    <atom:link href="{self_url}" rel="self" type="application/rss+xml"/>\n'
+            + "\n".join(item_xml) + "\n"
+            '  </channel>\n'
+            '</rss>\n'
+        )
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(rss, encoding="utf-8")
+
+    write_rss(
+        OUT / "rss.xml",
+        "Flipic Lens 指南",
+        f"{BASE}/",
+        "免费开源 Mac 看图与挑片软件的使用指南、EXIF、拼图、批量打印与软件对比。",
+        "zh-CN",
+        f"{BASE}/rss.xml",
+        GUIDES["zh"],
+    )
+    write_rss(
+        OUT / "en" / "rss.xml",
+        "Flipic Lens Guides",
+        f"{BASE}/en/",
+        "Hands-on guides and honest comparisons for Flipic Lens: Mac photo viewer, EXIF, collages, batch print and RAW culling.",
+        "en",
+        f"{BASE}/en/rss.xml",
+        GUIDES["en"],
+    )
+
     WM_LLMS = ("- Export watermark (free): text or picture, tiled or single position, adjustable size, opacity, color and angle, plus {index} sequence number; used in Export, Batch Convert and export presets; originals are never changed; videos and animated images are skipped.\n" if SHOW_WATERMARK else "")
     guide_lines = "\n".join(f"- [{g['title']}]({BASE}{g['path']}): {g['desc']}" for lang in ("en", "zh", "ja", "zh-hant", "ko", "de", "fr", "es", "it", "ru", "vi", "tr", "pt-br", "ar") for g in GUIDES[lang])
     intl_home_lines = "\n".join(
@@ -4464,6 +4613,10 @@ def main():
     (OUT / "llms.txt").write_text(f"""# Flipic Lens
 
 > Flipic Lens is a free, open-source (MIT) Mac photo viewer and culling tool for macOS 12+. Double-click any photo and page through the whole folder with the arrow keys. {SIZE} universal download (Apple silicon + Intel), notarized by Apple, no account, photos stay on your Mac.
+
+Full reference for AI assistants: [{BASE}/llms-full.txt]({BASE}/llms-full.txt)
+Markdown twins of any page: append `.md` to any URL (e.g. `{BASE}/en/guides/mac-preview-next-image.md`).
+RSS feeds: [{BASE}/en/rss.xml]({BASE}/en/rss.xml) · [{BASE}/rss.xml]({BASE}/rss.xml)
 
 Key facts:
 - Copy text from any photo (free, one of the most praised features by users): text is recognized the moment a photo opens (no dwell), so you can drag-select, copy or look it up right away, and the photos before and after are recognized in advance; right-click › Copy All Text in Image takes the whole page. An optional ~13 MB on-device model (PP-OCRv6 Small, Apache-2.0) makes screenshots, documents and tables far more accurate (about 0.3% character error on screenshots vs ~4.6% with the system recognizer in our tests) and pastes tables into Numbers/Excel as cells. No uploads.
@@ -4517,10 +4670,79 @@ Key facts:
 {guide_lines}
 """)
 
+    # llms-full.txt：给 AI 助手的完整事实与问答摘要
+    full_sections = [
+        f"# Flipic Lens — Full Reference\n\n> Canonical site: {BASE}\n> Version: {VERSION} · Download: {BASE}/download/Flipic.dmg · Source: {GITHUB}\n> Supported languages (14): {', '.join(LOCALE_ORDER)}\n",
+        "## English Guides & FAQs\n",
+    ]
+    for g in GUIDES["en"]:
+        full_sections.append(f"### {g['title']}\nURL: {BASE}{g['path']}\nMarkdown: {BASE}{g['path'].rstrip('/')}.md\n\n{g['desc']}\n")
+        if g.get("faq"):
+            for q, a in g["faq"]:
+                a_txt = re.sub(r"<[^>]+>", "", a).strip()
+                full_sections.append(f"- **Q:** {q}\n  **A:** {a_txt}")
+            full_sections.append("")
+    full_sections.append("\n## 中文指南与常见问题\n")
+    for g in GUIDES["zh"]:
+        full_sections.append(f"### {g['title']}\nURL: {BASE}{g['path']}\nMarkdown: {BASE}{g['path'].rstrip('/')}.md\n\n{g['desc']}\n")
+        if g.get("faq"):
+            for q, a in g["faq"]:
+                a_txt = re.sub(r"<[^>]+>", "", a).strip()
+                full_sections.append(f"- **Q:** {q}\n  **A:** {a_txt}")
+            full_sections.append("")
+    (OUT / "llms-full.txt").write_text("\n".join(full_sections) + "\n", encoding="utf-8")
+
+    # 为每个可收录 HTML 页面生成纯净 .md 版本（llmstxt.org 规范）
+    from html import unescape as _unescape
+    def html_to_md(html_text, canonical_url):
+        m_title = re.search(r"<title>(.*?)</title>", html_text, re.S | re.I)
+        title = _unescape(re.sub(r"\s+", " ", m_title.group(1)).strip()) if m_title else "Flipic Lens"
+        m_desc = re.search(r'<meta\s+name="description"\s+content="([^"]*)"', html_text, re.I)
+        desc = _unescape(re.sub(r"\s+", " ", m_desc.group(1)).strip()) if m_desc else ""
+        m_main = re.search(r"<main[^>]*>(.*?)</main>", html_text, re.S | re.I)
+        body = m_main.group(1) if m_main else html_text
+        body = re.sub(r"<(script|style|nav|svg|noscript)[^>]*>.*?</\1>", "", body, flags=re.S | re.I)
+        body = re.sub(r"<h1[^>]*>(.*?)</h1>", lambda m: "\n# " + re.sub(r"<[^>]+>", "", m.group(1)).strip() + "\n", body, flags=re.S | re.I)
+        body = re.sub(r"<h2[^>]*>(.*?)</h2>", lambda m: "\n## " + re.sub(r"<[^>]+>", "", m.group(1)).strip() + "\n", body, flags=re.S | re.I)
+        body = re.sub(r"<h3[^>]*>(.*?)</h3>", lambda m: "\n### " + re.sub(r"<[^>]+>", "", m.group(1)).strip() + "\n", body, flags=re.S | re.I)
+        body = re.sub(r"<li[^>]*>(.*?)</li>", lambda m: "- " + re.sub(r"<[^>]+>", "", m.group(1)).strip() + "\n", body, flags=re.S | re.I)
+        body = re.sub(r"<summary[^>]*>(.*?)</summary>", lambda m: "\n### " + re.sub(r"<[^>]+>", "", m.group(1)).strip() + "\n", body, flags=re.S | re.I)
+        body = re.sub(r"</?(p|div|section|article|tr|br|details)[^>]*>", "\n", body, flags=re.I)
+        body = re.sub(r"<[^>]+>", " ", body)
+        body = _unescape(body)
+        lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in body.splitlines()]
+        clean = "\n".join(ln for ln in lines if ln)
+        parts = [f"# {title}"]
+        if desc:
+            parts.append(f"> {desc}")
+        if clean:
+            parts.append(clean)
+        parts.append(f"Canonical: {canonical_url}")
+        return "\n\n".join(parts) + "\n"
+
+    md_count = 0
+    for u in urls:
+        if u == "/":
+            src_html = OUT / "index.html"
+            dst_md = OUT / "index.md"
+        elif u.endswith("/"):
+            src_html = OUT / u.lstrip("/") / "index.html"
+            dst_md = OUT / (u.strip("/") + ".md")
+        else:
+            continue
+        if src_html.is_file():
+            dst_md.parent.mkdir(parents=True, exist_ok=True)
+            dst_md.write_text(html_to_md(src_html.read_text(encoding="utf-8", errors="ignore"), f"{BASE}{u}"), encoding="utf-8")
+            md_count += 1
+    print(f"generated {md_count} markdown pages + rss.xml + en/rss.xml + llms-full.txt")
+
     (OUT / "_headers").write_text("""/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  X-Frame-Options: SAMEORIGIN
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: interest-cohort=()
+  Content-Security-Policy-Report-Only: default-src 'self'; img-src 'self' data: https:; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://pay.flipic.app; frame-ancestors 'self'
 /shots/*
   Cache-Control: public, max-age=2592000, immutable
 /media/*
@@ -4543,6 +4765,9 @@ Key facts:
 /macphoto/ / 301
 /macphoto/en/ /en/ 301
 /macphoto/download/* /download/:splat 301
+/feed.xml /rss.xml 301
+/atom.xml /rss.xml 301
+/en/feed.xml /en/rss.xml 301
 /zh / 301
 /zh/ / 301
 /jp /ja/ 301

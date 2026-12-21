@@ -14,6 +14,37 @@ function addVary(headers, values) {
   headers.set("Vary", current.join(", "));
 }
 
+const SECURITY_HEADERS = {
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+  "X-Frame-Options": "SAMEORIGIN",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "interest-cohort=()",
+  "Content-Security-Policy-Report-Only":
+    "default-src 'self'; img-src 'self' data: https:; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://pay.flipic.app; frame-ancestors 'self'",
+};
+
+function withSeoHeaders(response, pathname) {
+  const headers = new Headers(response.headers);
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
+    if (!headers.has(k)) headers.set(k, v);
+  }
+  if (pathname && pathname.endsWith(".md") && response.status === 200) {
+    headers.set("Content-Type", "text/markdown; charset=utf-8");
+    headers.set("X-Robots-Tag", "noindex");
+    let canonicalPath = pathname.slice(0, -3);
+    if (canonicalPath === "/index") canonicalPath = "/";
+    else if (canonicalPath.endsWith("/index")) canonicalPath = canonicalPath.slice(0, -5);
+    else if (!canonicalPath.endsWith("/")) canonicalPath += "/";
+    headers.set("Link", `<https://flipic.app${canonicalPath}>; rel="canonical"`);
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 const LOCALE_HOMES = {
   zh: "/",
   en: "/en/",
@@ -420,10 +451,10 @@ export default {
         ctx.waitUntil(countHit(env, kind, request).catch(() => {}));
         if (kind === "version") ctx.waitUntil(countActive(env, request, url).catch(() => {}));
       }
-      return withRefLinks(request, env, ctx, response);
+      return withSeoHeaders(withRefLinks(request, env, ctx, response), url.pathname);
     }
 
-    const serveHome = async () => withRefLinks(request, env, ctx, withHomeVary(await env.ASSETS.fetch(request)));
+    const serveHome = async () => withSeoHeaders(withRefLinks(request, env, ctx, withHomeVary(await env.ASSETS.fetch(request))), "/");
     const preference = cookieValue(request.headers.get("cookie"), "flipic_lang").toLowerCase();
     if (preference === "zh") return serveHome();
     if (preference && LOCALE_HOMES[preference]) return redirectLocale(url, LOCALE_HOMES[preference]);
