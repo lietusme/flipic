@@ -58,17 +58,34 @@ GITHUB_ICON = ('<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
                '3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>')
 
 # 多语种元信息与对等页面组（严格互指 hreflang）
-LOCALE_ORDER = ("zh", "zh-hant", "en", "ja", "ko", "de", "fr", "es")
+LOCALE_ORDER = ("zh", "zh-hant", "en", "ja", "ko", "de", "fr", "es", "it", "ru", "vi", "tr", "pt-br", "ar")
 EXTRA_LOCALES = ("ja", "zh-hant", "ko", "de", "fr", "es")
+LITE_LOCALES = ("it", "ru", "vi", "tr", "pt-br", "ar")
 LOCALE_META = {
-    "zh":      {"bcp47": "zh-CN",   "og": "zh_CN", "label": "简体中文", "home": "/"},
-    "zh-hant": {"bcp47": "zh-Hant", "og": "zh_TW", "label": "繁體中文", "home": "/zh-hant/"},
-    "en":      {"bcp47": "en",      "og": "en_US", "label": "English",  "home": "/en/"},
-    "ja":      {"bcp47": "ja",      "og": "ja_JP", "label": "日本語",   "home": "/ja/"},
-    "ko":      {"bcp47": "ko",      "og": "ko_KR", "label": "한국어",   "home": "/ko/"},
-    "de":      {"bcp47": "de",      "og": "de_DE", "label": "Deutsch",  "home": "/de/"},
-    "fr":      {"bcp47": "fr",      "og": "fr_FR", "label": "Français", "home": "/fr/"},
-    "es":      {"bcp47": "es",      "og": "es_ES", "label": "Español",  "home": "/es/"},
+    "zh":      {"bcp47": "zh-CN",   "og": "zh_CN", "label": "简体中文",   "home": "/"},
+    "zh-hant": {"bcp47": "zh-Hant", "og": "zh_TW", "label": "繁體中文",   "home": "/zh-hant/"},
+    "en":      {"bcp47": "en",      "og": "en_US", "label": "English",    "home": "/en/"},
+    "ja":      {"bcp47": "ja",      "og": "ja_JP", "label": "日本語",     "home": "/ja/"},
+    "ko":      {"bcp47": "ko",      "og": "ko_KR", "label": "한국어",     "home": "/ko/"},
+    "de":      {"bcp47": "de",      "og": "de_DE", "label": "Deutsch",    "home": "/de/"},
+    "fr":      {"bcp47": "fr",      "og": "fr_FR", "label": "Français",   "home": "/fr/"},
+    "es":      {"bcp47": "es",      "og": "es_ES", "label": "Español",    "home": "/es/"},
+    "it":      {"bcp47": "it",      "og": "it_IT", "label": "Italiano",   "home": "/it/"},
+    "ru":      {"bcp47": "ru",      "og": "ru_RU", "label": "Русский",    "home": "/ru/"},
+    "vi":      {"bcp47": "vi",      "og": "vi_VN", "label": "Tiếng Việt", "home": "/vi/"},
+    "tr":      {"bcp47": "tr",      "og": "tr_TR", "label": "Türkçe",     "home": "/tr/"},
+    "pt-br":   {"bcp47": "pt-BR",   "og": "pt_BR", "label": "Português",  "home": "/pt-br/"},
+    "ar":      {"bcp47": "ar",      "og": "ar_AR", "label": "العربية",    "home": "/ar/", "dir": "rtl"},
+}
+LITE_EN_PATHS = {
+    "/en/",
+    "/en/pro/",
+    "/en/guides/",
+    "/en/guides/mac-preview-next-image/",
+    "/en/guides/view-exif-data-photo-info-mac/",
+    "/en/guides/mac-photo-collage-maker-grid-freeform/",
+    "/en/guides/print-multiple-photos-one-page-contact-sheet-mac/",
+    "/en/guides/open-source-image-viewers-mac/",
 }
 MULTI_LOCALE_EN_PATHS = {
     "/en/",
@@ -144,6 +161,9 @@ PAIRS = {
     "/guides/mac-batch-print-photos-contact-sheet-pdf/": "/en/guides/print-multiple-photos-one-page-contact-sheet-mac/",
     "/guides/mac-view-psd-ico-icns-webp-avif-finder-icons/": "/en/guides/mac-image-viewer-psd-ico-icns-webp-avif-finder-icons/",
     "/guides/mac-view-exif-photo-info/": "/en/guides/view-exif-data-photo-info-mac/",
+    "/guides/mac-merge-combine-photos-long-strip/": "/en/guides/combine-photos-side-by-side-vertical-mac/",
+    "/guides/mac-batch-resize-compress-images/": "/en/guides/batch-resize-compress-images-mac/",
+    "/guides/mac-copy-text-from-image-ocr/": "/en/guides/copy-text-from-image-mac-offline/",
     "/guides/": "/en/guides/",
     "/changelog/": "/en/changelog/",
 }
@@ -155,11 +175,14 @@ APP_STORE_REVIEW_URL = APP_STORE_URL + "?action=write-review"
 PRO_BUY_URL = "https://buy.stripe.com/9B66oI6Rg3uocmU2BAcbC02"
 # 官网标注为限时价（只在官网，软件里不显示价格）
 PRO_PRICE_NOTE = {"zh": "限时价 "}
-PRO_PRICE = {"zh": "¥68", "en": "$12.99", "ja": "$12.99", "zh-hant": "$12.99", "ko": "$12.99", "de": "$12.99", "fr": "$12.99", "es": "$12.99"}
+PRO_PRICE = {"zh": "¥68", "en": "$12.99", "ja": "$12.99", "zh-hant": "$12.99", "ko": "$12.99", "de": "$12.99", "fr": "$12.99", "es": "$12.99",
+             "it": "$12.99", "ru": "$12.99", "vi": "$12.99", "tr": "$12.99", "pt-br": "$12.99", "ar": "$12.99"}
 PRO_VALUE = {
     "zh": (68, "CNY"), "en": (12.99, "USD"), "ja": (12.99, "USD"),
     "zh-hant": (12.99, "USD"), "ko": (12.99, "USD"), "de": (12.99, "USD"),
     "fr": (12.99, "USD"), "es": (12.99, "USD"),
+    "it": (12.99, "USD"), "ru": (12.99, "USD"), "vi": (12.99, "USD"),
+    "tr": (12.99, "USD"), "pt-br": (12.99, "USD"), "ar": (12.99, "USD"),
 }   # GA4 begin_checkout 的金额
 # GA4（媒体资源 flipic.app）。欧洲经济区、英国、瑞士默认不写统计 cookie（Consent Mode 无 cookie 请求），其他地区照常统计；
 # 广告相关一律关闭。埋点在 src/site.js，付款成功页的 purchase 在 pay.flipic.app 的 worker 里
@@ -187,6 +210,10 @@ for _zh_p, _en_p in PAIRS.items():
     if _en_p in MULTI_LOCALE_EN_PATHS:
         _suffix = _en_p[len("/en"):]
         for _loc in EXTRA_LOCALES:
+            _grp[_loc] = f"/{_loc}{_suffix}"
+    if _en_p in LITE_EN_PATHS:
+        _suffix = _en_p[len("/en"):]
+        for _loc in LITE_LOCALES:
             _grp[_loc] = f"/{_loc}{_suffix}"
     for _p in _grp.values():
         ALT_MAP[_p] = _grp
@@ -275,8 +302,9 @@ def head(lang, path, title, desc, schema, og_type="website"):
     og_loc = t.get("og_locale", LOCALE_META[lang]["og"])
     og_img = og_image_url(lang)
     skip_txt = t.get("skip", "跳到正文" if lang == "zh" else "Skip to content")
+    dir_attr = f' dir="{LOCALE_META[lang]["dir"]}"' if LOCALE_META[lang].get("dir") else ""
     return f"""<!doctype html>
-<html lang="{t['lang']}">
+<html lang="{t['lang']}"{dir_attr}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -361,7 +389,7 @@ def download_block(lang, big=True, brew=False, win=False):
     if brew:
         history = t.get("changelog_path", "/changelog/" if lang == "zh" else "/en/changelog/")
         facts += (f'<li><a href="{history}">{t["releases"]}</a></li>'
-                  f'<li><a href="{history}#downloads">{HISTORY_COPY[lang][0]}</a></li>')
+                  f'<li><a href="{history}#downloads">{(HISTORY_COPY.get(lang) or HISTORY_COPY["en"])[0]}</a></li>')
     win_link = f'\n  <a class="alt win-link" href="#windows">{WAITLIST[lang]["link"]}</a>' if win else ""
     return f"""<div class="get">
   <a class="btn" href="/download/Flipic.dmg" download>{DOWNLOAD_ICON}{t['download']}</a>
@@ -463,6 +491,41 @@ def crumbs_schema(lang, title, path, parent_guides=True):
 def shot(name, alt, w=1440, h=900, eager=False):
     load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
     return f'<img class="shot" src="{SHOTS}{name}" alt="{esc(alt)}" width="{w}" height="{h}" {load}>'
+
+
+def collage_samples_html(lang):
+    if lang == "zh":
+        caps = [
+            ("collage-sample-editorial.webp", 1600, 1200, "宣纸底图 · 1 主图 + 3 细节自由画册排版", "宣纸底图 · 1 主图 + 3 细节（自由画布）"),
+            ("collage-sample-grid.webp", 1600, 1200, "浅亚麻底图 · 2×2 等距四宫格与细黑描边", "浅亚麻底图 · 2×2 四宫格细黑描边"),
+            ("collage-sample-strip.webp", 1600, 920, "暗房哑黑底图 · 三联横排长图拼接", "暗房哑黑 · 三联横排长图（免费）"),
+        ]
+    elif lang == "zh-hant":
+        caps = [
+            ("collage-sample-editorial.webp", 1600, 1200, "宣紙底圖 · 1 主圖 + 3 細節自由畫冊排版", "宣紙底圖 · 1 主圖 + 3 細節（自由畫布）"),
+            ("collage-sample-grid.webp", 1600, 1200, "淺亞麻底圖 · 2×2 等距四宮格與細黑描邊", "淺亞麻底圖 · 2×2 四宮格細黑描邊"),
+            ("collage-sample-strip.webp", 1600, 920, "暗房霧黑底圖 · 三聯橫排長圖拼接", "暗房霧黑 · 三聯橫排長圖（免費）"),
+        ]
+    elif lang == "ja":
+        caps = [
+            ("collage-sample-editorial.webp", 1600, 1200, "和紙風背景 · メイン1枚＋サブ3枚の自由配置アルバム", "和紙風背景 · メイン1＋サブ3（自由配置）"),
+            ("collage-sample-grid.webp", 1600, 1200, "リネン背景 · 均等間隔 2×2 グリッド（黒細枠）", "リネン背景 · 2×2 グリッド（黒細枠）"),
+            ("collage-sample-strip.webp", 1600, 920, "ダークルーム背景 · 横3枚トリプティク連結", "ダークルーム · 横3枚連結（無料）"),
+        ]
+    elif lang == "ko":
+        caps = [
+            ("collage-sample-editorial.webp", 1600, 1200, "한지 질감 배경 · 메인 1장 + 서브 3장 자유 배치 앨범", "한지 질감 · 메인 1 + 서브 3 (자유 캔버스)"),
+            ("collage-sample-grid.webp", 1600, 1200, "린넨 배경 · 균등 간격 2×2 격자와 얇은 검은 테두리", "린넨 배경 · 2×2 격자 검은 테두리"),
+            ("collage-sample-strip.webp", 1600, 920, "다크룸 블랙 배경 · 가로 3장 연결 스트립", "다크룸 블랙 · 가로 3장 스트립 (무료)"),
+        ]
+    else:
+        caps = [
+            ("collage-sample-editorial.webp", 1600, 1200, "Warm paper backdrop with 1 hero portrait and 3 balanced detail frames", "Warm paper · 1 hero + 3 details (Freeform)"),
+            ("collage-sample-grid.webp", 1600, 1200, "Linen backdrop with a uniform 2×2 photo grid and thin dark borders", "Linen · 2×2 grid with hairline borders"),
+            ("collage-sample-strip.webp", 1600, 920, "Matte darkroom triptych horizontal photo strip with crisp white hairlines", "Darkroom · 3-up horizontal strip (Free)"),
+        ]
+    items = "".join(f"<figure>{shot(img, alt, w, h)}<figcaption>{esc(cap)}</figcaption></figure>" for img, w, h, alt, cap in caps)
+    return f'<div class="collage-samples">{items}</div>\n'
 
 
 # ---------------------------------------------------------------- 首页内容
@@ -2596,6 +2659,96 @@ guide("zh", "/guides/mac-view-exif-photo-info/", "Mac 查看照片 EXIF 信息�
            "只有保留原始厂商元数据（MakerNotes）的相机直出 JPG 或 RAW 文件才包含快门计数与序列号；经过微信、社交平台或网页二次压缩的照片通常会被移除这些信息。"),
       ], title_suffix=False)
 
+guide("zh", "/guides/mac-merge-combine-photos-long-strip/", "Mac 怎么把多张照片拼成一张？左右拼接、竖长图与四宫格",
+      "Mac 合并照片与竖向长图拼接",
+      "不用上传网页也不开 PS，在 Mac 上用 Flipic Lens 免费把多张照片拼成横向对比、竖向长图或四宫格/九宫格，高清无损导出，自动保存草稿。",
+      "横拼竖拼、四宫格九宫格、高清不压缩导出",
+      f"""<p>想把两张照片左右合并成对比图、把几张风景接成竖向长图，或者排一张发小红书、公众号的干净四宫格，用网页拼图站往往要上传原图、导出还被压缩发糊。用 <strong><a href="/">Flipic Lens</a></strong> 内置的<strong>拼图工作台</strong>（「工具 › 拼图工作台」），直接在 Mac 本机完成，常规网格和横竖长图拼接全部免费。</p>
+{collage_samples_html("zh")}
+<h2>三种最常用的合图方式（均在本机高清导出）</h2>
+<table><thead><tr><th>需求</th><th>推荐模式</th><th>可调细节</th><th>费用</th></tr></thead><tbody>
+<tr><td>两张左右对比 / 多张横排长图</td><td>长图拼接（横向）</td><td>统一边距、像素间距、细描边与圆角</td><td>免费</td></tr>
+<tr><td>聊天截图 / 组图竖向接成长图</td><td>长图拼接（竖向）</td><td>自动对齐宽度、高清无损导出、不降画质</td><td>免费</td></tr>
+<tr><td>四宫格 / 九宫格 / 自由画册混排</td><td>模板网格 / 底图自由拼</td><td>纸纹底图、1 主图 + 3 细节、局部套用 2×2</td><td>网格免费；自由画布 Pro</td></tr>
+</tbody></table>
+<figure>{shot('collage-studio.webp', 'Flipic Lens 拼图工作台界面：左侧选底图纸纹，中间自由画布与组合，右侧调间距、描边与圆角', 1600, 1018)}<figcaption>打开「工具 › 拼图工作台」，实时看到间距、描边和圆角效果；未导出完的排版自动保存在「最近在拼」中。</figcaption></figure>
+<h2>操作步骤</h2>
+<ol>
+<li>在看图窗口或工作台多选需要合并的照片（按住 <kbd>⌘</kbd> 点选或 <kbd>⌘A</kbd> 全选）。</li>
+<li>点击菜单「工具 › 拼图工作台」。</li>
+<li>做竖向/横向长图选<strong>「长图拼接」</strong>，做规整宫格选<strong>「模板网格」</strong>；想在宣纸、浅亚麻或自己挂载的底图上自由混排则切到<strong>「底图自由拼」</strong>（Pro，下载带 7 天试用）。</li>
+<li>微调上下/左右边距、间隙、细黑或细白描边与圆角后，直接导出高清 JPG / PNG 大图（支持透明背景 PNG 导出）。</li>
+</ol>
+<p>想深入了解局部套用 2×2、<code>⌘G</code> 编组和成品盒复用，见 <a href="/guides/mac-photo-collage-grid-freeform/">Mac 拼图工作台完整指南</a>；如果是发给客户选片的打印排版，见 <a href="/guides/mac-batch-print-photos-contact-sheet-pdf/">Mac 批量打印与 PDF 联系表（⌘P）</a>。</p>""",
+      howto=[
+          "在 Flipic Lens 选中需要合并的多张照片",
+          "打开「工具 › 拼图工作台」，选择长图拼接、模板网格或底图自由拼",
+          "调整边距、间距、描边与圆角后，直接导出高清 JPG 或 PNG",
+      ],
+      faq=[
+          ("在 Mac 上合并多张照片为一张长图需要付费吗？",
+           "不需要。Flipic Lens 的常规网格（如四宫格、九宫格）以及横向、竖向长图拼接全部免费，且不限制导出分辨率。"),
+          ("拼接后的图片会被压缩变模糊吗？",
+           "不会。全部渲染在你的 Mac 本地完成，默认按高分辨率合成导出，也可以在导出时自选 JPG 质量或无损 PNG。"),
+      ], title_suffix=False)
+
+guide("zh", "/guides/mac-batch-resize-compress-images/", "Mac 批量修改图片尺寸、压缩体积与转格式（免费离线）",
+      "Mac 批量改尺寸、限体积与加水印",
+      "不用上传网页压缩工具，在 Mac 上用 Flipic Lens 按 ⇧⌘C 免费批量限制长边像素、控制目标大小（如 1MB 以内）、转 sRGB、去 GPS 与加水印。",
+      "限长边像素与目标 MB、转 sRGB、批量加水印",
+      f"""<p>网站表单限制「单张不超过 1 MB」、电商或公众号要求统一宽度 1600px、或者发给客户之前要同时压体积 + 打水印 + 抹掉相机 GPS 和序列号——一张张用系统「预览」改太慢，传到在线压缩网站又担心隐私外泄。</p>
+<p><strong><a href="/">Flipic Lens</a></strong> 自带免费离线的<strong>批量转换格式工具（<kbd>⇧⌘C</kbd>）</strong>，一次把整个文件夹处理完，原图完全不动。</p>
+<figure>{shot('convert.webp', 'Flipic Lens 批量转换格式对话框：支持选择 JPEG/PNG/HEIC、调整质量与输出目录', 1440, 900)}<figcaption>按 ⇧⌘C 打开批量转换：统一输出到独立子文件夹，原图保留不动，支持显示实时进度与中途取消。</figcaption></figure>
+<h2>一次批处理能同时做完哪些事（全部免费）</h2>
+<ul>
+<li><strong>限制长边像素：</strong>统一缩放到 1080 / 1600 / 2048px 或任意自定义长边尺寸。</li>
+<li><strong>目标体积上限（MB）：</strong>例如限制每张不超过 <code>1.5 MB</code> 或 <code>2 MB</code>，发小红书、公众号或上传表单不用反复试质量滑块。</li>
+<li><strong>格式转换与色彩统一：</strong>在 JPEG、PNG、HEIC 之间互转，并可勾选转换为 <code>sRGB</code> 避免发到网页或安卓手机偏色。</li>
+<li><strong>隐私脱敏：</strong>默认保留拍摄参数，同时支持独立勾选<strong>「抹掉拍摄地点（GPS）」</strong>和<strong>「抹掉相机/镜头序列号」</strong>。</li>
+<li><strong>顺手加导出水印或 EXIF 边框：</strong>可直接使用平铺文字/Logo 水印，或套用白边 EXIF 参数相框。</li>
+</ul>
+<figure>{shot('wm-editor.webp', 'Flipic Lens 导出水印编辑窗口：支持平铺文字或图片水印、角度与透明度实时预览', 1440, 900)}<figcaption>批处理时可直接叠加已保存的水印模板（支持 {{index}} 自动序号），原图不会被修改。</figcaption></figure>
+<p>如果你只需要把 iPhone 的 HEIC 转成 JPG，也可以看 <a href="/guides/heic-to-jpg-mac/">Mac HEIC 批量转 JPG 的四种方法</a>；想给单图加带拍摄参数的白边相框，见 <a href="/guides/exif-photo-frame-mac/">Mac EXIF 参数相框教程</a>。</p>""",
+      howto=[
+          "在 Flipic Lens 打开需要处理的文件夹（或选中多张图片）",
+          "按下 ⇧⌘C 打开「批量转换格式」，选择目标格式、长边像素或文件大小上限（MB）",
+          "按需勾选转 sRGB、抹掉 GPS/序列号或叠加水印，指定输出目录后一键开始",
+      ],
+      faq=[
+          ("批量修改尺寸和压缩会覆盖我的原图吗？",
+           "不会。所有处理结果都会写入单独的输出目录或子文件夹，遇到同名文件也不会覆盖原片，且处理中途随时可按 Esc 取消。"),
+          ("支持一次限制单张图片不超过 1.5MB 或 2MB 吗？",
+           "支持。在导出（⌘S）和批量转换（⇧⌘C）里都可以设置目标大小上限（MB），软件会自动匹配合适质量。"),
+      ], title_suffix=False)
+
+guide("zh", "/guides/mac-copy-text-from-image-ocr/", "Mac 怎么复制图片里的文字？离线识别截图与表格（免费）",
+      "Mac 离线复制图片文字与表格",
+      "不用微信截图也不用上传云端，在 Mac 上用 Flipic Lens 打开图片即可直接划选复制文字；可选 13MB 离线高精度模型，表格直贴 Excel / Numbers。",
+      "开图即识字、表格直贴 Excel、全程离线免费",
+      f"""<p>收到一份拍照的合同、会议白板、产品海报，或者截图里有一串报错代码和表格——平时大家往往得专门传到微信里右键「提取文字」，或者开网页 OCR 工具把敏感截图上传到服务器。</p>
+<p><strong><a href="/">Flipic Lens</a></strong> 把<strong>「开图即识字」</strong>直接做成默认免费能力：双击打开任意图片立刻在后台完成识别，不用等待按钮，鼠标直接拖选就能复制。</p>
+<figure>{shot('browse-01.webp', 'Flipic Lens 打开照片即可直接划选复制图中文字，支持快捷键翻页浏览下一张', 1440, 900)}<figcaption>打开图片无需手动点 OCR 按钮，直接划选复制或右键「复制图中全部文字」，并会提前预识别前后相邻的图片。</figcaption></figure>
+<h2>为什么它比普通截图工具更顺手</h2>
+<ul>
+<li><strong>零等待 + 预识别相邻照片：</strong>翻到哪一张就已经准备好文字层，同时在后台预识别上一张和下一张。</li>
+<li><strong>可选 13 MB 本机高精度模型：</strong>在「设置 › 看图 › 文字」下载一次约 13 MB 的离线识别模型（Apache-2.0，PP-OCRv6 Small），截图、文档、发票与表格的准确率大幅提升（自测截图字符错误率约 0.3%），<strong>复制表格直接粘贴到 Numbers / Excel 保留单元格</strong>。</li>
+<li><strong>全程本机离线，隐私零上传：</strong>身份证件、合同、内部报表、代码截图全程只在本机内存计算，断网照样用。</li>
+<li><strong>还能按图片里的文字反查照片（Pro）：</strong>几百张收据、菜单和票据堆在一起？按 <kbd>⌘F</kbd> 直接搜索「发票」「会议纪要」「WiFi」，马上把含这些字的照片排在最前面。</li>
+</ul>
+<figure>{shot('pro-text.webp', 'Flipic Lens 按图片中的文字搜索：输入发票快速定位拍下来的增值税发票', 1440, 900)}<figcaption>免费版支持开图直接选字复制；Pro 版额外支持按图中文字全文检索整个文件夹（⌘F）。</figcaption></figure>
+<p>除了文字识别，Flipic Lens 也支持直接查看照片里的 IPTC 标题图说并调用 macOS 本机翻译（macOS 15+），详见 <a href="/guides/read-iptc-caption-mac/">Mac 查看照片说明与翻译教程</a>。</p>""",
+      howto=[
+          "在 Flipic Lens 双击打开任何截图、文档照片或海报",
+          "直接用鼠标在图上拖选文字复制，或右键选择「复制图中全部文字」",
+          "如需更准的截图/表格识别，在「设置 › 看图 › 文字」下载约 13 MB 的离线模型即可",
+      ],
+      faq=[
+          ("Flipic Lens 复制图片里的文字需要联网吗？",
+           "不需要。系统识别和可选下载的 13 MB 高精度识别模型全部在 Mac 本地离线运行，图片不会上传到任何服务器。"),
+          ("识别出来的表格能直接粘贴进 Excel 或 Numbers 吗？",
+           "可以。启用「设置 › 看图 › 文字」中的离线高精度模型后，复制表格区域粘贴到 Numbers 或 Excel 会自动保留行列单元格结构。"),
+      ], title_suffix=False)
+
 # ---- English new SEO guides ----
 
 guide("en", "/en/guides/mac-photo-collage-maker-grid-freeform/", "Photo Collages on Mac With Grids, Strips and Transparent PNGs",
@@ -2785,6 +2938,95 @@ guide("en", "/en/guides/view-exif-data-photo-info-mac/", "View EXIF Data on Mac:
            "Only unstripped camera originals (JPG or RAW) retain vendor MakerNotes containing shutter counts and serial numbers. Social networks and messaging apps usually strip those tags on upload."),
       ], title_suffix=False)
 
+guide("en", "/en/guides/combine-photos-side-by-side-vertical-mac/", "Combine Photos Side by Side, Vertical Strip & Grid on Mac",
+      "Combine photos & long strips on Mac",
+      "Merge two or more photos side by side, stitch a vertical long strip, or make clean 2×2 / 9-up grids free offline on Mac with Flipic Lens Collage Studio.",
+      "Side-by-side, vertical strips, 2×2 grids & crisp export",
+      f"""<p>Putting two photos side by side for a before/after, stitching several landscape shots into a vertical strip, or laying out a clean 4-up grid shouldn’t mean uploading private images to ad-heavy web tools or opening Photoshop.</p>
+<p><strong><a href="/en/">Flipic Lens</a></strong> includes <strong>Collage Studio</strong> (Tools › Collage Studio)—standard grids and horizontal or vertical long-strip stitching are completely free, rendered locally at full print quality.</p>
+{collage_samples_html("en")}
+<h2>Three ways to combine photos offline on Mac</h2>
+<table><thead><tr><th>Layout goal</th><th>Mode</th><th>Controls</th><th>Free / Pro</th></tr></thead><tbody>
+<tr><td>Side-by-side / horizontal triptych</td><td>Long Strip (Horizontal)</td><td>Margins, pixel spacing, hairline borders &amp; radius</td><td>Free</td></tr>
+<tr><td>Vertical photo strip / scrolling story</td><td>Long Strip (Vertical)</td><td>Auto width alignment, full-resolution export</td><td>Free</td></tr>
+<tr><td>2×2 / 9-up grid or editorial album spread</td><td>Template Grids / Freeform</td><td>Paper textures, 1 hero + 3 details, local 2×2 groups</td><td>Grids Free · Freeform Pro</td></tr>
+</tbody></table>
+<figure>{shot('collage-studio-en.webp', 'Flipic Lens Collage Studio interface with paper backdrop, editable 2×2 group, spacing, border and radius controls', 1600, 1018)}<figcaption>Everything renders live in Tools › Collage Studio; open layouts autosave locally under Recent Collages.</figcaption></figure>
+<h2>How to combine photos in 3 steps</h2>
+<ol>
+<li>Select the photos you want to merge inside the Flipic Lens Viewer or Workbench (hold <kbd>⌘</kbd> or press <kbd>⌘A</kbd>).</li>
+<li>Choose <strong>Tools › Collage Studio</strong>.</li>
+<li>Pick <strong>Long Strip</strong> for vertical/horizontal merges, <strong>Template Grids</strong> for 4-up or 9-up grids, or <strong>Freeform Canvas</strong> (Pro / 7-day trial) to mix local sub-grids on paper or custom backdrops, then export as crisp JPG or transparent PNG.</li>
+</ol>
+<p>See the full feature breakdown in our <a href="/en/guides/mac-photo-collage-maker-grid-freeform/">Mac Photo Collage Studio guide</a>, or print multi-up proof sheets with <a href="/en/guides/print-multiple-photos-one-page-contact-sheet-mac/">Batch Print &amp; PDF Contact Sheets (⌘P)</a>.</p>""",
+      howto=[
+          "Select two or more photos in Flipic Lens",
+          "Open Tools › Collage Studio and pick Long Strip, Template Grids, or Freeform Canvas",
+          "Tune spacing, borders and corner radius, then export full-resolution JPG or PNG",
+      ],
+      faq=[
+          ("Is combining photos into a long strip or grid free on Mac?",
+           "Yes. Template grids and both horizontal and vertical long strips in Flipic Lens are completely free with no watermark or resolution cap."),
+          ("Does Collage Studio upload my photos to a server?",
+           "No. Every layout and export runs 100% locally on your Mac."),
+      ], title_suffix=False)
+
+guide("en", "/en/guides/batch-resize-compress-images-mac/", "Batch Resize, Compress & Convert Images on Mac (Free, Offline)",
+      "Batch resize & compress images",
+      "Resize by long edge, target a max file size (MB), convert HEIC/PNG/JPG to sRGB, add watermarks & strip GPS offline on Mac with ⇧⌘C in Flipic Lens.",
+      "Long-edge resize, MB cap, sRGB, watermarks & GPS stripping",
+      f"""<p>Web forms capped at 1–2 MB, clients asking for 1600 px sRGB copies, or batches that need watermarks plus GPS removal before publishing—doing that one by one in Preview wastes time, and online compressors mean uploading private files.</p>
+<p>Press <kbd>⇧⌘C</kbd> in <strong><a href="/en/">Flipic Lens</a></strong> to open the free offline <strong>Batch Convert &amp; Resize</strong> dialog and process an entire folder without touching your originals.</p>
+<figure>{shot('convert.webp', 'Flipic Lens Batch Convert dialog showing format selector, quality slider and output folder options', 1440, 900)}<figcaption>⇧⌘C writes resized and converted copies to a separate folder with live progress and Cancel/Esc support.</figcaption></figure>
+<h2>What one offline batch pass can do (Free)</h2>
+<ul>
+<li><strong>Resize by long edge:</strong> Cap widths/heights at 1080, 1600, 2048 px or any custom pixel limit.</li>
+<li><strong>Target max file size (MB):</strong> Keep every exported photo under a specific MB threshold automatically.</li>
+<li><strong>Convert formats &amp; sRGB:</strong> Convert between JPEG, PNG and HEIC with optional sRGB conversion for consistent web colors.</li>
+<li><strong>Privacy stripping:</strong> Independently strip GPS coordinates and camera/lens serial numbers while retaining exposure info.</li>
+<li><strong>Watermarks &amp; EXIF borders:</strong> Apply saved text/logo watermarks (with <code>{{index}}</code> numbering) or clean EXIF frames across the whole batch.</li>
+</ul>
+<figure>{shot('wm-editor-en.webp', 'Flipic Lens watermark editor showing tiled text watermark preview with angle and opacity sliders', 1440, 900)}<figcaption>Apply reusable text or logo watermarks across any batch without altering originals.</figcaption></figure>
+<p>Only converting iPhone photos? See <a href="/en/guides/batch-convert-heic-to-jpg-mac/">4 ways to batch convert HEIC to JPG on Mac</a>, or add shooting captions with <a href="/en/guides/exif-photo-frame-mac/">EXIF Photo Frames (⇧B)</a>.</p>""",
+      howto=[
+          "Open your folder in Flipic Lens (or select a subset of images)",
+          "Press ⇧⌘C to open Batch Convert, pick JPEG/PNG/HEIC, long-edge pixels or max MB size",
+          "Optionally enable sRGB, GPS/serial stripping or a watermark, choose an output folder and start",
+      ],
+      faq=[
+          ("Does batch resizing overwrite my original photos?",
+           "Never. Flipic Lens always saves results to a separate destination folder or subfolder, never overwrites same-name originals, and supports Cancel/Esc mid-batch."),
+          ("Can I compress photos to stay under 1.5 MB or 2 MB each?",
+           "Yes. Both Export (⌘S) and Batch Convert (⇧⌘C) support setting a target file size cap in MB."),
+      ], title_suffix=False)
+
+guide("en", "/en/guides/copy-text-from-image-mac-offline/", "Copy Text from Any Image on Mac Offline (Free OCR & Tables)",
+      "Copy text from images offline (Mac)",
+      "Copy text straight from screenshots, documents & photos on Mac without uploading. Free instant OCR in Flipic Lens plus optional 13 MB table model.",
+      "Instant offline OCR on open, Excel-ready tables, zero uploads",
+      f"""<p>Grabbing text from a screenshot, receipt, poster or printed table shouldn’t require uploading sensitive documents to an online OCR site. <strong><a href="/en/">Flipic Lens</a></strong> runs offline text recognition the moment any image opens—completely free, with zero waiting.</p>
+<figure>{shot('browse-01.webp', 'Flipic Lens image viewer ready for instant offline text selection while browsing a folder', 1440, 900)}<figcaption>Open any photo or screenshot and drag-select text immediately, or right-click › Copy All Text in Image.</figcaption></figure>
+<h2>Why Flipic Lens OCR feels effortless</h2>
+<ul>
+<li><strong>Instant on open + pre-scans neighbors:</strong> As you arrow through a folder, the previous and next photos are already recognized in the background.</li>
+<li><strong>Optional ~13 MB on-device accuracy model:</strong> Download once in <em>Settings › Viewing › Text</em> (PP-OCRv6 Small, Apache-2.0) for dramatically cleaner screenshot, document and receipt text—and <strong>paste tables directly into Excel or Numbers with intact cells</strong>.</li>
+<li><strong>100% private &amp; offline:</strong> Your contracts, IDs and code screenshots never leave your Mac.</li>
+<li><strong>Search across a whole folder by text (Pro):</strong> Press <kbd>⌘F</kbd> and type words like “invoice” or “WiFi” to filter every photo containing that text.</li>
+</ul>
+<figure>{shot('pro-text-en.webp', 'Flipic Lens text search filtering a folder for the word invoice', 1440, 900)}<figcaption>Copying text inside any open photo is free; Pro adds full-folder text search with ⌘F.</figcaption></figure>
+<p>Looking to read embedded metadata captions instead? See <a href="/en/guides/read-iptc-caption-mac/">How to read IPTC captions on Mac</a>.</p>""",
+      howto=[
+          "Open any screenshot, document photo or image in Flipic Lens",
+          "Drag-select text directly on the image or right-click › Copy All Text in Image",
+          "Optional: download the ~13 MB on-device model under Settings › Viewing › Text for higher accuracy and spreadsheet-ready table pasting",
+      ],
+      faq=[
+          ("Is copying text from images free and offline in Flipic Lens?",
+           "Yes. Built-in text recognition and the optional ~13 MB high-accuracy model both run completely offline on your Mac for free—nothing is ever uploaded."),
+          ("Can I paste recognized tables directly into Excel or Numbers?",
+           "Yes. After downloading the optional ~13 MB model in Settings › Viewing › Text, copied tables keep their rows and columns when pasted into Excel or Numbers."),
+      ], title_suffix=False)
+
 # ---------------------------------------------------------------- 渲染
 
 WAITLIST = {
@@ -2881,25 +3123,31 @@ def voices_block(lang):
 
 
 def studio_feature_list(lang):
-    grids, canvas, exif = STUDIO[lang]["rows"]
-    return [grids, EXPORT_PNG[lang][0], f"Pro · {canvas} · {exif}"]
+    st = STUDIO.get(lang) or STUDIO["en"]
+    ep = EXPORT_PNG.get(lang) or EXPORT_PNG["en"]
+    grids, canvas, exif = st["rows"]
+    return [grids, ep[0], f"Pro · {canvas} · {exif}"]
 
 
 def studio_sections(lang):
     """Two real app screenshots, using the site's regular alternating feature layout."""
     suffix = ".webp" if lang in ("zh", "zh-hant") else "-en.webp"
+    st = STUDIO.get(lang) or STUDIO["en"]
+    ep = EXPORT_PNG.get(lang) or EXPORT_PNG["en"]
     sections = []
     for key, slug, flip in (("collage", "collage-studio", ""), ("exif", "pro-exif", " flip")):
-        title, intro, detail, alt = STUDIO[lang][key]
+        title, intro, detail, alt = st[key]
         if key == "collage":
             guide_url = ALT_MAP[COLLAGE_GUIDES][lang]
-            detail += f' <a href="{guide_url}#png-export">{esc(EXPORT_PNG[lang][0])} →</a>'
+            detail += f' <a href="{guide_url}#png-export">{esc(ep[0])} →</a>'
         image = slug + suffix
         sections.append(f"""<section class="feature{flip}" id="{slug}">
   <div class="copytext"><h2>{esc(title)}</h2><p>{intro}</p><p>{detail}</p></div>
   {shot(image, alt, *shot_size(image))}
 </section>
 """)
+        if key == "collage":
+            sections.append(collage_samples_html(lang))
     return "".join(sections)
 
 
@@ -2996,7 +3244,9 @@ def render_home(lang):
 def render_guide(lang, g):
     t = T[lang]
     guides_hub = t.get("guides_hub_path", "/guides/" if lang == "zh" else "/en/guides/")
-    extra = png_guide(lang) if g["path"] == ALT_MAP[COLLAGE_GUIDES][lang] else ""
+    extra = ""
+    if g["path"] == ALT_MAP[COLLAGE_GUIDES][lang]:
+        extra = collage_samples_html(lang) + (png_guide(lang) if lang in EXPORT_PNG else "")
     if g.get("paging_demo"):
         extra += paging_demo(lang)
     schema = [crumbs_schema(lang, g["title"], g["path"]),
@@ -3042,7 +3292,7 @@ GUIDES_HUB = {
         "categories": [
             ("看图提速、全格式与外接硬盘", ["mac-next-image", "mac-view-exif-photo-info", "mac-view-raw", "mac-view-psd-ico-icns-webp-avif-finder-icons", "external-drive-slow-photos-mac", "mac-large-photo-folder-exfat-compare", "mac-photo-viewer-benchmark", "windows-image-viewer-for-mac"]),
             ("Mac 看图与挑片软件横评", ["compare", "photo-mechanic-mac", "fastrawviewer-mac", "adobe-bridge-mac", "xnview-mp-mac", "flowvision-mac", "mac-image-viewer-recommend"]),
-            ("RAW 挑片、拼图、举证与导出", ["cull-event-photos", "mac-raw-jpg-culling-export-compare", "star-rating-lightroom", "burst-closed-eyes-cleanup", "check-focus-histogram-zebra-mac", "mac-photo-collage-grid-freeform", "mac-check-shutter-count-exif-copyright-proof", "mac-batch-print-photos-contact-sheet-pdf", "heic-to-jpg-mac", "exif-photo-frame-mac", "exif-batch-rename-photos-mac", "cube-lut-preview-photos-mac", "match-client-photo-list-mac", "read-iptc-caption-mac", "fix-wrong-image-extension-mac"]),
+            ("RAW 挑片、拼图、举证与导出", ["cull-event-photos", "mac-raw-jpg-culling-export-compare", "star-rating-lightroom", "burst-closed-eyes-cleanup", "check-focus-histogram-zebra-mac", "mac-photo-collage-grid-freeform", "mac-merge-combine-photos-long-strip", "mac-batch-resize-compress-images", "mac-copy-text-from-image-ocr", "mac-check-shutter-count-exif-copyright-proof", "mac-batch-print-photos-contact-sheet-pdf", "heic-to-jpg-mac", "exif-photo-frame-mac", "exif-batch-rename-photos-mac", "cube-lut-preview-photos-mac", "match-client-photo-list-mac", "read-iptc-caption-mac", "fix-wrong-image-extension-mac"]),
         ],
     },
     "en": {
@@ -3053,7 +3303,7 @@ GUIDES_HUB = {
         "categories": [
             ("Fast Browsing, All Formats & External Drives", ["mac-preview-next-image", "view-exif-data-photo-info-mac", "view-raw-files-mac", "mac-image-viewer-psd-ico-icns-webp-avif-finder-icons", "fast-photo-viewer-external-hard-drive-mac", "cull-large-photo-folders-exfat-mac", "mac-photo-viewer-benchmark", "irfanview-for-mac", "mac-photo-viewer-like-windows"]),
             ("Mac Photo Viewer Comparisons", ["compare", "photo-mechanic-alternative-mac", "fastrawviewer-alternative-mac", "adobe-bridge-alternative-mac", "xnview-mp-alternative-mac", "apolloone-alternative", "flowvision-alternative", "open-source-image-viewers-mac"]),
-            ("RAW Culling, Collage, EXIF & Print", ["cull-photos-on-mac", "cull-before-lightroom", "multi-camera-raw-jpg-culling-export-mac", "check-focus-histogram-zebra-mac", "compare-photos-side-by-side-mac", "mac-photo-collage-maker-grid-freeform", "check-shutter-count-serial-copyright-proof-mac", "print-multiple-photos-one-page-contact-sheet-mac", "batch-convert-heic-to-jpg-mac", "exif-photo-frame-mac", "exif-batch-rename-photos-mac", "cube-lut-preview-photos-mac", "match-client-photo-list-mac", "read-iptc-caption-mac", "fix-wrong-image-extension-mac"]),
+            ("RAW Culling, Collage, EXIF & Print", ["cull-photos-on-mac", "cull-before-lightroom", "multi-camera-raw-jpg-culling-export-mac", "check-focus-histogram-zebra-mac", "compare-photos-side-by-side-mac", "mac-photo-collage-maker-grid-freeform", "combine-photos-side-by-side-vertical-mac", "batch-resize-compress-images-mac", "copy-text-from-image-mac-offline", "check-shutter-count-serial-copyright-proof-mac", "print-multiple-photos-one-page-contact-sheet-mac", "batch-convert-heic-to-jpg-mac", "exif-photo-frame-mac", "exif-batch-rename-photos-mac", "cube-lut-preview-photos-mac", "match-client-photo-list-mac", "read-iptc-caption-mac", "fix-wrong-image-extension-mac"]),
         ],
     },
 }
@@ -3371,7 +3621,7 @@ def render_pro(lang):
     small = "".join(f"<li><h3>{esc(h)}</h3><p>{esc(b.replace('{wm}', wm_tail))}</p></li>" for h, b in p["small"])
     hd = p["free_head"]
     rows = "".join(f'<tr><td>{esc(a)}</td><td>{esc(b)}</td><td class="yes">{esc(c)}</td></tr>' for a, b, c in p["free_rows"])
-    grids, canvas, exif = STUDIO[lang]["rows"]
+    grids, canvas, exif = (STUDIO.get(lang) or STUDIO["en"])["rows"]
     yes = esc(p["free_rows"][0][2])
     for anchor, label, free in (("collage-studio", grids, yes), ("collage-studio", canvas, ""), ("pro-exif", exif, "")):
         rows += (f'<tr><td><a href="{t["home"]}#{anchor}">{esc(label)}</a></td>'
@@ -4146,6 +4396,31 @@ def main():
             cl_path = T[lang].get("changelog_path", f"/{lang}/changelog/")
             write(cl_path, render_changelog(lang))
             urls.append(cl_path)
+
+    # 加载新增 6 个小语种轻量核心包（it / ru / vi / tr / pt-br / ar，对齐 App 14 语种）
+    from locales import load_lite_locales
+    for pack in load_lite_locales(SIZE, UPDATED, SHOTS, STORE_NAME):
+        code = pack["code"]
+        T[code] = pack["T"]
+        HOME[code] = pack["HOME"]
+        HOME_PRO[code] = pack["HOME_PRO"]
+        WAITLIST[code] = pack["WAITLIST"]
+        VOICES[code] = pack.get("VOICES", {"title": "", "note": "", "items": []})
+        PRO[code] = pack["PRO"]
+        GUIDES[code] = pack["GUIDES"]
+        if pack.get("GUIDES_HUB"):
+            GUIDES_HUB[code] = pack["GUIDES_HUB"]
+        write(T[code]["home"], render_home(code))
+        urls.append(T[code]["home"])
+        if code in GUIDES_HUB:
+            hub_path = T[code].get("guides_hub_path", f"/{code}/guides/")
+            write(hub_path, render_guides_hub(code))
+            urls.append(hub_path)
+        for g in GUIDES[code]:
+            write(g["path"], render_guide(code, g))
+            urls.append(g["path"])
+        write(PRO[code]["path"], render_pro(code))
+        urls.append(PRO[code]["path"])
     if not LEGAL_READY:
         print("注意：LEGAL 没填完（运营主体、邮箱、退款天数），隐私政策和用户协议这次没有生成")
 
@@ -4175,10 +4450,10 @@ def main():
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
 
     WM_LLMS = ("- Export watermark (free): text or picture, tiled or single position, adjustable size, opacity, color and angle, plus {index} sequence number; used in Export, Batch Convert and export presets; originals are never changed; videos and animated images are skipped.\n" if SHOW_WATERMARK else "")
-    guide_lines = "\n".join(f"- [{g['title']}]({BASE}{g['path']}): {g['desc']}" for lang in ("en", "zh", "ja", "zh-hant", "ko", "de", "fr", "es") for g in GUIDES[lang])
+    guide_lines = "\n".join(f"- [{g['title']}]({BASE}{g['path']}): {g['desc']}" for lang in ("en", "zh", "ja", "zh-hant", "ko", "de", "fr", "es", "it", "ru", "vi", "tr", "pt-br", "ar") for g in GUIDES[lang])
     intl_home_lines = "\n".join(
-        f"- [Flipic Lens ({LOCALE_META[c]['label']})]({BASE}{LOCALE_META[c]['home']}) · [Guides]({BASE}/{c}/guides/) · [Pro]({BASE}/{c}/pro/) · [Compare]({BASE}/{c}/compare/) · [Changelog]({BASE}/{c}/changelog/)"
-        for c in EXTRA_LOCALES
+        f"- [Flipic Lens ({LOCALE_META[c]['label']})]({BASE}{LOCALE_META[c]['home']}) · [Guides]({BASE}/{c}/guides/) · [Pro]({BASE}/{c}/pro/)"
+        for c in (*EXTRA_LOCALES, *LITE_LOCALES)
     )
     (OUT / "llms.txt").write_text(f"""# Flipic Lens
 

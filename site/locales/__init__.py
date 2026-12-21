@@ -38,3 +38,24 @@ def load_extra_locales(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = ""
                 pack["CHANGELOG"] = extra["changelog"]
         packs.append(pack)
     return packs
+
+
+LITE_LOCALE_MODULES = [
+    ("it", "locales.it"),
+    ("ru", "locales.ru"),
+    ("vi", "locales.vi"),
+    ("tr", "locales.tr"),
+    ("pt-br", "locales.pt_br"),
+    ("ar", "locales.ar"),
+]
+
+
+def load_lite_locales(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> list[dict]:
+    packs = []
+    for code, mod_name in LITE_LOCALE_MODULES:
+        mod = import_module(mod_name)
+        pack = mod.get_locale(SIZE, UPDATED, SHOTS, STORE_NAME)
+        if pack.get("code") != code:
+            raise ValueError(f"Lite locale code mismatch in {mod_name}: {pack.get('code')} != {code}")
+        packs.append(pack)
+    return packs

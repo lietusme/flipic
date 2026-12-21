@@ -433,3 +433,10 @@ footer nav { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-bottom: 1
   margin-block: 1.6rem; text-align: center;
 }
 .crop-examples img { width: auto; height: clamp(10rem, 36vw, 20rem); margin-inline: auto; }
+
+/* 拼图成品展示画廊 */
+.collage-samples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.5rem 0 2rem; }
+.collage-samples figure { margin: 0; }
+.collage-samples img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; border: 1px solid var(--rule); box-shadow: 0 8px 24px -14px rgba(0, 0, 0, .25); }
+.collage-samples figcaption { margin-top: .45rem; font-size: .85rem; color: var(--ink-2); line-height: 1.4; }
+@media (max-width: 720px) { .collage-samples { grid-template-columns: 1fr; } }

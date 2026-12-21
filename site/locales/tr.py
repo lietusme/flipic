@@ -1,0 +1,974 @@
+"""Turkish (tr) lite locale pack for Flipic Lens."""
+
+
+def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict:
+    store_former = f" (ilk olarak {STORE_NAME} adıyla yayınlandı)" if STORE_NAME else ""
+    T = {
+        "lang": "tr",
+        "lang_aria": "Dil seçin",
+        "home": "/tr/",
+        "features": "Özellikler",
+        "guides": "Rehberler",
+        "faq": "SSS",
+        "other": "English",
+        "download": "Mac için ücretsiz indir",
+        "github_alt": (
+            'veya <a href="{gh}/releases/latest">GitHub</a> ya da '
+            '<a href="{store}">Mac App Store</a> üzerinden indirin (oradan mı yüklediniz? '
+            '<a href="{review}">yorum bırakın</a>)'
+        ),
+        "facts": [
+            "Ücretsiz ve açık kaynak",
+            f"Yaklaşık {SIZE} indirme",
+            "macOS 12 veya üzeri",
+            "Apple Silicon ve Intel",
+            "Apple onaylı (notarized)",
+            "Hesap gerekmez",
+        ],
+        "phone": (
+            "Flipic Lens bir Mac uygulamasıdır ve telefona yüklenemez. "
+            "Adresi kopyalayıp Mac'inizin tarayıcısında açın."
+        ),
+        "phone_btn": "flipic.app adresini kopyala",
+        "phone_done": "Kopyalandı. Mac'inizde yapıştırın.",
+        "crumbs_home": "Flipic Lens",
+        "crumbs_guides": "Rehberler",
+        "updated": f"Güncellendi: {UPDATED}",
+        "cta": (
+            "Flipic Lens, Mac için ücretsiz ve açık kaynaklı bir fotoğraf görüntüleyicidir: "
+            "bir fotoğrafa çift tıklayın ve tüm klasörü ok tuşlarıyla gezin."
+        ),
+        "related": "Diğer rehberler",
+        "footer_credit": (
+            "Ekran görüntülerindeki fotoğraflar Wikimedia Commons'tan alınmıştır ve tamamı CC0 lisanslıdır: "
+            "Santorini (Aidan Meyer ve Anthony Delanoix), Bled Gölü (Aleš Krivec), "
+            "Hallstatt (Fineas Anton ve Martin Horák), İzlanda (Alexandre Godreau), "
+            "Yosemite (John Salzarulo) ve Yangshuo (Manon Boyer)."
+        ),
+        "footer_line": "Flipic Lens {v} · MIT Lisansı · eski adı PixDeck",
+        "src": "Kaynak kod",
+        "feedback": "Geri bildirim",
+        "releases": "Sürüm notları",
+        "privacy": "Gizlilik",
+        "terms": "Koşullar",
+        "og_locale": "tr_TR",
+        "skip": "İçeriğe atla",
+        "gh_label": "GitHub'da Flipic Lens'e yıldız ver",
+        "brew": "Veya Homebrew ile: ",
+        "stage_label": "Ürün demosu",
+        "tab_reel": "▶ 38 sn video",
+        "tab_deck": "← → Ok tuşlarını deneyin (8 fotoğraf)",
+        "reel_meta": (
+            "38 saniyelik gerçek demo: anında RAW geçişi, netliği %100 kontrol etmek için 0'a basılı tutma, "
+            "ücretsiz H/J/K/A araçları, kapalı gözler için yerel Temizlik Modu, Pro Çalışma Masası, "
+            "film/LUT görünümleri ve EXIF çerçeveleri (tuş seslerini duymak için sağ alttan sesi açın)."
+        ),
+        "video_name": "Flipic Lens: 38 sn video (Mac fotoğraf görüntüleyici ve RAW eleme)",
+        "video_desc": (
+            "38 saniyelik gerçek demo: çift tıklayıp 20'den fazla kamera RAW formatını gezin, "
+            "netliği %100 kontrol etmek için 0'a basılı tutun, Lightroom için XMP olarak 1–5 yıldız verin, "
+            "ücretsiz H/J/K/A araçlarını, yerel Temizlik Modu'nu, çoklu karşılaştırmalı Pro Çalışma Masası'nı, "
+            "film/LUT stillerini ve EXIF çerçevelerini kullanın."
+        ),
+        "updated_prefix": "Güncellendi: ",
+        "wm_tail": " ve filigran",
+        "media_lang": "en",
+        "pro_path": "/tr/pro/",
+        "guides_hub_path": "/tr/guides/",
+        "changelog_path": "/en/changelog/",
+        "all_guides_link": "Tüm rehberleri gör →",
+        "legal_prefix": "/en",
+        "app_features": [
+            "İçe aktarma veya katalog olmadan klasörlerde ve kamera RAW dosyalarında ok tuşlarıyla anında gezinme",
+            "İmleç altında %100 yakınlaştırma için 0'a basılı tutma; senkronize 2 veya 4 fotoğraf karşılaştırması için C ve ⇧C",
+            "Standart XMP olarak 1–5 yıldız ve renk etiketleri (Lightroom ve Capture One ile uyumlu)",
+            "Ücretsiz inceleme araçları: H histogram, J taşma uyarısı, K odak vurgulama, A kamera AF noktası",
+            "Seri çekimleri, kopyaları, kapalı gözleri ve bulanık kareleri gruplayan yerel Temizlik Modu",
+            "Harici diskler için dahili SSD'de 500 MB yerel önbellek ve RAW dosyaların ilk 4 MB'ından hızlı önizleme",
+            "EXIF çerçeveleri, şablonlu toplu yeniden adlandırma, toplu dönüştürme, filigran, kolaj ve toplu yazdırma",
+            "İsteğe bağlı Pro: çok görünümlü Çalışma Masası, göz yakınlaştırma, müşteri listesi filtresi ve özel .cube 3D LUT desteği",
+        ],
+    }
+
+    HOME = {
+        "title": "Flipic Lens: Hızlı ve Ücretsiz Mac Fotoğraf Görüntüleyici",
+        "desc": (
+            "Mac için hızlı, hafif ve ücretsiz fotoğraf görüntüleyici: ok tuşları, 46+ format, EXIF (I), metin kopyalama, "
+            "kolaj, toplu yazdırma ve RAW eleme."
+        ),
+        "eyebrow": "Mac için hızlı, hafif ve ücretsiz fotoğraf görüntüleyici",
+        "h1": "Mac'te fotoğraf görüntüleyici<br>olması gerektiği gibi",
+        "lede": (
+            "Flipic Lens, Mac için hızlı, hafif ve ücretsiz bir fotoğraf görüntüleyicidir. "
+            "Herhangi bir görsele çift tıklayın ve 46'dan fazla formatta (JPG, PNG, HEIC, WebP, AVIF, PSD ve 20+ RAW) "
+            "tüm klasörü ok tuşlarıyla gezin. EXIF verilerini görmek için I tuşuna basın, fotoğrafın içindeki metni doğrudan "
+            "kopyalayın, kolaj hazırlayın veya tek sayfaya birden fazla fotoğraf yazdırın; çekimden döndüğünüzde ise "
+            "0 tuşuna basılı tutarak netliği %100 kontrol edin ve Lightroom ile Capture One uyumlu XMP yıldızları verin."
+        ),
+        "deck_hint": "Bu gerçek Flipic Lens penceresidir. Fotoğraflar arasında geçmek için klavyenizde <kbd>←</kbd><kbd>→</kbd> tuşlarına basın",
+        "deck_alt": "Bir klasördeki {n}. fotoğrafı gösteren Flipic Lens",
+        "prev": "Önceki",
+        "next": "Sonraki",
+        "features": [
+            [
+                "filmstrip.webp",
+                "Flipic Lens'te alt film şeridi ve ok tuşlarıyla gezinme",
+                "İçe aktarmadan tüm klasörü gezin",
+                (
+                    "<p>Klasördeki herhangi bir fotoğrafa çift tıklayın; sonraki için <kbd>→</kbd>, önceki için <kbd>←</kbd> "
+                    "tuşuna basın. Sağ üstteki <kbd>⇅</kbd> düğmesine (veya sağ tık › Sırala) tıklayarak Finder ile aynı, Ad, "
+                    "Çekim tarihi, Eklenme tarihi, Boyut veya Derecelendirme arasında anında geçiş yapın; alt şeridi fare tekeri "
+                    "ya da izleme dörtgeniyle serbestçe kaydırın ve farenin yan tuşlarıyla fotoğraf değiştirin.</p>"
+                    "<p>Sıradaki fotoğraflar arka planda hazırlanır. Harici diskler ve exFAT SD kartlardaki önizlemeler "
+                    "Mac'inizin dahili SSD'sinde önbelleğe alınır; böylece aynı diski tekrar bağladığınızda yerel hızda gezersiniz. "
+                    "Pencereyi fotoğrafın oranına tam oturtmak için <kbd>Boşluk</kbd> tuşuna basın.</p>"
+                ),
+            ],
+            [
+                "zoom.webp",
+                "Flipic Lens'te netlik kontrolü için imleç altında %100 yakınlaştırma",
+                "Netliği kontrol etmek için 0'a basılı tutun",
+                (
+                    "<p>İmleci gözlerin veya keskin olması gereken noktanın üzerine getirip <kbd>0</kbd> tuşuna basılı tutun: "
+                    "tam o nokta %100 büyütülür ve netliği anında görürsünüz. Bıraktığınızda tüm kareye geri döner. "
+                    "İzleme dörtgeninde kıstırma ve fare tekeri de imleç merkezli yakınlaştırma yapar.</p>"
+                    "<p>Seri çekimdeki birkaç kare arasında mı kaldınız? İki fotoğrafı yan yana koymak için <kbd>C</kbd> "
+                    "(dört fotoğraf için <kbd>⇧C</kbd>) tuşuna basın; yakınlaştırma ve kaydırma senkronize hareket eder.</p>"
+                ),
+            ],
+            [
+                "inspect-suite-en.webp",
+                "Sol altta canlı RGB histogram, kırmızı parlaklık uyarısı, camgöbeği odak vurgulama ve yeşil AF noktası kutusuyla Flipic Lens inceleme araçları",
+                "Histogram, taşma uyarısı, odak vurgulama ve AF noktası",
+                (
+                    "<p>Hiçbir yere içe aktarmadan teknik kontrol yapın: canlı RGB ve parlaklık histogramı (gölge/açık alan "
+                    "taşma yüzdesiyle) için <kbd>H</kbd>, kırmızı aşırı pozlama ve mavi gölge zebraları için <kbd>J</kbd>, "
+                    "camgöbeği odak vurgulama için <kbd>K</kbd> ve kameranın AF odak noktası kutusunu göstermek için <kbd>A</kbd> "
+                    "tuşuna basın.</p>"
+                    "<p>AF verileri EXIF SubjectArea, XMP MWG-RS ile Sony ve Fujifilm MakerNotes alanlarından okunur; "
+                    "90° döndürme sonrası bile tüm katmanlar doğru hizada kalır. Dört inceleme aracı da tamamen ücretsizdir.</p>"
+                ),
+            ],
+            [
+                "settings-en.webp",
+                "Özelleştirilebilir klavye kısayollarına sahip Flipic Lens Ayarlar penceresi",
+                "Lightroom'un tanıdığı yıldızlar ve işaretler",
+                (
+                    "<p>Yıldız vermek için <kbd>1</kbd>–<kbd>5</kbd> (aynı tuşa tekrar basmak puanı kaldırır), kırmızı, sarı, "
+                    "yeşil ve mavi renk etiketleri için <kbd>6</kbd>–<kbd>9</kbd>, seçtiklerinizi işaretlemek için <kbd>P</kbd> "
+                    "tuşuna basın. Derecelendirme ve etiketler standart XMP (<code>xmp:Label</code> dahil) olarak kaydedilir; "
+                    "JPEG/HEIC dosyaları yeniden sıkıştırılmadan güncellenir, RAW dosyalarında ise aynı adlı .xmp yan dosyasına yazılır.</p>"
+                    "<p>İşiniz bittiğinde yalnızca işaretlenenleri görmek için <kbd>⇧P</kbd> tuşuna basın veya minimum yıldız filtresi "
+                    "uygulayın; <kbd>⇧⌘E</kbd> ile «Geçerli filtre sonuçları» seçeneğini seçip tümünü başka bir klasöre kopyalayın. "
+                    "Tüm kısayollar Ayarlar'dan değiştirilebilir.</p>"
+                ),
+            ],
+            [
+                "cleanup-en.webp",
+                "Benzer seri çekimleri gruplayan Flipic Lens Temizlik Modu",
+                "Seri çekimler, kapalı gözler ve bulanık kareler sizin için gruplanır",
+                (
+                    "<p>Bir etkinlik veya geziden sonra <kbd>⇧⌘K</kbd> tuşuna basıp Temizlik Modu'nu açın. Flipic Lens klasörü "
+                    "kendi Mac'inizde yerel olarak tarar; benzer seri çekimleri, birebir kopyaları, kapalı gözleri ve bulanık "
+                    "kareleri gruplayarak her grubun en keskin fotoğrafını öne çıkarır.</p>"
+                    "<p>Neyin kalacağına ve neyin gideceğine siz karar verirsiniz. Çöp Sepeti'ne Taşı demeden hiçbir dosya silinmez; "
+                    "<kbd>⌘Z</kbd> ile anında geri alabilirsiniz. Aynı adlı RAW ve JPG çiftleri birlikte işlenir.</p>"
+                ),
+            ],
+            [
+                "exif.webp",
+                "Kamera, lens ve pozlama bilgilerini gösteren Flipic Lens Fotoğraf Bilgisi paneli",
+                "Yalnızca ihtiyaç duyduğunuzda görünen çekim bilgileri",
+                (
+                    "<p>Varsayılan olarak pencere sadece fotoğrafı gösterir. Kamera, lens, enstantane, diyafram, ISO, çekim tarihi, "
+                    "IPTC açıklamaları ve renk profilini sağda açmak için <kbd>I</kbd> tuşuna basın; fotoğraf kapanmayacak şekilde "
+                    "kenara kayar. Kapatmak için <kbd>Esc</kbd> tuşuna basın.</p>"
+                    "<p>GPS verili fotoğraflarda yalnızca Haritayı Göster dediğinizde yüklenen küçük bir harita yer alır; "
+                    "anakara Çin'de çekilen kareler için koordinat kayması otomatik düzeltilir. iPhone HDR fotoğraflar da "
+                    "uyumlu ekranlarda gerçek HDR olarak görüntülenir.</p>"
+                ),
+            ],
+            [
+                "exif-frame-en.webp",
+                "Santorini fotoğrafı etrafında beyaz galeri kenarlıklı Flipic Lens EXIF çerçevesi: alt kenarda SONY ILCE-7M4, FE 35mm F1.4 GM ve 35mm f/8 1/2000s ISO 100",
+                "Tek kısayolla EXIF verili galeri çerçevesi",
+                (
+                    "<p>Instagram, portfolyo veya baskı provaları için <kbd>⇧B</kbd> tuşuna basıp EXIF Verileri seçeneğini "
+                    "işaretleyin: kamera gövdesi, lens, odak uzaklığı, diyafram, enstantane, ISO ve tarih alt kenarlığa "
+                    "otomatik olarak yerleştirilir.</p>"
+                    "<p>Orijinal oranda eşit kenarlıklar ya da 4:5, 1:1 ve 16:9 gibi sosyal medya oranları seçin; arka plan olarak "
+                    "beyaz, siyah, bulanık veya özel renk kullanın. Yazı kontrastı otomatik ayarlanır. Tekil kaydetme, Dışa Aktar "
+                    "(⌘S), Toplu Dönüştürme ve Pro hazır ayarlarında tamamen ücretsiz çalışır.</p>"
+                ),
+            ],
+        ],
+        "film_feature": [
+            "film-en.webp",
+            "Flipic Lens Film Stilleri paneli: Yoğunluk, Gren ve Halation sürgüleriyle on canlı önizleme",
+            "Fotoğraflarınıza film rengi katın",
+            (
+                "<p>Film Stilleri panelini açmak için <kbd>⇧F</kbd> tuşuna basın. Her küçük önizleme o görünümün mevcut "
+                "fotoğrafta nasıl durduğunu gösterir ve tek tıkla uygulanır. On yerleşik stil gelir: sıcak portre, günlük sıcak, "
+                "canlı dia, taze nane, ince canlı renk, sinematik gece, sakin belgesel grisi ve üç siyah-beyaz görünüm.</p>"
+                "<p>Üç sürgü Yoğunluk, Gren ve Halation ayarlar. Seri boyunca nasıl göründüğünü takip etmek için seçili stil "
+                "fotoğraf geçerken korunur. Orijinali görmek için <kbd>\\</kbd> tuşuna basılı tutun, stili açıp kapatmak için "
+                "<kbd>G</kbd>, önceki/sonraki stile geçmek için <kbd>,</kbd> ve <kbd>.</kbd> tuşlarını kullanın.</p>"
+                "<p>Yalnızca ekrandaki görünüm değişir; orijinal dosyalarınıza asla dokunulmaz. Sonucu saklamak için Kopya Kaydet… "
+                "seçeneğini kullanın; kamera bilgisi, açıklama ve konum korunur. Dışa Aktar, Toplu Dönüştürme ve hazır ayarlar "
+                "da seçili stili toplu uygular.</p>"
+                "<p>Sıcak Portre ve Klasik S/B ücretsizdir. Diğer sekiz stil ve özel .cube 3D LUT içe aktarma Pro kapsamındadır "
+                "ve 7 günlük deneme süresince tamamı açıktır.</p>"
+            ),
+        ],
+        "wm_feature": [
+            "wm-editor-en.webp",
+            "Flipic Lens Dışa Aktarma Filigranı penceresi: örnek belge üzerinde çapraz döşenmiş metin filigranı önizlemesi",
+            "Dışa aktardığınız kopyalara filigran ekleyin",
+            (
+                "<p>Kimlik fotokopisi veya müşteriye önizleme görseli mi gönderiyorsunuz? Dışa aktarılan kopyaya metin ya da "
+                "kendi logonuz gibi bir görsel filigran ekleyin. Çapraz döşeme veya dokuz konumdan birinde tekil yerleşim "
+                "seçebilir; boyut, opaklık, renk ve açıyı ayarlayabilirsiniz.</p>"
+                "<p>Üç başlangıç şablonu hazırdır: Yalnızca doğrulama amaçlı, Prova ve İmza. Metinler numaralı müşteri provaları "
+                "için <code>{index}</code> değişkenini destekler; kayıtlı filigranınızı değiştirmeden tek seferlik özel bir "
+                "satır da yazabilirsiniz.</p>"
+                "<p>Dışa Aktar (⌘S), Toplu Dönüştürme veya Dosya › Filigranla Dışa Aktar… yolundan ulaşın. Orijinaller hiç "
+                "değiştirilmez; video ve hareketli görseller atlanır. Filigran izinsiz kullanımı zorlaştırır ama tamamen "
+                "engellemez; hassas belgelerde tek başına güvenmeyin.</p>"
+            ),
+        ],
+        "more_title": "Diğer özellikler",
+        "more": [
+            [
+                "Herhangi bir fotoğraftan metin seçme ve kopyalama (ücretsiz)",
+                "Fotoğraf açıldığı anda üzerindeki metin tanınır: sürükleyip seçebilir, kopyalayabilir veya sağ tık › Görseldeki Tüm Metni Kopyala diyerek tüm sayfayı alabilirsiniz. Ekran görüntüleri, belgeler ve tablolar için Ayarlar › Görünüm › Metin altından isteğe bağlı ~13 MB modeli indirerek daha yüksek doğruluk elde edebilir; tabloları hücreleri bozulmadan Excel veya Numbers'a yapıştırabilirsiniz. Her şey Mac'inizde yerel çalışır.",
+            ],
+            [
+                "Kolaj stüdyosu ve tek sayfaya çoklu fotoğraf yazdırma",
+                "Izgara veya serbest tuvalde kolayca kolaj oluşturun, kenar boşluğu/köşe yuvarlaklığı ve arka planı ayarlayıp yüksek çözünürlükte dışa aktarın. Baskı alırken ise seçtiğiniz fotoğrafları tek sayfada kontak baskı (contact sheet) veya düzenli ızgara halinde doğrudan yazdırın.",
+            ],
+            [
+                "Hızlı sıralama (⇅) + serbest kaydırılan alt şerit",
+                "Hem Görüntüleyici sağ üst çubuğunda (ve sağ tık › Sırala) hem de Çalışma Masası'nın 5 görünümünde ⇅ menüsüyle Finder ile aynı, Ad, Çekim tarihi, Eklenme tarihi, Boyut veya Derecelendirme sırasına geçin. Alt film şeridini tekerlek veya izleme dörtgeniyle ekrandaki fotoğrafı değiştirmeden kaydırın.",
+            ],
+            [
+                "Yanlış görsel uzantılarını algılama ve düzeltme (ücretsiz)",
+                ".jpg adıyla kaydedilmiş PNG veya WebP dosyaları Finder önizlemelerini bozar ve Photoshop'ta hata verir. Flipic Lens bu uyumsuzluğu açılışta tespit eder; Araçlar › Yanlış Uzantıları Düzelt… tüm klasörü milisaniyeler içinde tarayıp kayıpsız yeniden adlandırır veya gerçek JPEG'e dönüştürür.",
+            ],
+            [
+                "exFAT ve harici diskler için derin hızlandırma",
+                "Harici diskler, exFAT SD kartlar ve ağ klasörleri için büyük bloklu sıralı okuma, RAW dosyaların ilk 4 MB'ından hızlı gömülü önizleme, gereksiz Finder etiketi ve AppleDouble sorgularının kapatılması ve Mac SSD'sinde 500 MB yerel önbellek sunar.",
+            ],
+            [
+                "Konum haritası ve GPS",
+                "I tuşuna bastığınızda GPS verili fotoğraflar çekildiği yeri gösterir. Harita yalnızca siz istediğinizde yüklenir. Anakara Çin'de çekilen fotoğraflarda koordinat kayması otomatik olarak düzeltilir.",
+            ],
+            [
+                "2–4 fotoğrafı Görüntüleyici'de, 2–9 fotoğrafı Çalışma Masası'nda karşılaştırma",
+                "Seri çekimden 4 kareyi senkronize yakınlaştırmayla yan yana görmek için ⇧C tuşuna basın; Pro Çalışma Masası ise 2–9 fotoğrafı esnek ızgarada ve sağdaki Fotoğraf Bilgisi kartıyla eşzamanlı karşılaştırmanızı sağlar.",
+            ],
+            [
+                "Düzenleyicinizde açın",
+                "⌘E geçerli fotoğrafı —varsa aynı adlı RAW dosyasını— doğrudan Photoshop, Lightroom veya Capture One'da açar.",
+            ],
+            [
+                "RAW ve JPG tek fotoğraf gibi (Pro)",
+                "RAW + JPG çekiyorsanız aynı adlı çift tek bir fotoğraf gibi görünür; V tuşuyla ikisi arasında geçiş yapın. Yıldız, işaret ve silme işlemi çifte tek seferde uygulanır.",
+            ],
+            [
+                "Müşteri listesiyle filtreleme (Pro)",
+                "Müşterinin sohbet veya e-postayla gönderdiği dağınık dosya adı/numara listesini yapıştırın (Fotoğraf › Ad Listesiyle Filtrele…); .JPG → .ARW ve RAW+JPG çiftlerini otomatik eşleştirip filtreleyin veya dışa aktarın.",
+            ],
+            [
+                "Özel .cube 3D LUT içe aktarma (Pro)",
+                "Sony, Fujifilm, DaVinci Resolve veya Adobe kaynaklı 17/33/64/65 noktalı .cube 3D LUT dosyalarını doğrudan Film Stilleri (⇧F) paneline ekleyin; canlı önizleme, Yoğunluk sürgüsü ve toplu dışa aktarma desteklenir.",
+            ],
+            [
+                "Öncesi ve sonrası (Pro)",
+                "Düzenlenmiş dışa aktarma ile orijinali üst üste koyun: orijinali görmek için \\ tuşuna basılı tutun, düzenlemeyi görmek için bırakın.",
+            ],
+            [
+                "Yıldıza göre klasörlere ayırma ve favori klasörler (Pro)",
+                "Eleme bitince tüm klasörü tek seferde yıldız alt klasörlerine kopyalayın/taşıyın veya gezinirken ⌥1–⌥9 ile favori klasörlere gönderin.",
+            ],
+            [
+                "Kayıpsız 90° döndürme, kırpma ve düzeltme",
+                "90° döndürmeler JPEG, HEIC ve 20 kamera RAW formatında (Canon .CR3 dahil) yeniden kodlama yapmadan yön etiketini günceller. ⇧R kırpma ve düzeltme açar; önceki en-boy oranı sonraki fotoğrafta hatırlanır.",
+            ],
+            [
+                "EXIF şablonlarıyla toplu yeniden adlandırma",
+                "{date}, {time}, {camera}, {focal}, {name} ve {seq} değişkenleriyle tüm klasörleri canlı önizlemeyle yeniden adlandırın; .xmp/.MOV ve DJI/GoPro/Sony yan dosyaları otomatik senkronize edilir.",
+            ],
+            [
+                "Dosya boyutu sınırı, GPS ve seri numarası temizleme",
+                "Dışa Aktar (⌘S) ve Toplu Dönüştürme uzun kenar piksel sınırı, hedef MB boyutu ve sRGB dönüşümü sunar; GPS ile kamera/lens seri numaralarını ayrı ayrı temizleyebilirsiniz.",
+            ],
+            [
+                "Her zaman üstte tutma, paylaşım ve slayt gösterisi",
+                "Sağ üstteki iğne simgesiyle pencereyi diğer uygulamaların üstünde sabitleyin; AirDrop/Mail ile paylaşın veya 1–10 sn arası slayt gösterisi başlatın.",
+            ],
+            [
+                "Toplu HEIC → JPG dönüştürme ve diller",
+                "Tüm klasörü orijinallere dokunmadan JPEG, PNG veya HEIC'e dönüştürün. Arayüz 14'ten fazla dili destekler ve sistem dilinizi otomatik izler.",
+            ],
+        ],
+        "vs_title": "Önizleme'den farkı nedir?",
+        "vs_head": ["", "Önizleme (Preview)", "Flipic Lens"],
+        "vs": [
+            ["Bir fotoğraf açıp sonrakine geçme", "Finder'a dönüp hepsini seçmek gerekir", "Sadece ← → tuşlarına basın"],
+            ["İmleç altında %100 yakınlaştırma", "Özel kısayol yok", "0 tuşuna basılı tutun"],
+            ["Lightroom'un okuduğu yıldızlar", "Yok", "1–5 tuşları (XMP)"],
+            ["Seri çekim, kapalı göz, bulanıklık tespiti", "Yok", "Temizlik Modu"],
+            ["RAW ve JPG çiftlerini birlikte yönetme", "Yok", "Silme, 90° döndürme ve temizlik"],
+            ["Kolaj ve tek sayfaya çoklu baskı", "Sınırlı", "Yerleşik Kolaj ve Çoklu Baskı"],
+            ["Toplu HEIC → JPG dönüştürme", "Adım adım elle dışa aktarma", "Tüm klasör tek seferde"],
+        ],
+        "keys_title": "Klavye kısayolları",
+        "keys": [
+            ["← →", "Önceki / sonraki fotoğraf"],
+            ["Boşluk", "Pencereyi fotoğrafa sığdır"],
+            ["0", "İmleçte %100 yakınlaştır; basılı tutarak bak"],
+            ["I / ⇧I", "Fotoğraf bilgisi (Temel / Tümü)"],
+            ["H / J / K / A", "Histogram / taşma / odak vurgulama / AF noktası"],
+            ["⇧R / ⇧B", "Kırp ve düzelt / EXIF çerçevesi"],
+            ["1–5", "1–5 yıldız ver; tekrar basınca kaldır"],
+            ["6–9", "Kırmızı, sarı, yeşil, mavi etiket (XMP + Finder)"],
+            ["C / ⇧C", "2 veya 4 fotoğrafı yan yana karşılaştır"],
+            ["⌘E", "Fotoğraf düzenleyicinizde aç"],
+            ["⇧⌘K", "Temizlik Modu"],
+            ["⇧F", "Film Stilleri ve .cube LUT"],
+            ["⌘⌫", "Çöp Sepeti'ne taşı"],
+            ["⌘,", "Ayarlar; tüm kısayolları özelleştir"],
+        ],
+        "guides_title": "Rehberler",
+        "faq": [
+            [
+                "Flipic Lens ücretsiz mi?",
+                'Evet. Görüntüleme, yıldızlama, işaretleme, filtreleme, dışa aktarma, kolaj, çoklu baskı, Temizlik Modu ve iki film stili ücretsizdir; reklam veya hesap yoktur ve kaynak kodu MIT lisansıyla GitHub\'dadır. İsteğe bağlı <a href="/tr/pro/">Pro</a> yükseltmesi tek seferlik ödemedir ($12.99) ve her indirmede 7 günlük ücretsiz deneme dahildir.',
+            ],
+            [
+                "Flipic Lens, App Store'daki Flipic ile aynı uygulama mı?",
+                "Hayır. Flipic Lens daha önce Flipic (ve ondan önce PixDeck) adıyla biliniyordu ve Mac için geliştirilmiş bir fotoğraf görüntüleyici ve eleme uygulamasıdır. App Store'daki «Flipic: Photo Organizer» başka bir geliştiricinin iPhone uygulamasıdır. Karışıklığı önlemek için Kasım 2026'da Flipic Lens adına geçtik.",
+            ],
+            [
+                "Flipic Lens Mac App Store'da var mı?",
+                (
+                    f'Evet. <a href="https://apps.apple.com/app/id6829623097">Mac App Store</a> üzerinde Flipic Lens olarak arayabilirsiniz{store_former}; '
+                    "indirmek ücretsizdir. Yeni kurulumlarda ödeme gerektirmeyen 7 günlük Pro önizlemesi gelir ve 8. günde otomatik "
+                    "olarak kalıcı ücretsiz sürüme döner. Web sürümü lisansı ile App Store satın alımı birbirinden ayrıdır."
+                ),
+            ],
+            [
+                "İndirmek güvenli mi?",
+                "Uygulama Developer ID ile imzalanmış ve Apple tarafından onaylanmıştır (notarized); macOS kurulum sırasında doğrular. Hesap gerekmez ve tüm fotoğraflarınız kendi Mac'inizde kalır.",
+            ],
+            [
+                "Fotoğraf seçimi için Lightroom'un yerini alabilir mi?",
+                "Eleme ve ilk seçim için evet; ham işleme ve renk düzenleme için hayır. Klasörü gezin, netliği kontrol edin, yıldız verin ve gereksiz kareleri Flipic Lens'te temizleyin; Lightroom veya Capture One yıldızlarınızı doğrudan okur. Düzenlemeye alıştığınız yazılımda ⌘E ile devam edin.",
+            ],
+            [
+                "Fotoğrafa gömülü başlık veya IPTC verisini okuyabilir miyim?",
+                "Evet. I tuşuna bastığınızda bilgi panelinin üst kısmında IPTC başlık ve açıklaması; altında yazar, telif, konum ve anahtar kelimeler görünür. Metin seçilip kopyalanabilir. Açıklama farklı bir dildeyse Çevir düğmesi macOS 15+ yerleşik çeviri motoruyla doğrudan Mac'inizde çevirir.",
+            ],
+            [
+                "Harici diskteki fotoğraflarda hızlı çalışır mı?",
+                "Harici diskler, SD kartlar ve ağ klasörleri için Flipic Lens ekran boyutundaki önizlemeleri Mac'inizin dahili SSD'sinde önbelleğe alır (500 MB'a kadar, LRU otomatik temizlik). RAW dosyalarında gömülü önizleme için yalnızca ilk 4 MB okunur; %100 yakınlaştırmada ise her zaman orijinal dosya okunur.",
+            ],
+            [
+                "Mac'te sonraki görsele nasıl geçerim?",
+                'Flipic Lens ile herhangi bir fotoğrafa çift tıklayın; aynı klasörde sonraki için sağ ok, önceki için sol ok tuşuna basın. Ayrıntılı adımlar için <a href="/tr/guides/mac-preview-next-image/">Mac Önizleme\'de sonraki fotoğrafa geçme rehberine</a> bakın.',
+            ],
+            [
+                "Varsayılan fotoğraf görüntüleyici olarak nasıl ayarlarım?",
+                "Ayarlar (⌘,) penceresini açıp Genel sekmesinde Varsayılan Görüntüleyici Yap düğmesine tıklayın; yaygın görsel ve kamera RAW formatları tek seferde bağlanır.",
+            ],
+            [
+                "Hangi formatları destekliyor?",
+                "JPEG, PNG, HEIC, WebP, hareketli GIF, TIFF, AVIF, PSD, ICO, ICNS, JPEG XL (macOS 14+) ve Sony, Canon, Nikon, Fujifilm ile diğer markaların 20'den fazla RAW formatını destekler.",
+            ],
+            [
+                "Intel işlemcili Mac'lerde çalışır mı?",
+                "Evet. Flipic Lens hem Apple Silicon hem Intel için evrensel (universal) bir uygulamadır ve macOS 12 veya üzerini gerektirir.",
+            ],
+        ],
+        "wm_faq": [
+            [
+                "Dışa aktarılan fotoğraflara filigran ekleyebilir miyim?",
+                "Evet, tamamen ücretsizdir. Dışa Aktar (⌘S) veya Toplu Dönüştürme içinde filigran seçin ya da Dosya › Filigranla Dışa Aktar… yolunu izleyin. Metin veya kendi görselinizi çapraz döşeyebilir veya dokuz konumdan birine yerleştirebilirsiniz. Orijinal dosyalar asla değiştirilmez.",
+            ],
+        ],
+        "end": "Flipic Lens'i İndir",
+    }
+
+    HOME_PRO = (
+        "Ücretsiz sürüm yeterli mi?",
+        (
+            "Evet. Yukarıdaki tüm özellikler —görüntüleme, teknik inceleme katmanları, yıldızlama, EXIF çerçevesi, kolaj, "
+            "çoklu yazdırma ve toplu araçlar— ücretsizdir ve öyle kalacaktır. Her çekimde yüzlerce ya da binlerce fotoğraf "
+            "eliyorsanız Pro'ya göz atabilirsiniz: 5 görünümlü Çalışma Masası, göz yakınlaştırma, müşteri listesi filtresi, "
+            "özel .cube 3D LUT'lar, kalan sekiz film stili ve dışa aktarma hazır ayarlarını tek seferlik ödemeyle ekler."
+        ),
+        "/tr/pro/",
+        "Pro'nun eklediklerini gör",
+    )
+
+    WAITLIST = {
+        "h": "Windows sürümü ister misiniz?",
+        "p": (
+            "Flipic Lens şu anda yalnızca Mac'te çalışıyor. Henüz bir Windows sürümü yok ve söz veremiyoruz. "
+            "Kullanmayı düşünüyorsanız e-postanızı bırakın. Yeterli talep olursa geliştirip hazır olduğunda size tek bir "
+            "e-posta göndeririz. Adresinizi başka hiçbir amaçla kullanmayız."
+        ),
+        "label": "E-posta",
+        "ph": "E-posta adresiniz",
+        "btn": "Bana haber ver",
+        "link": "Windows mu kullanıyorsunuz?",
+        "sending": "Gönderiliyor",
+        "ok": "Kaydedildi. Geliştirirsek size haber veririz.",
+        "invalid": "Bu e-posta adresi geçerli görünmüyor. Kontrol edip tekrar deneyin.",
+        "error": "Gönderilemedi. Biraz sonra tekrar deneyin.",
+        "busy": "Bugün çok fazla kayıt alındı. Yarın tekrar deneyin.",
+        "nojs": "Formu göndermek için JavaScript etkin olmalıdır.",
+    }
+
+    VOICES = {"title": "", "note": "", "items": []}
+
+    PRO = {
+        "path": "/tr/pro/",
+        "title": "Flipic Lens Pro: Yoğun fotoğraf eleme için gelişmiş araçlar",
+        "desc": (
+            "Çoğu kullanıcı için ücretsiz sürüm yeterlidir. Pro; Çalışma Masası, göz yakınlaştırma, içerik/metin araması, "
+            "özel .cube LUT ve öncesi-sonrası görünümünü tek seferlik ödemeyle ekler."
+        ),
+        "eyebrow": "Yüksek hacimli fotoğraf seçenler için",
+        "h1": "Flipic Lens Pro",
+        "lede": (
+            "Her çekimde yüzlerce ya da binlerce fotoğrafı gözden geçirenler için ek araç seti. "
+            "Tek seferlik ödeme, her indirmede 7 günlük ücretsiz deneme."
+        ),
+        "try": "İndir ve 7 gün ücretsiz dene",
+        "hero_alt": (
+            "Flipic Lens Pro Çalışma Masası: solda katlanabilir proje çubuğu, ortada canlı yıldız sayaçlı Slayt Şeridi görünümü "
+            "ve sağda RGB histogram, kamera/lens EXIF ve harita içeren Fotoğraf Bilgisi kartı"
+        ),
+        "honest_title": "Önce şunu söyleyelim: çoğu kişi için ücretsiz sürüm yeterlidir",
+        "honest": [
+            "Görüntüleme, hızlı RAW önizleme, histogram/odak vurgulama/AF noktası, EXIF çerçevesi, kolaj, çoklu baskı, yıldızlar, işaretler, filtreleme, klasöre dışa aktarma, yan yana karşılaştırma ve Temizlik Modu ücretsiz ve açık kaynaklıdır; bunların hiçbiri ücretliye taşınmayacaktır.",
+            "Pro, düzenli olarak yüzlerce veya binlerce kare eleyen fotoğrafçılar için tasarlanmıştır. Ara sıra fotoğraf açıp birkaç kare seçiyorsanız Pro'ya ihtiyacınız olmayabilir. Pro satışları Flipic Lens'in sürekli gelişimini finanse eder; ücretsiz sürüm güncellenmeye devam eder.",
+        ],
+        "skip_title": "Şu durumlarda Pro gerekmez",
+        "skip": [
+            "sadece bir fotoğrafa çift tıklayıp tüm klasörü ok tuşlarıyla gezmek istiyorsanız",
+            "ara sıra birkaç fotoğrafı yıldızlayıp bir klasöre kopyalamak istiyorsanız",
+            "telefonunuzdaki kopya veya bulanık fotoğrafları temizlemek istiyorsanız",
+        ],
+        "workbench": {
+            "h": "Çalışma Masası: 5 görünüm ve tek ekranda Bilgi kartı",
+            "body": [
+                "Çekimlerinizi düzenlemek için özel bir pencere (Pencere › Çalışma Masası veya <kbd>⌥⌘B</kbd>). Soldaki her çekim klasörü sabitlenebilir, gruplanabilir, renklendirilebilir ve Seçim Bekliyor, Seçiliyor veya Teslim Edildi olarak işaretlenebilir; kenar çubuğunu <kbd>⌃⌘S</kbd> ile istediğiniz an gizleyin.",
+                "Beş görünüm arasında geçiş yapın: Izgara, Izgara + Önizleme, Slayt Şeridi (<kbd>T</kbd>), Tekil ve 2–9 Fotoğraf Karşılaştırma. Canlı yıldız sayaçları (★1–★5) tek tıkla filtreler, <kbd>⇅</kbd> sıralamayı anında değiştirir ve <kbd>I</kbd> tuşu tam Fotoğraf Bilgisi kartını sağa sabitler.",
+                "Tek tıkla İşaretlenenler, Kapalı Gözler, Bulanık veya Seri Çekimler'e göre filtreleyin: Kapalı Gözler göz kırpma tespit edilen her kareyi ayırır ve yüzü işaretler.",
+            ],
+            "img": "pro-closed-eyes-en.webp",
+            "alt": "Kapalı Gözler filtresi açık Çalışma Masası: gözleri kapalı yüzler turuncu çerçeveyle işaretlenmiş dört fotoğraf",
+        },
+        "compare": {
+            "h": "2 ila 9 fotoğrafı yan yana karşılaştırın",
+            "body": (
+                "Çalışma Masası'nda bir seri çekimden 2 ila 9 kare seçip boşluk bırakmayan esnek ızgarada karşılaştırın. "
+                "Tüm panellerde senkronize yakınlaştırma ve kaydırma yapın; tüm karelerde doğrudan gözlere zıplamak için "
+                "<kbd>E</kbd> tuşuna basın. <kbd>Tab</kbd> veya ok tuşlarıyla odağı değiştirip puan verin; sağdaki Fotoğraf "
+                "Bilgisi kartı ve RGB histogram aktif kareyi gerçek zamanlı izler."
+            ),
+            "img": "pro-compare-en.webp",
+            "alt": "Beş Santorini fotoğrafını yan yana karşılaştıran ve aktif karenin bilgisini sağda gösteren Flipic Lens Pro Çalışma Masası",
+        },
+        "eyes": {
+            "h": "Doğrudan gözlere yakınlaştırma",
+            "body": (
+                "Konunun iki gözü arasına doğrudan yakınlaştırmak için <kbd>E</kbd> tuşuna basın. Sonraki fotoğrafa "
+                "geçtiğinizde aynı konum korunur; seri çekimlerde netlik kontrolünü çok hızlandırır."
+            ),
+            "shots": [
+                ["pro-eyes-fit.webp", "Pencereye sığdırılmış portre fotoğrafı", "Tam kare"],
+                ["pro-eyes-zoom.webp", "E tuşuna bastıktan sonra doğrudan gözlere yakınlaştırılmış görünüm", "E tuşu sonrası"],
+            ],
+        },
+        "search": {
+            "h": "Fotoğrafları içindeki nesnelere göre arayın",
+            "body": [
+                "<kbd>⌘F</kbd> tuşuna basıp «cat», «beach» veya «night» yazarak klasördeki eşleşen fotoğrafları bulun. Film şeridi yalnızca eşleşenleri gösterir.",
+                "Ayarlar'daki tek seferlik 141 MB indirmeyle daha ayrıntılı aramalar da yapabilirsiniz. Tanıma işlemi tamamen Mac'inizde yerel çalışır; hiçbir fotoğraf yüklenmez.",
+            ],
+            "img": "pro-search-en.webp",
+            "alt": "Kedi, köpek ve yemek fotoğrafları içeren klasörde cat araması; film şeridinde yalnızca kedi kareleri kalıyor",
+        },
+        "text": {
+            "h": "Fotoğrafları içindeki metne göre arayın",
+            "body": [
+                "«invoice», «meeting notes» veya «WiFi password» gibi kelimeleri arayın; bu metni içeren fotoğraflar en üste çıkar. Klasörü tek tek gezmeden fatura, menü veya tabelaları bulun.",
+            ],
+            "img": "pro-text-en.webp",
+            "alt": "invoice araması sonucunda basılı fatura fotoğrafının öne çıkması",
+        },
+        "ba": {
+            "h": "Öncesi ve sonrası",
+            "body": (
+                "Orijinal ve düzenlenmiş sürüm birebir üst üste biner. Orijinali görmek için <kbd>\\</kbd> tuşuna basılı tutun, "
+                "düzenlemeyi görmek için bırakın. Ayrıca kaydırılabilir bölme çizgisi veya opaklık sürgüsü kullanabilirsiniz."
+            ),
+            "img": "pro-before-after-en.webp",
+            "alt": "Öncesi ve sonrası bölünmüş görünüm: solda orijinal, sağda daha parlak ve serin düzenleme",
+        },
+        "film": {
+            "h": "On film stili + özel .cube 3D LUT",
+            "body": [
+                "Film Stilleri içindeki on yerleşik görünümden Sıcak Portre ve Klasik S/B ücretsizdir. Kalan sekiz stil Pro'dur: Günlük Sıcak, Canlı Dia, Taze Nane, İnce Renk, Sinematik Gece, Belgesel Grisi, Yumuşak S/B ve Kalın Grenli S/B. Pro ayrıca Sony, Fujifilm, DaVinci Resolve veya Adobe kaynaklı özel <code>.cube</code> 3D LUT dosyalarını içe aktarır.",
+                "Paneli <kbd>⇧F</kbd> ile açın. Yoğunluk, Gren ve Halation ayarlanabilir; orijinal dosyalarınız hiçbir zaman değişmez.",
+            ],
+            "img": "film-en.webp",
+            "alt": "Yoğunluk, Gren ve Halation sürgülerinin üstünde on film stili önizlemesini gösteren panel",
+        },
+        "small_title": "Ve ayrıca",
+        "small": [
+            [
+                "Müşteri ad listesiyle filtreleme",
+                "Müşterinin gönderdiği dağınık dosya adı/numara listesini yapıştırıp .JPG → .ARW ve RAW+JPG çiftlerini otomatik eşleştirerek filtreleyin veya orijinalleri dışa aktarın.",
+            ],
+            [
+                "Dışa aktarma hazır ayarları",
+                "Sık kullandığınız teslim ayarlarını kaydedip ⌥⌘1–⌥⌘9 ile tek adımda uygulayın; format, boyut sınırı, film stili/LUT ve EXIF çerçevesi{wm} dahil edilir.",
+            ],
+            [
+                "JPG ve RAW çiftlerini tek fotoğraf gösterme",
+                "Aynı adlı RAW ve JPG çiftleri sayı şişirmeden tek kare görünür; V ile geçiş yapın, yıldız ve silme işlemleri çifte birlikte uygulansın.",
+            ],
+            [
+                "Yıldıza göre klasörlere ayırma",
+                "Eleme bittiğinde tüm klasörü tek adımda «5 yıldız», «4 yıldız» gibi alt klasörlere kopyalayın veya taşıyın.",
+            ],
+            [
+                "Favori klasörler",
+                "Dokuz adede kadar klasör tanımlayın; fotoğrafları gezerken ⌥1–⌥9 ile mevcut kareyi doğrudan oraya kopyalayın veya taşıyın.",
+            ],
+            [
+                "Seçilmeyenleri silme",
+                "İşaretleme veya yıldızlamadan sonra kalan tüm fotoğrafları tek seferde Çöp Sepeti'ne gönderin; anında geri alabilirsiniz.",
+            ],
+            [
+                "Düzenleyicide toplu açma",
+                "Filtrelenen tüm fotoğrafları (varsa RAW dosyalarını) tek seferde Lightroom, Photoshop veya Capture One'da açın.",
+            ],
+            [
+                "Özel bağlı yan dosyalar",
+                "Kopyalama, taşıma veya silme sırasında .xmp, .dop, .pp3 gibi hangi aynı adlı dosyaların fotoğrafı takip edeceğini belirleyin.",
+            ],
+        ],
+        "buy": "Pro Satın Al",
+        "price_note": (
+            "Gelecek güncellemeler dahil tek seferlik ödeme. Ödeme sonrası lisans anahtarınız anında görünür. Hesap gerekmez. "
+            "Anahtar size ait en fazla 2 Mac'te kişisel kullanım içindir."
+        ),
+        "trial": "Her indirmede 7 günlük ücretsiz deneme dahildir; süre dolduğunda ücretsiz özellikler süresiz çalışmaya devam eder.",
+        "free_title": "Ücretsiz ve Pro",
+        "free_head": ["Özellik", "Ücretsiz", "Pro"],
+        "free_rows": [
+            ["Görüntüleme, hızlı RAW, harici disk SSD önbelleği, HDR ve slayt gösterisi", "Evet", "Evet"],
+            ["Histogram (H), taşma (J), odak vurgulama (K) ve AF noktası (A)", "Evet", "Evet"],
+            ["Yıldızlar, renk etiketleri (XMP + Finder), işaretler ve filtreler", "Evet", "Evet"],
+            ["EXIF çerçevesi, kolaj, çoklu yazdırma, yan yana karşılaştırma ve Temizlik Modu", "Evet", "Evet"],
+            ["Toplu dönüştürme, EXIF yeniden adlandırma, filigran ve seri numarası temizleme", "Evet", "Evet"],
+            ["Çalışma Masası (5 görünüm, 2–9 karşılaştırma, sabit Bilgi kartı)", "", "Evet"],
+            ["Gözlere doğrudan yakınlaştırma", "", "Evet"],
+            ["İçerik veya metinle fotoğraf arama", "", "Evet"],
+            ["Müşteri ad listesiyle filtreleme", "", "Evet"],
+            ["Öncesi ve sonrası görünümü", "", "Evet"],
+            ["JPG ve RAW çiftlerini birleştirme", "", "Evet"],
+            ["Yıldıza göre klasörlere ayırma", "", "Evet"],
+            ["Favori klasörler ⌥1–⌥9", "", "Evet"],
+            ["Seçilmeyenleri toplu silme", "", "Evet"],
+            ["Düzenleyiciye toplu gönderme", "", "Evet"],
+            ["Özel bağlı yan dosyalar", "", "Evet"],
+            ["Film Stilleri: Sıcak Portre ve Klasik S/B", "Evet", "Evet"],
+            ["Film Stilleri: diğer sekiz + özel .cube 3D LUT", "", "Evet"],
+            ["Dışa aktarma hazır ayarları", "", "Evet"],
+        ],
+        "faq": [
+            [
+                "Nasıl etkinleştiririm?",
+                "Ödeme onay sayfası lisans anahtarınızı ve «Flipic Lens'te Etkinleştir» düğmesini gösterir. Anahtarı kopyalayıp Flipic Lens › Ayarlar › Pro alanına da yapıştırabilirsiniz.",
+            ],
+            [
+                "İnternet bağlantısı gerekli mi?",
+                "İlk etkinleştirme, anahtarı bu Mac'e bağlamak için bir kez bağlanır; yalnızca sipariş ve cihaz kimliğinin özet (hash) değerleri gönderilir. Sonrasında çevrimdışı çalışır; uzun süre çevrimdışı kalınırsa (60 gün) bir kez bağlanmak yeterlidir.",
+            ],
+            [
+                "Kaç Mac'te kullanabilirim?",
+                "Her anahtar kişisel kullanım içindir ve size ait en fazla 2 Mac'te etkinleştirilebilir. Mac değiştirirken eskisinden Ayarlar › Pro altında devre dışı bırakıp hakkı boşa çıkarabilirsiniz.",
+            ],
+            [
+                "Anahtarımı kaybettim",
+                'Ödeme yaptığınız e-posta ve kartınızın son dört hanesiyle <a href="https://pay.flipic.app/recover?lang=en">Anahtar Kurtarma</a> sayfasını kullanın.',
+            ],
+            [
+                "Mac App Store'dan indirdim, buradaki anahtarı kullanabilir miyim?",
+                'Hayır. <a href="https://apps.apple.com/app/id6829623097">Mac App Store sürümü</a> Apple uygulama içi satın alımını kullanır ve flipic.app anahtarlarından ayrıdır. Anahtar kullanmak için uygulamayı bu siteden indirin.',
+            ],
+            [
+                "Flipic Lens hâlâ açık kaynak mı?",
+                "Evet. Çekirdek görüntüleyici ve temel eleme özellikleri MIT lisansıyla açık kaynaklıdır. Pro modülü açık depoda yer almaz.",
+            ],
+        ],
+    }
+
+    GUIDES_HUB = {
+        "title": "Mac Fotoğraf Görüntüleyici ve EXIF Rehberleri",
+        "desc": (
+            "Mac'te Önizleme ile sonraki fotoğrafa geçme, EXIF bilgisi görme, kolaj yapma, tek sayfaya çoklu yazdırma ve "
+            "açık kaynaklı fotoğraf görüntüleyiciler hakkında pratik rehberler."
+        ),
+        "h1": "Mac fotoğraf rehberleri",
+        "lede": (
+            "Günlük fotoğraf görüntüleme, EXIF inceleme, kolaj hazırlama, toplu baskı ve ücretsiz Mac görüntüleyicileri "
+            "karşılaştırmaya yönelik kısa ve pratik rehberler."
+        ),
+        "categories": [
+            (
+                "Görüntüleme ve EXIF bilgileri",
+                [
+                    "mac-preview-next-image",
+                    "view-exif-data-photo-info-mac",
+                ],
+            ),
+            (
+                "Kolaj ve baskı",
+                [
+                    "mac-photo-collage-maker-grid-freeform",
+                    "print-multiple-photos-one-page-contact-sheet-mac",
+                ],
+            ),
+            (
+                "Karşılaştırmalar",
+                [
+                    "open-source-image-viewers-mac",
+                ],
+            ),
+        ],
+    }
+
+    GUIDES = [
+        {
+            "path": "/tr/guides/mac-preview-next-image/",
+            "title": "Mac Önizleme'de sonraki fotoğrafa geçme (3 kolay yöntem)",
+            "short": "Önizleme'de sonraki fotoğrafa geçme",
+            "desc": (
+                "Mac Önizleme'de ok tuşu neden sıradaki fotoğrafı açmaz? Hızlı Bakış, toplu açma ve tek tıkla klasör gezen "
+                "Flipic Lens ile 3 pratik çözüm."
+            ),
+            "summary": "Mac'te bir fotoğrafa çift tıklayıp tüm klasörü ok tuşlarıyla gezmenin yolları",
+            "body": (
+                "<p>Mac'te bir fotoğrafa çift tıkladığınızda Apple'ın <strong>Önizleme (Preview)</strong> uygulaması yalnızca "
+                "o tek dosyayı açar. Sağ ok tuşuna bastığınızda klasördeki diğer fotoğraflara geçmez; çünkü Önizleme bir "
+                "klasör görüntüleyici değildir. Neyse ki bunu çözmenin üç pratik yolu var.</p>\n"
+                "<h2>1. Finder'da Hızlı Bakış (Quick Look) kullanmak</h2>\n"
+                "<p>Klasörü açın, ilk fotoğrafa tek tıklayın ve <kbd>Boşluk</kbd> tuşuna basın. Hızlı Bakış penceresi açıkken "
+                "<kbd>↓</kbd> / <kbd>↑</kbd> (simge görünümünde <kbd>←</kbd> / <kbd>→</kbd>) tuşlarıyla klasörde ilerleyebilirsiniz. "
+                "Hızlıdır ama tam ekran yakınlaştırma, %100 netlik kontrolü, yıldızlama veya RAW inceleme özellikleri sınırlıdır.</p>\n"
+                "<h2>2. Önizleme'de tüm fotoğrafları birlikte açmak</h2>\n"
+                "<p>Finder'da <kbd>⌘A</kbd> ile tüm dosyaları seçin ve <kbd>⌘O</kbd> tuşlarına basın (ya da sürükleyip "
+                "Önizleme simgesine bırakın). Sol kenar çubuğu açıkken ok tuşları açılan dosyalar arasında geçiş yapar. "
+                "Ancak yüzlerce fotoğraf veya büyük RAW dosyaları olduğunda Önizleme hepsini aynı anda belleğe yüklemeye çalışır "
+                "ve yavaşlayabilir.</p>\n"
+                "<h2>3. Flipic Lens ile tek çift tıkla tüm klasörü gezmek</h2>\n"
+                f"<p><a href=\"/tr/\">Flipic Lens</a> ({SIZE}, ücretsiz ve açık kaynak) tek bir fotoğrafa çift tıkladığınızda "
+                "aynı klasördeki tüm görselleri arka planda hazırlar. Doğrudan <kbd>←</kbd> ve <kbd>→</kbd> tuşlarıyla 46'dan "
+                "fazla formatta (JPG, PNG, HEIC, WebP, AVIF, PSD ve 20+ RAW) akıcı şekilde gezersiniz.</p>\n"
+                "<ul>"
+                "<li><strong>Varsayılan yapma:</strong> Ayarlar (<kbd>⌘,</kbd>) › Genel › Varsayılan Görüntüleyici Yap.</li>"
+                "<li><strong>Sıralama:</strong> Sağ üstteki <kbd>⇅</kbd> menüsünden Finder ile aynı, Ad veya Çekim tarihi seçin.</li>"
+                "<li><strong>Netlik ve bilgi:</strong> <kbd>0</kbd> tuşuna basılı tutup %100 büyütün; EXIF için <kbd>I</kbd> tuşuna basın.</li>"
+                "</ul>\n"
+                "<p>Diğer ücretsiz seçenekleri merak ediyorsanız "
+                '<a href="/tr/guides/open-source-image-viewers-mac/">Mac için açık kaynaklı fotoğraf görüntüleyiciler karşılaştırmasına</a> '
+                "göz atabilirsiniz. Çekim bilgilerini görmek içinse "
+                '<a href="/tr/guides/view-exif-data-photo-info-mac/">Mac\'te EXIF verilerini görüntüleme rehberini</a> inceleyin.</p>'
+            ),
+            "howto": {
+                "name": "Mac'te klasördeki fotoğrafları ok tuşlarıyla gezme",
+                "steps": [
+                    ("Flipic Lens'i kurun", "Ücretsiz ve Apple onaylı Mac uygulamasını indirip Uygulamalar klasörüne sürükleyin."),
+                    ("Varsayılan görüntüleyici yapın", "Ayarlar (⌘,) › Genel bölümünden Varsayılan Görüntüleyici Yap seçeneğine tıklayın."),
+                    ("Herhangi bir fotoğrafa çift tıklayın", "Finder'da tek bir fotoğrafa çift tıklayıp ok tuşlarıyla (← →) tüm klasörde gezinin."),
+                ],
+            },
+            "faq": [
+                [
+                    "Mac Önizleme'de ok tuşları neden sonraki fotoğrafa geçmiyor?",
+                    "Önizleme yalnızca çift tıkladığınız tek dosyayı açar, klasörün geri kalanını otomatik olarak listeye eklemez. Geçiş yapmak için tüm dosyaları seçip açmanız veya klasör tabanlı bir görüntüleyici kullanmanız gerekir.",
+                ],
+                [
+                    "Hızlı Bakış ile Flipic Lens arasındaki fark nedir?",
+                    "Hızlı Bakış temel bir önizleme sunar; Flipic Lens ise 46+ format, %100 imleç yakınlaştırma, EXIF paneli, metin kopyalama, kolaj, toplu yazdırma ve Lightroom uyumlu XMP yıldızları ekler.",
+                ],
+                [
+                    "Flipic Lens ücretsiz mi?",
+                    "Evet. Görüntüleme, ok tuşlarıyla klasör gezme, EXIF inceleme ve temel araçlar tamamen ücretsiz ve MIT lisansıyla açık kaynaklıdır.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/tr/guides/view-exif-data-photo-info-mac/",
+            "title": "Mac'te EXIF verilerini ve fotoğraf bilgilerini görme",
+            "short": "Mac'te EXIF verilerini görme",
+            "desc": (
+                "Mac'te kamera, lens, enstantane, diyafram, ISO, GPS ve telif (IPTC) bilgilerini görmenin ve EXIF çerçevesi "
+                "eklemenin en hızlı yolları."
+            ),
+            "summary": "Önizleme Denetçisi, Finder Bilgi Ver ve Flipic Lens ile EXIF/IPTC inceleme karşılaştırması",
+            "body": (
+                "<p>Bir fotoğrafın hangi kamera ve lensle çekildiğini, diyafram/enstantane/ISO ayarlarını, çekim tarihini, "
+                "GPS konumunu veya içine gömülü telif hakkı (IPTC) notlarını öğrenmek istiyorsanız Mac'te birkaç farklı yol "
+                "bulunur. Aşağıda yerleşik yöntemleri ve Flipic Lens'in sunduğu tam EXIF panelini karşılaştırıyoruz.</p>\n"
+                f'<figure><img src="{SHOTS}exif.webp" alt="Flipic Lens Fotoğraf Bilgisi paneli: kamera, lens, pozlama ve renk profili" '
+                'loading="lazy" width="1280" height="800">'
+                "<figcaption>Klasörde gezerken <kbd>I</kbd> tuşuna basın: çekim bilgileri fotoğrafı kapatmadan sağ kenarda açılır.</figcaption></figure>\n"
+                "<h2>Hızlı karşılaştırma: Mac'te EXIF görüntüleme araçları</h2>\n"
+                "<table><thead><tr><th>Yöntem</th><th>Temel EXIF</th><th>IPTC / Telif</th><th>Canlı histogram</th><th>EXIF çerçevesi</th></tr></thead><tbody>"
+                "<tr><td>Finder Bilgi Ver (⌘I)</td><td>Sınırlı</td><td>Hayır</td><td>Hayır</td><td>Hayır</td></tr>"
+                "<tr><td>Önizleme Denetçisi (⌘I)</td><td>Evet</td><td>Kısmi</td><td>Evet (ayrı pencere)</td><td>Hayır</td></tr>"
+                '<tr><td><a href="/tr/">Flipic Lens</a> (I / ⇧I)</td><td>Tam + RAW</td><td>Evet + çeviri</td><td>Evet (tek panel)</td><td>Evet (⇧B, ücretsiz)</td></tr>'
+                "</tbody></table>\n"
+                "<h2>Tek ekranda tüm çekim ve teknik veriler</h2>\n"
+                "<p>Flipic Lens'te <kbd>I</kbd> tuşuna bastığınızda temel kamera, lens, pozlama ve boyut bilgileri sağda "
+                "açılır. <kbd>⇧I</kbd> ile Temel ve Tümü görünümleri arasında geçiş yaparak renk uzayı, odak modu, "
+                "flaş, GPS koordinatları ve IPTC alanlarının tamamını görebilirsiniz. Ok tuşlarıyla fotoğraf değiştirirken "
+                "panel anında güncellenir.</p>\n"
+                f'<figure><img src="{SHOTS}pro-exif-en.webp" alt="Flipic Lens genişletilmiş EXIF ve teknik bilgi görünümü" '
+                'loading="lazy" width="1280" height="800">'
+                "<figcaption>Genişletilmiş panelde RGB histogram, kamera/lens ayrıntıları ve isteğe bağlı harita tek bakışta görünür.</figcaption></figure>\n"
+                "<h2>Telif hakkı (IPTC) ve seri numarası kontrolü</h2>\n"
+                "<p>IPTC başlık ve açıklama alanları panelin en üstünde seçilebilir metin olarak görünür; açıklama farklı bir "
+                "dildeyse macOS 15+ üzerinde tek tıkla cihaz içi çeviri yapılabilir. Ayrıca dışa aktarırken GPS konumunu "
+                "ve kamera/lens seri numaralarını ayrı ayrı temizleyerek gizliliğinizi koruyabilirsiniz.</p>\n"
+                f'<figure><img src="{SHOTS}copyright-proof-en.webp" alt="Flipic Lens içinde IPTC telif hakkı, yazar ve fotoğraf bilgisi kanıt görünümü" '
+                'loading="lazy" width="1280" height="800">'
+                "<figcaption>Fotoğrafa gömülü yazar, telif ve kredi bilgileri okunabilir şekilde görüntülenir ve kopyalanabilir.</figcaption></figure>\n"
+                "<h2>EXIF verisini fotoğrafın altına galeri çerçevesi olarak ekleme</h2>\n"
+                "<p>Çekim ayarlarını paylaşım için şık bir çerçeveyle göstermek isterseniz <kbd>⇧B</kbd> tuşuna basıp "
+                "<strong>EXIF Verileri</strong> seçeneğini açın. Kamera modeli, lens, odak uzaklığı, diyafram, enstantane "
+                "ve ISO otomatik yerleştirilir; beyaz, siyah, bulanık veya özel renkli kenarlık seçebilirsiniz.</p>\n"
+                f'<figure><img src="{SHOTS}exif-frame-en.webp" alt="Alt kenarında kamera, lens ve pozlama bilgilerini gösteren beyaz EXIF çerçeveli Santorini fotoğrafı" '
+                'loading="lazy" width="1280" height="800">'
+                "<figcaption><kbd>⇧B</kbd> ile oluşturulan galeri çerçevesi: orijinal dosya bozulmaz, kopya olarak dışa aktarılır.</figcaption></figure>\n"
+                '<p>Daha fazla bilgi için <a href="/tr/guides/mac-preview-next-image/">Mac Önizleme\'de sonraki fotoğrafa geçme</a> '
+                've <a href="/tr/guides/mac-photo-collage-maker-grid-freeform/">Mac fotoğraf kolajı oluşturma</a> rehberlerine göz atın.</p>'
+            ),
+            "howto": {
+                "name": "Mac'te Flipic Lens ile EXIF verilerini görüntüleme",
+                "steps": [
+                    ("Fotoğrafı Flipic Lens ile açın", "Herhangi bir JPG, HEIC, PNG veya RAW dosyasına çift tıklayın."),
+                    ("I tuşuna basın", "Kamera, lens, enstantane, diyafram, ISO ve IPTC bilgileri sağ panelde açılır."),
+                    ("Tüm alanlar için ⇧I kullanın", "Renk profili, GPS ve detaylı etiketleri görmek için ⇧I ile genişletin; çerçeve için ⇧B tuşuna basın."),
+                ],
+            },
+            "faq": [
+                [
+                    "Mac'te fotoğrafın çekildiği kamerayı ve lensi en hızlı nasıl görürüm?",
+                    "Fotoğrafı Flipic Lens'te açıp I tuşuna basın. Kamera gövdesi, lens, diyafram, enstantane, ISO ve çekim tarihi fotoğrafı kapatmadan sağ panelde görünür.",
+                ],
+                [
+                    "Fotoğrafı paylaşmadan önce GPS ve kamera seri numarasını silebilir miyim?",
+                    "Evet. Dışa Aktar (⌘S) veya Toplu Dönüştürme penceresinde GPS konumunu ve kamera/lens seri numaralarını ayrı ayrı kaldırmayı seçebilirsiniz.",
+                ],
+                [
+                    "EXIF bilgilerini fotoğrafın altına çerçeve olarak eklemek ücretli mi?",
+                    "Hayır. Flipic Lens'te ⇧B EXIF çerçevesi özelliği tamamen ücretsizdir ve orijinal dosyayı değiştirmez.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/tr/guides/mac-photo-collage-maker-grid-freeform/",
+            "title": "Mac'te fotoğraf kolajı yapma: ızgara ve serbest tuval",
+            "short": "Mac'te fotoğraf kolajı yapma",
+            "desc": (
+                "Mac'te ücretsiz fotoğraf kolajı nasıl yapılır? Flipic Lens Kolaj Stüdyosu ile ızgara veya serbest düzende "
+                "yüksek çözünürlüklü kolaj hazırlayın."
+            ),
+            "summary": "Filigransız ve aboneliksiz ızgara ve serbest fotoğraf kolajı oluşturma rehberi",
+            "body": (
+                "<p>Çoğu çevrimiçi kolaj aracı ya fotoğraflarınızı sunucuya yüklemenizi ister ya da dışa aktarımda filigran "
+                "koyar. <strong>Flipic Lens Kolaj Stüdyosu</strong> ile tüm işlemler doğrudan Mac'inizde yerel olarak yapılır; "
+                "hesap, reklam ve filigran yoktur.</p>\n"
+                f'<figure><img src="{SHOTS}collage-studio-en.webp" alt="Flipic Lens Kolaj Stüdyosu: ızgara ve serbest yerleşimli kolaj düzenleyici" '
+                'loading="lazy" width="1600" height="1018">'
+                "<figcaption>Izgara ve serbest tuval arasında geçiş yapın; boşluk, köşe yuvarlaklığı ve arka planı canlı ayarlayın.</figcaption></figure>\n"
+                "<h2>Izgara düzeni mi, serbest tuval mi?</h2>\n"
+                "<ul>"
+                "<li><strong>Izgara düzeni:</strong> Ürün karşılaştırmaları, seyahat özetleri ve Instagram gönderileri için hızlıdır. Fotoğraflar otomatik hizalanır; dış kenar boşluğu, hücre aralığı ve köşe yuvarlaklığını tek sürgüyle ayarlarsınız.</li>"
+                "<li><strong>Serbest tuval:</strong> Dergi kapağı veya ruh hali panosu (mood board) gibi özel yerleşimler için uygundur. Her fotoğrafı serbestçe taşıyın, ölçeklendirin, döndürün ve katman sırasını değiştirin.</li>"
+                "</ul>\n"
+                "<h2>Adım adım kolaj oluşturma</h2>\n"
+                "<ol>"
+                "<li>Flipic Lens'te kolaj yapmak istediğiniz fotoğrafları açın veya klasör içinden seçin.</li>"
+                "<li>Kolaj Stüdyosu'nu başlatın ve hedef en-boy oranını (1:1, 4:5, 16:9, A4 vb.) belirleyin.</li>"
+                "<li>Izgara şablonlarından birini seçin ya da serbest yerleşime geçip fotoğrafları sürükleyerek düzenleyin.</li>"
+                "<li>Arka plan rengi, kenar boşluğu ve köşe yuvarlaklığını ayarladıktan sonra yüksek çözünürlüklü JPEG veya PNG olarak kaydedin.</li>"
+                "</ol>\n"
+                "<p>Kolajı dijital olarak paylaşmak yerine kağıda basmak istiyorsanız "
+                '<a href="/tr/guides/print-multiple-photos-one-page-contact-sheet-mac/">Mac\'te tek sayfaya birden fazla fotoğraf yazdırma rehberine</a> '
+                "geçebilirsiniz.</p>"
+            ),
+            "howto": {
+                "name": "Mac'te ücretsiz fotoğraf kolajı oluşturma",
+                "steps": [
+                    ("Fotoğrafları seçin", "Flipic Lens'te aynı klasörden kolajda kullanmak istediğiniz kareleri seçin."),
+                    ("Düzen ve oranı belirleyin", "Kolaj Stüdyosu'nda ızgara veya serbest tuvali ve tuval en-boy oranını seçin."),
+                    ("Görünümü ince ayarlayın", "Boşluk, köşe yuvarlaklığı ve arka planı ayarlayıp yüksek çözünürlüklü kopya kaydedin."),
+                ],
+            },
+            "faq": [
+                [
+                    "Flipic Lens kolajlara filigran ekler mi?",
+                    "Hayır. Oluşturduğunuz tüm kolajlar filigransız ve tam çözünürlüklü olarak kaydedilir.",
+                ],
+                [
+                    "Fotoğraflarım internete yükleniyor mu?",
+                    "Hayır. Kolaj Stüdyosu tamamen çevrimdışı ve Mac'inizde yerel olarak çalışır.",
+                ],
+                [
+                    "Aynı kolajda yatay ve dikey fotoğrafları kullanabilir miyim?",
+                    "Evet. Hem ızgara modunda kırpma/sığdırma ayarıyla hem de serbest tuvalde her fotoğrafı ayrı boyutlandırarak kullanabilirsiniz.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/tr/guides/print-multiple-photos-one-page-contact-sheet-mac/",
+            "title": "Mac'te tek sayfaya birden fazla fotoğraf yazdırma",
+            "short": "Tek sayfaya çoklu fotoğraf yazdırma",
+            "desc": (
+                "Mac'te tek sayfaya 2, 4, 6 veya daha fazla fotoğrafı nasıl yazdırırsınız? Flipic Lens ile düzenli kontak baskı "
+                "ve PDF çıktısı rehberi."
+            ),
+            "summary": "A4 veya Letter kağıdına birden fazla fotoğrafı ve kontak baskıyı düzenli dizme",
+            "body": (
+                "<p>Tek bir A4 veya Letter sayfasına 2, 4, 6, 9 veya daha fazla fotoğraf sığdırmak; çekim arşivi için "
+                "<strong>kontak baskı (contact sheet)</strong> almak ya da belge fotokopilerini tek yaprakta toplamak "
+                "için oldukça pratiktir. macOS Yazdır penceresi bu konuda sınırlı ayarlar sunarken, Flipic Lens'in çoklu "
+                "yazdırma düzenleyicisi tüm kontrolü size verir.</p>\n"
+                f'<figure><img src="{SHOTS}multi-print-en.webp" alt="Flipic Lens çoklu fotoğraf yazdırma ve kontak baskı penceresi" '
+                'loading="lazy" width="2040" height="1340">'
+                "<figcaption>Sayfa boyutu, satır/sütun sayısı, kenar boşlukları ve dosya adı etiketlerini canlı önizlemeyle ayarlayın.</figcaption></figure>\n"
+                "<h2>Çoklu baskıda ayarlayabileceğiniz seçenekler</h2>\n"
+                "<ul>"
+                "<li><strong>Satır ve sütun ızgarası:</strong> Tek sayfada 2'li, 4'lü, 6'lı, 9'lu veya özel ızgara düzeni oluşturun.</li>"
+                "<li><strong>Sığdırma veya doldurma:</strong> Fotoğrafları kırpmadan tam sığdırın ya da hücreleri tamamen doldurun.</li>"
+                "<li><strong>Kenar boşluğu ve yön:</strong> Dikey/yatay sayfa yönü ve yazıcınızın kesme paylarına uygun dış/iç boşluklar belirleyin.</li>"
+                "<li><strong>PDF olarak kaydetme:</strong> Doğrudan yazıcıya göndermek yerine düzenli bir kontak baskı PDF dosyası dışa aktarın.</li>"
+                "</ul>\n"
+                "<h2>Adım adım tek sayfaya çoklu fotoğraf yazdırma</h2>\n"
+                "<ol>"
+                "<li>Flipic Lens'te yazdırmak istediğiniz fotoğrafları açıp seçin.</li>"
+                "<li>Çoklu yazdırma penceresini açın; sayfa boyutunu (ör. A4) ve yönünü belirleyin.</li>"
+                "<li>İstediğiniz satır/sütun sayısını seçip önizlemede kırpma ve boşlukları kontrol edin.</li>"
+                "<li>Yazdır'a basın veya arşivlemek için PDF olarak kaydedin.</li>"
+                "</ol>\n"
+                '<p>Ekranda paylaşmak üzere estetik bir düzen arıyorsanız <a href="/tr/guides/mac-photo-collage-maker-grid-freeform/">Mac fotoğraf kolajı oluşturma rehberine</a> de göz atabilirsiniz.</p>'
+            ),
+            "howto": {
+                "name": "Mac'te tek sayfaya birden fazla fotoğraf yazdırma",
+                "steps": [
+                    ("Fotoğrafları seçin", "Flipic Lens'te aynı sayfada yer alacak fotoğrafları seçin."),
+                    ("Izgara düzenini ayarlayın", "Sayfa boyutunu (A4/Letter), satır ve sütun sayısını ve kenar boşluklarını seçin."),
+                    ("Yazdırın veya PDF kaydedin", "Canlı önizlemeyi kontrol edip yazıcıya gönderin ya da PDF olarak dışa aktarın."),
+                ],
+            },
+            "faq": [
+                [
+                    "Fotoğrafları kağıda basmadan PDF kontak baskısı olarak kaydedebilir miyim?",
+                    "Evet. Yazdır penceresinden doğrudan PDF olarak kaydet seçeneğini kullanarak dijital kontak baskı arşivi oluşturabilirsiniz.",
+                ],
+                [
+                    "Fotoğrafların kenarları kesilir mi?",
+                    "Sığdır modunu seçerseniz her fotoğraf kırpılmadan orijinal oranıyla hücreye yerleşir. Doldur modu ise hücreyi tamamen kaplar.",
+                ],
+                [
+                    "Tek sayfada 2, 4 veya 9 fotoğraf sığdırmak mümkün mü?",
+                    "Evet. Satır ve sütun sayısını ihtiyacınıza göre ayarlayarak aynı sayfada dilediğiniz sayıda fotoğraf dizebilirsiniz.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/tr/guides/open-source-image-viewers-mac/",
+            "title": "Mac için açık kaynaklı fotoğraf görüntüleyiciler",
+            "short": "Açık kaynaklı Mac görüntüleyiciler",
+            "desc": (
+                "Flipic Lens, qView, FlowVision ve XnView MP karşılaştırması: hız, RAW desteği, lisans, EXIF ve eleme "
+                "özelliklerine göre doğru seçim."
+            ),
+            "summary": "Flipic Lens, qView, FlowVision ve XnView MP arasında nesnel karşılaştırma",
+            "body": (
+                "<p>Mac'te Önizleme'den daha hızlı bir klasör görüntüleyici ararken karşınıza genellikle dört popüler isim "
+                "çıkar: <strong>Flipic Lens</strong>, <strong>qView</strong>, <strong>FlowVision</strong> ve "
+                "<strong>XnView MP</strong>. Her birinin güçlü olduğu kullanım senaryosu farklıdır. (Not: XnView MP "
+                "kişisel kullanım için ücretsizdir ancak açık kaynaklı değildir; karşılaştırma bütünlüğü için tabloya dahil edilmiştir.)</p>\n"
+                "<h2>Hızlı karşılaştırma tablosu</h2>\n"
+                "<table><thead><tr><th>Uygulama</th><th>Lisans / Fiyat</th><th>Öne çıkan yön</th><th>RAW ve eleme</th></tr></thead><tbody>"
+                '<tr><td><a href="/tr/">Flipic Lens</a></td><td>MIT (açık kaynak) · Ücretsiz; isteğe bağlı Pro</td><td>Ok tuşları, 46+ format, EXIF/IPTC, metin kopyalama, kolaj, çoklu baskı</td><td>20+ RAW, %100 imleç yakınlaştırma, XMP yıldız, Temizlik Modu</td></tr>'
+                "<tr><td>qView</td><td>GPL-3.0 (açık kaynak) · Ücretsiz</td><td>Çok sade, minimal pencere, hızlı açılış</td><td>Temel görüntüleme; yıldızlama ve eleme yok</td></tr>"
+                "<tr><td>FlowVision</td><td>GPL-3.0 (açık kaynak) · Ücretsiz</td><td>Şelale (waterfall) / ızgara görünümü ve video desteği</td><td>Klasör tarama iyi; XMP eleme aracı sınırlı</td></tr>"
+                "<tr><td>XnView MP</td><td>Ücretsiz (kişisel), kapalı kaynak; ticari ücretli</td><td>Çok geniş format desteği, gelişmiş toplu dönüştürme</td><td>Klasör ve katalog; arayüz daha klasik</td></tr>"
+                "</tbody></table>\n"
+                "<h2>Hangisini seçmelisiniz?</h2>\n"
+                "<ul>"
+                "<li><strong>Günlük kullanım + fotoğraf eleme:</strong> Flipic Lens hem çok hafif (~10–15 MB civarı) hem de tek uygulamada ok tuşuyla gezinme, EXIF paneli, metin kopyalama, kolaj, çoklu baskı ve Lightroom uyumlu XMP yıldızlarını bir araya getirir.</li>"
+                "<li><strong>Sadece en sade pencere:</strong> Hiçbir ek panel istemiyor, sadece görseli açıp kapatmak istiyorsanız qView harika bir minimalist seçenektir.</li>"
+                "<li><strong>Şelale görünümünde fotoğraf + video tarama:</strong> Karışık görsel ve video klasörlerini ızgara halinde görsel olarak keşfetmek için FlowVision öne çıkar.</li>"
+                "<li><strong>Çapraz platform ve eski/nadir formatlar:</strong> Windows, Linux ve macOS arasında aynı aracı kullanmak ve yüzlerce formatı toplu işlemek istiyorsanız XnView MP güçlüdür.</li>"
+                "</ul>\n"
+                f"<p>Flipic Lens ({SIZE}) MIT lisansıyla açık kaynaklıdır ve tüm fotoğraflarınız Mac'inizde yerel kalır. "
+                'Başlamak için <a href="/tr/guides/mac-preview-next-image/">Mac Önizleme\'de sonraki fotoğrafa geçme</a> '
+                've <a href="/tr/guides/view-exif-data-photo-info-mac/">EXIF verilerini görme</a> rehberlerine bakabilirsiniz.</p>'
+            ),
+            "howto": None,
+            "faq": [
+                [
+                    "Mac için en hızlı açık kaynaklı fotoğraf görüntüleyici hangisi?",
+                    "Çok sade bir deneyim için qView, hem hız hem de EXIF, metin kopyalama, kolaj, çoklu baskı ve RAW eleme araçlarını tek uygulamada isteyenler için Flipic Lens öne çıkar.",
+                ],
+                [
+                    "XnView MP açık kaynaklı mı?",
+                    "Hayır. XnView MP kişisel ve eğitim amaçlı kullanımda ücretsizdir (ticari kullanımda lisans gerekir), ancak kaynak kodu açık değildir.",
+                ],
+                [
+                    "Flipic Lens'in hangi bölümleri açık kaynaklı?",
+                    "Çekirdek görüntüleyici, ok tuşlarıyla gezinme, EXIF/IPTC okuma, yıldızlama, Temizlik Modu ve temel araçlar MIT lisansıyla açık kaynaklıdır. İsteğe bağlı Pro paketi kapalı kaynaktır.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+    ]
+
+    return {
+        "code": "tr",
+        "T": T,
+        "HOME": HOME,
+        "HOME_PRO": HOME_PRO,
+        "WAITLIST": WAITLIST,
+        "VOICES": VOICES,
+        "PRO": PRO,
+        "GUIDES_HUB": GUIDES_HUB,
+        "GUIDES": GUIDES,
+    }
