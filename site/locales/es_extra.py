@@ -9,7 +9,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
             "lang_aria": "Seleccionar idioma",
             "guides_hub_path": "/es/guides/",
             "changelog_path": "/es/changelog/",
-            "all_guides_link": "Ver las 33 guías →",
+            "all_guides_link": "Ver las 34 guías →",
         },
         "guides_hub": {
             "title": "Guías de visor de fotos y selección RAW en Mac",
@@ -34,6 +34,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                         "cull-large-photo-folders-exfat-mac",
                         "mac-photo-viewer-benchmark",
                         "irfanview-for-mac",
+                        "mac-photo-viewer-like-windows",
                     ],
                 ),
                 (
@@ -2068,6 +2069,92 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     (
                         "¿Puedo pegar las tablas reconocidas directamente en Excel o Numbers?",
                         "Sí. Tras descargar el modelo opcional de ~13 MB en Ajustes › Visualización › Texto, las tablas copiadas conservan sus filas y columnas al pegarlas en Excel o Numbers.",
+                    ),
+                ],
+            },
+            {
+                "path": "/es/guides/mac-photo-viewer-like-windows/",
+                "short": "Visor de fotos como Windows",
+                "title": "Visor de fotos para Mac como Windows (flechas y zoom)",
+                "title_suffix": False,
+                "desc": (
+                    "¿Echas de menos Fotos de Windows en Mac? Abre una imagen y usa flechas para pasar la carpeta, "
+                    "zoom con rueda del ratón, tecla 0 al 100 %, EXIF (I) y ⌘⌫."
+                ),
+                "summary": "Doble clic, flechas, zoom con rueda, EXIF y Papelera como en Windows",
+                "published": UPDATED,
+                "updated": UPDATED,
+                "body": (
+                    "<p>Si vienes de Windows, una de las cosas que más se echan de menos en macOS es algo tan sencillo como "
+                    "abrir una foto con doble clic y recorrer toda la carpeta con las flechas, acercar con la rueda del ratón "
+                    "y enviar las tomas fallidas a la Papelera sin importar nada a ninguna biblioteca. Si buscas un "
+                    "<strong>visor de fotos para Mac como Windows</strong>, esta guía te explica por qué las herramientas "
+                    "integradas del Mac se quedan cortas y cómo recuperar ese flujo exacto con "
+                    '<strong><a href="/es/">Flipic Lens</a></strong>.</p>\n'
+                    "<h2>Dónde se quedan cortos Vista Previa y Vista Rápida</h2>\n"
+                    "<p><strong>Vista Previa</strong> está pensada como lector y editor de documentos, no como explorador de "
+                    "carpetas. Cuando haces doble clic en una sola imagen, solo abre ese archivo, así que las "
+                    "<strong>flechas siguiente foto Mac</strong> no avanzan por el resto de la carpeta a menos que selecciones "
+                    "y abras varias fotos en una misma ventana (consulta nuestra guía completa sobre "
+                    '<a href="/es/guides/mac-preview-next-image/">cómo pasar a la siguiente foto en Vista Previa de Mac</a>). '
+                    "Además, los atajos de Apple dedican las flechas arriba/abajo a la barra lateral y obligan a pulsar "
+                    "<kbd>⌘+</kbd> y <kbd>⌘−</kbd> para acercar o alejar.</p>\n"
+                    "<p><strong>Vista Rápida</strong> (la tecla <kbd>Espacio</kbd> en el Finder) se acerca un poco más porque "
+                    "sigue tu selección, pero sigue sin ser un visor de carpeta independiente: al cerrar la ventana se termina "
+                    "la sesión, el zoom con rueda hacia el cursor no funciona igual y no dispones de una tira de miniaturas ni "
+                    "de un panel de metadatos EXIF completo.</p>\n"
+                    "<h2>Flipic Lens: la experiencia de Fotos de Windows en Mac</h2>\n"
+                    "<p>Flipic Lens es un visor de fotos gratuito y de código abierto (MIT) para macOS que lee la carpeta "
+                    "directamente desde el disco. Haces doble clic en una imagen y al instante tienes toda la carpeta cargada "
+                    "en la tira inferior de miniaturas, lista para navegar sin importar ni crear catálogos.</p>\n"
+                    "<ul>\n"
+                    "<li><strong>Flechas izquierda y derecha (<kbd>←</kbd> / <kbd>→</kbd>):</strong> pasa de la foto anterior a la siguiente en toda la carpeta respetando el orden actual (nombre, fecha de disparo o fecha de modificación).</li>\n"
+                    "<li><strong>Zoom rueda ratón y gesto de pellizco:</strong> gira la rueda del ratón o pellizca en el trackpad para ampliar exactamente alrededor del puntero, igual que en Fotos de Windows o Honeyview.</li>\n"
+                    "<li><strong>Comprobación instantánea al 100 % (<kbd>0</kbd>):</strong> mantén pulsada la tecla <kbd>0</kbd> para ver la foto al 100 % justo bajo el cursor y revisar la nitidez; al soltarla vuelves a la vista ajustada a la ventana.</li>\n"
+                    "<li><strong>Información EXIF al instante (<kbd>I</kbd>):</strong> pulsa <kbd>I</kbd> para mostrar u ocultar los datos de disparo (cámara, objetivo, distancia focal, apertura, velocidad, ISO, perfil de color y fecha).</li>\n"
+                    "<li><strong>Mover a la Papelera (<kbd>⌘⌫</kbd>) y deshacer (<kbd>⌘Z</kbd>):</strong> pulsa <kbd>⌘⌫</kbd> para descartar la imagen actual enviándola a la Papelera de macOS. Si cambias de opinión, <kbd>⌘Z</kbd> recupera al instante la última foto eliminada.</li>\n"
+                    "<li><strong>Valoraciones rápidas (<kbd>1</kbd>–<kbd>5</kbd> y <kbd>P</kbd>):</strong> si además quieres separar tus favoritas, puntúa con las teclas 1–5. Las estrellas se guardan en formato XMP estándar compatible con Lightroom.</li>\n"
+                    "</ul>\n"
+                    "<h2>Cómo configurarlo como visor de fotos predeterminado</h2>\n"
+                    "<p>Para que cualquier doble clic en el Finder abra tus fotos directamente en Flipic Lens, sigue estos pasos:</p>\n"
+                    "<ol>\n"
+                    "<li>En el Finder, selecciona una foto (por ejemplo, un archivo <code>.jpg</code>).</li>\n"
+                    "<li>Pulsa <kbd>⌘I</kbd> para abrir la ventana <strong>Obtener información</strong>.</li>\n"
+                    "<li>Despliega el apartado <strong>Abrir con</strong> y elige <strong>Flipic Lens</strong> en la lista.</li>\n"
+                    "<li>Haz clic en <strong>Cambiar todo</strong> y confirma para aplicarlo a todos los archivos de ese tipo.</li>\n"
+                    "<li>Repite el proceso para los demás formatos que uses a menudo: <code>.png</code>, <code>.heic</code>, <code>.webp</code>, <code>.avif</code> o archivos RAW de cámara (<code>.cr3</code>, <code>.arw</code>, <code>.nef</code>, <code>.dng</code>).</li>\n"
+                    "</ol>\n"
+                    "<h2>Un flujo rápido incluso en discos externos</h2>\n"
+                    "<p>Al no depender de una base de datos ni de una importación previa, Flipic Lens resulta especialmente cómodo "
+                    "cuando abres carpetas en tarjetas SD o discos externos. Puedes recorrer cientos de capturas con las flechas, "
+                    "verificar el foco en un segundo con <kbd>0</kbd>, consultar los parámetros de exposición con <kbd>I</kbd> y "
+                    "limpiar duplicados con <kbd>⌘⌫</kbd> sabiendo que <kbd>⌘Z</kbd> deshace el último borrado.</p>\n"
+                    "<p>Si en Windows también echabas de menos herramientas clásicas como la conversión por lotes o el redimensionado "
+                    'rápido de IrfanView, visita nuestra comparativa de <a href="/es/guides/irfanview-for-mac/">alternativas a IrfanView para Mac</a>. '
+                    "Allí encontrarás los mejores reemplazos nativos y cómo usar la conversión por lotes sin conexión con <kbd>⇧⌘C</kbd>.</p>"
+                ),
+                "howto": [
+                    "Selecciona una imagen en el Finder, pulsa ⌘I, elige Flipic Lens en «Abrir con» y haz clic en «Cambiar todo»",
+                    "Haz doble clic en cualquier foto de una carpeta para abrirla y pulsa ← o → para navegar por toda la carpeta",
+                    "Usa la rueda del ratón o pellizca para hacer zoom hacia el cursor, y mantén pulsada la tecla 0 para ver al 100 %",
+                    "Pulsa I para consultar los datos EXIF y ⌘⌫ para enviar descartes a la Papelera (⌘Z recupera la última foto)",
+                ],
+                "faq": [
+                    (
+                        "¿Existe un visor de fotos para Mac gratis parecido a Fotos de Windows?",
+                        "Sí. Flipic Lens es gratuito y de código abierto (MIT), lee carpetas directamente sin importar y te permite pasar fotos con las flechas desde un solo doble clic.",
+                    ),
+                    (
+                        "¿Cómo usar las flechas para ver la siguiente foto en Mac?",
+                        "En Vista Previa necesitas abrir varias imágenes juntas en la misma ventana. Con Flipic Lens basta abrir una sola foto de la carpeta: las teclas ← y → recorren al instante todas las demás.",
+                    ),
+                    (
+                        "¿Cómo hacer zoom con la rueda del ratón y borrar fotos como en Windows?",
+                        "En Flipic Lens gira la rueda del ratón o pellizca en el trackpad para ampliar hacia el puntero, mantén pulsada la tecla 0 para ver al 100 % y pulsa ⌘⌫ para enviar la foto a la Papelera (⌘Z la devuelve).",
+                    ),
+                    (
+                        "¿Cómo veo los datos EXIF y dejo Flipic Lens como visor predeterminado?",
+                        "Pulsa la tecla I mientras ves una foto para abrir o cerrar el panel EXIF. Para dejarlo predeterminado, selecciona una imagen en el Finder, pulsa ⌘I, elige Flipic Lens en «Abrir con» y pulsa «Cambiar todo».",
                     ),
                 ],
             },

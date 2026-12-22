@@ -89,6 +89,10 @@ LITE_EN_PATHS = {
     "/en/guides/combine-photos-side-by-side-vertical-mac/",
     "/en/guides/batch-resize-compress-images-mac/",
     "/en/guides/copy-text-from-image-mac-offline/",
+    "/en/guides/mac-photo-viewer-like-windows/",
+    "/en/guides/batch-convert-heic-to-jpg-mac/",
+    "/en/guides/view-raw-files-mac/",
+    "/en/guides/fix-wrong-image-extension-mac/",
 }
 MULTI_LOCALE_EN_PATHS = {
     "/en/",
@@ -129,6 +133,7 @@ MULTI_LOCALE_EN_PATHS = {
     "/en/guides/combine-photos-side-by-side-vertical-mac/",
     "/en/guides/batch-resize-compress-images-mac/",
     "/en/guides/copy-text-from-image-mac-offline/",
+    "/en/guides/mac-photo-viewer-like-windows/",
 }
 GLOBE_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
               'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -236,7 +241,6 @@ for _en_p in MULTI_LOCALE_EN_PATHS:
 
 # 单语种专属指南也要自引用 hreflang（避免被审计为缺失）
 for _solo_lang, _solo_path in [
-    ("en", "/en/guides/mac-photo-viewer-like-windows/"),
     ("zh", "/guides/star-rating-lightroom/"),
     ("zh", "/guides/burst-closed-eyes-cleanup/"),
 ]:

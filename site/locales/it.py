@@ -676,6 +676,8 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "Visualizzazione e metadati",
                 [
                     "mac-preview-next-image",
+                    "mac-photo-viewer-like-windows",
+                    "view-raw-files-mac",
                     "view-exif-data-photo-info-mac",
                     "copy-text-from-image-mac-offline",
                     "open-source-image-viewers-mac",
@@ -684,6 +686,8 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
             (
                 "Collage, esportazione e stampa",
                 [
+                    "batch-convert-heic-to-jpg-mac",
+                    "fix-wrong-image-extension-mac",
                     "mac-photo-collage-maker-grid-freeform",
                     "combine-photos-side-by-side-vertical-mac",
                     "batch-resize-compress-images-mac",
@@ -1191,6 +1195,359 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 [
                     "Posso incollare le tabelle riconosciute direttamente in Excel o Numbers?",
                     "Sì. Dopo aver scaricato il modello opzionale da ~13 MB in Impostazioni › Visualizzazione › Testo, le tabelle copiate mantengono righe e colonne quando le incolli in Excel o Numbers.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/it/guides/mac-photo-viewer-like-windows/",
+            "title": "Visualizzatore foto Mac come Foto di Windows",
+            "short": "Visualizzatore foto come Windows",
+            "desc": (
+                "Cerchi un visualizzatore foto per Mac simile a Foto di Windows? Sfoglia cartelle con le frecce, "
+                "zooma con la rotella, elimina con ⌘⌫ e impostalo come predefinito."
+            ),
+            "summary": "Frecce sinistra/destra, zoom con rotella, ⌘⌫ e app predefinita su Mac",
+            "body": (
+                "<p>Chi passa da Windows a macOS si abitua quasi a tutto tranne che a sfogliare le immagini. "
+                "Su Windows basta fare doppio clic su una foto e l'app <strong>Foto</strong> lascia scorrere "
+                "l'intera cartella con le frecce, ingrandire con la rotella del mouse e cestinare gli scatti "
+                "sbagliati con un tasto. Su Mac, invece, Anteprima apre soltanto il singolo file selezionato.</p>\n"
+                "<p><strong><a href=\"/it/\">Flipic Lens</a></strong> è un visualizzatore gratuito pensato per "
+                "ricreare esattamente quel flusso su macOS: apri una foto qualsiasi dal Finder e navighi subito "
+                "tra tutte le immagini della cartella, senza importare librerie.</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}browse-01.webp" alt="Interfaccia di Flipic Lens per sfogliare una cartella di foto su Mac come Foto di Windows" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Apri una sola immagine dal Finder e sfoglia l\'intera cartella con le frecce, senza importazioni.</figcaption></figure>\n'
+                "<h2>Le 4 abitudini di Windows che ritrovi subito su Mac</h2>\n"
+                "<ul>\n"
+                "<li><strong>Frecce sinistra e destra su tutta la cartella:</strong> premi <code>←</code> e <code>→</code> "
+                "per passare istantaneamente alla foto precedente o successiva. La pre-lettura in background rende "
+                "fluido anche lo scorrimento di scatti pesanti.</li>\n"
+                "<li><strong>Zoom con la rotella del mouse o il trackpad:</strong> usa la rotella del mouse o il "
+                "gesto di pizzico per ingrandire direttamente attorno al cursore, oppure premi un tasto per tornare "
+                "all'adattamento alla finestra.</li>\n"
+                "<li><strong>Eliminazione rapida con <kbd>⌘⌫</kbd>:</strong> premi <kbd>⌘⌫</kbd> (o sposta nel Cestino "
+                "dalla barra degli strumenti) per eliminare la foto corrente e passare automaticamente alla successiva, "
+                "senza interrompere la selezione.</li>\n"
+                "<li><strong>Anteprima filmstrip e zero librerie:</strong> lavora direttamente sulle tue cartelle nel Finder "
+                "o su chiavette esterne e schede SD, senza duplicare file dentro la libreria di Foto di Apple.</li>\n"
+                "</ul>\n"
+                "<h2>Come impostarlo come app predefinita per le foto (<kbd>⌘I</kbd>)</h2>\n"
+                "<p>Per fare in modo che ogni doppio clic su JPG, PNG, HEIC o WebP apra Flipic Lens al posto di Anteprima, "
+                "segui la procedura standard di macOS:</p>\n"
+                "<ol>\n"
+                "<li>Nel Finder seleziona un file immagine del formato che vuoi associare (ad esempio una foto <code>.jpg</code>).</li>\n"
+                "<li>Premi <kbd>⌘I</kbd> (oppure clic destro › <strong>Ottieni informazioni</strong>).</li>\n"
+                "<li>Espandi la sezione <strong>Apri con</strong> e scegli <strong>Flipic Lens</strong> dal menu a tendina.</li>\n"
+                "<li>Fai clic sul pulsante <strong>Modifica tutto…</strong> e conferma.</li>\n"
+                "<li>Ripeti l'operazione una volta per ciascuna estensione che usi di più (<code>.png</code>, <code>.heic</code>, <code>.webp</code>).</li>\n"
+                "</ol>\n"
+                f'<figure><img class="shot" src="{SHOTS}filmstrip.webp" alt="Barra filmstrip inferiore in Flipic Lens per selezionare rapidamente le foto della cartella" width="1440" height="900" loading="lazy" decoding="async"><figcaption>La striscia di miniature in basso ti fa saltare a qualsiasi immagine della cartella con un clic.</figcaption></figure>\n'
+                "<h2>Confronto rapido con Anteprima e Quick Look</h2>\n"
+                "<p>Anteprima resta comoda per firmare PDF e annotare singoli screenshot, mentre Quick Look "
+                "(barra spaziatrice nel Finder) va benissimo per un'occhiata veloce. Quando però devi controllare "
+                "decine di foto di un viaggio o fare pulizia in una cartella Download, un visualizzatore dedicato "
+                "con frecce, zoom da rotella e <kbd>⌘⌫</kbd> ti fa risparmiare minuti ad ogni sessione.</p>\n"
+                "<p>Per approfondire il comportamento di Anteprima, leggi la guida su "
+                '<a href="/it/guides/mac-preview-next-image/">Anteprima Mac: foto successiva con frecce</a>. '
+                'Se lavori con file di fotocamera, scopri anche come <a href="/it/guides/view-raw-files-mac/">aprire file RAW su Mac</a> '
+                'e confronta i <a href="/it/guides/open-source-image-viewers-mac/">visualizzatori di immagini open source per Mac</a>.</p>'
+            ),
+            "howto": {
+                "name": "Come impostare un visualizzatore foto stile Windows su Mac",
+                "steps": [
+                    "Scarica e installa Flipic Lens sul tuo Mac.",
+                    "Seleziona un file .jpg nel Finder e premi ⌘I per aprire Ottieni informazioni.",
+                    "In Apri con seleziona Flipic Lens, poi fai clic su Modifica tutto… per confermare.",
+                    "Fai doppio clic su qualsiasi foto nella cartella: usa ←/→ per sfogliare, la rotella per lo zoom e ⌘⌫ per cestinare.",
+                ],
+            },
+            "faq": [
+                [
+                    "Devo importare le foto in una libreria come con l'app Foto di Apple?",
+                    "No. Flipic Lens legge direttamente le cartelle del Finder, i dischi esterni e le schede SD senza copiare o spostare i file.",
+                ],
+                [
+                    "Funziona sia con la rotella del mouse sia con il trackpad del Mac?",
+                    "Sì. Puoi zoomare con la rotella del mouse oppure pizzicare sul trackpad; in entrambi i casi l'ingrandimento resta fluido e centrato sul puntatore.",
+                ],
+                [
+                    "Eliminare con ⌘⌫ cancella subito la foto definitivamente?",
+                    "No. La foto viene spostata nel Cestino di macOS, quindi puoi sempre recuperarla se cambi idea.",
+                ],
+                [
+                    "Posso tornare ad Anteprima come app predefinita in qualsiasi momento?",
+                    "Sì. Seleziona un file immagine, premi ⌘I, scegli Anteprima in Apri con e premi nuovamente Modifica tutto….",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/it/guides/batch-convert-heic-to-jpg-mac/",
+            "title": "Convertire HEIC in JPG in blocco su Mac (4 metodi)",
+            "short": "Convertire HEIC in JPG in blocco",
+            "desc": (
+                "Come convertire foto HEIC di iPhone in JPG su Mac in blocco: Azione rapida del Finder, "
+                "Anteprima, comando sips da Terminale e Flipic Lens con ⇧⌘C."
+            ),
+            "summary": "Azione rapida Finder, Anteprima, sips e conversione offline ⇧⌘C",
+            "body": (
+                "<p>Le foto scattate con iPhone vengono salvate di default in formato <strong>HEIC</strong>: "
+                "occupano meno spazio ma molti portali web, gestionali, email aziendali e vecchi computer Windows "
+                "richiedono ancora il classico <strong>JPG</strong>. Quando hai cinquanta o duecento scatti in una "
+                "cartella, convertirli uno per uno è impensabile.</p>\n"
+                "<p>Qui trovi quattro metodi affidabili e completamente offline per trasformare intere cartelle "
+                "da HEIC a JPG direttamente su macOS, senza caricare immagini private su convertitori online.</p>\n"
+                "<h2>1. Azione rapida del Finder (la più veloce per pochi file)</h2>\n"
+                "<ol>\n"
+                "<li>Apri la cartella con le foto HEIC nel Finder e selezionale con <kbd>⌘A</kbd>.</li>\n"
+                "<li>Fai clic destro sulla selezione e scegli <strong>Azioni rapide › Converti immagine</strong>.</li>\n"
+                "<li>Imposta <strong>JPEG</strong> come formato, scegli la dimensione (Piccola, Media, Grande o Dimensione effettiva) "
+                "e decidi se conservare i metadati.</li>\n"
+                "<li>Premi <strong>Converti in JPEG</strong>: il Finder salva le nuove copie nella stessa cartella lasciando intatti gli originali.</li>\n"
+                "</ol>\n"
+                "<p>È ideale per conversioni rapide, ma non permette di scegliere una qualità precisa, un limite in MB "
+                "o una cartella di destinazione separata.</p>\n"
+                "<h2>2. Anteprima (Esporta immagini selezionate)</h2>\n"
+                "<ol>\n"
+                "<li>Seleziona tutti i file HEIC nel Finder e aprili insieme in Anteprima.</li>\n"
+                "<li>Premi <kbd>⌘A</kbd> nella barra laterale delle miniature.</li>\n"
+                "<li>Apri <strong>File › Esporta immagini selezionate…</strong>, seleziona la cartella di uscita e fai clic su <strong>Mostra opzioni</strong>.</li>\n"
+                "<li>Scegli <strong>JPEG</strong>, regola il cursore di qualità e conferma.</li>\n"
+                "</ol>\n"
+                "<h2>3. Comando <code>sips</code> nel Terminale</h2>\n"
+                "<p>Se preferisci la riga di comando, macOS include già lo strumento nativo <code>sips</code>. "
+                "Apri il Terminale nella cartella delle foto ed esegui questo ciclo per salvare i JPG in una "
+                "sottocartella <code>jpg/</code> senza toccare gli HEIC:</p>\n"
+                "<pre><code>mkdir -p jpg\nfor f in *.HEIC *.heic; do\n  [ -f \"$f\" ] || continue\n  sips -s format jpeg -s formatOptions 85 \"$f\" --out \"jpg/${f%.*}.jpg\"\ndone</code></pre>\n"
+                "<h2>4. Flipic Lens (<kbd>⇧⌘C</kbd>): più controllo e zero sovrascritture</h2>\n"
+                "<p>Quando devi consegnare JPG già pronti per il web o per un cliente, premi <kbd>⇧⌘C</kbd> in "
+                "<strong><a href=\"/it/\">Flipic Lens</a></strong> per aprire la conversione in blocco gratuita e offline. "
+                "In un solo passaggio puoi impostare formato JPEG, qualità, limite di peso massimo in MB, conversione "
+                "colore in sRGB, ridimensionamento sul lato lungo e rimozione opzionale dei dati GPS.</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}convert.webp" alt="Finestra Conversione in blocco di Flipic Lens per convertire foto HEIC in JPG offline su Mac" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Con ⇧⌘C converti intere cartelle HEIC in JPG in una cartella separata, con avanzamento in tempo reale.</figcaption></figure>\n'
+                "<h2>Confronto rapido tra i 4 metodi</h2>\n"
+                "<p>Se hai fretta e devi convertire solo cinque o sei foto da mandare per email, l'Azione rapida del Finder "
+                "è immediata perché non richiede di aprire nessuna applicazione. Anteprima è preferibile quando vuoi "
+                "regolare al volo il cursore di qualità senza installare nulla, anche se non permette di limitare il peso "
+                "in megabyte. Il comando <code>sips</code> nel Terminale è perfetto per chi vuole automatizzare cartelle "
+                "ricorrenti o integrare la conversione in uno script, mentre Flipic Lens offre l'equilibrio migliore tra "
+                "velocità, sicurezza degli originali e controllo su qualità, sRGB e metadati.</p>\n"
+                "<h2>Consiglio pratico prima di inviare i file</h2>\n"
+                "<p>Prima di caricare un lotto di foto su un portale esterno, controlla sempre una copia esportata: "
+                "verifica che l'orientamento verticale sia corretto, che i colori non sembrino spenti su Windows (in quel "
+                "caso attiva la conversione sRGB) e che le coordinate GPS non siano presenti se vuoi tutelare la privacy. "
+                "Vuoi anche ridurre il peso in megabyte o aggiungere una filigrana? Leggi la guida su come "
+                '<a href="/it/guides/batch-resize-compress-images-mac/">ridimensionare e comprimere immagini in blocco su Mac</a>. '
+                'Per controllare quali dati EXIF restano nei file esportati, guarda '
+                '<a href="/it/guides/view-exif-data-photo-info-mac/">come vedere i dati EXIF su Mac</a>.</p>'
+            ),
+            "howto": {
+                "name": "Come convertire foto HEIC in JPG in blocco su Mac",
+                "steps": [
+                    "Scegli il metodo: Azione rapida del Finder per pochi file, Anteprima per regolare la qualità, sips da Terminale o Flipic Lens con ⇧⌘C.",
+                    "Con Flipic Lens apri la cartella HEIC e premi ⇧⌘C.",
+                    "Seleziona JPEG, imposta qualità, eventuale lato lungo o limite in MB e scegli la cartella di destinazione.",
+                    "Avvia la conversione: i file HEIC originali restano intatti e non vengono mai sovrascritti.",
+                ],
+            },
+            "faq": [
+                [
+                    "La conversione da HEIC a JPG cancella i file originali di iPhone?",
+                    "No. Sia l'Azione rapida del Finder, sia Anteprima, sia lo script sips e Flipic Lens creano nuove copie JPG lasciando intatti i file HEIC originali.",
+                ],
+                [
+                    "Qual è il metodo migliore se devo rispettare un limite di 1 o 2 MB?",
+                    "Usa Flipic Lens con ⇧⌘C: ti permette di impostare un limite massimo in MB e il ridimensionamento sul lato lungo per tutto il lotto.",
+                ],
+                [
+                    "I dati EXIF come data di scatto e fotocamera vengono conservati?",
+                    "Sì. Puoi mantenere i metadati di scatto e, se lo desideri, rimuovere solo le coordinate GPS o i numeri di serie prima di condividere i JPG.",
+                ],
+                [
+                    "Posso evitare che iPhone scatti in HEIC in futuro?",
+                    "Sì. Su iPhone vai in Impostazioni › Fotocamera › Formati e scegli Più compatibile per salvare direttamente in JPG.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/it/guides/view-raw-files-mac/",
+            "title": "Aprire file RAW su Mac (CR3, ARW, NEF, DNG)",
+            "short": "Aprire file RAW su Mac",
+            "desc": (
+                "Come aprire e selezionare file RAW CR3, ARW, NEF e DNG su Mac: frecce su cartella, "
+                "zoom 100% sul fuoco, valutazioni XMP 1–5 stelle e coppie RAW+JPG."
+            ),
+            "summary": "Scorrimento rapido di CR3, ARW, NEF, DNG, zoom 100% e stelle XMP",
+            "body": (
+                "<p>Dopo una giornata di scatti con Canon, Sony, Nikon o Leica, tornare a casa e trovare una "
+                "scheda SD piena di file <strong>CR3</strong>, <strong>ARW</strong>, <strong>NEF</strong> o "
+                "<strong>DNG</strong> mette alla prova i programmi comuni. Importare tutto in un catalogo pesante "
+                "solo per scartare i mossi richiede troppo tempo, mentre Anteprima non scorre la cartella con le frecce.</p>\n"
+                "<p><strong><a href=\"/it/\">Flipic Lens</a></strong> apre nativamente i principali formati RAW su macOS "
+                "direttamente dalla cartella, offrendoti gli strumenti essenziali per una selezione (culling) veloce e accurata.</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}browse-01.webp" alt="Visualizzazione di file fotografici RAW in una cartella con Flipic Lens su Mac" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Sfoglia direttamente la scheda SD o la cartella RAW con le frecce, senza attendere lunghe importazioni.</figcaption></figure>\n'
+                "<h2>Come selezionare i file RAW più velocemente su Mac</h2>\n"
+                "<ol>\n"
+                "<li><strong>Apri un solo RAW dal Finder:</strong> fai doppio clic su un file CR3, ARW, NEF o DNG per "
+                "avere subito tutta la cartella pronta da sfogliare con <code>←</code> e <code>→</code>.</li>\n"
+                "<li><strong>Controlla la nitidezza al 100%:</strong> fai zoom al 100% (o usa la rotella del mouse) sul "
+                "punto di fuoco per verificare che occhi, dettagli e soggetti in movimento siano davvero nitidi.</li>\n"
+                "<li><strong>Assegna valutazioni 1–5 stelle in XMP:</strong> premi i tasti numerici da <kbd>1</kbd> a <kbd>5</kbd> "
+                "per votare i tuoi scatti preferiti. Le valutazioni vengono salvate nei sidecar <strong>XMP</strong> standard, "
+                "così Lightroom, Capture One e altri editor le leggono subito.</li>\n"
+                "<li><strong>Gestisci le coppie RAW+JPG senza doppioni:</strong> quando scatti in RAW+JPG, vedere due "
+                "volte ogni foto raddoppia il lavoro. Flipic Lens raggruppa le coppie così scorri ogni scatto una sola volta "
+                "mantenendo allineati entrambi i file.</li>\n"
+                "</ol>\n"
+                "<h2>Controllare parametri di scatto e metadati EXIF</h2>\n"
+                "<p>Durante la selezione puoi aprire il pannello informativo per controllare subito diaframma, "
+                "tempo di esposizione, ISO, lunghezza focale, obiettivo e istogramma. È utile per capire al volo se "
+                "un mosso dipende da un tempo troppo lento o se le alte luci sono bruciate.</p>\n"
+                f'<figure><img class="shot" src="{SHOTS}exif.webp" alt="Pannello EXIF con parametri di scatto di una foto RAW in Flipic Lens" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Verifica diaframma, tempo, ISO, obiettivo e dati della fotocamera senza cambiare finestra.</figcaption></figure>\n'
+                "<h2>Perché la velocità di culling conta più di quanto sembri</h2>\n"
+                "<p>Molti fotografi perdono decine di minuti ogni settimana ad attendere la generazione delle anteprime "
+                "in cataloghi enormi prima ancora di sapere quali foto tenere. Separare la fase di selezione rapida dalla "
+                "sviluppo vero e proprio rende il flusso molto più leggero: sfogli la scheda SD in un attimo, scarti gli "
+                "occhi chiusi e i mossi evidenti, dai 3–5 stelle agli scatti migliori e poi importi nel tuo editor "
+                "preferito soltanto i file che meritano post-produzione.</p>\n"
+                "<h2>Consigli pratici per gestire cartelle RAW pesanti</h2>\n"
+                "<ul>\n"
+                "<li><strong>Lavora su disco locale o SSD:</strong> leggere centinaia di CR3 o ARW da una scheda SD lenta "
+                "rallenta qualsiasi visualizzatore; copiarli prima su SSD interno accelera sensibilmente lo zoom al 100%.</li>\n"
+                "<li><strong>Tieni pulite le coppie RAW+JPG:</strong> quando confronti la nitidezza, assicurati di avere "
+                "il raggruppamento attivo così ogni scatto compare una volta sola e le stelle si applicano in modo coerente.</li>\n"
+                "<li><strong>Controlla sempre l'istogramma:</strong> un'anteprima luminosa su uno schermo molto brillante "
+                "può nascondere alte luci bruciate; i metadati di esposizione ti aiutano a decidere quali file recuperare.</li>\n"
+                "</ul>\n"
+                "<h2>Quando passare ai JPG esportati</h2>\n"
+                "<p>Una volta scelti i tuoi scatti migliori con le stelle, puoi aprire solo quelli nel tuo software di "
+                "sviluppo oppure esportare rapidamente delle copie di anteprima per il cliente. "
+                "Se vuoi approfondire i metadati salvati nei file, leggi "
+                '<a href="/it/guides/view-exif-data-photo-info-mac/">come vedere i dati EXIF e info foto su Mac</a>. '
+                'Per cambiare estensione o preparare le consegne in blocco, guarda '
+                '<a href="/it/guides/batch-convert-heic-to-jpg-mac/">come convertire HEIC in JPG in blocco</a> e '
+                '<a href="/it/guides/mac-photo-viewer-like-windows/">visualizzatore foto Mac come Foto di Windows</a>.</p>'
+            ),
+            "howto": {
+                "name": "Come aprire e selezionare file RAW su Mac",
+                "steps": [
+                    "Apri un file CR3, ARW, NEF o DNG direttamente dalla scheda SD o dalla cartella in Flipic Lens.",
+                    "Usa le frecce ← e → per passare da uno scatto all'altro senza importazioni.",
+                    "Ingrandisci al 100% sul punto di messa a fuoco per controllare la nitidezza reale.",
+                    "Premi i tasti 1–5 per salvare le valutazioni in XMP standard pronte per Lightroom o Capture One.",
+                ],
+            },
+            "faq": [
+                [
+                    "Quali formati RAW di fotocamera sono supportati su macOS?",
+                    "Puoi aprire i formati più diffusi come Canon CR3/CR2, Sony ARW, Nikon NEF, Fujifilm RAF, Olympus ORF e Adobe DNG.",
+                ],
+                [
+                    "Le valutazioni 1–5 stelle vengono modificate dentro il file RAW originale?",
+                    "No. Le stelle vengono scritte in un file sidecar XMP accanto al RAW, lasciando il negativo digitale completamente intatto.",
+                ],
+                [
+                    "Lightroom e Capture One riconoscono le stelle assegnate?",
+                    "Sì, perché Flipic Lens utilizza il formato standard XMP compatibile con i principali software di fotoritocco.",
+                ],
+                [
+                    "Posso scorrere le coppie RAW+JPG senza vedere ogni foto due volte?",
+                    "Sì. Il raggruppamento delle coppie RAW+JPG ti permette di esaminare ogni immagine una sola volta durante la selezione.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/it/guides/fix-wrong-image-extension-mac/",
+            "title": "Miniature JPG mancanti su Mac: correggi estensione",
+            "short": "Correggi estensioni immagini errate",
+            "desc": (
+                "File .jpg senza miniatura nel Finder perché in realtà sono PNG o WebP? "
+                "Scopri come rilevare e correggere in blocco le estensioni errate gratis su Mac."
+            ),
+            "summary": "Rileva file JPG che sono in realtà PNG/WebP e rinominali in blocco gratis",
+            "body": (
+                "<p>Ti è mai capitato di scaricare una cartella di immagini dal web, da un gestionale e-commerce o da "
+                "un'app di messaggistica e vedere solo icone generiche al posto delle miniature nel Finder? "
+                "Quando provi ad aprirle, Photoshop o Anteprima restituiscono un errore di formato non valido.</p>\n"
+                "<p>Spesso il file non è danneggiato: ha semplicemente <strong>l'estensione sbagliata</strong>. "
+                "Molti siti servono un'immagine <strong>WebP</strong>, <strong>PNG</strong> o persino <strong>AVIF</strong> "
+                "rinominata erroneamente come <code>.jpg</code>. Su macOS questo manda in crisi miniature, Quick Look e "
+                "diversi editor.</p>\n"
+                "<h2>Come controllare il vero formato di un file nel Terminale</h2>\n"
+                "<p>Puoi verificare in un attimo il contenuto reale di un'immagine leggendo la sua firma interna "
+                "(i cosiddetti <em>magic bytes</em>) con il comando integrato <code>file</code>:</p>\n"
+                "<pre><code>file foto-misteriosa.jpg</code></pre>\n"
+                "<p>Se l'output riporta <code>Web/P image</code> oppure <code>PNG image data</code> mentre il file "
+                "finisce in <code>.jpg</code>, hai trovato il colpevole. Controllare un'intera cartella a mano è facile "
+                "solo con pochi file; se hai decine di immagini miste serve un controllo rapido:</p>\n"
+                "<pre><code>for f in *.jpg *.jpeg; do\n  [ -f \"$f\" ] || continue\n  file \"$f\" | grep -viE 'JPEG image' || true\ndone</code></pre>\n"
+                "<h2>Come correggere le estensioni sbagliate in blocco (gratis)</h2>\n"
+                "<ol>\n"
+                "<li><strong>Apri la cartella con <a href=\"/it/\">Flipic Lens</a>:</strong> invece di fermarsi al nome "
+                "del file, Flipic Lens riconosce il formato reale dai magic bytes e mostra subito l'immagine correttamente.</li>\n"
+                "<li><strong>Rileva le estensioni incoerenti:</strong> se un file <code>.jpg</code> è in realtà un PNG, "
+                "WebP o HEIC, puoi individuarlo e rinominarlo con l'estensione giusta senza riconvertire o perdere qualità.</li>\n"
+                "<li><strong>Rinomina in sicurezza senza sovrascrivere:</strong> correggi solo l'estensione lasciando "
+                "intatti pixel, trasparenza e profili colore.</li>\n"
+                "<li><strong>Controlla nel Finder:</strong> appena i file hanno l'estensione corretta (<code>.webp</code>, "
+                "<code>.png</code>, <code>.avif</code>), Finder e Quick Look ricreano subito le miniature.</li>\n"
+                "</ol>\n"
+                f'<figure><img class="shot" src="{SHOTS}browse-01.webp" alt="Cartella di immagini aperta in Flipic Lens che legge il formato reale dai magic bytes" width="1440" height="900" loading="lazy" decoding="async"><figcaption>Flipic Lens legge il formato reale del file e ti permette di sfogliare anche immagini con estensione errata.</figcaption></figure>\n'
+                "<h2>Perché succede sempre più spesso sul web</h2>\n"
+                "<p>Molti CDN e piattaforme e-commerce distribuiscono automaticamente formati moderni come WebP o AVIF "
+                "per velocizzare il caricamento delle pagine, anche quando l'URL pubblico continua a terminare con "
+                "<code>.jpg</code>. Quando salvi l'immagine sul Mac, il browser può mantenere la vecchia estensione del "
+                "link invece di aggiornarla. Il risultato è una cartella apparentemente piena di JPEG che il Finder non "
+                "riesce a mostrare in anteprima e che alcuni programmi aziendali rifiutano in blocco.</p>\n"
+                "<h2>Un controllo preventivo prima di archiviare</h2>\n"
+                "<p>Se raccogli immagini da fornitori, siti web o chat di gruppo, controllare la corrispondenza tra "
+                "estensione e formato reale ti evita brutte sorprese in fase di impaginazione o stampa. Rinomina i file "
+                "con la loro vera estensione prima di inserirli in presentazioni Keynote, PDF o librerie condivise con "
+                "Windows: così chiunque riceva la cartella potrà aprire tutte le immagini al primo doppio clic.</p>\n"
+                "<h2>Rinominare non basta? Converti davvero in JPG</h2>\n"
+                "<p>Attenzione: cambiare il nome da <code>foto.jpg</code> a <code>foto.webp</code> risolve l'errore di "
+                "apertura su Mac, ma se devi inviare le immagini a un programma o un sito che accetta <em>solo</em> veri "
+                "JPEG dovrai esportarle in formato JPG. In quel caso segui la guida su come "
+                '<a href="/it/guides/batch-convert-heic-to-jpg-mac/">convertire immagini in JPG in blocco su Mac</a> '
+                'oppure <a href="/it/guides/batch-resize-compress-images-mac/">ridimensionare e comprimere immagini offline</a>.</p>\n'
+                "<p>Vuoi controllare anche i metadati nascosti all'interno dei file sospetti? Consulta la guida "
+                '<a href="/it/guides/view-exif-data-photo-info-mac/">come vedere i dati EXIF e info foto su Mac</a>.</p>'
+            ),
+            "howto": {
+                "name": "Come rilevare e correggere estensioni JPG errate su Mac",
+                "steps": [
+                    "Esegui il comando file nel Terminale (oppure apri la cartella in Flipic Lens) per leggere il vero formato dai magic bytes.",
+                    "Individua i file .jpg che in realtà contengono dati PNG, WebP, HEIC o AVIF.",
+                    "Rinomina i file con l'estensione corrispondente al formato reale senza ricodificare i pixel.",
+                    "Se ti serve un vero JPG per un portale web, esporta la cartella in JPEG con Conversione in blocco (⇧⌘C).",
+                ],
+            },
+            "faq": [
+                [
+                    "Perché una foto .jpg si apre nel browser ma non nel Finder o in Photoshop?",
+                    "I browser leggono l'intestazione reale del file e ignorano l'estensione. Il Finder e molti editor si fidano invece del suffisso .jpg e falliscono se il contenuto è WebP o PNG.",
+                ],
+                [
+                    "Correggere l'estensione riduce la qualità dell'immagine?",
+                    "No. Cambiare solo l'estensione non ricomprime né modifica i pixel originali del file.",
+                ],
+                [
+                    "Come faccio a sapere se un file è corrotto invece di avere l'estensione sbagliata?",
+                    "Usa il comando file nomefile.jpg nel Terminale: se mostra un tipo di immagine valido (PNG, WebP, HEIF), il file è sano ma rinominato male; se mostra solo data, potrebbe essere danneggiato.",
+                ],
+                [
+                    "E se devo davvero consegnare file JPEG invece di WebP?",
+                    "Dopo averli aperti correttamente in Flipic Lens, premi ⇧⌘C per convertirli in veri file JPEG mantenendo qualità e colori.",
                 ],
             ],
             "title_suffix": False,

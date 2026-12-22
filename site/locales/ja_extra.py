@@ -6,14 +6,14 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         "lang_aria": "言語を選択",
         "guides_hub_path": "/ja/guides/",
         "changelog_path": "/ja/changelog/",
-        "all_guides_link": "全33本のガイドを見る →",
+        "all_guides_link": "全34本のガイドを見る →",
     }
 
     guides_hub = {
         "title": "Mac 写真ビューア＆RAW セレクトガイド一覧",
         "desc": (
             "Mac で写真を矢印キーでめくる方法、カメラ RAW 高速表示、外付け HDD / exFAT 大規模フォルダ対策、"
-            "他社セレクトソフト比較、EXIF 枠・LUT・撮影後ワークフローまで全33本のガイドをまとめました。"
+            "他社セレクトソフト比較、EXIF 枠・LUT・撮影後ワークフローまで全34本のガイドをまとめました。"
         ),
         "h1": "Mac 写真ビューア＆RAW セレクトガイド",
         "lede": (
@@ -26,6 +26,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 "閲覧・RAW 表示・高速化",
                 [
                     "mac-preview-next-image",
+                    "mac-photo-viewer-like-windows",
                     "view-exif-data-photo-info-mac",
                     "view-raw-files-mac",
                     "mac-image-viewer-psd-ico-icns-webp-avif-finder-icons",
@@ -1959,6 +1960,70 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 (
                     "認識した表を Excel や Numbers にそのまま貼り付けられますか？",
                     "はい。「設定 › 表示 › テキスト」から任意の約 13 MB モデルをダウンロードすると、コピーした表の行・列を保ったまま Excel や Numbers に貼り付けられます。",
+                ),
+            ],
+        },
+        # 29. /ja/guides/mac-photo-viewer-like-windows/
+        {
+            "path": "/ja/guides/mac-photo-viewer-like-windows/",
+            "short": "Windows フォト風の Mac ビューア",
+            "title": "Windows フォトみたいな Mac 画像ビューア｜矢印キー対応",
+            "title_suffix": False,
+            "desc": (
+                "Windows から Mac へ移行した方へ。矢印キーで次の画像、マウスホイール拡大、"
+                "Honeyview 代替の定番操作を無料で再現できる Flipic Lens を設定手順付きで解説。"
+            ),
+            "summary": "Windows フォト / Honeyview 風の矢印キー送り・マウスホイール拡大・即削除を Mac で再現するガイド",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>Windows から Mac に乗り換えて最初に戸惑うのが、「ダブルクリックした写真を<strong>矢印キーで次の画像へめくれない</strong>」「マウスホイールで拡大できない」という点です。"
+                "Windows フォトや Honeyview（ハニービュー）のように、フォルダ内の画像を軽快に閲覧したいなら、"
+                'ネイティブ無料の <strong><a href="/ja/">Flipic Lens</a></strong> が最も近い操作感を提供します。</p>\n'
+                f'<figure><img class="shot" src="{SHOTS}browse-01.webp" alt="矢印キーでフォルダ内の写真を高速にめくれる Flipic Lens の画像ビューア画面" width="1440" height="900" loading="lazy" decoding="async">'
+                "<figcaption>Finder から 1 枚ダブルクリックするだけで、同じフォルダの全画像を矢印キー・マウスホイールで軽快に閲覧できます。</figcaption></figure>\n"
+                "<h2>Windows フォト / Honeyview と同じ定番ショートカット</h2>\n"
+                "<ul>\n"
+                "<li><strong><kbd>←</kbd> / <kbd>→</kbd>（矢印キーで次の画像へ）：</strong>フォルダ内の画像を即座に前後へ切り替えます。事前インポートやカタログ作成は不要です。</li>\n"
+                "<li><strong>マウスホイール拡大・縮小：</strong>カーソル位置を中心にスムーズにズーム。ピンチ操作やドラッグパンにも対応しています。</li>\n"
+                "<li><strong><kbd>0</kbd> キー長押しで 100% 等倍表示：</strong>ピントや細部を一瞬で確認し、キーを離すと元のフィット表示へ戻ります。</li>\n"
+                "<li><strong><kbd>I</kbd> で EXIF 情報表示：</strong>カメラ機種・レンズ・シャッター速度・ISO・解像度をオーバーレイまたはサイドバーですぐ確認できます。</li>\n"
+                "<li><strong><kbd>⌘⌫</kbd> でゴミ箱へ移動：</strong>不要な写真やピンボケを見つけた瞬間にワンアクションで整理できます。</li>\n"
+                "</ul>\n"
+                "<h2>Windows フォト風の既定ビューアに設定する手順</h2>\n"
+                "<ol>\n"
+                "<li><a href=\"/ja/\">Flipic Lens</a> をインストールして <code>/Applications</code> に配置します。</li>\n"
+                "<li>Finder で任意の画像ファイル（JPEG・PNG・WebP・HEIC など）を右クリックし、<strong>「情報を見る」</strong>（<kbd>⌘I</kbd>）を開きます。</li>\n"
+                "<li><strong>「このアプリケーションで開く」</strong>のプルダウンから <strong>Flipic Lens</strong> を選びます。</li>\n"
+                "<li>すぐ下の<strong>「すべてを変更…」</strong>ボタンをクリックして確定すれば、以後はダブルクリックだけで Windows フォト風に開きます。</li>\n"
+                "</ol>\n"
+                "<h2>Honeyview Mac 代替として選ぶ理由</h2>\n"
+                "<p>Windows 定番の Honeyview や旧 Windows フォトビューアに慣れていた方にとって、macOS 標準の「プレビュー」や「写真」アプリは動作が重かったりライブラリ読み込みが煩雑に感じられます。"
+                "Flipic Lens は Swift / Metal 製の軽量ネイティブ設計で、JPEG・PNG・WebP・AVIF・HEIC・カメラ RAW をそのまま高速表示できます。</p>\n"
+                '<p>macOS 標準アプリで次の写真に進めない詳しい原因は <a href="/ja/guides/mac-preview-next-image/">Mac のプレビューで次の写真に進めない原因と対処法</a> を、'
+                'Windows 定番ビューアとの機能比較は <a href="/ja/guides/irfanview-for-mac/">IrfanView / Honeyview の代わりになる Mac 無料写真ビューア</a> もあわせてご覧ください。</p>'
+            ),
+            "howto": [
+                "Flipic Lens をインストールしてアプリケーションフォルダに配置する",
+                "Finder で画像を右クリックして「情報を見る」（⌘I）を開き、「このアプリケーションで開く」を Flipic Lens に変更して「すべてを変更…」を押す",
+                "画像をダブルクリックで開き、矢印キーで次の画像へ送り、マウスホイール拡大・0 長押し 100% 表示・I で EXIF 確認・⌘⌫ でゴミ箱移動を使う",
+            ],
+            "faq": [
+                (
+                    "Mac で Windows フォトのように矢印キーで次の画像を見るには？",
+                    "Flipic Lens を既定の画像ビューアに設定すれば、Finder から画像を 1 枚ダブルクリックするだけで ← / → キーで同じフォルダ内の写真をそのままめくれます。",
+                ),
+                (
+                    "マウスホイールで画像の拡大・縮小はできますか？",
+                    "はい。マウスホイール（またはトラックパッド）でカーソル位置を中心に拡大・縮小でき、0 キー長押しで一時的に 100% 等倍表示へ切り替えられます。",
+                ),
+                (
+                    "Honeyview の Mac 代替として無料で使えますか？",
+                    "はい。フォルダ閲覧・矢印キー送り・ホイール拡大・0 キー 100% 表示・EXIF 表示（I）・ゴミ箱移動（⌘⌫）などの基本閲覧機能はすべて完全無料で使えます。",
+                ),
+                (
+                    "不要な写真をすぐ削除できますか？",
+                    "閲覧中に ⌘⌫ を押すだけでその写真をゴミ箱へ移動でき、自動的に次の写真へ切り替わります。Finder へ戻る手間はありません。",
                 ),
             ],
         },

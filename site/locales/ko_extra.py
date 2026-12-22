@@ -7,7 +7,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         "lang_aria": "언어 선택",
         "guides_hub_path": "/ko/guides/",
         "changelog_path": "/ko/changelog/",
-        "all_guides_link": "전체 33개 가이드 보기 →",
+        "all_guides_link": "전체 34개 가이드 보기 →",
     }
 
     guides_hub = {
@@ -20,7 +20,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         "lede": (
             "맥 미리보기에서 방향키로 다음 사진을 넘기는 방법부터 외장하드·exFAT 대용량 RAW 폴더 셀렉, "
             "꿀뷰·Photo Mechanic·FastRawViewer 등 주요 Mac 사진 뷰어 비교, 100% 초점·히스토그램 점검까지 "
-            "실제 촬영 워크플로에 바로 쓸 수 있는 33개의 가이드를 모았습니다."
+            "실제 촬영 워크플로에 바로 쓸 수 있는 34개의 가이드를 모았습니다."
         ),
         "categories": [
             (
@@ -34,6 +34,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     "cull-large-photo-folders-exfat-mac",
                     "mac-photo-viewer-benchmark",
                     "irfanview-for-mac",
+                    "mac-photo-viewer-like-windows",
                 ],
             ),
             (
@@ -1955,6 +1956,86 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 (
                     "인식한 표를 Excel이나 Numbers에 바로 붙여넣을 수 있나요?",
                     "네. 설정 › 보기 › 텍스트에서 선택형 ~13 MB 모델을 내려받으면 복사한 표가 행과 열을 유지한 채 Excel이나 Numbers에 붙여넣기됩니다.",
+                ),
+            ],
+        },
+        # 34. mac-photo-viewer-like-windows
+        {
+            "path": "/ko/guides/mac-photo-viewer-like-windows/",
+            "short": "윈도우 사진 뷰어 맥 대체",
+            "title": "윈도우 사진 뷰어 맥 대체: 방향키·휠 확대 무료 뷰어",
+            "title_suffix": False,
+            "desc": "꿀뷰·윈도우 사진 뷰어 맥 대체 무료 앱. 사진 한 장 열고 방향키 다음 사진, 마우스 휠 확대, 0 키 100% 초점, I EXIF, ⌘⌫ 삭제까지.",
+            "summary": "더블클릭 → 방향키 다음 사진 → 마우스 휠 확대 → ⌘⌫ 삭제까지 맥에서 그대로",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>윈도우에서 맥으로 넘어오면 가장 먼저 어색해지는 것이 사진 보기입니다. 윈도우 사진 뷰어나 꿀뷰(Honeyview)처럼 "
+                "폴더 안의 사진 한 장만 더블클릭하고 방향키(<kbd>←</kbd> <kbd>→</kbd>)로 다음 사진을 넘기며, 마우스 휠로 확대하고 "
+                "마음에 안 드는 사진은 바로 지우고 싶은데 macOS 기본 앱은 흐름이 다릅니다. "
+                f'무료 오픈소스 네이티브 Mac 앱 <strong><a href="/ko/">Flipic Lens</a></strong>(약 {SIZE})는 바로 이 익숙한 탐색 루프를 맥에 그대로 구현합니다.</p>\n'
+                f'<figure><img class="shot" src="{SHOTS}demo-paging.webp" alt="34개 카메라의 RAW 파일 34장을 방향키로 즉시 넘기는 Flipic Lens 화면" width="960" height="540" loading="lazy" decoding="async">'
+                "<figcaption>가져오기 없이 사진 한 장을 열고 방향키(→)로 폴더 안의 모든 사진을 바로 넘기는 실제 화면.</figcaption></figure>\n"
+                "<h2>macOS 기본 앱이 윈도우 사진 뷰어와 다른 이유</h2>\n"
+                "<table><thead><tr><th>기능</th><th>미리보기(Preview)</th><th>훑어보기(Quick Look)</th><th>Flipic Lens (무료)</th></tr></thead><tbody>\n"
+                "<tr><td>한 장 더블클릭 후 폴더 탐색</td><td>불가 (파일 1개만 열림)</td><td>Finder 선택 범위만</td><td>가능 (폴더 전체)</td></tr>\n"
+                "<tr><td>방향키 다음 사진</td><td><kbd>⌘A</kbd> + <kbd>⌘↓</kbd> 후 가능</td><td><kbd>←</kbd> <kbd>→</kbd> (선택된 파일)</td><td><kbd>←</kbd> <kbd>→</kbd> 즉시 이동</td></tr>\n"
+                "<tr><td>마우스 휠 확대</td><td>스크롤로 동작</td><td><kbd>⌘+</kbd> / <kbd>⌘-</kbd> 단축키</td><td>포인터 기준 휠/핀치 확대</td></tr>\n"
+                "<tr><td>100% 초점 확인</td><td>별도 확대 필요</td><td>미지원</td><td><kbd>0</kbd> 키 누르는 동안 100%</td></tr>\n"
+                "<tr><td>사진 정보(EXIF)</td><td><kbd>⌘I</kbd> 인스펙터 창</td><td>미지원</td><td><kbd>I</kbd> 키로 즉시 확인</td></tr>\n"
+                "<tr><td>삭제 및 복구</td><td>메뉴에서 휴지통 이동</td><td>제한적</td><td><kbd>⌘⌫</kbd> 휴지통 / <kbd>⌘Z</kbd> 복구</td></tr>\n"
+                "</tbody></table>\n"
+                "<ul>\n"
+                "<li><strong>미리보기(Preview):</strong> Apple은 미리보기를 문서·마크업 도구로 설계했습니다. 사진 한 장을 더블클릭하면 그 파일만 열리기 때문에 방향키를 눌러도 다음 사진으로 넘어가지 않습니다. 전체 선택 후 한 창에 여는 방법은 <a href=\"/ko/guides/mac-preview-next-image/\">맥 미리보기에서 다음 사진 넘기는 3가지 방법</a>을 참고하세요.</li>\n"
+                "<li><strong>훑어보기(Quick Look):</strong> <kbd>Space</kbd>로 빠르게 띄워 방향키로 이동할 수 있지만, Finder에서 선택한 범위에만 묶여 있고 마우스 휠 확대나 필름스트립·별점·EXIF 패널이 없습니다.</li>\n"
+                "</ul>\n"
+                "<h2>Flipic Lens로 윈도우 사진 뷰어·꿀뷰 흐름 그대로 쓰기</h2>\n"
+                "<p>Flipic Lens는 사진 보관함으로 가져올 필요 없이 Finder의 폴더를 직접 읽습니다. 꿀뷰 맥 대체 앱이나 가벼운 윈도우 사진 뷰어 대안을 찾을 때 필요한 핵심 조작이 모두 기본 단축키로 준비되어 있습니다.</p>\n"
+                "<ol>\n"
+                "<li><strong>폴더 안의 사진 한 장 열기:</strong> Finder에서 JPEG, HEIC, PNG, WebP 또는 카메라 RAW 파일 아무거나 한 장을 더블클릭하거나 <strong>다음으로 열기 › Flipic Lens</strong>로 엽니다.</li>\n"
+                "<li><strong>방향키 다음 사진 탐색:</strong> <kbd>→</kbd>로 다음 사진, <kbd>←</kbd>로 이전 사진으로 즉시 넘어갑니다. 맥북 트랙패드에서는 두 손가락 스와이프로 넘길 수 있고, 하단 필름스트립으로 폴더 전체를 한눈에 훑을 수 있습니다.</li>\n"
+                "<li><strong>마우스 휠 확대 &amp; 100% 초점 점검:</strong> 마우스 휠이나 트랙패드 핀치로 커서 위치를 중심으로 부드럽게 확대·축소합니다. <kbd>0</kbd> 키를 누르고 있으면 포인터 위치가 즉시 100% 원본 크기로 열리고, 손을 떼면 창 맞춤 보기로 돌아옵니다.</li>\n"
+                "<li><strong>EXIF 정보 확인 &amp; 별점 셀렉:</strong> <kbd>I</kbd> 키를 누르면 조리개, 셔터 속도, ISO, 렌즈 등 EXIF 메타데이터가 바로 열립니다. 마음에 드는 사진은 <kbd>1</kbd>–<kbd>5</kbd>로 별점을 매기거나 <kbd>P</kbd>로 채택 표시를 남길 수 있으며, Lightroom이 그대로 읽는 표준 XMP 형식으로 저장됩니다.</li>\n"
+                "<li><strong>빠른 삭제 및 실행 취소:</strong> 흔들리거나 잘못 찍힌 사진은 <kbd>⌘⌫</kbd> 한 번으로 휴지통에 보내고, 실수로 지웠다면 <kbd>⌘Z</kbd>로 즉시 되돌립니다.</li>\n"
+                "</ol>\n"
+                "<h2>Mac 기본 사진 뷰어로 설정하기 (⌘I)</h2>\n"
+                "<p>앞으로 더블클릭만으로 Flipic Lens가 바로 열리도록 파일 형식별 기본 앱을 지정하세요. 이미지 변환이나 꿀뷰·IrfanView 같은 부가 기능 비교가 궁금하다면 <a href=\"/ko/guides/irfanview-for-mac/\">맥용 IrfanView · 꿀뷰 무료 대안 가이드</a>도 함께 읽어 보세요.</p>\n"
+                "<ol>\n"
+                "<li>Finder에서 JPEG 같은 이미지 파일 하나를 선택하고 <kbd>⌘I</kbd>(정보 가져오기)를 누릅니다.</li>\n"
+                "<li><strong>다음으로 열기</strong> 항목을 펼쳐 <strong>Flipic Lens</strong>를 선택합니다.</li>\n"
+                "<li>바로 아래 <strong>모두 변경…</strong> 버튼을 클릭하면 같은 확장자의 모든 파일이 Flipic Lens로 열립니다.</li>\n"
+                "<li>HEIC, PNG, WebP, CR3, ARW 등 자주 쓰는 다른 형식도 같은 방식으로 한 번씩 지정하거나, Flipic Lens의 <strong>설정(<kbd>⌘,</kbd>) › 일반 › 기본 뷰어로 설정</strong>을 눌러 한꺼번에 연결합니다.</li>\n"
+                "</ol>\n"
+                "<h2>윈도우에서 넘어온 사용자가 자주 쓰는 추가 단축키</h2>\n"
+                "<ul>\n"
+                "<li><strong><kbd>Esc</kbd> 또는 <kbd>⌘W</kbd>:</strong> 설정에서 활성화하면 <kbd>Esc</kbd> 한 번으로 뷰어 창을 닫고 바로 Finder로 돌아옵니다.</li>\n"
+                "<li><strong><kbd>Space</kbd>:</strong> 전체 화면 또는 확대 확인을 빠르게 전환해 디테일을 점검합니다.</li>\n"
+                "<li><strong><kbd>⌘E</kbd>:</strong> 설정해 둔 Lightroom, Photoshop, Capture One으로 현재 사진(JPG 옆의 RAW 우선)을 바로 보냅니다.</li>\n"
+                "<li><strong>외장하드·exFAT 대용량 폴더 지원:</strong> 수천~수만 장의 사진 폴더도 카탈로그 가져오기 없이 가볍게 탐색합니다.</li>\n"
+                "</ul>"
+            ),
+            "howto": [
+                "Finder에서 사진 파일 하나를 선택해 ⌘I › 다음으로 열기에서 Flipic Lens를 고르고 '모두 변경…'을 클릭해 기본 뷰어로 설정합니다.",
+                "폴더 안의 사진 한 장을 더블클릭해 Flipic Lens로 열고, ← → 방향키로 폴더 전체를 넘깁니다.",
+                "마우스 휠이나 핀치로 확대하고, 0 키를 누른 채 포인터 위치의 100% 초점을 확인한 뒤 I 키로 EXIF 정보를 봅니다.",
+                "탈락 사진은 ⌘⌫로 휴지통에 보내고, 실수했다면 ⌘Z로 바로 복구합니다.",
+            ],
+            "faq": [
+                (
+                    "윈도우 사진 뷰어나 꿀뷰 같은 무료 맥 사진 뷰어가 있나요?",
+                    "네. Flipic Lens는 무료 오픈소스 네이티브 Mac 앱으로, 사진 한 장만 더블클릭하면 폴더 전체를 ← → 방향키로 넘기고 마우스 휠 확대, EXIF 확인, ⌘⌫ 삭제까지 윈도우 사진 뷰어와 같은 흐름으로 쓸 수 있습니다.",
+                ),
+                (
+                    "맥에서 마우스 휠 확대와 100% 초점 확인은 어떻게 하나요?",
+                    "Flipic Lens에서 마우스 휠이나 트랙패드 핀치로 커서 위치 기준 확대·축소가 됩니다. 0 키를 누르고 있는 동안 포인터 위치가 100% 원본 크기로 표시되고, 손을 떼면 창 맞춤 화면으로 돌아옵니다.",
+                ),
+                (
+                    "맥 기본 사진 뷰어를 미리보기에서 Flipic Lens로 바꾸는 방법은?",
+                    "Finder에서 이미지 파일을 선택하고 ⌘I를 누른 뒤 '다음으로 열기'에서 Flipic Lens를 선택하고 '모두 변경…'을 클릭하세요. 설정(⌘,) › 일반 › 기본 뷰어로 설정에서 여러 형식을 한 번에 지정할 수도 있습니다.",
+                ),
+                (
+                    "⌘⌫로 지운 사진은 바로 영구 삭제되나요?",
+                    "아니요. ⌘⌫는 현재 사진을 macOS 휴지통으로만 이동하므로 안전합니다. 실수로 지웠다면 Flipic Lens 안에서 ⌘Z를 눌러 즉시 되돌릴 수 있습니다.",
                 ),
             ],
         },

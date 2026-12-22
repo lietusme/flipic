@@ -8,13 +8,13 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         "lang_aria": "Sprache wählen",
         "guides_hub_path": "/de/guides/",
         "changelog_path": "/de/changelog/",
-        "all_guides_link": "Alle 33 Ratgeber ansehen →",
+        "all_guides_link": "Alle 34 Ratgeber ansehen →",
     }
 
     guides_hub = {
         "title": "Mac Bildbetrachter & RAW-Auswahl: Alle Ratgeber",
         "desc": (
-            "Alle 33 Praxis-Ratgeber zu Mac-Bildbetrachtern, RAW-Culling, Pfeiltasten in "
+            "Alle 34 Praxis-Ratgeber zu Mac-Bildbetrachtern, RAW-Culling, Pfeiltasten in "
             "macOS Vorschau, exFAT-Platten, Collage, EXIF-Nachweis und Stapeldruck."
         ),
         "h1": "Mac-Bildbetrachter & RAW-Auswahl: Alle Ratgeber",
@@ -37,6 +37,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     "cull-large-photo-folders-exfat-mac",
                     "mac-photo-viewer-benchmark",
                     "irfanview-for-mac",
+                    "mac-photo-viewer-like-windows",
                 ],
             ),
             (
@@ -2082,6 +2083,85 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 (
                     "Kann ich erkannte Tabellen direkt in Excel oder Numbers einfügen?",
                     "Ja. Nach dem Download des optionalen ~13-MB-Modells unter Einstellungen › Ansicht › Text behalten kopierte Tabellen ihre Zeilen und Spalten beim Einfügen in Excel oder Numbers.",
+                ),
+            ],
+        },
+        # 29. mac-photo-viewer-like-windows
+        {
+            "path": "/de/guides/mac-photo-viewer-like-windows/",
+            "short": "Mac Bildbetrachter wie Windows",
+            "title": "Mac Bildbetrachter wie Windows Fotoanzeige (Gratis, Pfeiltasten)",
+            "title_suffix": False,
+            "desc": "Windows Fotoanzeige auf dem Mac ersetzen: 1 Foto öffnen, mit Pfeiltasten nächstes Bild blättern, per Mausrad zoomen, I für EXIF & ⌘⌫ löschen. Kostenlos.",
+            "summary": "Doppelklick → Pfeiltasten → Mausrad-Zoom → ⌘⌫ löschen – genau wie unter Windows",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                "<p>Wer von Windows auf den Mac umsteigt, vermisst beim Fotos ansehen meist sofort den gewohnten Ablauf der Windows Fotoanzeige: "
+                "ein einziges Bild im Ordner doppelklicken, mit den Pfeiltasten (<kbd>←</kbd> <kbd>→</kbd>) durch den gesamten Ordner blättern, "
+                "mit dem Mausrad zoomen und Ausschuss direkt löschen. "
+                f'Der kostenlose Open-Source-Bildbetrachter <strong><a href="/de/">Flipic Lens</a></strong> (ca. {SIZE}) bringt genau dieses Gefühl nativ auf macOS.</p>\n'
+                f'<figure><img class="shot" src="{SHOTS}demo-paging.webp" alt="Flipic Lens blättert per Pfeiltaste verzögerungsfrei durch 34 RAW-Dateien von 34 verschiedenen Kameras" width="960" height="540" loading="lazy" decoding="async">'
+                "<figcaption>Ohne Katalogimport: Ein Foto öffnen und mit → verzögerungsfrei durch alle Bilder im Ordner blättern.</figcaption></figure>\n"
+                "<h2>Warum macOS Vorschau &amp; Übersicht anders funktionieren</h2>\n"
+                "<table><thead><tr><th>Funktion</th><th>macOS Vorschau</th><th>Übersicht (Quick Look)</th><th>Flipic Lens (Gratis)</th></tr></thead><tbody>\n"
+                "<tr><td>1 Doppelklick für ganzen Ordner</td><td>Nein (nur 1 Datei offen)</td><td>Nur Finder-Auswahl</td><td>Ja, kompletter Ordner</td></tr>\n"
+                "<tr><td>Pfeiltasten nächstes Bild Mac</td><td>Erst nach <kbd>⌘A</kbd> + <kbd>⌘↓</kbd></td><td><kbd>←</kbd> <kbd>→</kbd> in Auswahl</td><td>Sofort mit <kbd>←</kbd> <kbd>→</kbd></td></tr>\n"
+                "<tr><td>Mausrad zoomen</td><td>Scrollen/Zoom teils träge</td><td>Nur <kbd>⌘+</kbd> / <kbd>⌘-</kbd></td><td>Mausrad &amp; Pinch am Zeiger</td></tr>\n"
+                "<tr><td>100-%-Schärfeprüfung</td><td>Umständlich skalieren</td><td>Nicht verfügbar</td><td><kbd>0</kbd> gedrückt halten</td></tr>\n"
+                "<tr><td>EXIF-Fotoinfos</td><td><kbd>⌘I</kbd> Informationsfenster</td><td>Nicht verfügbar</td><td>Sofort mit <kbd>I</kbd></td></tr>\n"
+                "<tr><td>Löschen &amp; Rückgängig</td><td>Über Menü</td><td>Eingeschränkt</td><td><kbd>⌘⌫</kbd> Papierkorb / <kbd>⌘Z</kbd></td></tr>\n"
+                "</tbody></table>\n"
+                "<ul>\n"
+                "<li><strong>macOS Vorschau:</strong> Apple sieht Vorschau als Dokumenten- und Markup-Werkzeug, nicht als Ordner-Bildbetrachter. Nach einem einzelnen Doppelklick ist nur genau diese Datei geöffnet – die Pfeiltasten springen deshalb nicht weiter. Alle Workarounds erklärt unser Ratgeber <a href=\"/de/guides/mac-preview-next-image/\">Nächstes Bild in macOS Vorschau: 3 Lösungen mit Pfeiltasten</a>.</li>\n"
+                "<li><strong>Übersicht (Quick Look):</strong> Mit der <kbd>Leertaste</kbd> geht der kurze Blick zwar schnell, aber Quick Look bleibt an die aktuelle Finder-Auswahl gebunden. Mausrad-Zoom, Filmstreifen, Sternebewertungen und eine EXIF-Ansicht fehlen.</li>\n"
+                "</ul>\n"
+                "<h2>So funktioniert der Windows-Fotoanzeige-Workflow in Flipic Lens</h2>\n"
+                "<p>Flipic Lens liest deinen Ordner direkt aus dem Finder – ohne Import, Datenbank oder Cloud. Einmal gestartet, sitzen alle Handgriffe wie gewohnt unter Windows:</p>\n"
+                "<ol>\n"
+                "<li><strong>Ein beliebiges Bild öffnen:</strong> Doppelklicke im Finder auf eine JPEG-, HEIC-, PNG-, WebP- oder Kamera-RAW-Datei (oder wähle <strong>Öffnen mit › Flipic Lens</strong>).</li>\n"
+                "<li><strong>Mit Pfeiltasten nächstes Bild aufrufen:</strong> Drücke <kbd>→</kbd> fürs nächste Foto und <kbd>←</kbd> fürs vorherige. Auf dem MacBook-Trackpad wischst du bequem mit zwei Fingern; der Filmstreifen unten zeigt den restlichen Ordner.</li>\n"
+                "<li><strong>Per Mausrad zoomen &amp; 100-%-Check:</strong> Drehe das Mausrad oder nutze die Pinch-Geste, um direkt am Mauszeiger zu zoomen. Hältst du die Taste <kbd>0</kbd> gedrückt, springt das Bild am Cursor sofort auf 100-%-Originalgröße; beim Loslassen kehrst du zur eingepassten Ansicht zurück.</li>\n"
+                "<li><strong>EXIF-Daten prüfen &amp; Fotos bewerten:</strong> Ein Druck auf <kbd>I</kbd> blendet Kamera, Objektiv, Blende, Verschlusszeit, ISO und weitere EXIF-Infos ein. Mit <kbd>1</kbd>–<kbd>5</kbd> vergibst du Sternebewertungen oder mit <kbd>P</kbd> eine Auswahlmarkierung – gespeichert als standardisiertes XMP, das Lightroom direkt liest.</li>\n"
+                "<li><strong>Schnell löschen &amp; zurückholen:</strong> Verwackelte Bilder schickst du mit <kbd>⌘⌫</kbd> direkt in den Papierkorb. Ein versehentlicher Klick lässt sich per <kbd>⌘Z</kbd> sofort rückgängig machen.</li>\n"
+                "</ol>\n"
+                "<h2>Flipic Lens als Standard-Bildbetrachter am Mac festlegen (⌘I)</h2>\n"
+                "<p>Damit sich künftig jedes Bild automatisch mit Flipic Lens öffnet, änderst du die Standard-App pro Dateiformat. Wenn du zusätzlich eine klassische Windows-Alternative mit Konvertierungsfunktionen suchst, wirf einen Blick auf <a href=\"/de/guides/irfanview-for-mac/\">IrfanView-Alternative für Mac</a>.</p>\n"
+                "<ol>\n"
+                "<li>Markiere im Finder eine Bilddatei (z. B. ein JPEG) und drücke <kbd>⌘I</kbd> (Informationen).</li>\n"
+                "<li>Klappe den Bereich <strong>Öffnen mit</strong> auf und wähle <strong>Flipic Lens</strong>.</li>\n"
+                "<li>Klicke auf <strong>Alle ändern …</strong>, um alle Dateien dieses Typs dauerhaft zuzuordnen.</li>\n"
+                "<li>Wiederhole den Schritt für weitere Formate wie HEIC, PNG, WebP oder RAW – oder nutze in Flipic Lens <strong>Einstellungen (<kbd>⌘,</kbd>) › Allgemein › Als Standard festlegen</strong>, um gängige Typen auf einmal einzurichten.</li>\n"
+                "</ol>\n"
+                "<h2>Nützliche Extras für Windows-Umsteiger</h2>\n"
+                "<ul>\n"
+                "<li><strong><kbd>Esc</kbd> zum schnellen Schließen:</strong> Einmal in den Einstellungen aktiviert, schließt <kbd>Esc</kbd> den Betrachter sofort und bringt dich direkt zurück in den Finder.</li>\n"
+                "<li><strong><kbd>⌘E</kbd> an Editor übergeben:</strong> Öffne das aktuelle Foto (bei RAW+JPG automatisch die RAW-Datei) direkt in Lightroom, Photoshop oder Capture One.</li>\n"
+                "<li><strong>Schnell auch auf externen Laufwerken:</strong> Große Ordner auf SSDs oder exFAT-Festplatten lassen sich ohne trägen Katalog-Aufbau durchblättern.</li>\n"
+                "</ul>"
+            ),
+            "howto": [
+                "Ein Foto im Finder markieren, ⌘I drücken, unter Öffnen mit „Flipic Lens“ wählen und auf „Alle ändern …“ klicken.",
+                "Ein beliebiges Bild im Ordner doppelklicken und mit ← → durch alle Fotos im Ordner blättern.",
+                "Per Mausrad oder Trackpad-Pinch zoomen, Taste 0 gedrückt halten für 100 % am Zeiger und I für EXIF-Infos drücken.",
+                "Ausschuss mit ⌘⌫ in den Papierkorb schieben und bei Bedarf mit ⌘Z sofort wiederherstellen.",
+            ],
+            "faq": [
+                (
+                    "Gibt es einen kostenlosen Mac Bildbetrachter wie die Windows Fotoanzeige?",
+                    "Ja. Flipic Lens ist kostenlos und Open Source, öffnet einen ganzen Ordner nach nur einem Doppelklick und bietet ← → Pfeiltasten-Navigation, Mausrad-Zoom, EXIF-Infos per I sowie ⌘⌫ zum Löschen.",
+                ),
+                (
+                    "Wie funktionieren Mausrad zoomen und 100-%-Ansicht am Mac?",
+                    "In Flipic Lens zoomst du per Mausrad oder Trackpad-Pinch direkt um den Mauszeiger. Hältst du 0 gedrückt, zeigt der Betrachter sofort 100-%-Originalgröße am Cursor; beim Loslassen passt er das Bild wieder ins Fenster ein.",
+                ),
+                (
+                    "Wie lege ich Flipic Lens als Standard-Bildbetrachter am Mac fest?",
+                    "Wähle im Finder ein Bild, drücke ⌘I, stelle unter „Öffnen mit“ Flipic Lens ein und klicke auf „Alle ändern …“. Alternativ kannst du unter Einstellungen (⌘,) › Allgemein › Als Standard festlegen mehrere Bildformate gleichzeitig zuordnen.",
+                ),
+                (
+                    "Werden Fotos mit ⌘⌫ sofort endgültig gelöscht?",
+                    "Nein. ⌘⌫ verschiebt das aktuelle Bild sicher in den macOS-Papierkorb. Mit ⌘Z holst du das zuletzt gelöschte Foto direkt zurück in den Ordner.",
                 ),
             ],
         },

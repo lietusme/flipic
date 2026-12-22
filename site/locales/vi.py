@@ -76,7 +76,7 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
         "guides_hub_path": "/vi/guides/",
         "changelog_path": "/en/changelog/",
         "legal_prefix": "/en",
-        "all_guides_link": "Xem tất cả 8 hướng dẫn →",
+        "all_guides_link": "Xem tất cả 12 hướng dẫn →",
         "lang_aria": "Chọn ngôn ngữ",
         "app_features": [
             "Mở trực tiếp thư mục ảnh và hơn 46 định dạng kể cả RAW bằng phím mũi tên, không cần nhập thư viện",
@@ -456,13 +456,17 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "Xem ảnh nhanh & kiểm tra thông tin EXIF",
                 [
                     "mac-preview-next-image",
+                    "mac-photo-viewer-like-windows",
                     "view-exif-data-photo-info-mac",
+                    "view-raw-files-mac",
                     "copy-text-from-image-mac-offline",
                 ],
             ),
             (
                 "Ghép ảnh, xử lý hàng loạt, in ấn & so sánh",
                 [
+                    "batch-convert-heic-to-jpg-mac",
+                    "fix-wrong-image-extension-mac",
                     "mac-photo-collage-maker-grid-freeform",
                     "combine-photos-side-by-side-vertical-mac",
                     "batch-resize-compress-images-mac",
@@ -876,6 +880,275 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 [
                     "Tôi có thể dán bảng biểu đã nhận diện trực tiếp vào Excel hoặc Numbers không?",
                     "Có. Sau khi tải model tùy chọn ~13 MB trong Cài đặt › Xem ảnh › Văn bản, bảng biểu sao chép ra sẽ giữ nguyên hàng và cột khi dán vào Excel hoặc Numbers.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/vi/guides/mac-photo-viewer-like-windows/",
+            "title": "Trình xem ảnh Mac giống Windows: mũi tên, cuộn zoom, ⌘⌫",
+            "short": "Trình xem ảnh Mac giống Windows",
+            "desc": "Tìm trình xem ảnh trên Mac giống Windows Photos? Lướt cả thư mục bằng phím mũi tên, cuộn chuột để zoom, xóa bằng ⌘⌫ và đặt mặc định qua ⌘I.",
+            "summary": "Lướt thư mục bằng phím mũi tên, cuộn chuột zoom, xóa ⌘⌫ và đặt mặc định qua ⌘I",
+            "body": (
+                "<p>Nếu bạn mới chuyển từ Windows sang Mac, có lẽ cú sốc đầu tiên là trải nghiệm xem ảnh: "
+                "trên Windows, bạn nhấp đúp vào bất kỳ tấm ảnh nào là có thể nhấn <kbd>←</kbd> <kbd>→</kbd> để lướt cả thư mục, "
+                "cuộn con lăn chuột để phóng to/thu nhỏ và nhấn Delete để xóa ảnh xấu. Trên macOS, ứng dụng <strong>Preview</strong> "
+                "mặc định chỉ mở duy nhất một tệp bạn vừa nhấp nên mọi thói quen quen thuộc đều bị gián đoạn.</p>"
+                f'<figure><img src="{SHOTS}filmstrip.webp" alt="Flipic Lens hiển thị dải ảnh thu nhỏ phía dưới và duyệt cả thư mục bằng phím mũi tên" width="1440" height="900" loading="lazy">'
+                "<figcaption>Nhấp đúp một ảnh bất kỳ trong Flipic Lens để duyệt cả thư mục mượt mà giống Windows Photo Viewer.</figcaption></figure>"
+                "<h2>Những thao tác giống Windows mà bạn cần trên Mac</h2>"
+                "<ul>"
+                "<li><strong>Phím mũi tên ← → lướt cả thư mục:</strong> không cần bôi đen trước bằng <kbd>⌘A</kbd>. Flipic Lens tự đọc danh sách ảnh cùng thư mục theo đúng thứ tự Finder (hoặc đổi nhanh sang Tên, Ngày chụp, Dung lượng qua menu <kbd>⇅</kbd>).</li>"
+                "<li><strong>Cuộn chuột để zoom tại con trỏ:</strong> di chuột đến khuôn mặt hoặc chi tiết cần xem rồi cuộn bánh xe chuột hoặc chụm/mở trackpad. Muốn soi nét tức thì ở tỷ lệ 100%, chỉ cần giữ phím <kbd>0</kbd>; thả ra ảnh tự về vừa khít cửa sổ.</li>"
+                "<li><strong>Xóa nhanh ảnh xấu bằng ⌘⌫:</strong> trên Mac phím xóa sang Thùng rác là <kbd>⌘⌫</kbd> (Command + Delete). Ảnh bị chuyển an toàn vào Thùng rác (Trash), có thể nhấn <kbd>⌘Z</kbd> để hoàn tác ngay lập tức nếu lỡ tay.</li>"
+                "<li><strong>Phím tắt quen tay khác:</strong> nhấn <kbd>R</kbd> / <kbd>L</kbd> để xoay phải/trái không suy giảm chất lượng, <kbd>Space</kbd> để vừa khít cửa sổ, <kbd>I</kbd> để xem EXIF và <kbd>⌘F</kbd> để xem toàn màn hình.</li>"
+                "</ul>"
+                "<h2>Cách đặt Flipic Lens làm trình xem ảnh mặc định (⌘I)</h2>"
+                "<p>Bạn chỉ mất khoảng 15 giây để mỗi lần nhấp đúp ảnh trên Mac đều mở ra trải nghiệm quen thuộc:</p>"
+                "<ol>"
+                "<li>Tải và cài đặt <strong><a href=\"/vi/\">Flipic Lens</a></strong> (miễn phí, mã nguồn mở, đã được Apple chứng thực) vào thư mục Ứng dụng (Applications).</li>"
+                "<li>Trong Finder, chọn một tệp ảnh (ví dụ <code>.jpg</code>) rồi nhấn <kbd>⌘I</kbd> (Get Info / Lấy thông tin).</li>"
+                "<li>Mở rộng mục <strong>Mở bằng (Open with)</strong>, chọn <strong>Flipic Lens</strong> từ danh sách thả xuống.</li>"
+                "<li>Nhấn nút <strong>Thay đổi tất cả… (Change All…)</strong> và xác nhận. Lặp lại thao tác tương tự cho <code>.png</code>, <code>.heic</code> hoặc <code>.webp</code> nếu bạn muốn, hoặc dùng nút một chạm ngay trong <em>Cài đặt (⌘,) › Chung</em> của Flipic Lens.</li>"
+                "</ol>"
+                "<h2>So sánh nhanh Preview, Quick Look và Flipic Lens</h2>"
+                "<table><thead><tr><th>Thao tác kiểu Windows</th><th>Preview</th><th>Quick Look (Space)</th><th>Flipic Lens</th></tr></thead><tbody>"
+                "<tr><td>Nhấp đúp 1 ảnh, nhấn ← → xem ảnh kế</td><td>Không</td><td>Chỉ khi ở Finder</td><td>Có (mặc định)</td></tr>"
+                "<tr><td>Cuộn con lăn chuột để zoom</td><td>Khác thói quen</td><td>Không</td><td>Có (zoom tại con trỏ)</td></tr>"
+                "<tr><td>Giữ phím xem nét 100%</td><td>Không</td><td>Không</td><td>Có (giữ phím 0)</td></tr>"
+                "<tr><td>Xóa nhanh vào Thùng rác (⌘⌫)</td><td>Hạn chế</td><td>Có</td><td>Có + Hoàn tác ⌘Z</td></tr>"
+                "<tr><td>Hỗ trợ WebP, AVIF, PSD, RAW</td><td>Một phần</td><td>Cơ bản</td><td>Hơn 46 định dạng</td></tr>"
+                "</tbody></table>"
+                "<p>Nếu bạn muốn tìm hiểu vì sao Preview lại hoạt động như vậy, hãy đọc thêm bài "
+                '<a href="/vi/guides/mac-preview-next-image/">cách chuyển ảnh tiếp theo trong Preview trên Mac</a>. '
+                "Cần đối chiếu các lựa chọn miễn phí khác? Xem "
+                '<a href="/vi/guides/open-source-image-viewers-mac/">so sánh các trình xem ảnh mã nguồn mở cho Mac</a>.</p>'
+            ),
+            "howto": [
+                "Tải và kéo Flipic Lens vào thư mục Applications trên Mac",
+                "Trong Finder, chọn một tệp .jpg, nhấn ⌘I › Mở bằng › chọn Flipic Lens › nhấn Thay đổi tất cả…",
+                "Nhấp đúp bất kỳ ảnh nào để lướt bằng ← →, cuộn chuột để zoom, giữ 0 soi nét 100% và nhấn ⌘⌫ để xóa vào Thùng rác",
+            ],
+            "faq": [
+                [
+                    "Trên Mac có trình xem ảnh nào giống Windows Photo Viewer miễn phí không?",
+                    "Có. Flipic Lens là trình xem ảnh miễn phí, mã nguồn mở (giấy phép MIT) cho phép nhấp đúp một ảnh rồi dùng phím mũi tên ← → lướt cả thư mục, cuộn chuột để phóng to và xóa bằng ⌘⌫.",
+                ],
+                [
+                    "Làm sao để xóa ảnh bằng bàn phím khi đang xem trên Mac?",
+                    "Nhấn ⌘⌫ (Command + Delete) để chuyển ảnh đang xem vào Thùng rác. Trên Flipic Lens bạn có thể nhấn ⌘Z để hoàn tác nếu xóa nhầm, và với cặp RAW+JPG ứng dụng có thể xử lý đồng bộ.",
+                ],
+                [
+                    "Đặt Flipic Lens làm mặc định qua ⌘I có ảnh hưởng đến ảnh gốc không?",
+                    "Không. Thao tác Thay đổi tất cả… trong ⌘I chỉ đổi ứng dụng dùng để mở loại tệp đó, hoàn toàn không chỉnh sửa hay di chuyển ảnh của bạn.",
+                ],
+                [
+                    "Tôi có thể giữ nguyên giao diện sạch sẽ không thanh công cụ rườm rà không?",
+                    "Có. Mặc định Flipic Lens chỉ hiển thị ảnh và dải điều hướng gọn gàng. Các bảng nâng cao như EXIF (I) hay lớp soi kỹ thuật (H/J/K/A) chỉ hiện ra khi bạn gọi.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/vi/guides/batch-convert-heic-to-jpg-mac/",
+            "title": "Đổi ảnh HEIC sang JPG hàng loạt trên Mac (4 cách nhanh)",
+            "short": "Đổi HEIC sang JPG hàng loạt trên Mac",
+            "desc": "Hướng dẫn chuyển đổi ảnh iPhone HEIC sang JPG hàng loạt trên Mac bằng Finder Quick Action, Preview, lệnh sips và Flipic Lens ⇧⌘C ngoại tuyến.",
+            "summary": "4 cách đổi ảnh iPhone HEIC sang JPG hàng loạt trên Mac không cần tải lên web",
+            "body": (
+                "<p>Ảnh chụp từ iPhone mặc định được lưu dưới định dạng <strong>HEIC</strong> để tiết kiệm dung lượng mà vẫn giữ chất lượng cao. "
+                "Tuy nhiên, nhiều cổng nộp hồ sơ, phần mềm chỉnh sửa cũ hoặc máy Windows vẫn yêu cầu định dạng <strong>JPG</strong>. "
+                "Thay vì tải ảnh cá nhân lên các trang web chuyển đổi trực tuyến, bạn có 4 cách hoàn toàn ngoại tuyến ngay trên máy Mac.</p>"
+                "<h2>1. Dùng Finder Quick Action (nhanh nhất cho thao tác cơ bản)</h2>"
+                "<ol>"
+                "<li>Mở thư mục chứa ảnh HEIC trong Finder và chọn tất cả ảnh cần đổi (<kbd>⌘A</kbd>).</li>"
+                "<li>Nhấn chuột phải › <strong>Tác vụ nhanh (Quick Actions)</strong> › <strong>Chuyển đổi hình ảnh (Convert Image)</strong>.</li>"
+                "<li>Chọn định dạng <strong>JPEG</strong>, kích thước ảnh (Nhỏ / Trung bình / Lớn / Thực tế) và giữ hay bỏ tùy chọn siêu dữ liệu (Metadata).</li>"
+                "<li>Nhấn <strong>Chuyển đổi sang JPEG</strong>. Các tệp mới sẽ được lưu ngay trong cùng thư mục.</li>"
+                "</ol>"
+                "<p>Ưu điểm là không cần cài thêm phần mềm; nhược điểm là bạn không chỉnh được mức chất lượng nén cụ thể (ví dụ 85%), không đặt được giới hạn dung lượng MB hay đổi sang thư mục xuất riêng.</p>"
+                "<h2>2. Dùng ứng dụng Preview (Xem trước)</h2>"
+                "<p>Chọn các ảnh HEIC, mở bằng <strong>Preview</strong>, nhấn <kbd>⌘A</kbd> trong thanh bên trái để chọn tất cả, "
+                "sau đó vào <strong>Tệp › Xuất hình ảnh đã chọn…</strong>. Nhấp <strong>Tùy chọn</strong> để chọn định dạng JPEG và kéo thanh trượt chất lượng. "
+                "Cách này tiện cho 10–30 ảnh nhưng dễ chậm máy nếu bạn cần đổi hàng trăm tấm cùng lúc.</p>"
+                "<h2>3. Dùng dòng lệnh sips trong Terminal</h2>"
+                "<p>Nếu thích thao tác nhanh bằng dòng lệnh trên macOS, công cụ <code>sips</code> có sẵn sẵn mà không cần cài Homebrew:</p>"
+                "<pre><code>mkdir -p jpg_out\nfor f in *.HEIC *.heic; do\n  [ -f \"$f\" ] &amp;&amp; sips -s format jpeg -s formatOptions 85 \"$f\" --out \"jpg_out/${f%.*}.jpg\"\ndone</code></pre>"
+                "<p>Lệnh trên chuyển toàn bộ tệp HEIC trong thư mục hiện tại sang JPG chất lượng 85% và lưu vào thư mục con <code>jpg_out</code>.</p>"
+                "<h2>4. Dùng Flipic Lens ⇧⌘C (linh hoạt nhất, ngoại tuyến 100%)</h2>"
+                f'<figure><img src="{SHOTS}convert.webp" alt="Hộp thoại Chuyển đổi hàng loạt Flipic Lens đổi HEIC sang JPG với thanh trượt chất lượng và thư mục xuất riêng" width="1440" height="900" loading="lazy">'
+                "<figcaption>Nhấn ⇧⌘C trong Flipic Lens để đổi cả thư mục HEIC sang JPG, giới hạn dung lượng MB, chuyển về sRGB và xóa GPS.</figcaption></figure>"
+                "<p>Với <strong><a href=\"/vi/\">Flipic Lens</a></strong> (miễn phí, mã nguồn mở), bạn mở thư mục ảnh HEIC và nhấn <kbd>⇧⌘C</kbd> để mở hộp thoại "
+                "<strong>Chuyển đổi hàng loạt</strong>. Ngoài đổi HEIC sang JPG/PNG, bạn còn có thể:</p>"
+                "<ul>"
+                "<li><strong>Giữ nguyên ảnh gốc:</strong> mọi tệp JPG luôn lưu vào thư mục đích riêng biệt, không ghi đè tệp trùng tên.</li>"
+                "<li><strong>Kiểm soát chất lượng &amp; dung lượng:</strong> chỉnh thanh trượt chất lượng, giới hạn cạnh dài (1080/1600/2048 px) hoặc đặt giới hạn tối đa theo MB cho từng ảnh.</li>"
+                "<li><strong>Chuẩn màu web &amp; riêng tư:</strong> bật chuyển hệ màu về sRGB và tùy chọn xóa tọa độ GPS hoặc số seri máy ảnh trước khi chia sẻ.</li>"
+                "<li><strong>Tùy chọn thêm:</strong> chèn sẵn khung EXIF hoặc dấu bản quyền ngay trong cùng một lượt chạy hàng loạt.</li>"
+                "</ul>"
+                "<p>Cần tìm hiểu sâu hơn về nén ảnh và đặt ngưỡng dung lượng MB? Đọc tiếp "
+                '<a href="/vi/guides/batch-resize-compress-images-mac/">hướng dẫn thu nhỏ &amp; nén ảnh hàng loạt trên Mac</a>. '
+                "Nếu bạn gặp ảnh đã đổi đuôi nhưng không hiện thumbnail, hãy xem "
+                '<a href="/vi/guides/fix-wrong-image-extension-mac/">cách sửa lỗi sai phần mở rộng ảnh trên Mac</a>.</p>'
+            ),
+            "howto": [
+                "Mở thư mục chứa ảnh HEIC trong Flipic Lens (hoặc chọn các ảnh cần chuyển)",
+                "Nhấn ⇧⌘C để mở Chuyển đổi hàng loạt và chọn định dạng đầu ra JPEG",
+                "Chỉnh mức chất lượng, kích thước cạnh dài, tùy chọn sRGB hoặc xóa GPS, chọn thư mục đích rồi nhấn Bắt đầu",
+            ],
+            "faq": [
+                [
+                    "Cách nhanh nhất để đổi HEIC sang JPG trên Mac mà không cài app là gì?",
+                    "Chọn các ảnh trong Finder, nhấn chuột phải › Tác vụ nhanh (Quick Actions) › Chuyển đổi hình ảnh › chọn JPEG. Cách này hợp với nhu cầu nhanh, không cần tùy chỉnh sâu.",
+                ],
+                [
+                    "Đổi HEIC sang JPG có làm giảm chất lượng ảnh không?",
+                    "JPG là định dạng nén có hao hụt nhưng ở mức chất lượng 85–92% mắt thường gần như không thấy khác biệt, đồng thời ảnh gốc HEIC vẫn được giữ nguyên vẹn.",
+                ],
+                [
+                    "Dùng Flipic Lens ⇧⌘C có giữ lại thông tin ngày chụp và EXIF không?",
+                    "Có. Flipic Lens giữ lại thông tin EXIF cơ bản theo mặc định, và bạn có thể tự chọn xóa riêng GPS hoặc số seri máy ảnh nếu cần chia sẻ công khai.",
+                ],
+                [
+                    "Tại sao không nên dùng trang web đổi HEIC sang JPG miễn phí?",
+                    "Các trang web yêu cầu tải ảnh cá nhân hoặc tài liệu lên máy chủ bên thứ ba, tốn thời gian chờ đợi với thư mục lớn và tiềm ẩn rủi ro riêng tư. Cả 4 cách trên đều chạy 100% cục bộ trên Mac.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/vi/guides/view-raw-files-mac/",
+            "title": "Mở file ảnh RAW trên Mac: CR3, ARW, NEF, DNG & lọc XMP",
+            "short": "Mở file RAW (CR3/ARW/NEF/DNG) trên Mac",
+            "desc": "Cách mở và lướt ảnh RAW máy ảnh (CR3, ARW, NEF, DNG) trên Mac bằng phím mũi tên, soi nét 100%, chấm 1–5 sao chuẩn XMP và gộp cặp RAW+JPG.",
+            "summary": "Lướt RAW CR3/ARW/NEF/DNG cực nhanh, soi nét 100%, chấm sao XMP và RAW+JPG",
+            "body": (
+                "<p>Sau mỗi buổi chụp, bạn thường phải lọc hàng trăm hoặc hàng nghìn tệp RAW như <strong>Canon CR3/CR2</strong>, "
+                "<strong>Sony ARW</strong>, <strong>Nikon NEF</strong>, <strong>Fujifilm RAF</strong> hay <strong>DNG</strong>. "
+                "Mở trực tiếp bằng Preview khá chậm và không thể chấm sao, còn nhập thẳng toàn bộ vào Lightroom chỉ để xóa ảnh mờ lại tốn rất nhiều thời gian chờ dựng preview.</p>"
+                f'<figure><img src="{SHOTS}inspect-suite-en.webp" alt="Flipic Lens kiểm tra ảnh RAW với biểu đồ sáng RGB, cảnh báo cháy sáng, focus peaking và điểm AF" width="1440" height="900" loading="lazy">'
+                "<figcaption>Kiểm tra nhanh độ phơi sáng và độ nét của ảnh RAW ngay trong trình xem miễn phí với H/J/K/A.</figcaption></figure>"
+                "<h2>Mở và duyệt hơn 20 định dạng RAW không cần nhập thư viện</h2>"
+                "<p><strong><a href=\"/vi/\">Flipic Lens</a></strong> mở trực tiếp thư mục trên máy tính, thẻ SD hoặc ổ cứng ngoài exFAT. "
+                "Nhờ kỹ thuật đọc nhanh ảnh xem trước nhúng từ 4 MB đầu tiên của tệp RAW kết hợp bộ nhớ đệm 500 MB trên SSD nội bộ, "
+                "bạn có thể nhấn <kbd>←</kbd> <kbd>→</kbd> lướt qua các file CR3, ARW, NEF hay DNG gần như tức thì.</p>"
+                "<h2>Quy trình soi nét và chấm chọn ảnh RAW nhanh gọn</h2>"
+                "<ol>"
+                "<li><strong>Soi nét 100% tại đúng con trỏ:</strong> di chuột vào mắt hoặc chủ thể chính rồi giữ phím <kbd>0</kbd>. Thả phím để quay lại toàn khung hình — nhanh hơn nhiều so với cuộn zoom thủ công.</li>"
+                "<li><strong>Dùng bộ công cụ kỹ thuật miễn phí (H / J / K / A):</strong> nhấn <kbd>H</kbd> mở biểu đồ sáng (histogram), <kbd>J</kbd> cảnh báo vùng cháy sáng/bết tối, <kbd>K</kbd> tô nổi vùng nét (focus peaking) và <kbd>A</kbd> xem điểm lấy nét AF máy ảnh đã lưu.</li>"
+                "<li><strong>So sánh ảnh chụp liên tiếp:</strong> nhấn <kbd>C</kbd> để đặt 2 tấm cạnh nhau (hoặc <kbd>⇧C</kbd> cho 4 tấm) với thao tác zoom và kéo rê đồng bộ.</li>"
+                "<li><strong>Chấm 1–5 sao &amp; nhãn màu chuẩn XMP:</strong> nhấn phím số <kbd>1</kbd>–<kbd>5</kbd> (nhấn lại để xóa sao), <kbd>6</kbd>–<kbd>9</kbd> cho nhãn màu Đỏ/Vàng/Xanh lá/Xanh dương hoặc <kbd>P</kbd> để đánh dấu chọn.</li>"
+                "</ol>"
+                "<h2>Tương thích hoàn hảo với Lightroom Classic và Capture One</h2>"
+                "<p>Với tệp RAW, Flipic Lens <strong>không bao giờ sửa đổi file gốc</strong>. Mọi điểm sao, cờ đánh dấu và nhãn màu "
+                "đều được ghi vào tệp sidecar <code>.xmp</code> cùng tên ngay cạnh file ảnh. Khi bạn kéo thư mục vào Lightroom Classic, "
+                "Adobe Bridge hoặc Capture One, toàn bộ đánh giá sẽ hiện ra sẵn sàng để bạn bắt đầu chỉnh màu. Bạn cũng có thể nhấn "
+                "<kbd>⌘E</kbd> để mở ngay tấm ảnh (ưu tiên tệp RAW) trong trình hậu kỳ yêu thích.</p>"
+                "<h2>Xử lý gọn gàng cặp ảnh RAW + JPG</h2>"
+                "<p>Nếu máy ảnh của bạn chụp song song cả RAW lẫn JPG, Flipic Lens hiểu rằng chúng là hai nửa của cùng một khoảnh khắc. "
+                "Khi xoay 90°, dọn dẹp hoặc xóa vào Thùng rác, ứng dụng hỗ trợ thao tác đồng bộ. Trên bản <strong><a href=\"/vi/pro/\">Pro</a></strong>, "
+                "chế độ gộp cặp RAW+JPG còn hiển thị mỗi cặp thành duy nhất một khung hình (nhấn <kbd>V</kbd> để lật qua lại giữa RAW và JPG) giúp danh sách gọn hơn một nửa.</p>"
+                "<p>Để kiểm tra sâu hơn thông số ống kính, khẩu độ, số lần chụp (shutter count) hay hồ sơ màu ICC, hãy xem "
+                '<a href="/vi/guides/view-exif-data-photo-info-mac/">hướng dẫn xem dữ liệu EXIF đầy đủ trên Mac</a>. '
+                "Cần làm quen phím tắt? Đọc thêm "
+                '<a href="/vi/guides/mac-preview-next-image/">cách chuyển ảnh bằng phím mũi tên trên Mac</a>.</p>'
+            ),
+            "howto": [
+                "Mở thư mục chứa file CR3, ARW, NEF, RAF hoặc DNG trực tiếp trong Flipic Lens (không cần import)",
+                "Lướt bằng phím mũi tên ← →, giữ phím 0 soi nét 100%, dùng H/J/K/A để kiểm tra phơi sáng và vùng nét",
+                "Nhấn 1–5 chấm sao và 6–9 gắn nhãn màu chuẩn XMP, sau đó mở trong Lightroom/Capture One bằng ⌘E",
+            ],
+            "faq": [
+                [
+                    "Flipic Lens hỗ trợ những định dạng RAW máy ảnh nào?",
+                    "Ứng dụng hỗ trợ hơn 20 định dạng RAW phổ biến bao gồm Canon (CR2, CR3), Sony (ARW), Nikon (NEF), Fujifilm (RAF), Adobe DNG, Olympus (ORF), Panasonic (RW2), Pentax (PEF) và nhiều hãng khác.",
+                ],
+                [
+                    "Chấm sao trên file RAW trong Flipic Lens có bị Lightroom bỏ qua không?",
+                    "Không. Đánh giá 1–5 sao và nhãn màu được ghi vào tệp sidecar .xmp theo chuẩn quốc tế mà Lightroom Classic, Bridge và Capture One đều tự động đọc khi mở thư mục.",
+                ],
+                [
+                    "Mở thư mục ảnh RAW trên ổ cứng ngoài hoặc thẻ SD có bị chậm không?",
+                    "Flipic Lens chỉ đọc phần đầu 4 MB để lấy ảnh xem trước nhanh và lưu tạm vào bộ nhớ đệm 500 MB trên SSD trong máy, giúp những lần duyệt lại mượt mà như trên ổ cứng nội bộ.",
+                ],
+                [
+                    "Chức năng gộp cặp RAW+JPG có bắt buộc mua Pro không?",
+                    "Không bắt buộc để xem và lọc RAW: duyệt RAW, soi nét 100%, H/J/K/A và chấm sao XMP đều miễn phí. Tính năng gộp RAW+JPG thành 1 ô duy nhất (nhấn V để chuyển) nằm trong gói Pro tùy chọn.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/vi/guides/fix-wrong-image-extension-mac/",
+            "title": "Sửa lỗi ảnh JPG không hiện thumbnail trên Mac (sai đuôi)",
+            "short": "Sửa lỗi ảnh sai đuôi không hiện thumbnail",
+            "desc": "File JPG không hiện ảnh thu nhỏ trong Finder vì thực chất là PNG hoặc WebP? Cách phát hiện và sửa hàng loạt phần mở rộng ảnh sai miễn phí.",
+            "summary": "Phát hiện ảnh PNG/WebP đội lốt .jpg làm lỗi thumbnail Finder và sửa hàng loạt miễn phí",
+            "body": (
+                "<p>Bạn tải một loạt ảnh về từ web hoặc nhận file qua ứng dụng nhắn tin, thấy chúng có đuôi <code>.jpg</code> "
+                "nhưng <strong>Finder chỉ hiện biểu tượng trắng trống trơn</strong>, Preview báo không mở được hoặc Photoshop hiện thông báo lỗi "
+                "<em>“Could not complete your request because an unknown or invalid JPEG marker type is found”</em>. "
+                "Nguyên nhân rất phổ biến: tệp đó thực chất là <strong>PNG, WebP hoặc AVIF</strong> nhưng bị lưu nhầm phần mở rộng <code>.jpg</code>.</p>"
+                "<h2>Tại sao sai đuôi ảnh lại gây lỗi trên Mac?</h2>"
+                "<p>Finder và nhiều phần mềm chỉnh sửa dựa vào phần mở rộng tệp để chọn bộ giải mã. Khi bộ giải mã JPEG đọc nhầm "
+                "tiêu đề nhị phân (magic bytes) của một ảnh WebP hoặc PNG, quá trình tạo ảnh thu nhỏ (thumbnail) thất bại hoàn toàn. "
+                "Tệp ảnh của bạn không hề bị hỏng — nó chỉ đang mặc sai chiếc áo tên tệp.</p>"
+                "<h2>Cách 1: Kiểm tra thủ công từng file bằng Terminal</h2>"
+                "<p>Nếu chỉ có vài file lẻ, bạn có thể mở Terminal, gõ lệnh <code>file</code> rồi kéo thả bức ảnh vào cửa sổ Terminal và nhấn Enter:</p>"
+                "<pre><code>file ~/Downloads/broken-photo.jpg</code></pre>"
+                "<p>Nếu kết quả trả về <code>PNG image data</code> hoặc <code>RIFF (little-endian) data, Web/P image</code> thì bạn chỉ cần "
+                "đổi lại đuôi thành <code>.png</code> hoặc <code>.webp</code> là thumbnail trong Finder sẽ hiện lại ngay. Tuy nhiên, "
+                "làm cách này cho cả thư mục vài trăm ảnh rất mất thời gian.</p>"
+                "<h2>Cách 2: Quét và sửa hàng loạt miễn phí bằng Flipic Lens</h2>"
+                "<p><strong><a href=\"/vi/\">Flipic Lens</a></strong> đọc trực tiếp định dạng thật từ nội dung tệp thay vì chỉ tin vào đuôi file, "
+                "nên ảnh vẫn hiển thị bình thường ngay cả khi đặt sai tên. Hơn thế nữa, ứng dụng có sẵn công cụ phát hiện và sửa hàng loạt hoàn toàn miễn phí:</p>"
+                "<ol>"
+                "<li>Mở thư mục chứa các file ảnh lỗi trong Flipic Lens. Khi gặp ảnh bị đặt sai đuôi, ứng dụng sẽ tự nhận diện và cảnh báo ngay khi mở.</li>"
+                "<li>Vào thanh menu chọn <strong>Công cụ › Sửa phần mở rộng sai… (Tools › Fix Wrong Extensions…)</strong>.</li>"
+                "<li>Flipic Lens quét toàn bộ thư mục trong tích tắc và liệt kê rõ từng tệp: phần mở rộng hiện tại (ví dụ <code>.jpg</code>) so với định dạng thật (ví dụ <code>.png</code> hoặc <code>.webp</code>).</li>"
+                "<li>Chọn một trong hai cách xử lý: <strong>Đổi tên không hao hụt</strong> về đúng đuôi thật (giữ nguyên 100% chất lượng gốc) hoặc <strong>Chuyển đổi sang JPEG thật</strong> nếu bạn bắt buộc cần định dạng JPG.</li>"
+                "</ol>"
+                "<h2>Nên đổi tên lại hay chuyển đổi sang JPG thật?</h2>"
+                "<table><thead><tr><th>Tình huống của bạn</th><th>Nên chọn</th><th>Lý do</th></tr></thead><tbody>"
+                "<tr><td>Chỉ cần xem, lưu trữ hoặc mở trong Photoshop</td><td>Đổi tên về đúng đuôi (.png / .webp)</td><td>Nhanh tức thì, không nén lại, giữ 100% dữ liệu gốc</td></tr>"
+                "<tr><td>Cần nộp lên web chỉ nhận JPG</td><td>Chuyển đổi sang JPG thật</td><td>Tạo mã hóa JPEG chuẩn tương thích mọi biểu mẫu</td></tr>"
+                "<tr><td>Ảnh có nền trong suốt (thực chất là PNG)</td><td>Đổi tên về .png</td><td>JPEG không hỗ trợ kênh trong suốt alpha</td></tr>"
+                "</tbody></table>"
+                "<p>Sau khi sửa xong, nếu bạn cần chuyển hàng loạt ảnh iPhone sang JPG chuẩn thì xem thêm "
+                '<a href="/vi/guides/batch-convert-heic-to-jpg-mac/">hướng dẫn đổi ảnh HEIC sang JPG hàng loạt trên Mac</a>, '
+                "hoặc thu nhỏ kích thước ảnh bằng "
+                '<a href="/vi/guides/batch-resize-compress-images-mac/">hướng dẫn thu nhỏ &amp; nén ảnh hàng loạt (⇧⌘C)</a>.</p>'
+            ),
+            "howto": [
+                "Mở thư mục có ảnh JPG không hiện thumbnail trong Flipic Lens",
+                "Chọn Công cụ › Sửa phần mở rộng sai… để quét định dạng thật của từng file trong thư mục",
+                "Chọn Đổi tên không hao hụt sang đúng đuôi (.png/.webp) hoặc Chuyển đổi sang JPG thật để hoàn tất",
+            ],
+            "faq": [
+                [
+                    "Đổi tên file từ .jpg sang .png hoặc .webp có làm mất ảnh không?",
+                    "Không. Nếu đó thực chất đã là ảnh PNG hoặc WebP bị ghi sai đuôi, việc đổi tên chỉ sửa nhãn định dạng để Finder và Photoshop đọc đúng bộ giải mã, không chạm tới dữ liệu điểm ảnh.",
+                ],
+                [
+                    "Tại sao Photoshop báo lỗi invalid JPEG marker type?",
+                    "Lỗi này xảy ra gần như luôn luôn do tệp có đuôi .jpg nhưng nội dung bên trong lại được mã hóa theo định dạng WebP, PNG hoặc HEIC.",
+                ],
+                [
+                    "Công cụ Sửa phần mở rộng sai trong Flipic Lens có miễn phí không?",
+                    "Có. Quét phát hiện, đổi tên đúng định dạng thật và chuyển đổi sang JPEG thật đều hoàn toàn miễn phí và chạy cục bộ trên máy Mac của bạn.",
+                ],
+                [
+                    "Nếu thư mục có cả file HEIC bị lưu nhầm tên .jpg thì ứng dụng có tìm ra không?",
+                    "Có. Flipic Lens nhận diện theo chữ ký nhị phân (magic bytes) bên trong file nên phát hiện chính xác các trường hợp nhầm lẫn giữa JPG, PNG, WebP, GIF, HEIC, AVIF và TIFF.",
                 ],
             ],
             "title_suffix": False,

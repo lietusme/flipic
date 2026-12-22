@@ -8,7 +8,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
             "lang_aria": "Choisir la langue",
             "guides_hub_path": "/fr/guides/",
             "changelog_path": "/fr/changelog/",
-            "all_guides_link": "Voir les 33 guides →",
+            "all_guides_link": "Voir les 34 guides →",
         },
         "guides_hub": {
             "title": "Guides visionneuse photo Mac & tri RAW",
@@ -34,6 +34,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                         "cull-large-photo-folders-exfat-mac",
                         "mac-photo-viewer-benchmark",
                         "irfanview-for-mac",
+                        "mac-photo-viewer-like-windows",
                     ],
                 ),
                 (
@@ -2192,6 +2193,94 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                     (
                         "Puis-je coller les tableaux reconnus directement dans Excel ou Numbers ?",
                         "Oui. Après avoir téléchargé le modèle optionnel d’environ 13 Mo dans Réglages › Affichage › Texte, les tableaux copiés conservent leurs lignes et colonnes une fois collés dans Excel ou Numbers.",
+                    ),
+                ],
+            },
+            # 29. mac-photo-viewer-like-windows
+            {
+                "path": "/fr/guides/mac-photo-viewer-like-windows/",
+                "short": "Visionneuse photo comme Windows",
+                "title": "Visionneuse photo Mac comme Windows (flèches & molette)",
+                "title_suffix": False,
+                "desc": (
+                    "Habitué à Photos Windows ? Double-cliquez pour parcourir le dossier aux flèches, "
+                    "zoom molette, 0 à 100 %, infos EXIF (I) et ⌘⌫ vers la Corbeille sur Mac."
+                ),
+                "summary": "Double-clic, flèches, zoom molette, EXIF et suppression comme sur Windows",
+                "published": UPDATED,
+                "updated": UPDATED,
+                "body": (
+                    "<p>Si vous passez d’un PC à macOS, l’une des premières frustrations concerne le visionnage d’images : "
+                    "sur Windows, un simple double-clic sur une photo dans un dossier suffit pour enchaîner tout le dossier "
+                    "avec les touches fléchées, faire un zoom molette autour du curseur et supprimer les clichés ratés à la volée. "
+                    "Vous cherchez une <strong>visionneuse photo Mac comme Windows</strong> qui reproduit ce geste naturel sans "
+                    "catalogue ni importation ? Ce guide explique pourquoi les outils intégrés à macOS s’arrêtent trop tôt et "
+                    "comment retrouver exactement la boucle « double-clic → flèches → zoom → suppression » avec "
+                    '<strong><a href="/fr/">Flipic Lens</a></strong>.</p>\n'
+                    "<h2>Pourquoi Aperçu et Coup d’œil ne suffisent pas sur Mac</h2>\n"
+                    "<p><strong>Aperçu</strong> est avant tout un éditeur et un lecteur de documents PDF, pas un navigateur de dossier. "
+                    "Quand vous double-cliquez sur un seul fichier JPEG ou HEIC, Aperçu n’ouvre que cette image : les "
+                    "<strong>flèches photo suivante Mac</strong> ne fonctionnent pas tant que vous n’avez pas tout sélectionné et ouvert "
+                    "ensemble dans la même fenêtre (voir notre guide détaillé : "
+                    '<a href="/fr/guides/mac-preview-next-image/">comment passer à l’image suivante dans Aperçu sur Mac</a>). '
+                    "Même dans ce cas, le raccourci officiel d’Apple affecte les flèches haut/bas à la barre latérale et impose "
+                    "<kbd>⌘+</kbd>/<kbd>⌘−</kbd> pour zoomer.</p>\n"
+                    "<p><strong>Coup d’œil</strong> (la barre <kbd>Espace</kbd> dans le Finder) est plus proche, mais il reste lié "
+                    "à votre sélection active : fermer la fenêtre met fin à la session, le zoom à la molette autour du pointeur "
+                    "manque de précision et vous n’avez ni bande de vignettes persistante ni panneau EXIF dédié.</p>\n"
+                    "<h2>La boucle style Photos Windows reconstruite avec Flipic Lens</h2>\n"
+                    "<p>Flipic Lens est une visionneuse photo Mac gratuite et open source (MIT) qui lit directement le dossier "
+                    "du fichier ouvert, sans importer vos photos dans une bibliothèque. Dès l’ouverture d’une image, toute la "
+                    "pellicule du dossier apparaît discrètement en bas de la fenêtre et se précharge en arrière-plan.</p>\n"
+                    "<ul>\n"
+                    "<li><strong>Flèches gauche et droite (<kbd>←</kbd> / <kbd>→</kbd>) :</strong> parcourez instantanément la photo précédente et la suivante dans tout le dossier, dans l’ordre de tri choisi (nom, date de prise de vue ou modification).</li>\n"
+                    "<li><strong>Zoom molette et pincement trackpad :</strong> faites tourner la molette de la souris (ou pincez sur le trackpad) pour zoomer directement autour du curseur, comme sous Photos Windows ou Honeyview.</li>\n"
+                    "<li><strong>Aperçu 100 % instantané (<kbd>0</kbd>) :</strong> maintenez la touche <kbd>0</kbd> pour afficher la netteté à 100 % exactement sous le pointeur de la souris ; relâchez la touche pour revenir aussitôt à la vue ajustée à la fenêtre.</li>\n"
+                    "<li><strong>Infos EXIF à la volée (<kbd>I</kbd>) :</strong> appuyez sur <kbd>I</kbd> pour ouvrir ou masquer le panneau d’informations photo (boîtier, objectif, focale, ouverture, vitesse, ISO, espace colorimétrique et date).</li>\n"
+                    "<li><strong>Suppression vers la Corbeille (<kbd>⌘⌫</kbd>) :</strong> écartez un cliché flou ou en double avec <kbd>⌘⌫</kbd>. Le fichier rejoint la Corbeille de macOS (jamais supprimé définitivement d’un coup) et <kbd>⌘Z</kbd> annule la dernière suppression pour le remettre en place.</li>\n"
+                    "<li><strong>Étoiles et tri légers (<kbd>1</kbd>–<kbd>5</kbd> et <kbd>P</kbd>) :</strong> si vous voulez retenir vos meilleures images, attribuez une note de 1 à 5 étoiles au clavier. Les notes sont écrites au format standard XMP, lisible directement dans Lightroom.</li>\n"
+                    "</ul>\n"
+                    "<h2>Étape par étape : configurer Flipic Lens comme visionneuse par défaut</h2>\n"
+                    "<p>Pour que chaque double-clic dans le Finder ouvre vos images comme sur Windows, définissez Flipic Lens "
+                    "comme application par défaut par type de fichier :</p>\n"
+                    "<ol>\n"
+                    "<li>Dans le Finder, cliquez une fois sur une photo (par exemple un fichier <code>.jpg</code>).</li>\n"
+                    "<li>Appuyez sur <kbd>⌘I</kbd> pour ouvrir la fenêtre <strong>Lire les informations</strong>.</li>\n"
+                    "<li>Dépliez la section <strong>Ouvrir avec</strong> et sélectionnez <strong>Flipic Lens</strong> dans la liste déroulante.</li>\n"
+                    "<li>Cliquez sur le bouton <strong>Tout modifier</strong>, puis confirmez pour appliquer ce choix à toutes les images du même format.</li>\n"
+                    "<li>Répétez l’opération pour les autres formats que vous ouvrez au quotidien : <code>.png</code>, <code>.heic</code>, <code>.webp</code>, <code>.avif</code> ou vos fichiers RAW (<code>.cr3</code>, <code>.arw</code>, <code>.nef</code>, <code>.dng</code>).</li>\n"
+                    "</ol>\n"
+                    "<h2>Bonnes habitudes pour les anciens utilisateurs Windows</h2>\n"
+                    "<p>Une fois Flipic Lens défini par défaut, la majorité des automatismes acquis sous Windows reviennent immédiatement. "
+                    "Vous pouvez même parcourir un grand dossier sur un disque externe ou une carte SD sans attendre l’importation "
+                    "dans Apple Photos, vérifier la mise au point d’un œil avec <kbd>0</kbd>, consulter l’exposition avec <kbd>I</kbd> "
+                    "et nettoyer vos doublons avec <kbd>⌘⌫</kbd> en toute sécurité grâce à <kbd>⌘Z</kbd>.</p>\n"
+                    "<p>Si vous utilisiez aussi un utilitaire Windows avancé comme IrfanView pour la conversion rapide et les outils par lot, "
+                    'consultez notre comparatif dédié : <a href="/fr/guides/irfanview-for-mac/">alternatives à IrfanView sur Mac</a>. '
+                    "Vous y trouverez également la méthode pour convertir et redimensionner vos dossiers hors ligne avec <kbd>⇧⌘C</kbd>.</p>"
+                ),
+                "howto": [
+                    "Sélectionnez une photo dans le Finder, appuyez sur ⌘I, choisissez Flipic Lens dans « Ouvrir avec » puis cliquez sur « Tout modifier »",
+                    "Double-cliquez sur n’importe quelle photo pour l’ouvrir et utilisez les flèches ← et → pour parcourir tout le dossier",
+                    "Utilisez la molette de la souris ou le pincement pour zoomer autour du curseur, et maintenez 0 pour vérifier la netteté à 100 %",
+                    "Appuyez sur I pour afficher les données EXIF et sur ⌘⌫ pour envoyer une photo ratée vers la Corbeille (⌘Z pour annuler)",
+                ],
+                "faq": [
+                    (
+                        "Existe-t-il une visionneuse photo Mac gratuite qui fonctionne comme Photos Windows ?",
+                        "Oui. Flipic Lens est gratuit et open source (MIT). Il lit directement le dossier de la photo ouverte sans importation, permet de passer aux images voisines avec les flèches et prend en charge le zoom molette autour du pointeur.",
+                    ),
+                    (
+                        "Comment faire fonctionner les flèches pour voir la photo suivante sur Mac ?",
+                        "Dans Aperçu, il faut d’abord ouvrir toutes les images dans la même fenêtre. Avec Flipic Lens, il suffit de double-cliquer sur une seule photo du dossier : les touches ← et → parcourent aussitôt tout le dossier.",
+                    ),
+                    (
+                        "Comment zoomer à la molette et supprimer une photo comme sous Windows ?",
+                        "Dans Flipic Lens, faites tourner la molette (ou pincez sur le trackpad) pour zoomer vers le curseur, maintenez 0 pour afficher 100 % sous le pointeur, et appuyez sur ⌘⌫ pour déplacer l’image vers la Corbeille. ⌘Z annule la dernière suppression.",
+                    ),
+                    (
+                        "Comment voir les infos EXIF rapidement et définir Flipic Lens par défaut ?",
+                        "Appuyez sur la touche I pendant la lecture d’une photo pour afficher ou masquer le panneau EXIF. Pour le définir par défaut, sélectionnez un fichier dans le Finder, appuyez sur ⌘I, choisissez Flipic Lens sous « Ouvrir avec » puis cliquez sur « Tout modifier ».",
                     ),
                 ],
             },

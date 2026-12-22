@@ -6,12 +6,12 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
         "lang_aria": "切換語言",
         "guides_hub_path": "/zh-hant/guides/",
         "changelog_path": "/zh-hant/changelog/",
-        "all_guides_link": "查看全部 33 篇指南 →",
+        "all_guides_link": "查看全部 34 篇指南 →",
     }
 
     guides_hub = {
         "title": "Mac 看圖軟體與 RAW 挑片指南總覽",
-        "desc": "完整彙整 33 篇 Mac 看圖軟體、相機 RAW 挑片、外接硬碟加速、速度實測與各大挑片工具評比指南，協助攝影師建立免建庫的高速選片流程。",
+        "desc": "完整彙整 34 篇 Mac 看圖軟體、相機 RAW 挑片、外接硬碟加速、速度實測與各大挑片工具評比指南，協助攝影師建立免建庫的高速選片流程。",
         "h1": "Mac 看圖與 RAW 挑片指南",
         "lede": (
             "從解決 macOS「預覽程式」無法按方向鍵看下一張開始，涵蓋相機 RAW 檢視、"
@@ -22,6 +22,7 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 "看圖入門、RAW 與外接硬碟加速",
                 [
                     "mac-preview-next-image",
+                    "mac-photo-viewer-like-windows",
                     "view-exif-data-photo-info-mac",
                     "view-raw-files-mac",
                     "mac-image-viewer-psd-ico-icns-webp-avif-finder-icons",
@@ -1612,6 +1613,63 @@ def get_extra(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dict
                 (
                     "免費版與 Pro 版在文字辨識功能上有什麼差別？",
                     "開啟圖片時直接拖曳複製文字、右鍵複製全文，以及選配的 13 MB 高精度表格模型皆永久免費。Pro 版額外提供 ⌘F 跨資料夾搜尋包含特定文字的所有圖片與截圖。",
+                ),
+            ],
+        },
+        # 34. mac-photo-viewer-like-windows
+        {
+            "path": "/zh-hant/guides/mac-photo-viewer-like-windows/",
+            "short": "像 Windows 相片檢視器的 Mac 看圖",
+            "title": "Windows 相片檢視器 Mac 替代：方向鍵換張與滾輪縮放",
+            "title_suffix": False,
+            "desc": "剛從 Windows 換到 Mac 不習慣預覽程式？教你用免費的 Flipic Lens 實現方向鍵換下一張、滾輪縮放與 Honeyview 蜂蜜瀏覽器手感，附預設看圖設定教學。",
+            "summary": "在 Mac 重現 Windows 相片檢視器與 Honeyview 蜂蜜瀏覽器操作：方向鍵換張、滾輪縮放、0 鍵 100% 檢視",
+            "published": UPDATED,
+            "updated": UPDATED,
+            "body": (
+                '<p>從 Windows 換到 Mac 後，最令人崩潰的習慣落差就是：「雙擊打開一張照片，結果<strong>不能按方向鍵換下一張</strong>」、「滾輪滑一下不能直接縮放圖片」。如果你懷念 Windows 相片檢視器或 <strong>Honeyview 蜂蜜瀏覽器</strong>那種秒開、輕快的看圖節奏，原生免費的 <strong><a href="/zh-hant/">Flipic Lens</a></strong> 就是最貼近的 <strong>Windows 相片檢視器 Mac 替代</strong>方案。</p>\n'
+                f'<figure><img class="shot" src="{SHOTS}browse-01.webp" alt="Flipic Lens 在 Mac 上提供類似 Windows 相片檢視器的方向鍵換下一張與快速瀏覽體驗" width="1440" height="900" loading="lazy" decoding="async"><figcaption>從 Finder 雙擊任一張照片即可直接用方向鍵翻看整個資料夾，完全不用事先匯入圖庫。</figcaption></figure>\n'
+                "<h2>完整重現 Windows 看圖的順手快捷鍵</h2>\n"
+                "<ul>\n"
+                "<li><strong><kbd>←</kbd> / <kbd>→</kbd> 方向鍵換下一張：</strong>免全選、免匯入「照片」App，打開資料夾內任一張就能秒切上一張與下一張。</li>\n"
+                "<li><strong>滑鼠滾輪縮放：</strong>以游標位置為中心流暢放大與縮小圖片，同時支援觸控板雙指縮放與拖曳平移。</li>\n"
+                "<li><strong>按住 <kbd>0</kbd> 檢視 100% 原寸：</strong>臨時檢查對焦與細節，鬆開按鍵立刻回到視窗最適合比例，挑片效率極高。</li>\n"
+                "<li><strong><kbd>I</kbd> 顯示 EXIF 資訊：</strong>一鍵切換相機機身、鏡頭、光圈、快門、ISO 與解析度等完整拍攝參數。</li>\n"
+                "<li><strong><kbd>⌘⌫</kbd> 直接丟到垃圾桶：</strong>看到手震或重複廢片當場刪除並自動跳下一張，不必切回 Finder 手動整理。</li>\n"
+                "</ul>\n"
+                "<h2>設定為 Mac 預設看圖軟體的步驟</h2>\n"
+                "<ol>\n"
+                '<li>下載並安裝 <a href="/zh-hant/">Flipic Lens</a> 到「應用程式」資料夾。</li>\n'
+                "<li>在 Finder 中對任意一張圖片（如 JPEG、PNG、WebP 或 HEIC）按右鍵，選擇<strong>「取得資訊」</strong>（快捷鍵 <kbd>⌘I</kbd>）。</li>\n"
+                "<li>展開<strong>「打開檔案的應用程式」</strong>，下拉選擇 <strong>Flipic Lens</strong>。</li>\n"
+                "<li>點擊下方的<strong>「全部更改…」</strong>按鈕，之後只要雙擊同格式圖片就會以 Windows 相片檢視器般的方式秒開。</li>\n"
+                "</ol>\n"
+                "<h2>為什麼適合 Honeyview 蜂蜜瀏覽器老用戶</h2>\n"
+                "<p>macOS 內建「預覽程式」設計偏向單一檔案或 PDF 檢視，並不擅長快速翻閱整個資料夾。Flipic Lens 採用原生 Swift 與 Metal 加速，免建資料庫即可流暢開啟 JPEG、PNG、WebP、AVIF、HEIC 與各式相機 RAW 檔。</p>\n"
+                '<p>想了解 macOS 預覽程式無法翻頁的原因，可參考 <a href="/zh-hant/guides/mac-preview-next-image/">Mac 預覽程式按方向鍵換下一張教學</a>；'
+                '若你想比較更多 Windows 經典軟體的替代方案，請閱讀 <a href="/zh-hant/guides/irfanview-for-mac/">IrfanView / Honeyview 的 Mac 免費替代看圖軟體指南</a>。</p>'
+            ),
+            "howto": [
+                "下載並安裝 Flipic Lens 至「應用程式」資料夾",
+                "在 Finder 對任意圖片按右鍵「取得資訊」（⌘I），將「打開檔案的應用程式」設為 Flipic Lens 並按「全部更改…」",
+                "雙擊圖片開啟後，直接使用 ← / → 方向鍵換下一張、滑鼠滾輪縮放、按住 0 檢視 100%、按 I 查看 EXIF、按 ⌘⌫ 丟到垃圾桶",
+            ],
+            "faq": [
+                (
+                    "Mac 有像 Windows 相片檢視器一樣能按方向鍵換下一張的軟體嗎？",
+                    "有。安裝免費的 Flipic Lens 並設為預設看圖軟體後，只要從 Finder 雙擊任一張照片，就能直接用 ← / → 方向鍵瀏覽整個資料夾。",
+                ),
+                (
+                    "支援滑鼠滾輪縮放圖片嗎？",
+                    "支援。你可以直接用滑鼠滾輪以游標位置為中心放大或縮小，也能按住 0 鍵暫時切換為 100% 原寸檢視，放開即還原。",
+                ),
+                (
+                    "可以當作 Honeyview 蜂蜜瀏覽器 Mac 免費替代品嗎？",
+                    "可以。方向鍵換張、滾輪縮放、按住 0 看原寸、I 顯示 EXIF 與 ⌘⌫ 丟垃圾桶等日常看圖核心功能皆永久免費且完全免建庫。",
+                ),
+                (
+                    "看圖時看到不要的照片能直接刪除嗎？",
+                    "可以。按下 ⌘⌫ 即可將目前照片移至垃圾桶，並自動切換到下一張照片，不會中斷瀏覽節奏。",
                 ),
             ],
         },

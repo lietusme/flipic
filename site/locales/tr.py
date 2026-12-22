@@ -636,13 +636,17 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 "Görüntüleme ve EXIF bilgileri",
                 [
                     "mac-preview-next-image",
+                    "mac-photo-viewer-like-windows",
                     "view-exif-data-photo-info-mac",
+                    "view-raw-files-mac",
                     "copy-text-from-image-mac-offline",
                 ],
             ),
             (
                 "Kolaj, birleştirme ve toplu araçlar",
                 [
+                    "batch-convert-heic-to-jpg-mac",
+                    "fix-wrong-image-extension-mac",
                     "mac-photo-collage-maker-grid-freeform",
                     "combine-photos-side-by-side-vertical-mac",
                     "batch-resize-compress-images-mac",
@@ -1130,6 +1134,316 @@ def get_locale(SIZE: str, UPDATED: str, SHOTS: str, STORE_NAME: str = "") -> dic
                 [
                     "Tanınan tabloları doğrudan Excel veya Numbers'a yapıştırabilir miyim?",
                     "Evet. Ayarlar › Görünüm › Metin altından isteğe bağlı ~13 MB modeli indirdikten sonra kopyalanan tablolar Excel veya Numbers'a satır ve sütunları korunarak yapıştırılır.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/tr/guides/mac-photo-viewer-like-windows/",
+            "title": "Mac için Windows Benzeri Fotoğraf Görüntüleyici (Ücretsiz)",
+            "short": "Windows benzeri Mac fotoğraf görüntüleyici",
+            "desc": "Windows Fotoğraflar alışkanlığını Mac'e taşıyın: ok tuşlarıyla gezinme, tekerlekle yakınlaştırma, ⌘⌫ silme ve ⌘I ile varsayılan uygulama yapma.",
+            "summary": "Ok tuşları, fare tekerleğiyle yakınlaştırma, ⌘⌫ ile silme ve ⌘I varsayılan ayarı",
+            "body": (
+                "<p>Windows'tan Mac'e geçen kullanıcıların en çok şaşırdığı detaylardan biri fotoğraf görüntüleme deneyimi olur. "
+                "Windows Fotoğraflar uygulamasında tek bir fotoğrafa çift tıklayıp <kbd>←</kbd> <kbd>→</kbd> ok tuşlarıyla "
+                "klasördeki tüm kareleri gezebilir, fare tekerleğiyle yakınlaştırabilir ve Delete tuşuyla istemediğiniz kareleri "
+                "silebilirsiniz. macOS'taki yerleşik <strong>Önizleme (Preview)</strong> ise varsayılan olarak yalnızca tıkladığınız "
+                "tek dosyayı açar.</p>\n"
+                f'<figure><img src="{SHOTS}filmstrip.webp" alt="Alt film şeridi ve ok tuşlarıyla klasör gezen Flipic Lens penceresi" '
+                'loading="lazy" width="1440" height="900">'
+                "<figcaption>Flipic Lens'te herhangi bir fotoğrafa çift tıklayıp tüm klasörü Windows'taki gibi ok tuşlarıyla gezin.</figcaption></figure>\n"
+                "<h2>Mac'te aradığınız Windows kısayolları ve alışkanlıkları</h2>\n"
+                "<ul>"
+                "<li><strong>Ok tuşlarıyla klasör gezme (← →):</strong> Finder'da tüm dosyaları seçmenize gerek kalmaz. Flipic Lens aynı klasördeki görselleri Finder sırasıyla (veya sağ üstteki <kbd>⇅</kbd> menüsünden Ad, Çekim tarihi, Boyut sırasıyla) otomatik hazırlar.</li>"
+                "<li><strong>Fare tekerleğiyle yakınlaştırma:</strong> İmleci yüzün veya detayın üzerine getirip fare tekerleğini çevirin ya da izleme dörtgeninde kıstırın. Hızlı netlik kontrolü için <kbd>0</kbd> tuşuna basılı tutmak imleç altını anında %100 büyütür.</li>"
+                "<li><strong>Tek kısayolla Çöp Sepeti'ne taşıma (⌘⌫):</strong> Mac'te silme kısayolu <kbd>⌘⌫</kbd> (Command + Geri/Sil) tuşlarıdır. Dosyalar kalıcı olarak silinmez, Çöp Sepeti'ne taşınır ve yanlışlıkla sildiyseniz <kbd>⌘Z</kbd> ile hemen geri alabilirsiniz.</li>"
+                "<li><strong>Diğer pratik kısayollar:</strong> Kayıpsız 90° döndürme için <kbd>R</kbd> / <kbd>L</kbd>, pencereye sığdırmak için <kbd>Boşluk</kbd>, EXIF bilgisi için <kbd>I</kbd> ve tam ekran için <kbd>⌘F</kbd> kullanabilirsiniz.</li>"
+                "</ul>\n"
+                "<h2>⌘I ile varsayılan fotoğraf görüntüleyici yapma</h2>\n"
+                "<p>Mac'te çift tıkladığınız her fotoğrafın doğrudan Flipic Lens ile açılmasını sağlamak yalnızca birkaç saniye sürer:</p>\n"
+                "<ol>"
+                '<li>Ücretsiz ve açık kaynaklı <strong><a href="/tr/">Flipic Lens</a></strong> uygulamasını indirip Uygulamalar klasörüne sürükleyin.</li>'
+                "<li>Finder'da herhangi bir <code>.jpg</code> dosyasına tıklayın ve <kbd>⌘I</kbd> tuşlarına basarak <strong>Bilgi Ver</strong> penceresini açın.</li>"
+                "<li><strong>Şununla aç (Open with)</strong> bölümünü genişletip listeden <strong>Flipic Lens</strong>'i seçin.</li>"
+                "<li><strong>Tümünü Değiştir… (Change All…)</strong> düğmesine tıklayıp onaylayın. Dilerseniz <code>.png</code>, <code>.heic</code> ve <code>.webp</code> için de tekrarlayın ya da <em>Ayarlar (⌘,) › Genel › Varsayılan Görüntüleyici Yap</em> düğmesini kullanın.</li>"
+                "</ol>\n"
+                "<h2>Hızlı karşılaştırma: Önizleme, Hızlı Bakış ve Flipic Lens</h2>\n"
+                "<table><thead><tr><th>Özellik</th><th>Önizleme</th><th>Hızlı Bakış</th><th>Flipic Lens</th></tr></thead><tbody>"
+                "<tr><td>Tek çift tıkla klasörü ← → gezme</td><td>Hayır</td><td>Sadece Finder içinde</td><td>Evet (otomatik)</td></tr>"
+                "<tr><td>Fare tekerleğiyle imleçte yakınlaştırma</td><td>Sınırlı</td><td>Hayır</td><td>Evet</td></tr>"
+                "<tr><td>Basılı tutarak %100 netlik kontrolü</td><td>Hayır</td><td>Hayır</td><td>Evet (0 tuşu)</td></tr>"
+                "<tr><td>⌘⌫ ile silme ve geri alma</td><td>Kısıtlı</td><td>Evet</td><td>Evet + ⌘Z geri alma</td></tr>"
+                "<tr><td>WebP, AVIF, PSD ve RAW desteği</td><td>Kısmi</td><td>Temel</td><td>46+ format</td></tr>"
+                "</tbody></table>\n"
+                "<h2>Çok sayıda fotoğrafı fareye dokunmadan yönetme ipuçları</h2>\n"
+                "<p>Windows'ta fotoğraf ayıklarken alıştığınız seri ritmi Mac'te de kurabilirsiniz. Klasördeki yüzlerce tatil veya "
+                "etkinlik karesini incelerken bir eliniz ok tuşlarında, diğer eliniz kısayollarda kaldığında hızınız belirgin biçimde artar:</p>\n"
+                "<ul>"
+                "<li><strong>Yan yana karşılaştırma (C / ⇧C):</strong> Birbirine benzeyen iki kareyi yan yana koymak için <kbd>C</kbd>, dört kare için <kbd>⇧C</kbd> tuşuna basın. Yakınlaştırma ve kaydırma tüm panellerde aynı anda hareket eder.</li>"
+                "<li><strong>Görsel sırasını kilitleme:</strong> Finder'da isme, boyuta veya eklenme tarihine göre sıraladığınız düzeni Flipic Lens'te sağ üstteki <kbd>⇅</kbd> menüsünden birebir eşleştirebilirsiniz.</li>"
+                "<li><strong>Fare yan tuşları ve izleme dörtgeni:</strong> Destekleyen farelerde ileri/geri yan tuşları da önceki ve sonraki fotoğrafa geçiş yapar. Alt film şeridini tekerlekle serbestçe kaydırıp aradığınız kareye tek tıkla atlayabilirsiniz.</li>"
+                "</ul>\n"
+                '<p>Önizleme uygulamasının neden bu şekilde çalıştığını görmek için <a href="/tr/guides/mac-preview-next-image/">Mac Önizleme\'de sonraki fotoğrafa geçme rehberine</a>, '
+                'diğer ücretsiz alternatifler için <a href="/tr/guides/open-source-image-viewers-mac/">Mac açık kaynaklı fotoğraf görüntüleyiciler karşılaştırmasına</a> göz atabilirsiniz.</p>'
+            ),
+            "howto": {
+                "name": "Mac'te Windows benzeri fotoğraf görüntüleyici kurma",
+                "steps": [
+                    ("Flipic Lens'i kurun", "Ücretsiz ve Apple onaylı Mac uygulamasını indirip Uygulamalar klasörüne taşıyın."),
+                    ("⌘I ile varsayılan yapın", "Finder'da bir .jpg dosyasında ⌘I açın, Şununla aç altından Flipic Lens seçip Tümünü Değiştir… tıklayın."),
+                    ("Kısayollarla hızlı gezin", "← → ile klasörü gezin, tekerlekle veya 0 tuşuyla yakınlaştırın, ⌘⌫ ile Çöp Sepeti'ne taşıyın."),
+                ],
+            },
+            "faq": [
+                [
+                    "Mac'te Windows Fotoğraflar'a en çok benzeyen ücretsiz uygulama hangisi?",
+                    "Flipic Lens ücretsiz ve MIT lisansıyla açık kaynaklıdır. Tek bir fotoğrafa çift tıklayarak tüm klasörü ok tuşlarıyla gezmeyi, fare tekerleğiyle yakınlaştırmayı ve ⌘⌫ ile silmeyi destekler.",
+                ],
+                [
+                    "Fotoğraf bakarken klavyeden nasıl silerim?",
+                    "⌘⌫ (Command + Delete) kısayolu geçerli fotoğrafı Çöp Sepeti'ne taşır. Yanlışlıkla silerseniz ⌘Z ile anında geri alabilirsiniz.",
+                ],
+                [
+                    "⌘I ile varsayılan uygulamayı değiştirmek fotoğraflarıma dokunur mu?",
+                    "Hayır. Tümünü Değiştir… yalnızca o dosya uzantısının hangi programla açılacağını günceller; görsellerin içeriğine veya klasör yapısına dokunmaz.",
+                ],
+                [
+                    "Uygulama hafif mi, bilgisayarı yavaşlatır mı?",
+                    "Flipic Lens Apple Silicon ve Intel için yerel (universal) çalışır, katalog oluşturmaz ve yalnızca ihtiyaç duyduğunuzda EXIF (I) veya inceleme araçlarını açan sade bir arayüze sahiptir.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/tr/guides/batch-convert-heic-to-jpg-mac/",
+            "title": "Mac'te Toplu HEIC'ten JPG'ye Dönüştürme (4 Kolay Yöntem)",
+            "short": "Toplu HEIC'ten JPG'ye dönüştürme",
+            "desc": "iPhone HEIC fotoğraflarını Mac'te toplu olarak JPG'ye çevirin: Finder Hızlı İşlemler, Önizleme, sips komutu ve Flipic Lens ⇧⌘C ile çevrimdışı.",
+            "summary": "iPhone HEIC dosyalarını internete yüklemeden Mac'te toplu JPG yapmanın 4 yolu",
+            "body": (
+                "<p>iPhone fotoğrafları varsayılan olarak daha az yer kaplayan <strong>HEIC</strong> formatında kaydedilir. "
+                "Ancak resmi web formları, eski yazılımlar veya bazı Windows bilgisayarlar hâlâ <strong>JPG</strong> dosyası ister. "
+                "Özel fotoğraflarınızı çevrimiçi dönüştürücü sitelere yüklemek yerine Mac'inizde tamamen çevrimdışı çalışan dört güvenilir yöntem kullanabilirsiniz.</p>\n"
+                "<h2>1. Finder Hızlı İşlemler (ek uygulama gerektirmeyen en hızlı yol)</h2>\n"
+                "<ol>"
+                "<li>Finder'da dönüştürmek istediğiniz HEIC dosyalarını seçin (<kbd>⌘A</kbd>).</li>"
+                "<li>Sağ tıklayıp <strong>Hızlı İşlemler (Quick Actions) › Görseli Dönüştür (Convert Image)</strong> yolunu izleyin.</li>"
+                "<li>Biçim olarak <strong>JPEG</strong> seçin, istediğiniz görsel boyutunu belirleyin ve meta veri koruma kutusunu ayarlayın.</li>"
+                "<li><strong>JPEG'ye Dönüştür</strong> düğmesine basın. Yeni dosyalar aynı klasörde oluşturulur.</li>"
+                "</ol>\n"
+                "<p>Hızlıdır ama özel kalite yüzdesi, hedef dosya boyutu (MB) sınırı veya ayrı çıktı klasörü seçimi sunmaz.</p>\n"
+                "<h2>2. Önizleme (Preview) ile toplu dışa aktarma</h2>\n"
+                "<p>HEIC dosyalarını Önizleme'de açın, sol kenar çubuğunda <kbd>⌘A</kbd> ile tümünü seçin ve "
+                "<strong>Dosya › Seçili Görüntüleri Dışa Aktar…</strong> menüsüne tıklayın. <strong>Seçenekler</strong> altından "
+                "JPEG formatını ve kalite sürgüsünü ayarlayın. Az sayıda fotoğraf için pratiktir; yüzlerce dosyada yavaşlayabilir.</p>\n"
+                "<h2>3. Terminal'de yerleşik sips komutu</h2>\n"
+                "<p>Komut satırını seviyorsanız macOS ile birlikte gelen <code>sips</code> aracını doğrudan kullanabilirsiniz:</p>\n"
+                "<pre><code>mkdir -p jpg_cikti\nfor f in *.HEIC *.heic; do\n  [ -f \"$f\" ] &amp;&amp; sips -s format jpeg -s formatOptions 85 \"$f\" --out \"jpg_cikti/${f%.*}.jpg\"\ndone</code></pre>\n"
+                "<p>Bu komut mevcut klasördeki tüm HEIC dosyalarını %85 kalitede JPG'ye çevirir ve <code>jpg_cikti</code> alt klasörüne kaydeder.</p>\n"
+                "<h2>4. Flipic Lens ⇧⌘C (en kapsamlı çevrimdışı araç)</h2>\n"
+                f'<figure><img src="{SHOTS}convert.webp" alt="Format seçimi, kalite sürgüsü ve çıktı klasörü içeren Flipic Lens Toplu Dönüştürme penceresi" '
+                'loading="lazy" width="1440" height="900">'
+                "<figcaption>⇧⌘C ile tüm HEIC klasörünü ayrı bir hedef klasöre JPG olarak dönüştürün; kalite, boyut ve gizlilik ayarlarını tek ekranda yönetin.</figcaption></figure>\n"
+                '<p>Ücretsiz <strong><a href="/tr/">Flipic Lens</a></strong> uygulamasında klasörü açıp <kbd>⇧⌘C</kbd> tuşlarına basın. '
+                "<strong>Toplu Dönüştürme</strong> penceresi size şunları sunar:</p>\n"
+                "<ul>"
+                "<li><strong>Orijinal dosyalar güvende kalır:</strong> Tüm JPG kopyaları ayrı bir çıktı klasörüne yazılır, aynı adlı dosyaların üzerine yazılmaz.</li>"
+                "<li><strong>Kalite, boyut ve MB sınırı:</strong> Uzun kenar piksel sınırını (1080/1600/2048 px) veya dosya başına maksimum MB hedefini belirleyebilirsiniz.</li>"
+                "<li><strong>sRGB ve gizlilik temizliği:</strong> Web uyumlu sRGB renk profiline çevirin; dilerseniz GPS konumunu ve kamera seri numarasını ayrı ayrı temizleyin.</li>"
+                "<li><strong>Tek adımda filigran ve EXIF çerçevesi:</strong> İsterseniz dışa aktarılan JPG kopyalarına otomatik filigran veya bilgi çerçevesi ekleyin.</li>"
+                "</ul>\n"
+                "<h2>Hangi HEIC → JPG yöntemini seçmelisiniz?</h2>\n"
+                "<table><thead><tr><th>Yöntem</th><th>Kurulum</th><th>Özel kalite / MB sınırı</th><th>Ayrı çıktı klasörü</th></tr></thead><tbody>"
+                "<tr><td>Finder Hızlı İşlemler</td><td>Gerekmez</td><td>Hayır (hazır boyutlar)</td><td>Hayır (aynı klasör)</td></tr>"
+                "<tr><td>Önizleme Dışa Aktar</td><td>Gerekmez</td><td>Kalite var, MB sınırı yok</td><td>Evet</td></tr>"
+                "<tr><td>Terminal sips komutu</td><td>Gerekmez</td><td>Kalite var, MB sınırı yok</td><td>Evet (komutla)</td></tr>"
+                "<tr><td>Flipic Lens (⇧⌘C)</td><td>Ücretsiz uygulama</td><td>Evet (ikisi de var)</td><td>Evet (otomatik)</td></tr>"
+                "</tbody></table>\n"
+                "<p>İpucu: iPhone'dan Mac'e AirDrop ile fotoğraf aktarırken <em>Ayarlar › Fotoğraflar › Mac veya PC'ye Aktar</em> altında «Otomatik» seçeneği açıksa dosyalar zaten JPG olarak gelebilir. "
+                "Eğer elinizde halihazırda yüzlerce HEIC dosyası varsa ⇧⌘C en düzenli ve kontrol edilebilir çözümdür.</p>\n"
+                '<p>Sıkıştırma ve piksel boyutu ayarları için <a href="/tr/guides/batch-resize-compress-images-mac/">Mac\'te toplu yeniden boyutlandırma ve sıkıştırma rehberine</a> '
+                've hatalı uzantı sorunları için <a href="/tr/guides/fix-wrong-image-extension-mac/">Mac\'te yanlış görsel uzantısını düzeltme rehberine</a> göz atabilirsiniz.</p>'
+            ),
+            "howto": {
+                "name": "Flipic Lens ile Mac'te toplu HEIC → JPG dönüştürme",
+                "steps": [
+                    ("Klasörü açın", "HEIC fotoğraflarının bulunduğu klasörü Flipic Lens ile açın."),
+                    ("⇧⌘C ile Toplu Dönüştürme'yi başlatın", "Çıktı formatını JPEG olarak seçip kalite, boyut veya MB sınırı belirleyin."),
+                    ("Çıktı klasörünü seçip çalıştırın", "İsteğe bağlı sRGB veya GPS temizliğini açıp tüm klasörü ayrı bir klasöre kaydedin."),
+                ],
+            },
+            "faq": [
+                [
+                    "Uygulama kurmadan Mac'te HEIC'i JPG'ye çevirmenin en hızlı yolu nedir?",
+                    "Finder'da fotoğrafları seçin, sağ tıklayın › Hızlı İşlemler › Görseli Dönüştür › JPEG seçeneğini kullanın. Basit ve hızlı dönüşümler için yeterlidir.",
+                ],
+                [
+                    "HEIC'ten JPG'ye dönüştürürken kalite kaybı olur mu?",
+                    "%85–92 kalite aralığında gözle görülür bir kayıp olmaz. Ayrıca orijinal HEIC dosyalarınız silinmeden olduğu gibi kalır.",
+                ],
+                [
+                    "Flipic Lens ⇧⌘C çekim tarihini ve EXIF verilerini korur mu?",
+                    "Evet. Pozlama ve tarih bilgileri korunur; paylaşmadan önce gizlemek isterseniz GPS ve seri numarası temizleme seçeneklerini açabilirsiniz.",
+                ],
+                [
+                    "Çevrimiçi HEIC dönüştürücü yerine neden yerel yöntem kullanmalıyım?",
+                    "İnternet siteleri özel fotoğraflarınızı uzak sunuculara yükler ve büyük klasörlerde yavaşlar. Yukarıdaki dört yöntemin tamamı Mac'inizde yerel ve gizli çalışır.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/tr/guides/view-raw-files-mac/",
+            "title": "Mac'te RAW Dosyalarını Açma: CR3, ARW, NEF, DNG ve XMP",
+            "short": "Mac'te RAW (CR3/ARW/NEF/DNG) açma",
+            "desc": "Mac'te kamera RAW dosyalarını (CR3, ARW, NEF, DNG) ok tuşlarıyla açın, %100 netlik kontrolü yapın, 1–5 yıldız XMP verin ve RAW+JPG yönetin.",
+            "summary": "CR3/ARW/NEF/DNG dosyalarını anında gezin, %100 netlik kontrolü ve XMP yıldızlama yapın",
+            "body": (
+                "<p>Bir çekimden döndüğünüzde kartta yüzlerce <strong>Canon CR3/CR2</strong>, <strong>Sony ARW</strong>, "
+                "<strong>Nikon NEF</strong>, <strong>Fujifilm RAF</strong> veya <strong>DNG</strong> dosyası sizi bekler. "
+                "Bunları Önizleme ile tek tek açmak yavaştır; yalnızca bulanık kareleri ayıklamak için tüm klasörü Lightroom'a "
+                "içe aktarmak ise uzun önizleme oluşturma süreleri gerektirir.</p>\n"
+                f'<figure><img src="{SHOTS}inspect-suite-en.webp" alt="RGB histogram, taşma uyarısı, odak vurgulama ve AF noktası kutusu gösteren Flipic Lens RAW inceleme ekranı" '
+                'loading="lazy" width="1440" height="900">'
+                "<figcaption>Ücretsiz H/J/K/A inceleme araçlarıyla RAW dosyalarının pozlama ve netliğini içe aktarmadan kontrol edin.</figcaption></figure>\n"
+                "<h2>Katalog olmadan 20'den fazla RAW formatında anında gezinme</h2>\n"
+                '<p><strong><a href="/tr/">Flipic Lens</a></strong> klasörleri doğrudan sabit diskinizden, SD karttan veya '
+                "exFAT harici diskten açar. RAW dosyalarının yalnızca ilk 4 MB'ından gömülü önizlemeyi okuyup Mac SSD'sinde "
+                "500 MB'lık akıllı önbellek kullandığı için <kbd>←</kbd> <kbd>→</kbd> tuşlarıyla geçişler neredeyse anında gerçekleşir.</p>\n"
+                "<h2>Hızlı RAW eleme ve netlik kontrolü iş akışı</h2>\n"
+                "<ol>"
+                "<li><strong>İmleç altında %100 yakınlaştırma (0):</strong> İmleci gözlerin üzerine getirip <kbd>0</kbd> tuşuna basılı tutun; tam o nokta %100 büyür. Tuşu bıraktığınızda tüm kareye geri dönersiniz.</li>"
+                "<li><strong>Ücretsiz teknik katmanlar (H / J / K / A):</strong> Canlı histogram için <kbd>H</kbd>, aşırı pozlama/gölge taşma uyarısı için <kbd>J</kbd>, odak vurgulama (focus peaking) için <kbd>K</kbd> ve kameranın AF odak noktası için <kbd>A</kbd> tuşuna basın.</li>"
+                "<li><strong>Seri çekimleri yan yana karşılaştırma:</strong> İki kareyi senkronize yakınlaştırmayla görmek için <kbd>C</kbd>, dört kare için <kbd>⇧C</kbd> tuşunu kullanın.</li>"
+                "<li><strong>Standart XMP yıldız ve etiketler:</strong> <kbd>1</kbd>–<kbd>5</kbd> ile yıldız verin (tekrar basınca kaldırır), <kbd>6</kbd>–<kbd>9</kbd> ile renk etiketi atayın ve <kbd>P</kbd> ile favorilerinizi işaretleyin.</li>"
+                "</ol>\n"
+                "<h2>Lightroom Classic ve Capture One ile tam XMP uyumu</h2>\n"
+                "<p>Flipic Lens orijinal RAW dosyalarınızı hiçbir zaman değiştirmez. Verdiğiniz 1–5 yıldız ve renk etiketleri, "
+                "fotoğrafın yanına standart <code>.xmp</code> yan dosyası olarak kaydedilir. Klasörü Lightroom Classic, Adobe Bridge "
+                "veya Capture One'a aktardığınızda tüm seçimleriniz otomatik görünür. Seçtiğiniz kareyi düzenleyicide açmak için "
+                "<kbd>⌘E</kbd> kısayoluna basmanız yeterlidir.</p>\n"
+                "<h2>RAW + JPG çiftlerini düzenli yönetme</h2>\n"
+                "<p>Kameranız hem RAW hem JPG kaydediyorsa Flipic Lens aynı adlı dosyaları birlikte ele alır; 90° döndürme, "
+                'temizlik ve silme işlemleri çifti korur. İsteğe bağlı <strong><a href="/tr/pro/">Pro</a></strong> sürümde '
+                "çiftler tek fotoğraf olarak listelenir (<kbd>V</kbd> tuşuyla RAW ve JPG arasında geçiş yaparsınız).</p>\n"
+                "<h2>Yaygın kamera RAW formatları ve pratik ipuçları</h2>\n"
+                "<ul>"
+                "<li><strong>Canon CR3 / CR2:</strong> Modern Canon EOS R serisi CR3 dosyalarında gömülü önizlemeler hızlı okunur; 90° döndürme yön etiketini yeniden kodlama yapmadan günceller.</li>"
+                "<li><strong>Sony ARW ve Fujifilm RAF:</strong> Flipic Lens hem EXIF hem de Sony/Fujifilm MakerNotes alanlarını okuyarak kameranın AF odak noktası kutusunu <kbd>A</kbd> tuşuyla gösterebilir.</li>"
+                "<li><strong>Nikon NEF ve Adobe DNG:</strong> Uzun pozlama veya yüksek ISO çekimlerinde <kbd>H</kbd> histogram ve <kbd>J</kbd> taşma uyarısıyla kurtarılabilir gölge ve parlak alanları saniyeler içinde ayırt edebilirsiniz.</li>"
+                "<li><strong>Eleme sonrası hızlı teslim:</strong> Yıldızladığınız kareleri filtreleyip <kbd>⇧⌘E</kbd> ile ayrı bir klasöre kopyalayabilir veya <kbd>⇧⌘C</kbd> ile müşteriye göndermek üzere düşük boyutlu JPG önizlemelerine dönüştürebilirsiniz.</li>"
+                "</ul>\n"
+                '<p>Kamera, lens, ISO ve odak bilgilerini görmek için <a href="/tr/guides/view-exif-data-photo-info-mac/">Mac\'te EXIF verilerini görme rehberine</a> '
+                've ok tuşlarıyla gezinme ipuçları için <a href="/tr/guides/mac-preview-next-image/">Mac Önizleme\'de sonraki fotoğrafa geçme rehberine</a> göz atabilirsiniz.</p>'
+            ),
+            "howto": {
+                "name": "Mac'te kamera RAW dosyalarını açma ve XMP ile eleme",
+                "steps": [
+                    ("Klasörü doğrudan açın", "CR3, ARW, NEF, RAF veya DNG dosyalarının bulunduğu klasörü Flipic Lens'te açın."),
+                    ("Netlik ve pozlamayı kontrol edin", "← → ile gezin, 0 tuşuna basılı tutarak %100 bakın, H/J/K/A araçlarıyla pozu inceleyin."),
+                    ("XMP yıldız verip düzenleyiciye gönderin", "1–5 ile yıldız verin, 6–9 ile etiketleyin ve ⌘E ile Lightroom veya Capture One'da açın."),
+                ],
+            },
+            "faq": [
+                [
+                    "Flipic Lens hangi kamera RAW formatlarını destekliyor?",
+                    "Canon (CR2, CR3), Sony (ARW), Nikon (NEF), Fujifilm (RAF), Adobe DNG, Olympus (ORF), Panasonic (RW2) ve Pentax (PEF) dahil 20'den fazla RAW formatını destekler.",
+                ],
+                [
+                    "Verdiğim 1–5 yıldızlar Lightroom Classic'te görünür mü?",
+                    "Evet. Derecelendirme ve renk etiketleri standart .xmp yan dosyasına yazıldığı için Lightroom Classic, Bridge ve Capture One tarafından doğrudan okunur.",
+                ],
+                [
+                    "Harici diskteki veya SD karttaki büyük RAW klasörleri yavaş açılır mı?",
+                    "Hayır. Flipic Lens önizleme için RAW dosyasının yalnızca ilk 4 MB'ını okur ve Mac'inizin dahili SSD'sinde 500 MB'a kadar önbellek tutar.",
+                ],
+                [
+                    "RAW dosyalarını açıp XMP yıldız vermek ücretli mi?",
+                    "Hayır. RAW görüntüleme, %100 imleç yakınlaştırma, H/J/K/A inceleme araçları ve XMP yıldızlama tamamen ücretsizdir. RAW+JPG çiftlerini tek kare olarak birleştirme özelliği Pro kapsamındadır.",
+                ],
+            ],
+            "title_suffix": False,
+            "updated": UPDATED,
+            "published": UPDATED,
+        },
+        {
+            "path": "/tr/guides/fix-wrong-image-extension-mac/",
+            "title": "Mac'te Yanlış Görsel Uzantısını Düzeltme (JPG Önizleme)",
+            "short": "Yanlış görsel uzantısını düzeltme",
+            "desc": "Finder'da önizlemesi görünmeyen JPG dosyaları aslında PNG veya WebP mi? Yanlış uzantılı görselleri Mac'te ücretsiz tespit edip toplu düzeltin.",
+            "summary": "Önizlemesi bozulan PNG/WebP dosyalarını ücretsiz tespit edip toplu düzeltin",
+            "body": (
+                "<p>İnternetten indirdiğiniz veya mesajla aldığınız bir <code>.jpg</code> dosyası <strong>Finder'da boş simge</strong> "
+                "olarak görünüyor, Önizleme açılmıyor ya da Photoshop <em>“Could not complete your request because an unknown or invalid JPEG marker type is found”</em> "
+                "hatası mı veriyor? Bu durumun en yaygın nedeni, dosyanın aslında <strong>PNG, WebP veya AVIF</strong> olmasına rağmen "
+                "yanlışlıkla <code>.jpg</code> uzantısıyla kaydedilmiş olmasıdır.</p>\n"
+                "<h2>Yanlış uzantı Finder önizlemesini neden bozar?</h2>\n"
+                "<p>Finder ve pek çok düzenleyici, dosyayı hangi çözücüyle okuyacağına yalnızca uzantısına bakarak karar verir. "
+                "JPEG çözücüsü bir WebP veya PNG dosyasının başlık verisini (magic bytes) okuduğunda hata verir ve küçük resim "
+                "(thumbnail) oluşturulamaz. Fotoğrafınız bozuk değildir; yalnızca dosya uzantısı gerçek biçimiyle uyuşmamaktadır.</p>\n"
+                "<h2>Yöntem 1: Terminal ile tek tek kontrol etme</h2>\n"
+                "<p>Az sayıda dosya için Terminal'i açıp <code>file</code> komutunun ardından dosyayı pencereye sürükleyebilirsiniz:</p>\n"
+                "<pre><code>file ~/Downloads/acilmayan-foto.jpg</code></pre>\n"
+                "<p>Çıktıda <code>PNG image data</code> veya <code>Web/P image</code> yazıyorsa dosya uzantısını elle "
+                "<code>.png</code> ya da <code>.webp</code> olarak değiştirdiğinizde Finder önizlemesi düzelir. Ancak yüzlerce "
+                "dosyalık bir klasörde bunu tek tek yapmak çok zaman alır.</p>\n"
+                "<h2>Yöntem 2: Flipic Lens ile ücretsiz toplu tespit ve düzeltme</h2>\n"
+                '<p><strong><a href="/tr/">Flipic Lens</a></strong> dosyaları uzantıya değil gerçek ikili içeriğine göre okuduğu için '
+                "yanlış uzantılı görselleri de sorunsuz gösterir. Ayrıca tüm klasörü ücretsiz olarak tarayıp düzeltebilir:</p>\n"
+                "<ol>"
+                "<li>Sorunlu görsellerin bulunduğu klasörü Flipic Lens'te açın. Uyumsuz bir uzantı algılandığında uygulama sizi bilgilendirir.</li>"
+                "<li>Menü çubuğundan <strong>Araçlar › Yanlış Uzantıları Düzelt…</strong> seçeneğini açın.</li>"
+                "<li>Flipic Lens tüm klasörü milisaniyeler içinde tarar ve her dosyanın mevcut uzantısını (ör. <code>.jpg</code>) gerçek formatıyla (ör. <code>.png</code> / <code>.webp</code>) yan yana listeler.</li>"
+                "<li>İhtiyacınıza göre <strong>kayıpsız yeniden adlandır</strong> (gerçek uzantıya çevir) veya <strong>gerçek JPEG'e dönüştür</strong> seçeneğini uygulayın.</li>"
+                "</ol>\n"
+                "<h2>Yeniden adlandırmak mı, gerçek JPEG'e dönüştürmek mi?</h2>\n"
+                "<table><thead><tr><th>Kullanım senaryosu</th><th>Önerilen işlem</th><th>Neden?</th></tr></thead><tbody>"
+                "<tr><td>Sadece görüntüleme, arşiv veya Photoshop</td><td>Gerçek uzantıya yeniden adlandır</td><td>Anında tamamlanır, yeniden sıkıştırma ve kalite kaybı yoktur</td></tr>"
+                "<tr><td>Yalnızca JPEG kabul eden web formları</td><td>Gerçek JPEG'e dönüştür</td><td>Her sistemin okuduğu standart JPEG dosyası oluşturur</td></tr>"
+                "<tr><td>Şeffaf arka planlı görseller (gerçekte PNG)</td><td>.png olarak yeniden adlandır</td><td>JPEG formatı şeffaflığı (alpha kanalı) desteklemez</td></tr>"
+                "</tbody></table>\n"
+                "<h2>Bu sorun en sık nereden kaynaklanır?</h2>\n"
+                "<p>Yanlış uzantılı görseller genellikle birkaç tanıdık durumdan doğar:</p>\n"
+                "<ul>"
+                "<li><strong>Web tarayıcıları ve CDN'ler:</strong> Pek çok site görselleri hız için WebP veya AVIF olarak sunar; ancak bazı eski indirme eklentileri ya da «Farklı Kaydet» alışkanlıkları dosyayı yine <code>.jpg</code> adıyla kaydeder.</li>"
+                "<li><strong>Mesajlaşma uygulamaları ve e-posta ekleri:</strong> Farklı platformlardan gelen görsellerin dosya adı yeniden yazılırken gerçek biçim başlığı korunur fakat uzantı bozulabilir.</li>"
+                "<li><strong>Otomatik dışa aktarma betikleri:</strong> Yanlış uzantı sabiti kullanan küçük araçlar PNG çıktılarını <code>.jpg</code> adıyla diske yazabilir; bu da Finder önizlemelerinin topluca kaybolmasına yol açar.</li>"
+                "</ul>\n"
+                "<p>Flipic Lens ile bu uyumsuzlukları düzenli olarak tarayıp tek seferde düzelttiğinizde hem Finder'da küçük resimler anında geri gelir hem de Photoshop, Figma ve web formlarında hata almazsınız.</p>\n"
+                '<p>Düzeltme sonrası toplu format dönüşümü için <a href="/tr/guides/batch-convert-heic-to-jpg-mac/">Mac\'te toplu HEIC → JPG dönüştürme rehberine</a> '
+                'veya boyut küçültme için <a href="/tr/guides/batch-resize-compress-images-mac/">Mac\'te toplu yeniden boyutlandırma ve sıkıştırma rehberine</a> göz atabilirsiniz.</p>'
+            ),
+            "howto": {
+                "name": "Mac'te yanlış uzantılı görselleri toplu düzeltme",
+                "steps": [
+                    ("Klasörü Flipic Lens ile açın", "Finder'da önizlemesi görünmeyen JPG dosyalarının klasörünü açın."),
+                    ("Araçlar › Yanlış Uzantıları Düzelt… açın", "Uygulama tüm dosyaların gerçek ikili formatını saniyeler içinde tarayıp listeler."),
+                    ("Düzeltme yöntemini seçin", "Kayıpsız şekilde doğru uzantıya (.png/.webp) yeniden adlandırın veya gerçek JPEG'e dönüştürün."),
+                ],
+            },
+            "faq": [
+                [
+                    "Dosya uzantısını .jpg'den .png veya .webp'ye değiştirmek görseli bozar mı?",
+                    "Hayır. Dosya zaten gerçekte PNG veya WebP ise uzantıyı düzeltmek yalnızca Finder ve Photoshop'un doğru çözücüyü kullanmasını sağlar; piksel verisine dokunulmaz.",
+                ],
+                [
+                    "Photoshop neden invalid JPEG marker type hatası verir?",
+                    "Bu hata çoğunlukla .jpg adıyla kaydedilmiş dosyanın gerçekte WebP, PNG veya HEIC formatında olmasından kaynaklanır.",
+                ],
+                [
+                    "Flipic Lens'teki Yanlış Uzantıları Düzelt aracı ücretsiz mi?",
+                    "Evet. Klasörü taramak, gerçek formatı tespit etmek, kayıpsız yeniden adlandırmak ve gerçek JPEG'e dönüştürmek tamamen ücretsiz ve çevrimdışıdır.",
+                ],
+                [
+                    "Yanlışlıkla .jpg yapılmış HEIC veya GIF dosyaları da bulunur mu?",
+                    "Evet. Flipic Lens dosyaların ikili imzasını (magic bytes) kontrol ettiği için JPG, PNG, WebP, GIF, HEIC, AVIF ve TIFF uyumsuzluklarını eksiksiz yakalar.",
                 ],
             ],
             "title_suffix": False,
