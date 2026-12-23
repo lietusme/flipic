@@ -51,10 +51,10 @@ enum ExifReader {
     /// 只读文件头，速度很快，适合每次翻图时调用
     static func summary(url: URL) -> ExifSummary {
         var s = ExifSummary(camera: nil, lens: nil, params: nil, date: nil)
-        guard let src = CGImageSourceCreateWithURL(url as CFURL, nil),
-              let props = CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [String: Any] else {
+        guard let loaded = loadSourceAndProperties(url: url) else {
             return s
         }
+        let props = loaded.props
         let exif = props[kCGImagePropertyExifDictionary as String] as? [String: Any]
         let tiff = props[kCGImagePropertyTIFFDictionary as String] as? [String: Any]
         let aux = props[kCGImagePropertyExifAuxDictionary as String] as? [String: Any]
@@ -88,10 +88,11 @@ enum ExifReader {
             info.isFlat = true
             return info
         }
-        guard let src = CGImageSourceCreateWithURL(url as CFURL, nil),
-              let props = CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [String: Any] else {
+        guard let loaded = loadSourceAndProperties(url: url) else {
             return info
         }
+        let src = loaded.src
+        let props = loaded.props
         let exif = props[kCGImagePropertyExifDictionary as String] as? [String: Any]
         let tiff = props[kCGImagePropertyTIFFDictionary as String] as? [String: Any]
         let iptc = props[kCGImagePropertyIPTCDictionary as String] as? [String: Any]
@@ -214,13 +215,13 @@ enum ExifReader {
         let bytes = (attr?[.size] as? NSNumber).map { ByteCountFormatter.string(fromByteCount: $0.int64Value, countStyle: .file) }
         let file = row("exif.file", "文件", bytes.map { url.lastPathComponent + " · " + $0 })
 
-        // MARK: 常用：署名和地名在前，其余精简清爽
+        // MARK: 常用：恢复 v1.0.35 经典顺序，相机/镜头/拍摄参数优先排最前，署名与版权放后面
 
         var creditLine = [String]()
         for s in [credit, source].compactMap({ $0 }) where !creditLine.contains(where: { $0.caseInsensitiveCompare(s) == .orderedSame }) { creditLine.append(s) }
-        info.common = [creator, row("exif.credit", "署名", creditLine.joined(separator: " · ")), copyright, place, keywords,
-                       camera, lens, params, bias, program, metering, flash, wb, dateRow(seconds: false),
-                       size, format, depth, profile, location(props, altitude: true), software, file].compactMap { $0 }
+        info.common = [camera, lens, params, bias, program, metering, flash, wb, dateRow(seconds: false),
+                       size, format, depth, profile, location(props, altitude: true), software, file,
+                       creator, row("exif.credit", "署名", creditLine.joined(separator: " · ")), copyright, place, keywords].compactMap { $0 }
 
         // MARK: 全部：分组（免费版保持精简干净；Pro 专业 EXIF、MakerNote、自定义侧边栏在 Pro/ExifPro 中按权限追加）
 
@@ -305,10 +306,10 @@ enum ExifReader {
         ].compactMap { $0 }
 
         info.sections = [
-            InfoSection(title: L10n.t("exif.sec.rights", "署名与版权"), rows: rights),
             InfoSection(title: L10n.t("exif.sec.shooting", "拍摄"), rows: shooting, isShooting: true),
             InfoSection(title: L10n.t("exif.sec.image", "图像"), rows: image),
             InfoSection(title: L10n.t("exif.sec.place", "地点"), rows: [location(props, altitude: false), altitude(props), place].compactMap { $0 }),
+            InfoSection(title: L10n.t("exif.sec.rights", "署名与版权"), rows: rights),
             InfoSection(title: L10n.t("exif.sec.file", "文件"), rows: fileRows),
         ].filter { !$0.rows.isEmpty }
 
@@ -518,6 +519,65 @@ enum ExifReader {
 
     static func shutterText(_ t: Double) -> String {
         t >= 1 ? String(format: "%.1f s", t) : "1/\(Int((1 / t).rounded())) s"
+    }
+
+    /// 读取 ImageIO 的元数据；对旧版 macOS CoreRAW 不支持的 Fujifilm RAF（如 GFX100 II 有损压缩），
+    /// 自动从文件头偏移 84/88 处的内嵌 JPEG 读取 EXIF/TIFF/Aux 字典并兜底或合并。
+    static func loadSourceAndProperties(url: URL, options: CFDictionary? = nil) -> (src: CGImageSource, props: [String: Any], usedEmbeddedRAF: Bool)? {
+        let primarySrc = CGImageSourceCreateWithURL(url as CFURL, options)
+        let primaryProps = primarySrc.flatMap { CGImageSourceCopyPropertiesAtIndex($0, 0, nil) as? [String: Any] }
+        let isRAF = url.pathExtension.lowercased() == "raf"
+        let missingCore = primaryProps == nil
+            || primaryProps?[kCGImagePropertyExifDictionary as String] == nil
+            || primaryProps?[kCGImagePropertyTIFFDictionary as String] == nil
+
+        if let s = primarySrc, let p = primaryProps, !(isRAF && missingCore) {
+            return (s, p, false)
+        }
+        if isRAF, let emb = rafEmbeddedJPEG(url: url) {
+            if let s = primarySrc, var merged = primaryProps {
+                for key in [
+                    kCGImagePropertyTIFFDictionary as String,
+                    kCGImagePropertyExifDictionary as String,
+                    kCGImagePropertyExifAuxDictionary as String,
+                    kCGImagePropertyGPSDictionary as String,
+                    kCGImagePropertyIPTCDictionary as String,
+                ] {
+                    if merged[key] == nil, let v = emb.props[key] { merged[key] = v }
+                }
+                return (s, merged, true)
+            }
+            return (emb.src, emb.props, true)
+        }
+        guard let s = primarySrc, let p = primaryProps else { return nil }
+        return (s, p, false)
+    }
+
+    private static func rafEmbeddedJPEG(url: URL) -> (src: CGImageSource, props: [String: Any])? {
+        guard let fh = try? FileHandle(forReadingFrom: url) else { return nil }
+        defer { try? fh.close() }
+        guard let head = try? fh.read(upToCount: 96), head.count >= 92,
+              head.starts(with: Data("FUJIFILMCCD-RAW".utf8)) else { return nil }
+        func u32be(_ off: Int) -> UInt32 {
+            var v: UInt32 = 0
+            for i in 0..<4 { v = (v << 8) | UInt32(head[head.startIndex + off + i]) }
+            return v
+        }
+        let jpgOff = UInt64(u32be(84))
+        let jpgLen = Int(u32be(88))
+        guard jpgOff >= 92, jpgLen > 100, jpgLen <= 32 * 1024 * 1024 else { return nil }
+        do {
+            try fh.seek(toOffset: jpgOff)
+            guard let data = try fh.read(upToCount: jpgLen), data.count >= 100,
+                  data[data.startIndex] == 0xFF, data[data.startIndex + 1] == 0xD8,
+                  let src = CGImageSourceCreateWithData(data as CFData, nil),
+                  let props = CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [String: Any] else {
+                return nil
+            }
+            return (src, props)
+        } catch {
+            return nil
+        }
     }
 
     static func formatExifDate(_ s: String, seconds: Bool = false) -> String {

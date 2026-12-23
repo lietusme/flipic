@@ -3918,6 +3918,11 @@ def render_changelog(lang):
     desc = ("查看 Flipic Lens 更新记录，了解拼图工作台、专业 EXIF、打印等新功能，下载 Mac 最新版或历史版本安装包。" if is_zh
             else "Read about Collage Studio, Pro EXIF, printing and other changes to Flipic Lens. Download current and previous Mac versions.")
     entries_zh = [
+        ("1.1.2", "2026-12-23", [
+            "照片信息面板（「常用」与「全部」）恢复经典顺序：优先展示相机、镜头、拍摄参数（快门 / 光圈 / ISO / 焦距）与曝光信息，署名与版权信息移至后面，不再挤占首屏。",
+            "专业 EXIF（⌘I）自定义侧边栏的「默认精简」预设严格对齐旧版核心 16 项字段（相机、镜头、拍摄参数、曝光/测光/闪光/白平衡、时间、尺寸、格式、色深、色彩描述、地点、软件、文件）。",
+            "新增 Fujifilm RAF 内嵌 JPEG 元数据兜底：旧版 macOS（12 / 13）系统 CoreRAW 不支持 GFX100 II 等新机型或有损压缩 RAF 时，仍可正常读取完整的相机、镜头、拍摄参数及序列号/快门信息。",
+        ]),
         ("1.1.1", "2026-12-20", [
             "在看图窗口和工作台按 ⇧⌘E 打开「导出到文件夹」，默认只处理当前照片。多选时默认处理选中的照片。要导出整批，可以在「导出范围」里选「当前筛选结果」或「整个文件夹」。",
             "右键点大图或底部缩略图，可直接复制或移动原文件到最近用过的 5 个目标文件夹。保留原画质和文件名，遇到重名自动加编号。需要转换格式或调整画质时，仍可使用「导出为」。",
@@ -4152,6 +4157,11 @@ def render_changelog(lang):
         ]),
     ]
     entries_en = [
+        ("1.1.2", "2026-12-23", [
+            "Photo Info (both Essentials and All) restores the classic camera-first order: Camera, Lens, Shooting parameters (shutter, aperture, ISO, focal length) and exposure details now appear first, with creator and copyright moved below.",
+            "The Default preset in Pro EXIF (⌘I) sidebar customization now matches the classic 16 core fields (camera, lens, exposure, date, dimensions, format, bit depth, color profile, location, software and file).",
+            "Added Fujifilm RAF embedded-JPEG metadata fallback so older macOS versions (12 / 13) whose CoreRAW doesn’t recognize newer bodies like the GFX100 II or lossy-compressed RAFs can still read camera, lens, exposure and hardware info.",
+        ]),
         ("1.1.1", "2026-12-20", [
             "Export to Folder (⇧⌘E) in the viewer and Workbench now defaults to the current photo or your selection. To export a larger batch, choose Current filter results or Entire folder under Export scope.",
             "Right-click a photo or filmstrip thumbnail to copy or move originals to one of your five most recent destinations. Files keep their original quality and names. Flipic adds a number if a name is already taken. Use Export As to change format or quality.",
