@@ -357,6 +357,17 @@ final class CollageTrayDockView: NSView {
     private let revealBtn = NSButton()
     private let clearBtn = NSButton()
 
+    static var isVerticalPref: Bool {
+        get { UserDefaults.standard.bool(forKey: "collageTrayVertical") }
+        set { UserDefaults.standard.set(newValue, forKey: "collageTrayVertical") }
+    }
+    private(set) var isVertical: Bool = false
+    var onToggleVertical: ((Bool) -> Void)?
+    private let dockToggleBtn = NSButton()
+    private var dockLayoutConstraints: [NSLayoutConstraint] = []
+    private let topLine = NSView()
+    private let sideLine = NSBox()
+
     private let scrollView = CollageTrayScrollView()
     private let content = NSView()
     private let counts = NSTextField(labelWithString: "")
@@ -403,7 +414,6 @@ final class CollageTrayDockView: NSView {
     required init?(coder: NSCoder) { fatalError() }
 
     private func buildUI() {
-        let topLine = NSView()
         topLine.wantsLayer = true
         topLine.layer?.backgroundColor = NSColor(white: 1, alpha: 0.08).cgColor
         topLine.translatesAutoresizingMaskIntoConstraints = false
@@ -489,6 +499,21 @@ final class CollageTrayDockView: NSView {
         addSubview(sortDirBtn)
         updateSortControls()
 
+        sideLine.boxType = .separator
+        sideLine.isHidden = true
+        sideLine.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(sideLine)
+
+        dockToggleBtn.bezelStyle = .rounded
+        dockToggleBtn.controlSize = .small
+        dockToggleBtn.imagePosition = .imageOnly
+        dockToggleBtn.target = self
+        dockToggleBtn.action = #selector(clickedToggleVertical)
+        dockToggleBtn.toolTip = L10n.t("collage.tray.dockToggle", "切换照片盒位置（底部 / 左侧）")
+        dockToggleBtn.setAccessibilityLabel(dockToggleBtn.toolTip)
+        dockToggleBtn.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(dockToggleBtn)
+
         divider.onDrag = { [weak self] delta, ended in self?.dragHeight(delta: delta, ended: ended) }
         divider.translatesAutoresizingMaskIntoConstraints = false
         addSubview(divider)
@@ -519,38 +544,10 @@ final class CollageTrayDockView: NSView {
             topLine.trailingAnchor.constraint(equalTo: trailingAnchor),
             topLine.heightAnchor.constraint(equalToConstant: 1),
 
-            tabSeg.topAnchor.constraint(equalTo: topAnchor, constant: 6),
-            tabSeg.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
-
-            clearBtn.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
-            clearBtn.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
-
-            revealBtn.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
-            revealBtn.trailingAnchor.constraint(equalTo: clearBtn.leadingAnchor, constant: -6),
-
-            addAllBtn.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
-            addAllBtn.trailingAnchor.constraint(equalTo: clearBtn.leadingAnchor, constant: -6),
-
-            importBtn.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
-            fillGroup.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
-            fillGroup.trailingAnchor.constraint(equalTo: addAllBtn.leadingAnchor, constant: -6),
-            importBtn.trailingAnchor.constraint(equalTo: fillGroup.leadingAnchor, constant: -6),
-
-            scrollView.topAnchor.constraint(equalTo: tabSeg.bottomAnchor, constant: 4),
-            scrollView.leadingAnchor.constraint(equalTo: leadingAnchor),
-            scrollView.trailingAnchor.constraint(equalTo: trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4),
-
-            sourceBtn.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
-            sourceBtn.trailingAnchor.constraint(equalTo: importBtn.leadingAnchor, constant: -6),
-            sortDirBtn.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
-            sortDirBtn.trailingAnchor.constraint(equalTo: sourceBtn.leadingAnchor, constant: -6),
-            sortDirBtn.widthAnchor.constraint(equalToConstant: 28),
-            sortPopup.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
-            sortPopup.trailingAnchor.constraint(equalTo: sortDirBtn.leadingAnchor, constant: -2),
-            counts.leadingAnchor.constraint(equalTo: tabSeg.trailingAnchor, constant: 12),
-            counts.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
-            counts.trailingAnchor.constraint(lessThanOrEqualTo: sortPopup.leadingAnchor, constant: -6),
+            sideLine.topAnchor.constraint(equalTo: topAnchor),
+            sideLine.trailingAnchor.constraint(equalTo: trailingAnchor),
+            sideLine.bottomAnchor.constraint(equalTo: bottomAnchor),
+            sideLine.widthAnchor.constraint(equalToConstant: 1),
 
             divider.topAnchor.constraint(equalTo: topAnchor),
             divider.leadingAnchor.constraint(equalTo: leadingAnchor),
@@ -560,8 +557,107 @@ final class CollageTrayDockView: NSView {
             emptyLabel.centerXAnchor.constraint(equalTo: scrollView.centerXAnchor),
             emptyLabel.centerYAnchor.constraint(equalTo: scrollView.centerYAnchor),
         ])
+        applyDockOrientation(Self.isVerticalPref)
 
         refreshUI()
+    }
+
+    @objc private func clickedToggleVertical() {
+        let next = !isVertical
+        Self.isVerticalPref = next
+        applyDockOrientation(next)
+        onToggleVertical?(next)
+    }
+
+    func applyDockOrientation(_ vertical: Bool) {
+        isVertical = vertical
+        let sym = vertical ? "rectangle.bottomthird.inset.filled" : "rectangle.leftthird.inset.filled"
+        dockToggleBtn.image = NSImage(systemSymbolName: sym, accessibilityDescription: dockToggleBtn.toolTip)
+        dockToggleBtn.toolTip = vertical
+            ? L10n.t("collage.tray.dockBottom", "放到底部横向显示")
+            : L10n.t("collage.tray.dockLeft", "放到左侧竖向显示")
+
+        topLine.isHidden = vertical
+        sideLine.isHidden = !vertical
+        divider.isHidden = vertical
+        sourceBtn.isHidden = vertical
+        sortPopup.isHidden = vertical
+        sortDirBtn.isHidden = vertical
+        fillGroup.isHidden = vertical
+        counts.isHidden = vertical
+        revealBtn.isHidden = vertical || activeTab != .outputBox
+        addAllBtn.isHidden = vertical || activeTab != .photoBox
+        importBtn.isHidden = vertical
+        clearBtn.isHidden = vertical
+
+        scrollView.hasHorizontalScroller = !vertical
+        scrollView.hasVerticalScroller = vertical
+
+        NSLayoutConstraint.deactivate(dockLayoutConstraints)
+        if vertical {
+            tabSeg.segmentCount = 2
+            tabSeg.setLabel(L10n.t("collage.tray.photosShort", "图"), forSegment: 0)
+            tabSeg.setLabel(L10n.t("collage.tray.outputsShort", "品"), forSegment: 1)
+            dockLayoutConstraints = [
+                dockToggleBtn.topAnchor.constraint(equalTo: topAnchor, constant: 8),
+                dockToggleBtn.centerXAnchor.constraint(equalTo: centerXAnchor),
+                dockToggleBtn.widthAnchor.constraint(equalToConstant: 32),
+
+                tabSeg.topAnchor.constraint(equalTo: dockToggleBtn.bottomAnchor, constant: 6),
+                tabSeg.centerXAnchor.constraint(equalTo: centerXAnchor),
+
+                scrollView.topAnchor.constraint(equalTo: tabSeg.bottomAnchor, constant: 6),
+                scrollView.leadingAnchor.constraint(equalTo: leadingAnchor),
+                scrollView.trailingAnchor.constraint(equalTo: sideLine.leadingAnchor),
+                scrollView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4),
+            ]
+        } else {
+            tabSeg.segmentCount = 2
+            dockLayoutConstraints = [
+                tabSeg.topAnchor.constraint(equalTo: topAnchor, constant: 6),
+                tabSeg.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
+
+                dockToggleBtn.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
+                dockToggleBtn.leadingAnchor.constraint(equalTo: tabSeg.trailingAnchor, constant: 8),
+                dockToggleBtn.widthAnchor.constraint(equalToConstant: 28),
+
+                clearBtn.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
+                clearBtn.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
+
+                revealBtn.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
+                revealBtn.trailingAnchor.constraint(equalTo: clearBtn.leadingAnchor, constant: -6),
+
+                addAllBtn.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
+                addAllBtn.trailingAnchor.constraint(equalTo: clearBtn.leadingAnchor, constant: -6),
+
+                importBtn.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
+                fillGroup.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
+                fillGroup.trailingAnchor.constraint(equalTo: addAllBtn.leadingAnchor, constant: -6),
+                importBtn.trailingAnchor.constraint(equalTo: fillGroup.leadingAnchor, constant: -6),
+
+                scrollView.topAnchor.constraint(equalTo: tabSeg.bottomAnchor, constant: 4),
+                scrollView.leadingAnchor.constraint(equalTo: leadingAnchor),
+                scrollView.trailingAnchor.constraint(equalTo: trailingAnchor),
+                scrollView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4),
+
+                sourceBtn.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
+                sourceBtn.trailingAnchor.constraint(equalTo: importBtn.leadingAnchor, constant: -6),
+                sortDirBtn.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
+                sortDirBtn.trailingAnchor.constraint(equalTo: sourceBtn.leadingAnchor, constant: -6),
+                sortDirBtn.widthAnchor.constraint(equalToConstant: 28),
+                sortPopup.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
+                sortPopup.trailingAnchor.constraint(equalTo: sortDirBtn.leadingAnchor, constant: -2),
+                counts.leadingAnchor.constraint(equalTo: dockToggleBtn.trailingAnchor, constant: 10),
+                counts.centerYAnchor.constraint(equalTo: tabSeg.centerYAnchor),
+                counts.trailingAnchor.constraint(lessThanOrEqualTo: sortPopup.leadingAnchor, constant: -6),
+            ]
+        }
+        NSLayoutConstraint.activate(dockLayoutConstraints)
+        visibleCards.values.forEach { $0.removeFromSuperview() }
+        visibleCards.removeAll()
+        refreshUI()
+        layoutSubtreeIfNeeded()
+        updateVisibleCards()
     }
 
     /// 即便重新打开的路径列表完全相同，旧卡片持有的位图也不能复用。
@@ -709,19 +805,30 @@ final class CollageTrayDockView: NSView {
     }
 
     private func refreshUI(reset: Bool = false) {
-        tabSeg.setLabel(L10n.f("collage.tray.photoBoxCount", "照片盒 (%d)", photoURLs.count), forSegment: 0)
-        tabSeg.setLabel(L10n.f("collage.tray.outputBoxCount", "成品盒 (%d)", outputs.count), forSegment: 1)
-        sourceBtn.isHidden = activeTab != .photoBox || source == nil
-        importBtn.isHidden = activeTab != .photoBox
-        addAllBtn.isHidden = activeTab != .photoBox
-        revealBtn.isHidden = activeTab != .outputBox || outputs.isEmpty
-        counts.isHidden = activeTab != .photoBox
-        sortPopup.isHidden = activeTab != .photoBox
-        sortDirBtn.isHidden = activeTab != .photoBox
+        if isVertical {
+            tabSeg.setLabel(L10n.t("collage.tray.photosShort", "图"), forSegment: 0)
+            tabSeg.setLabel(L10n.t("collage.tray.outputsShort", "品"), forSegment: 1)
+        } else {
+            tabSeg.setLabel(L10n.f("collage.tray.photoBoxCount", "照片盒 (%d)", photoURLs.count), forSegment: 0)
+            tabSeg.setLabel(L10n.f("collage.tray.outputBoxCount", "成品盒 (%d)", outputs.count), forSegment: 1)
+        }
+        sourceBtn.isHidden = isVertical || activeTab != .photoBox || source == nil
+        importBtn.isHidden = isVertical || activeTab != .photoBox
+        addAllBtn.isHidden = isVertical || activeTab != .photoBox
+        revealBtn.isHidden = isVertical || activeTab != .outputBox || outputs.isEmpty
+        clearBtn.isHidden = isVertical
+        fillGroup.isHidden = isVertical
+        counts.isHidden = isVertical || activeTab != .photoBox
+        sortPopup.isHidden = isVertical || activeTab != .photoBox
+        sortDirBtn.isHidden = isVertical || activeTab != .photoBox
         emptyLabel.isHidden = activeTab == .photoBox ? !photoURLs.isEmpty : !outputs.isEmpty
         emptyLabel.stringValue = activeTab == .photoBox
-            ? L10n.t("collage.tray.emptyPhotos", "把照片从访达拖到这里，或点右上角「+ 导入照片…」")
-            : L10n.t("collage.tray.emptyOutputs", "存入成品盒后可拖回画布复用")
+            ? (isVertical
+                ? L10n.t("collage.tray.emptyPhotosShort", "拖入照片")
+                : L10n.t("collage.tray.emptyPhotos", "把照片从访达拖到这里，或点右上角「+ 导入照片…」"))
+            : (isVertical
+                ? L10n.t("collage.tray.emptyOutputsShort", "暂无成品")
+                : L10n.t("collage.tray.emptyOutputs", "存入成品盒后可拖回画布复用"))
         if reset {
             visibleCards.values.forEach { $0.removeFromSuperview() }
             visibleCards.removeAll()
@@ -759,6 +866,37 @@ final class CollageTrayDockView: NSView {
         adjustingStrip = true
         defer { adjustingStrip = false }
         let n = activeTab == .photoBox ? photoURLs.count : outputs.count
+        if isVertical {
+            let edge: CGFloat = 8
+            let cardW: CGFloat = max(68, min(92, clip.bounds.width - 14))
+            let cardH: CGFloat = (cardW * CollageTrayScrollView.baseCardHeight / CollageTrayScrollView.baseCardWidth).rounded()
+            let strideY: CGFloat = cardH + 8
+            let totalH = max(clip.bounds.height, CGFloat(n) * strideY - 8 + edge * 2)
+            let size = NSSize(width: clip.bounds.width, height: totalH)
+            if content.frame.size != size { content.setFrameSize(size) }
+            let lo = max(0, min(n, Int((clip.bounds.minY - edge) / strideY) - 2))
+            let hi = max(lo, min(n, Int(clip.bounds.maxY / strideY) + 3))
+            let range = lo..<hi
+            for i in visibleCards.keys where !range.contains(i) {
+                visibleCards.removeValue(forKey: i)?.removeFromSuperview()
+            }
+            for i in range {
+                let card: CollageTrayItemView
+                if let existing = visibleCards[i] { card = existing }
+                else {
+                    card = makeCard(at: i)
+                    visibleCards[i] = card
+                    content.addSubview(card)
+                }
+                let frame = NSRect(x: floor((size.width - cardW) / 2), y: edge + CGFloat(i) * strideY,
+                                   width: cardW, height: cardH)
+                if card.frame != frame { card.frame = frame }
+                card.raiseThumbPixel(200)
+                card.setState(selected: activeTab == .photoBox && selectedIndices.contains(i),
+                              used: activeTab == .photoBox && usedURLs.contains(card.url))
+            }
+            return
+        }
         let edge = scrollView.inset
         // 托盘拉高后卡片按高度放大，宽度不小于原来的 78。
         let height = min(280, max(1, clip.bounds.height - 4))

@@ -3918,6 +3918,11 @@ def render_changelog(lang):
     desc = ("查看 Flipic Lens 更新记录，了解拼图工作台、专业 EXIF、打印等新功能，下载 Mac 最新版或历史版本安装包。" if is_zh
             else "Read about Collage Studio, Pro EXIF, printing and other changes to Flipic Lens. Download current and previous Mac versions.")
     entries_zh = [
+        ("1.1.4", "2026-12-24", [
+            "修复专业 EXIF（⌘I）取消钉选字段后，照片信息侧栏「全部」视图仍显示该字段的问题。自定义侧栏后，「常用」与「全部」会同步隐藏已取消的字段（如机身序列号、镜头序列号等）。",
+            "拼图工作台右侧「裁剪与填充」新增「框外缩放」滑杆（10%–150%），直接拖动即可围绕相框中心等比缩放照片框。",
+            "拼图工作台照片盒与成品盒支持底部 / 左侧竖向停靠切换（点击照片盒上的停靠按钮），偏好会自动记住；左侧竖排时显示「图 / 品」短标签与单列纵向缩略图。",
+        ]),
         ("1.1.3", "2026-12-23", [
             "缩略图栏支持停靠在底部、左侧或右侧（设置 › 缩略图）：预览模式与图片工作台均支持竖向侧边缩略图栏，滚动条自动贴合内侧边缘，并随信息面板自动让位。",
             "侧边停靠时，方向键 ↑ / ↓ 自动支持上一张 / 下一张翻页，同时保留 ← / → 翻页习惯；切回底部时 ↑ / ↓ 恢复缩放。",
@@ -4162,6 +4167,11 @@ def render_changelog(lang):
         ]),
     ]
     entries_en = [
+        ("1.1.4", "2026-12-24", [
+            "Fixed an issue where unpinning a field in Pro EXIF (⌘I) only hid it from Essentials. Customized sidebar selections now hide unpinned fields (such as Body Serial or Lens Serial) in both Essentials and All.",
+            "Added a Frame Zoom slider (10%–150%) directly under Crop & Fill in Collage Studio’s inspector to scale the selected photo frame around its center.",
+            "Added a bottom / left vertical docking toggle on the Collage Studio Photo & Output Box. Vertical mode remembers your preference and switches to a compact single-column strip beside the canvas.",
+        ]),
         ("1.1.3", "2026-12-23", [
             "Dock the filmstrip on the bottom, left or right (Settings › Thumbnails). Both the viewer and Workbench support vertical side strips with an inner-edge scrollbar and automatic clearance for Photo Info.",
             "When the filmstrip is docked vertically on the left or right, ↑ and ↓ step to the previous/next photo alongside ← and →. Switching back to the bottom restores ↑/↓ zoom.",

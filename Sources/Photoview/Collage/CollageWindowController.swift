@@ -906,6 +906,46 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
 
         let trayHeight = trayDock.heightAnchor.constraint(equalToConstant: CollageTrayDockView.minHeight)
         trayDock.heightConstraint = trayHeight
+        var trayDockConstraints: [NSLayoutConstraint] = []
+        let applyTrayDockPlacement: (Bool) -> Void = { [weak self] vertical in
+            guard let self else { return }
+            NSLayoutConstraint.deactivate(trayDockConstraints)
+            if vertical {
+                trayDockConstraints = [
+                    self.trayDock.topAnchor.constraint(equalTo: self.topBar.bottomAnchor),
+                    self.trayDock.leadingAnchor.constraint(equalTo: pageStripSeparator.trailingAnchor),
+                    self.trayDock.bottomAnchor.constraint(equalTo: content.bottomAnchor),
+                    self.trayDock.widthAnchor.constraint(equalToConstant: 108),
+
+                    leftPane.bottomAnchor.constraint(equalTo: content.bottomAnchor),
+                    leftSep.bottomAnchor.constraint(equalTo: content.bottomAnchor),
+                    rightPane.bottomAnchor.constraint(equalTo: content.bottomAnchor),
+                    rightSep.bottomAnchor.constraint(equalTo: content.bottomAnchor),
+
+                    self.canvasView.leadingAnchor.constraint(equalTo: self.trayDock.trailingAnchor),
+                    self.canvasView.bottomAnchor.constraint(equalTo: content.bottomAnchor),
+                ]
+            } else {
+                trayDockConstraints = [
+                    self.trayDock.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+                    self.trayDock.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+                    self.trayDock.bottomAnchor.constraint(equalTo: content.bottomAnchor),
+                    trayHeight,
+
+                    leftPane.bottomAnchor.constraint(equalTo: self.trayDock.topAnchor),
+                    leftSep.bottomAnchor.constraint(equalTo: self.trayDock.topAnchor),
+                    rightPane.bottomAnchor.constraint(equalTo: self.trayDock.topAnchor),
+                    rightSep.bottomAnchor.constraint(equalTo: self.trayDock.topAnchor),
+
+                    self.canvasView.leadingAnchor.constraint(equalTo: pageStripSeparator.trailingAnchor),
+                    self.canvasView.bottomAnchor.constraint(equalTo: self.trayDock.topAnchor),
+                ]
+            }
+            NSLayoutConstraint.activate(trayDockConstraints)
+            content.layoutSubtreeIfNeeded()
+        }
+        trayDock.onToggleVertical = applyTrayDockPlacement
+        applyTrayDockPlacement(trayDock.isVertical)
         trayDock.applyHeightPreference()
         NSLayoutConstraint.activate([
             topBar.topAnchor.constraint(equalTo: content.topAnchor),
@@ -942,35 +982,24 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
             previewBtn.trailingAnchor.constraint(equalTo: undoBtn.leadingAnchor, constant: -8),
             previewBtn.centerYAnchor.constraint(equalTo: topBar.centerYAnchor),
 
-            trayDock.leadingAnchor.constraint(equalTo: content.leadingAnchor),
-            trayDock.trailingAnchor.constraint(equalTo: content.trailingAnchor),
-            trayDock.bottomAnchor.constraint(equalTo: content.bottomAnchor),
-            trayHeight,
-
             leftPane.topAnchor.constraint(equalTo: topBar.bottomAnchor),
             leftPane.leadingAnchor.constraint(equalTo: content.leadingAnchor),
-            leftPane.bottomAnchor.constraint(equalTo: trayDock.topAnchor),
             leftPane.widthAnchor.constraint(equalToConstant: 242),
 
             leftSep.topAnchor.constraint(equalTo: topBar.bottomAnchor),
             leftSep.leadingAnchor.constraint(equalTo: leftPane.trailingAnchor),
-            leftSep.bottomAnchor.constraint(equalTo: trayDock.topAnchor),
             leftSep.widthAnchor.constraint(equalToConstant: 1),
 
             rightPane.topAnchor.constraint(equalTo: topBar.bottomAnchor),
             rightPane.trailingAnchor.constraint(equalTo: content.trailingAnchor),
-            rightPane.bottomAnchor.constraint(equalTo: trayDock.topAnchor),
             rightPane.widthAnchor.constraint(equalToConstant: 268),
 
             rightSep.topAnchor.constraint(equalTo: topBar.bottomAnchor),
             rightSep.trailingAnchor.constraint(equalTo: rightPane.leadingAnchor),
-            rightSep.bottomAnchor.constraint(equalTo: trayDock.topAnchor),
             rightSep.widthAnchor.constraint(equalToConstant: 1),
 
             canvasView.topAnchor.constraint(equalTo: topBar.bottomAnchor),
-            canvasView.leadingAnchor.constraint(equalTo: pageStripSeparator.trailingAnchor),
             canvasView.trailingAnchor.constraint(equalTo: rightSep.leadingAnchor),
-            canvasView.bottomAnchor.constraint(equalTo: trayDock.topAnchor),
 
             canvasHintLabel.centerXAnchor.constraint(equalTo: canvasView.centerXAnchor),
             canvasHintLabel.leadingAnchor.constraint(greaterThanOrEqualTo: canvasView.leadingAnchor, constant: 12),
@@ -984,6 +1013,7 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
             undoToast.centerXAnchor.constraint(equalTo: canvasView.centerXAnchor),
             undoToast.bottomAnchor.constraint(equalTo: canvasHintLabel.topAnchor, constant: -8),
         ])
+        applyTrayDockPlacement(trayDock.isVertical)
         for button in [undoBtn, redoBtn, copyBtn, toOutputBoxBtn] {
             toolbarTitleWidths[button] = button.intrinsicContentSize.width
             button.toolTip = button.title
@@ -3471,6 +3501,19 @@ final class CollageWindowController: NSWindowController, CollageCanvasViewDelega
         wrap.addArrangedSubview(makeSliderRow(title: L10n.t("collage.param.zoom", "框内缩放"), value: item.contentScale * 100, range: 100...500, unit: "%", width: width) { [weak self] v, done in
             self?.mutateSelectedItem(at: index, commit: done) {
                 $0.contentScale = CollageCropMath.clampScale(v / 100.0)
+            }
+        })
+
+        // 框外缩放：围绕相框中心等比放大 / 缩小整个相框（宽度占画布宽度的百分比）
+        let framePct = max(10, min(150, Double(item.frame.width * 100)))
+        wrap.addArrangedSubview(makeSliderRow(title: L10n.t("collage.param.frameScale", "框外缩放"), value: framePct, range: 10...150, unit: "%", width: width) { [weak self] v, done in
+            self?.mutateSelectedItem(at: index, commit: done) { it in
+                let targetW = max(0.05, min(1.5, CGFloat(v / 100.0)))
+                guard it.frame.width > 0.001 else { return }
+                let ratio = targetW / it.frame.width
+                let newW = targetW
+                let newH = max(0.05, min(2.0, it.frame.height * ratio))
+                it.frame = CGRect(x: it.frame.midX - newW / 2, y: it.frame.midY - newH / 2, width: newW, height: newH)
             }
         })
 
