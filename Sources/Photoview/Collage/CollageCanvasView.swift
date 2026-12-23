@@ -164,6 +164,7 @@ final class CollageCanvasView: NSView {
     private enum DragOperation {
         case none
         case panCanvas(startViewPt: NSPoint, startPan: CGPoint)
+        case zoomCanvas(startViewPt: NSPoint, startZoom: CGFloat, centerInView: NSPoint)
         case marquee(startViewPt: NSPoint, currentViewPt: NSPoint, baseSelection: Set<UUID>)
         case moveSelection(itemIDs: Set<UUID>, wholeGroupIDs: Set<UUID>, startCanvasPt: CGPoint, startFrames: [UUID: CGRect], startGroupBounds: [UUID: CGRect], startUnion: CGRect)
         case resizeSingle(itemID: UUID, handle: Handle, startCanvasPt: CGPoint, startFrame: CGRect, lockedRatio: CGFloat?)
@@ -1419,6 +1420,15 @@ final class CollageCanvasView: NSView {
             return
         }
 
+        // 0.2 按住 Option (Alt) + 左键在空白画布拖动 = 以画布中心点连续放大 / 缩小
+        if event.modifierFlags.contains(.option), hitTestItemIndex(atCanvasPt: cpt, includeLocked: true) == nil {
+            let cr = canvasRectInView
+            let center = NSPoint(x: cr.midX, y: cr.midY)
+            dragOp = .zoomCanvas(startViewPt: pt, startZoom: canvasZoom, centerInView: center)
+            NSCursor.resizeLeftRight.set()
+            return
+        }
+
         let rects = currentItemRectsInCanvas()
         let toggleSelection = !event.modifierFlags.intersection([.shift, .command, .control]).isEmpty
         let optDown = event.modifierFlags.contains(.option)
@@ -1664,6 +1674,11 @@ final class CollageCanvasView: NSView {
             constrainStripPan()
             needsLayout = true
             needsDisplay = true
+
+        case .zoomCanvas(let startPt, let startZoom, let center):
+            let delta = (pt.x - startPt.x) - (pt.y - startPt.y)
+            let target = startZoom * exp(delta / 180.0)
+            setCanvasZoom(target, anchorInView: center)
 
         case .marquee(let startPt, _, let baseSel):
             dragOp = .marquee(startViewPt: startPt, currentViewPt: pt, baseSelection: baseSel)
@@ -1950,7 +1965,7 @@ final class CollageCanvasView: NSView {
         }
 
         switch dragOp {
-        case .none, .panCanvas, .marquee:
+        case .none, .panCanvas, .zoomCanvas, .marquee:
             return
         case .moveSelection:
             if let ids = pendingShiftDeselect {

@@ -1,13 +1,26 @@
 import AppKit
 
 extension NSScrollView {
-    /// 悬停在底部缩略图栏上滚动：一律只自由横向滚动缩略图条，不切换上方大图，点到某张时再切。
-    /// 触控板左右滑走系统原生（带惯性与回弹）；上下滑与普通鼠标上下/左右滚轮换算为横向滚动，一甩就能滚到末尾跳过大量照片
+    /// 悬停在底部/侧边缩略图栏上滚动：一律只自由滚动缩略图条，不切换大图，点到某张时再切。
     /// 返回 false 时由调用方交给 NSScrollView 原生处理。
-    func scrollThumbnailStrip(with event: NSEvent, pitch: CGFloat) -> Bool {
+    func scrollThumbnailStrip(with event: NSEvent, pitch: CGFloat, vertical: Bool = false) -> Bool {
         let dx = event.scrollingDeltaX
         let dy = event.scrollingDeltaY
         let precise = event.hasPreciseScrollingDeltas
+        if vertical {
+            // 竖向缩略图栏：上下滚轮和双指上下滑直接走原生垂直滚动 + 惯性
+            if !precise || abs(dy) >= abs(dx) { return false }
+            let maxY = (documentView?.bounds.height ?? 0) - contentView.bounds.height
+            guard maxY > 0.5 else { return true }
+            let step = -dx
+            guard abs(step) > 0.01 else { return true }
+            let ny = min(max(contentView.bounds.origin.y + step, 0), maxY)
+            if abs(ny - contentView.bounds.origin.y) > 0.01 {
+                contentView.scroll(to: NSPoint(x: contentView.bounds.origin.x, y: ny))
+                reflectScrolledClipView(contentView)
+            }
+            return true
+        }
         // 触控板 / 妙控鼠标左右滑：原生 1:1 横向滚动 + 惯性 + 橡皮筋
         if precise && abs(dx) >= abs(dy) {
             return false
@@ -34,7 +47,23 @@ extension NSScrollView {
     }
 }
 
-/// 底部横向缩略图胶片条
+/// 缩略图栏停靠位置：底部（默认）/ 左侧 / 右侧
+enum FilmstripPosition: Int, CaseIterable {
+    case bottom = 0
+    case left = 1
+    case right = 2
+
+    private static let key = "filmstripPosition"
+
+    static var current: FilmstripPosition {
+        get { FilmstripPosition(rawValue: UserDefaults.standard.integer(forKey: key)) ?? .bottom }
+        set { UserDefaults.standard.set(newValue.rawValue, forKey: key) }
+    }
+
+    var isVertical: Bool { self != .bottom }
+}
+
+/// 缩略图胶片条（支持底部横向、左侧/右侧竖向）
 final class FilmstripView: NSScrollView {
     let collectionView = FilmstripCollectionView()
     /// 常驻的细滚动条：系统的浮动滚动条不动就藏起来，看不出这一张在文件夹里大概的位置
@@ -45,13 +74,14 @@ final class FilmstripView: NSScrollView {
     var onScrollSettled: (() -> Void)?
     var onVisibleRangeChanged: (() -> Void)?
     private(set) var isFastScrolling = false
-    private var lastScrollX: CGFloat = 0
+    private var lastScrollOffset: CGFloat = 0
     private var lastScrollTime: CFTimeInterval = 0
     private var scrollSettleWork: DispatchWorkItem?
     private var programmaticScroll = false
-    private var lastLayoutHeight: CGFloat = 0
+    private var lastLayoutSize: CGFloat = 0
+    private(set) var position: FilmstripPosition = FilmstripPosition.current
 
-    /// 缩略图大小（点），设置里可选；格子是正方形，缩略图栏高度 = 格子 + 上下各 6
+    /// 缩略图大小（点），设置里可选；格子是正方形，缩略图栏厚度 = 格子 + 两侧各 6
     static let thumbSizes: [CGFloat] = [48, 64, 96, 128]
     static var thumbSize: CGFloat {
         get {
@@ -66,23 +96,51 @@ final class FilmstripView: NSScrollView {
         set { UserDefaults.standard.set(newValue, forKey: "filmstripOff") }
     }
     static var stripHeight: CGFloat { thumbSize + 12 }
+    static var stripWidth: CGFloat { thumbSize + 12 }
     /// 解码缩略图用的像素尺寸：Retina 两倍，最少 128
     static var thumbPixel: CGFloat { max(128, thumbSize * 2) }
+
+    func applyPosition(_ newPosition: FilmstripPosition) {
+        position = newPosition
+        guard let layout = collectionView.collectionViewLayout as? FilmstripFlowLayout else { return }
+        let v = newPosition.isVertical
+        layout.isVertical = v
+        layout.scrollDirection = v ? .vertical : .horizontal
+        layout.sectionInset = v
+            ? NSEdgeInsets(top: 10, left: 6, bottom: 10, right: 6)
+            : NSEdgeInsets(top: 6, left: 10, bottom: 6, right: 10)
+        layout.itemSize = NSSize(width: Self.thumbSize, height: Self.thumbSize)
+        scrollBar.isVertical = v
+        lastLayoutSize = 0
+        if v {
+            let initW = max(bounds.width, Self.stripWidth)
+            setFrameSize(NSSize(width: initW, height: max(bounds.height, Self.stripHeight)))
+            collectionView.setFrameSize(NSSize(width: initW, height: collectionView.frame.height))
+        }
+        layout.invalidateLayout()
+        needsLayout = true
+        tile()
+    }
 
     func applyThumbSize() {
         (collectionView.collectionViewLayout as? NSCollectionViewFlowLayout)?.itemSize =
             NSSize(width: Self.thumbSize, height: Self.thumbSize)
+        lastLayoutSize = 0
         collectionView.collectionViewLayout?.invalidateLayout()
     }
 
     init() {
-        super.init(frame: .zero)
+        super.init(frame: NSRect(x: 0, y: 0, width: Self.stripWidth, height: Self.stripHeight))
 
         let layout = FilmstripFlowLayout()
-        layout.scrollDirection = .horizontal
+        let v = position.isVertical
+        layout.isVertical = v
+        layout.scrollDirection = v ? .vertical : .horizontal
         layout.itemSize = NSSize(width: Self.thumbSize, height: Self.thumbSize)
         layout.minimumLineSpacing = 8
-        layout.sectionInset = NSEdgeInsets(top: 6, left: 10, bottom: 6, right: 10)
+        layout.sectionInset = v
+            ? NSEdgeInsets(top: 10, left: 6, bottom: 10, right: 6)
+            : NSEdgeInsets(top: 6, left: 10, bottom: 6, right: 10)
 
         collectionView.collectionViewLayout = layout
         collectionView.isSelectable = true
@@ -97,6 +155,7 @@ final class FilmstripView: NSScrollView {
         documentView = collectionView
 
         scrollBar.scrollView = self
+        scrollBar.isVertical = v
         addSubview(scrollBar)
         contentView.postsBoundsChangedNotifications = true
         collectionView.postsFrameChangedNotifications = true
@@ -124,18 +183,18 @@ final class FilmstripView: NSScrollView {
     /// 停下来或减速 70ms 后再统一解当前屏幕里能看到的格子
     private func noteScrollBoundsChanged() {
         let now = CFAbsoluteTimeGetCurrent()
-        let x = contentView.bounds.origin.x
+        let cur = position.isVertical ? contentView.bounds.origin.y : contentView.bounds.origin.x
         if programmaticScroll {
-            lastScrollX = x
+            lastScrollOffset = cur
             lastScrollTime = now
             return
         }
         let dt = now - lastScrollTime
         if lastScrollTime > 0, dt > 0, dt < 0.25 {
-            let speed = abs(x - lastScrollX) / CGFloat(max(dt, 0.004))
+            let speed = abs(cur - lastScrollOffset) / CGFloat(max(dt, 0.004))
             if speed > 3200 { isFastScrolling = true }
         }
-        lastScrollX = x
+        lastScrollOffset = cur
         lastScrollTime = now
         if isFastScrolling {
             scrollSettleWork?.cancel()
@@ -155,17 +214,28 @@ final class FilmstripView: NSScrollView {
         max(0, (documentView?.bounds.width ?? 0) - contentView.bounds.width)
     }
 
-    /// 滚动条放在缩略图下面留的那 6 点里，不压在缩略图上
+    /// 滚动条放在缩略图边缘留的那 6 点里，不压在缩略图上
     override func tile() {
         super.tile()
-        // 从小图切到大图或按 T 展开时，流式布局可能还记着上一档的可用高度。
-        let h = contentView.bounds.height
-        if h > 0, h != lastLayoutHeight {
-            lastLayoutHeight = h
-            collectionView.setFrameSize(NSSize(width: collectionView.frame.width, height: h))
-            collectionView.collectionViewLayout?.invalidateLayout()
+        if position.isVertical {
+            let w = contentView.bounds.width
+            if w > 0, w != lastLayoutSize {
+                lastLayoutSize = w
+                collectionView.setFrameSize(NSSize(width: w, height: collectionView.frame.height))
+                collectionView.collectionViewLayout?.invalidateLayout()
+            }
+            let barX: CGFloat = position == .left ? max(bounds.width - 6, 0) : 0
+            scrollBar.frame = NSRect(x: barX, y: 10, width: 6, height: max(bounds.height - 20, 0))
+        } else {
+            // 从小图切到大图或按 T 展开时，流式布局可能还记着上一档的可用高度。
+            let h = contentView.bounds.height
+            if h > 0, h != lastLayoutSize {
+                lastLayoutSize = h
+                collectionView.setFrameSize(NSSize(width: collectionView.frame.width, height: h))
+                collectionView.collectionViewLayout?.invalidateLayout()
+            }
+            scrollBar.frame = NSRect(x: 10, y: isFlipped ? bounds.height - 6 : 0, width: max(bounds.width - 20, 0), height: 6)
         }
-        scrollBar.frame = NSRect(x: 10, y: isFlipped ? bounds.height - 6 : 0, width: max(bounds.width - 20, 0), height: 6)
         scrollBar.needsDisplay = true
     }
 
@@ -180,17 +250,18 @@ final class FilmstripView: NSScrollView {
         programmaticScroll = true
         defer {
             programmaticScroll = false
-            lastScrollX = contentView.bounds.origin.x
+            lastScrollOffset = position.isVertical ? contentView.bounds.origin.y : contentView.bounds.origin.x
             lastScrollTime = CFAbsoluteTimeGetCurrent()
         }
         collectionView.scrollToItems(at: Set([IndexPath(item: index, section: 0)]),
-                                     scrollPosition: .centeredHorizontally)
+                                     scrollPosition: position.isVertical ? .centeredVertically : .centeredHorizontally)
     }
 
     override func scrollWheel(with event: NSEvent) {
         let layout = collectionView.collectionViewLayout as? NSCollectionViewFlowLayout
-        let pitch = (layout?.itemSize.width ?? Self.thumbSize) + (layout?.minimumLineSpacing ?? 8)
-        if !scrollThumbnailStrip(with: event, pitch: pitch) { super.scrollWheel(with: event) }
+        let itemSide = position.isVertical ? (layout?.itemSize.height ?? Self.thumbSize) : (layout?.itemSize.width ?? Self.thumbSize)
+        let pitch = itemSide + (layout?.minimumLineSpacing ?? 8)
+        if !scrollThumbnailStrip(with: event, pitch: pitch, vertical: position.isVertical) { super.scrollWheel(with: event) }
     }
 
     override func otherMouseDown(with event: NSEvent) {
@@ -552,9 +623,10 @@ final class FilmstripItem: NSCollectionViewItem {
     }
 }
 
-/// 缩略图栏底部的滚动条：一直显示，拖动滑块或点在空处都能滚；照片少、一屏放得下时不画
+/// 缩略图栏滚动条：支持横向（底部）和竖向（左右侧），一直显示，拖动滑块或点在空处都能滚；一屏放得下时不画
 final class FilmstripScrollBar: NSView {
     weak var scrollView: NSScrollView?
+    var isVertical = false { didSet { needsDisplay = true } }
     private var dragStart: (mouse: CGFloat, offset: CGFloat)?
     private var hovering = false
 
@@ -565,7 +637,21 @@ final class FilmstripScrollBar: NSView {
     }
 
     private var metrics: Metrics? {
-        guard let sv = scrollView, let doc = sv.documentView, bounds.width > 0 else { return nil }
+        guard let sv = scrollView, let doc = sv.documentView else { return nil }
+        if isVertical {
+            guard bounds.height > 0 else { return nil }
+            let visible = sv.contentView.bounds.height
+            let total = doc.frame.height
+            guard total > visible + 1 else { return nil }
+            let h = max(bounds.height * visible / total, 28)
+            let maxOffset = total - visible
+            let travel = bounds.height - h
+            let cur = min(max(sv.contentView.bounds.minY / maxOffset, 0), 1)
+            let y = sv.contentView.isFlipped ? travel * cur : travel * (1 - cur)
+            return Metrics(knob: NSRect(x: (bounds.width - 4) / 2, y: y, width: 4, height: h),
+                           maxOffset: maxOffset, travel: travel)
+        }
+        guard bounds.width > 0 else { return nil }
         let visible = sv.contentView.bounds.width
         let total = doc.frame.width
         guard total > visible + 1 else { return nil }
@@ -586,28 +672,48 @@ final class FilmstripScrollBar: NSView {
 
     private func scroll(to offset: CGFloat) {
         guard let sv = scrollView, let m = metrics else { return }
-        let x = min(max(offset, 0), m.maxOffset)
-        sv.contentView.scroll(to: NSPoint(x: x, y: sv.contentView.bounds.minY))
+        let clamped = min(max(offset, 0), m.maxOffset)
+        if isVertical {
+            sv.contentView.scroll(to: NSPoint(x: sv.contentView.bounds.minX, y: clamped))
+        } else {
+            sv.contentView.scroll(to: NSPoint(x: clamped, y: sv.contentView.bounds.minY))
+        }
         sv.reflectScrolledClipView(sv.contentView)
     }
 
     override func mouseDown(with event: NSEvent) {
         guard let sv = scrollView, var m = metrics else { return }
         let p = convert(event.locationInWindow, from: nil)
-        // 点在空处：滑块中心移到点的位置，接着可以拖
-        if !m.knob.insetBy(dx: 0, dy: -3).contains(p), m.travel > 0 {
-            scroll(to: (p.x - m.knob.width / 2) / m.travel * m.maxOffset)
-            guard let n = metrics else { return }
-            m = n
+        if isVertical {
+            if !m.knob.insetBy(dx: -3, dy: 0).contains(p), m.travel > 0 {
+                let ratio = sv.contentView.isFlipped
+                    ? (p.y - m.knob.height / 2) / m.travel
+                    : 1 - (p.y - m.knob.height / 2) / m.travel
+                scroll(to: ratio * m.maxOffset)
+                guard let n = metrics else { return }
+                m = n
+            }
+            dragStart = (p.y, sv.contentView.bounds.minY)
+        } else {
+            if !m.knob.insetBy(dx: 0, dy: -3).contains(p), m.travel > 0 {
+                scroll(to: (p.x - m.knob.width / 2) / m.travel * m.maxOffset)
+                guard let n = metrics else { return }
+                m = n
+            }
+            dragStart = (p.x, sv.contentView.bounds.minX)
         }
-        dragStart = (p.x, sv.contentView.bounds.minX)
         needsDisplay = true
     }
 
     override func mouseDragged(with event: NSEvent) {
-        guard let start = dragStart, let m = metrics, m.travel > 0 else { return }
+        guard let sv = scrollView, let start = dragStart, let m = metrics, m.travel > 0 else { return }
         let p = convert(event.locationInWindow, from: nil)
-        scroll(to: start.offset + (p.x - start.mouse) / m.travel * m.maxOffset)
+        if isVertical {
+            let dy = sv.contentView.isFlipped ? (p.y - start.mouse) : -(p.y - start.mouse)
+            scroll(to: start.offset + dy / m.travel * m.maxOffset)
+        } else {
+            scroll(to: start.offset + (p.x - start.mouse) / m.travel * m.maxOffset)
+        }
     }
 
     override func mouseUp(with event: NSEvent) {
@@ -654,13 +760,19 @@ final class TagDotsView: NSView {
 }
 
 
-/// 缩略图栏收起时高度是 0，流式布局会因「格子高度必须小于集合视图高度」报警告。
-/// 栏矮于格子加上下边距时，布局用的格子高度压到放得下的值（收起时不可见，展开后恢复原尺寸），可见效果不变
+/// 缩略图栏收起时高度（或宽度）是 0，流式布局会因「格子尺寸必须小于集合视图尺寸」报警告。
+/// 收起时把布局尺寸压到放得下的值（收起时不可见，展开后恢复原尺寸），可见效果不变
 final class FilmstripFlowLayout: NSCollectionViewFlowLayout {
+    var isVertical = false
+
     override var itemSize: NSSize {
         get {
             let real = super.itemSize
             guard let cv = collectionView else { return real }
+            if isVertical {
+                let room = cv.bounds.width - sectionInset.left - sectionInset.right
+                return room < real.width ? NSSize(width: max(1, room - 0.5), height: real.height) : real
+            }
             let room = cv.bounds.height - sectionInset.top - sectionInset.bottom
             return room < real.height ? NSSize(width: real.width, height: max(1, room - 0.5)) : real
         }

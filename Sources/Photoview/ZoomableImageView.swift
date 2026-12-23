@@ -1329,12 +1329,26 @@ final class ZoomableImageView: NSView {
         }
     }
 
+    private var optionZoomStart: (mouse: CGPoint, scale: CGFloat, anchor: CGPoint)?
+
     override func mouseDown(with event: NSEvent) {
         onMouseDown?()
         mouseMovedSinceDown = false
         if event.clickCount >= 2 { pendingSingleClick?.cancel(); pendingSingleClick = nil }
+        let p = convert(event.locationInWindow, from: nil)
+        // 按住 Option (Alt) + 左键拖动：以图片中心点连续放大 / 缩小（向右或向上拖放大，向左或向下拖缩小）
+        if !isCropping, image != nil, event.modifierFlags.contains(.option) {
+            let c = contentSize
+            let center = CGPoint(x: origin.x + c.width * scale / 2, y: origin.y + c.height * scale / 2)
+            optionZoomStart = (p, scale, center)
+            windowDragStart = nil
+            dragStartOrigin = nil
+            dragStartPoint = nil
+            return
+        }
+        optionZoomStart = nil
         dragStartOrigin = origin
-        dragStartPoint = convert(event.locationInWindow, from: nil)
+        dragStartPoint = p
         if dragsWindowWhenFit, mode == .fit, let w = window, !w.styleMask.contains(.fullScreen) {
             windowDragStart = (w.frame.origin, w.convertPoint(toScreen: event.locationInWindow))
         } else {
@@ -1344,6 +1358,15 @@ final class ZoomableImageView: NSView {
     }
 
     override func mouseDragged(with event: NSEvent) {
+        if let start = optionZoomStart {
+            let p = convert(event.locationInWindow, from: nil)
+            if hypot(p.x - start.mouse.x, p.y - start.mouse.y) > 2 { mouseMovedSinceDown = true }
+            let delta = (p.x - start.mouse.x) - (p.y - start.mouse.y)
+            let target = start.scale * exp(delta / 180.0)
+            onActivity?()
+            zoom(to: target, anchor: start.anchor, animated: false)
+            return
+        }
         if let start = windowDragStart, let w = window {
             let m = w.convertPoint(toScreen: event.locationInWindow)
             if hypot(m.x - start.mouse.x, m.y - start.mouse.y) > 3 { mouseMovedSinceDown = true }
@@ -1369,6 +1392,7 @@ final class ZoomableImageView: NSView {
     }
 
     override func mouseUp(with event: NSEvent) {
+        optionZoomStart = nil
         windowDragStart = nil
         dragStartOrigin = nil
         dragStartPoint = nil
@@ -1513,19 +1537,25 @@ final class ZoomableImageView: NSView {
     }
 
     override func keyDown(with event: NSEvent) {
+        if !handlePhotoKey(event) { super.keyDown(with: event) }
+    }
+
+    /// 对比视图转发给当前照片时也走这里。未绑定的按键由调用方沿自己的响应链传递。
+    func handlePhotoKey(_ event: NSEvent) -> Bool {
         onActivity?()
-        if onKeyIntercept?(event) == true { return }
+        if onKeyIntercept?(event) == true { return true }
         if let action = Shortcuts.action(for: event) {
             perform(action, event)
-            return
+            return true
         }
         // 固定按键：= / - 同 ↑ / ↓ 缩放，Esc 逐级退出
         switch event.charactersIgnoringModifiers ?? "" {
         case "=", "+": zoomIn()
         case "-", "_": zoomOut()
         case "\u{1B}": onEscape?()
-        default: super.keyDown(with: event)
+        default: return false
         }
+        return true
     }
 
     private func perform(_ action: ShortcutAction, _ event: NSEvent) {
@@ -1534,8 +1564,20 @@ final class ZoomableImageView: NSView {
         case .next: onNavigate?(1)
         case .first: onFirst?()
         case .last: onLast?()
-        case .zoomIn: zoomIn()
-        case .zoomOut: zoomOut()
+        case .zoomIn:
+            if FilmstripPosition.current.isVertical, (event.keyCode == 126 || event.keyCode == 125),
+               event.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty {
+                onNavigate?(event.keyCode == 126 ? -1 : 1)
+            } else {
+                zoomIn()
+            }
+        case .zoomOut:
+            if FilmstripPosition.current.isVertical, (event.keyCode == 126 || event.keyCode == 125),
+               event.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty {
+                onNavigate?(event.keyCode == 126 ? -1 : 1)
+            } else {
+                zoomOut()
+            }
         case .zoomAtPointer:
             // 同 Lyn：在鼠标处放大到 100%，再按恢复。按住不放时系统会连发，只认第一次按下；
             // 按住超过一会儿再松开算「看一眼」，松手就回到适应窗口（弹簧式，见 keyUp）
@@ -1559,7 +1601,8 @@ final class ZoomableImageView: NSView {
         case .rotateCW: rotate(clockwise: 1)
         case .rotateCCW: rotate(clockwise: -1)
         case .rename: onRename?()
-        case .trash: onTrash?()
+        case .trash:
+            if !event.isARepeat { onTrash?() }
         default: onCommand?(action)
         }
     }

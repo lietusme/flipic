@@ -328,19 +328,16 @@ final class FolderModel {
         if remaining.count != hidden.count { setHidden(remaining) }
     }
 
-    /// 移动走的文件从列表里拿掉；当前这张被拿掉时停在原位置的下一张
+    /// 当前照片也移走时，停在它后面第一张留下的照片。多选可能同时移走焦点之前的照片。
     func remove(urls: Set<URL>) {
-        let cur = current?.url
-        let oldIndex = index
+        let removedBefore = items.prefix(index).reduce(into: 0) { count, item in
+            if urls.contains(item.url) { count += 1 }
+        }
         revision += 1
         items.removeAll { urls.contains($0.url) }
         unfiltered?.removeAll { urls.contains($0.url) }
         hidden.subtract(urls)
-        if let cur, !urls.contains(cur) {
-            index = items.firstIndex { $0.url == cur } ?? 0
-        } else {
-            index = min(oldIndex, max(items.count - 1, 0))
-        }
+        index = min(index - removedBefore, max(items.count - 1, 0))
     }
 
     @discardableResult

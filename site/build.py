@@ -3918,6 +3918,11 @@ def render_changelog(lang):
     desc = ("查看 Flipic Lens 更新记录，了解拼图工作台、专业 EXIF、打印等新功能，下载 Mac 最新版或历史版本安装包。" if is_zh
             else "Read about Collage Studio, Pro EXIF, printing and other changes to Flipic Lens. Download current and previous Mac versions.")
     entries_zh = [
+        ("1.1.3", "2026-12-23", [
+            "缩略图栏支持停靠在底部、左侧或右侧（设置 › 缩略图）：预览模式与图片工作台均支持竖向侧边缩略图栏，滚动条自动贴合内侧边缘，并随信息面板自动让位。",
+            "侧边停靠时，方向键 ↑ / ↓ 自动支持上一张 / 下一张翻页，同时保留 ← / → 翻页习惯；切回底部时 ↑ / ↓ 恢复缩放。",
+            "新增 Option（Alt）+ 左键拖动：在预览模式与图片工作台以图片中心点连续放大或缩小；在拼图工作台空白画布拖动则以画布中心点缩放。",
+        ]),
         ("1.1.2", "2026-12-23", [
             "照片信息面板（「常用」与「全部」）恢复经典顺序：优先展示相机、镜头、拍摄参数（快门 / 光圈 / ISO / 焦距）与曝光信息，署名与版权信息移至后面，不再挤占首屏。",
             "专业 EXIF（⌘I）自定义侧边栏的「默认精简」预设严格对齐旧版核心 16 项字段（相机、镜头、拍摄参数、曝光/测光/闪光/白平衡、时间、尺寸、格式、色深、色彩描述、地点、软件、文件）。",
@@ -4157,6 +4162,11 @@ def render_changelog(lang):
         ]),
     ]
     entries_en = [
+        ("1.1.3", "2026-12-23", [
+            "Dock the filmstrip on the bottom, left or right (Settings › Thumbnails). Both the viewer and Workbench support vertical side strips with an inner-edge scrollbar and automatic clearance for Photo Info.",
+            "When the filmstrip is docked vertically on the left or right, ↑ and ↓ step to the previous/next photo alongside ← and →. Switching back to the bottom restores ↑/↓ zoom.",
+            "Hold Option (Alt) and drag to zoom smoothly around the image center in the viewer and Workbench, or around the canvas center when dragging empty space in Collage Studio.",
+        ]),
         ("1.1.2", "2026-12-23", [
             "Photo Info (both Essentials and All) restores the classic camera-first order: Camera, Lens, Shooting parameters (shutter, aperture, ISO, focal length) and exposure details now appear first, with creator and copyright moved below.",
             "The Default preset in Pro EXIF (⌘I) sidebar customization now matches the classic 16 core fields (camera, lens, exposure, date, dimensions, format, bit depth, color profile, location, software and file).",

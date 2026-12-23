@@ -425,6 +425,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         ExtDiskCache.shared.scheduleStartupTrim()
         NSApp.activate(ignoringOtherApps: true)
 
+        #if FLIPIC_PRO && DEBUG
+        if QuietTest.on, CommandLine.arguments.contains("--photodeletekeytest") {
+            Task { @MainActor in await PhotoDeleteKeyTest.run() }
+            return
+        }
+        #endif
         #if FLIPIC_PRO
         if let i = CommandLine.arguments.firstIndex(of: "--stripsel-shot"), i + 2 < CommandLine.arguments.count {
             let out = CommandLine.arguments[i + 1], folder = CommandLine.arguments[i + 2]

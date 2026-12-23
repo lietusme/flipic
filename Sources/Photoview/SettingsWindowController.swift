@@ -885,6 +885,7 @@ private final class ViewingSettingsPane: NSViewController, SettingsPane {
     private let wrap = NSButton(checkboxWithTitle: L10n.t("set.wrap", "翻过最后一张回到第一张"), target: nil, action: nil)
     private let intervalPopup = NSPopUpButton()
     private let thumbPopup = NSPopUpButton()
+    private let thumbPosPopup = NSPopUpButton()
     private let slideFade = NSButton(checkboxWithTitle: L10n.t("set.slideFade", "切换时渐变"), target: nil, action: nil)
     private let fadePopup = NSPopUpButton()
     private let escCloses = NSButton(checkboxWithTitle: L10n.t("set.escCloses", "按 Esc 或 ⌘W 关闭窗口"), target: nil, action: nil)
@@ -972,6 +973,16 @@ private final class ViewingSettingsPane: NSViewController, SettingsPane {
             thumbPopup.lastItem?.tag = Int(size)
         }
         thumbPopup.action = #selector(thumbSizeChanged)
+        for (title, pos) in [
+            (L10n.t("set.thumbPosBottom", "底部"), FilmstripPosition.bottom),
+            (L10n.t("set.thumbPosLeft", "左侧"), FilmstripPosition.left),
+            (L10n.t("set.thumbPosRight", "右侧"), FilmstripPosition.right),
+        ] {
+            thumbPosPopup.addItem(withTitle: title)
+            thumbPosPopup.lastItem?.tag = pos.rawValue
+        }
+        thumbPosPopup.target = self
+        thumbPosPopup.action = #selector(thumbPosChanged)
         for c in [intervalPopup, fadePopup, thumbPopup] as [NSControl] { c.target = self }
         fadePopup.action = #selector(slideFadeChanged)
         slideFade.target = self; slideFade.action = #selector(slideFadeChanged)
@@ -1059,8 +1070,8 @@ private final class ViewingSettingsPane: NSViewController, SettingsPane {
             [label(L10n.t("set.formatBadgeLabel", "格式角标：")), formatBadgeBox],
             spacerRow(note(L10n.t("set.formatBadgeNote", "不同格式用固定底色区分（蓝 JPG、绿 PNG、紫 HEIC、琥珀 RAW 等），大图与缩略图同步显示；设为默认看图后，访达关闭图标预览时也会自动按格式分色显示。"))),
             [label(L10n.t("set.backdrop", "背景：")), backdropRow],
-            [label(L10n.t("set.thumbs", "缩略图：")), thumbPopup],
-            spacerRow(note(L10n.t("set.thumbsNote", "关掉后看图窗口底部不显示缩略图栏，按 T 可以临时打开。"))),
+            [label(L10n.t("set.thumbs", "缩略图：")), { let s = NSStackView(views: [thumbPopup, thumbPosPopup]); s.orientation = .horizontal; s.spacing = 8; s.alignment = .centerY; return s }()],
+            spacerRow(note(L10n.t("set.thumbsNote", "支持停靠在底部、左侧或右侧；关掉后默认不显示缩略图栏，按 T 可以临时打开。"))),
             [label(L10n.t("set.rotSave", "保存修改：")), rotRow],
             spacerRow(note(L10n.t("set.rotSaveNote", "选「每次询问」时，旋转（R / L）、裁剪和拉直（⇧R）先只改显示，按 ⌘⌥S 或底部的「保存…」才写进文件；选覆盖原图或另存一份，改完会自动保存。裁剪过的照片不会不问就覆盖原图，保存时仍会问一次。RAW 转 90° 是无损的，裁剪或拉直过的 RAW 只能另存成 JPEG。"))),
             [label(L10n.t("set.recents", "最近打开：")), recentsCheck],
@@ -1142,6 +1153,8 @@ private final class ViewingSettingsPane: NSViewController, SettingsPane {
         transparencyCheck.state = ZoomableImageView.showsTransparencyGrid ? .on : .off
         recentsCheck.state = Recents.enabled ? .on : .off
         thumbPopup.selectItem(withTag: FilmstripView.isOff ? 0 : Int(FilmstripView.thumbSize))
+        thumbPosPopup.selectItem(withTag: FilmstripPosition.current.rawValue)
+        thumbPosPopup.isEnabled = !FilmstripView.isOff
         slideFade.state = ViewerViewController.slideshowFade ? .on : .off
         let hdrOK = ImageLoader.hdrSupported
         hdr.state = ImageLoader.hdrEnabled && hdrOK ? .on : .off
@@ -1273,7 +1286,15 @@ private final class ViewingSettingsPane: NSViewController, SettingsPane {
             FilmstripView.isOff = false
             FilmstripView.thumbSize = CGFloat(tag)
         }
+        thumbPosPopup.isEnabled = !FilmstripView.isOff
         SettingsWindowController.notify("thumbs")
+    }
+
+    @objc private func thumbPosChanged() {
+        if let pos = FilmstripPosition(rawValue: thumbPosPopup.selectedTag()) {
+            FilmstripPosition.current = pos
+            SettingsWindowController.notify("thumbs")
+        }
     }
 
     @objc private func backdropChanged() {
@@ -1471,8 +1492,8 @@ final class ShortcutRecorder: NSButton {
             color = .white
             layer?.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.55).cgColor
             layer?.borderColor = NSColor.controlAccentColor.cgColor
-        } else if let c = Shortcuts.combo(for: shortcut) {
-            text = c.display
+        } else if let keys = Shortcuts.display(for: shortcut) {
+            text = keys
             color = .labelColor
             layer?.backgroundColor = Theme.overlay(0.09).cgColor
             layer?.borderColor = NSColor.labelColor.withAlphaComponent(Shortcuts.isCustomized(shortcut) ? 0.45 : 0.12).cgColor

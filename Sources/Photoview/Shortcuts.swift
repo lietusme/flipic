@@ -429,8 +429,17 @@ enum Shortcuts {
     /// 看图界面按下的键对应哪个操作；没有完全匹配时，⇧+键 退回到不带 ⇧ 的那一项（大写 I、⇧= 这类）
     static func action(for event: NSEvent) -> ShortcutAction? {
         guard let c = KeyCombo(event: event) else { return nil }
+        return action(for: c)
+    }
+
+    // ⌘⌫ 留给菜单。单键只在照片视图里生效，改键或清除删除快捷键后停用默认单键。
+    private static let deleteKeys = [KeyCombo(keyCode: 51, chars: "\u{7F}"),
+                                     KeyCombo(keyCode: 117, chars: "\u{F728}")]
+
+    private static func action(for c: KeyCombo) -> ShortcutAction? {
         // 全局显示 / 隐藏由 HotKey 在系统层面处理，看图界面里不再响应一次
         if let a = owner(of: c) { return a == .toggleApp ? nil : a }
+        if !isCustomized(.trash), deleteKeys.contains(where: { same($0, c) }) { return .trash }
         // 独立小键盘的 6～9 也能标色。用户给小键盘另绑的操作优先，
         // 改掉或清空主键盘默认绑定后，不偷偷恢复原来的颜色。
         if c.modifiers.isEmpty {
@@ -444,16 +453,31 @@ enum Shortcuts {
             }
             if let tag, !isCustomized(tag) { return tag }
         }
-        if c.modifiers == .shift, let a = owner(of: KeyCombo(keyCode: c.keyCode, chars: c.chars)), a != .toggleApp {
+        // 删除必须精确匹配，避免 ⇧ + 自定义单键也删除照片。
+        if c.modifiers == .shift, let a = owner(of: KeyCombo(keyCode: c.keyCode, chars: c.chars)), a != .toggleApp, a != .trash {
             return a
         }
         return nil
     }
 
+    /// 快捷键提示和实际分发共用同一套优先级，已经分给别的操作的键不再显示。
+    static func display(for action: ShortcutAction) -> String? {
+        guard let c = combo(for: action) else { return nil }
+        guard action == .trash, !isCustomized(.trash) else { return c.display }
+        let plain = deleteKeys.filter { Self.action(for: $0) == .trash }
+        return (plain + [c]).map(\.display).joined(separator: " / ")
+    }
+
+    /// 菜单快捷键会绕过视图的 keyDown，须在最终处理删除时也拦住长按和文本编辑。
+    static func allowsPhotoTrash(in window: NSWindow?) -> Bool {
+        if let e = NSApp.currentEvent, e.type == .keyDown, e.isARepeat { return false }
+        return !(window?.firstResponder is NSText) && window?.attachedSheet == nil && NSApp.modalWindow == nil
+    }
+
     /// 工具条按钮的提示文字：把翻译里写死的键换成当前设置的键
     static func tooltip(_ base: String, _ action: ShortcutAction) -> String {
         let stripped = base.replacingOccurrences(of: "\\s*[（(][^（()）]*[)）]\\s*$", with: "", options: .regularExpression)
-        guard let c = combo(for: action) else { return stripped }
-        return L10n.f("tip.format", "%1$@（%2$@）", stripped, c.display)
+        guard let keys = display(for: action) else { return stripped }
+        return L10n.f("tip.format", "%1$@（%2$@）", stripped, keys)
     }
 }

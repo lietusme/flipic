@@ -130,7 +130,10 @@ final class ViewerViewController: NSViewController {
     private var prevArrowButton: ToolbarButton!
     private var nextArrowButton: ToolbarButton!
     var filmstripHeight: NSLayoutConstraint!
-    /// 平时图片停在缩略图栏上方；幻灯片放映时图片铺到底，缩略图栏浮在上面，跟着控件一起自动隐藏
+    var filmstripWidth: NSLayoutConstraint!
+    private var filmstripPosConstraints: [NSLayoutConstraint] = []
+    private var imagePosConstraints: [NSLayoutConstraint] = []
+    /// 平时图片停在缩略图栏上方（底部模式）；幻灯片放映或侧边模式时图片铺到底
     private var imageAboveFilmstrip: NSLayoutConstraint!
     private var imageToBottom: NSLayoutConstraint!
     private var imageTrailing: NSLayoutConstraint!
@@ -462,6 +465,7 @@ final class ViewerViewController: NSViewController {
         refreshShortcutTips()
 
         filmstripHeight = filmstrip.heightAnchor.constraint(equalToConstant: FilmstripView.isOff ? 0 : FilmstripView.stripHeight)
+        filmstripWidth = filmstrip.widthAnchor.constraint(equalToConstant: FilmstripView.isOff ? 0 : FilmstripView.stripWidth)
         filmstrip.isHidden = FilmstripView.isOff
         lastFilmstripOff = FilmstripView.isOff
         imageAboveFilmstrip = imageView.bottomAnchor.constraint(equalTo: filmstrip.topAnchor)
@@ -484,35 +488,27 @@ final class ViewerViewController: NSViewController {
         ]
 
         NSLayoutConstraint.activate([
-            filmstrip.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            filmstrip.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            filmstrip.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            filmstripHeight,
-
             imageView.topAnchor.constraint(equalTo: view.topAnchor),
-            imageView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             imageTrailing,
-            imageAboveFilmstrip,
 
-            hudView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 12),
+            hudView.leadingAnchor.constraint(equalTo: imageView.leadingAnchor, constant: 12),
             hudView.topAnchor.constraint(equalTo: view.topAnchor, constant: 44),
 
             ratingBadge.centerXAnchor.constraint(equalTo: imageView.centerXAnchor),
             ratingBadgeBottom,
 
             toolbarView.centerXAnchor.constraint(equalTo: imageView.centerXAnchor),
-            toolbarView.bottomAnchor.constraint(equalTo: filmstrip.topAnchor, constant: -8),
             video.bar.centerXAnchor.constraint(equalTo: imageView.centerXAnchor),
-            video.bar.bottomAnchor.constraint(equalTo: filmstrip.topAnchor, constant: -8),
 
-            prevArrowContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 12),
-            prevArrowContainer.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            prevArrowContainer.leadingAnchor.constraint(equalTo: imageView.leadingAnchor, constant: 12),
+            prevArrowContainer.centerYAnchor.constraint(equalTo: imageView.centerYAnchor),
             nextArrowContainer.trailingAnchor.constraint(equalTo: imageView.trailingAnchor, constant: -12),
-            nextArrowContainer.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            nextArrowContainer.centerYAnchor.constraint(equalTo: imageView.centerYAnchor),
 
             emptyState.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             emptyState.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -30),
         ] + infoFloatingConstraints)
+        applyFilmstripPosition()
         setupRotationBar()
         setupInspectOverlay()
     }
@@ -3054,7 +3050,10 @@ final class ViewerViewController: NSViewController {
         NSWorkspace.shared.activateFileViewerSelecting(urls)
     }
 
+    private var trashing = false
+
     @objc func trashCurrent(_ sender: Any?) {
+        guard !trashing, !isProcessing, cleanup == nil, Shortcuts.allowsPhotoTrash(in: view.window) else { return }
         let picked = stripPicked
         if !picked.isEmpty { trashPicked(picked); return }
         exitCompare()
@@ -3063,8 +3062,10 @@ final class ViewerViewController: NSViewController {
         // 合并显示的那一对、实况照片的同名 MOV、设好的附属文件一起删
         var urls = folder.withHiddenPartners([item.url])
         for u in urls { for f in Self.companions(of: u) where !urls.contains(f) { urls.append(f) } }
+        trashing = true
         if Trash.usesLocalCopy(urls) { flash(L10n.t("trash.copying", "正在复制到本机废纸篓…"), seconds: 600) }
         Trash.trash(urls) { [weak self] out in
+            self?.trashing = false
             // 记下来，⌘Z 或「放回刚才删掉的照片」能放回去
             if !out.moved.isEmpty {
                 let rec = TrashRecord(moved: out.moved, photo: item.url)
@@ -3103,8 +3104,10 @@ final class ViewerViewController: NSViewController {
         let gen = generation
         var urls = folder.withHiddenPartners(picked)
         for u in urls { for f in Self.companions(of: u) where !urls.contains(f) { urls.append(f) } }
+        trashing = true
         if Trash.usesLocalCopy(urls) { flash(L10n.t("trash.copying", "正在复制到本机废纸篓…"), seconds: 600) }
         Trash.trash(urls) { [weak self] out in
+            self?.trashing = false
             if !out.moved.isEmpty {
                 let rec = TrashRecord(moved: out.moved, photo: nil)
                 Self.lastTrash = rec
@@ -3246,8 +3249,116 @@ final class ViewerViewController: NSViewController {
             return
         }
         filmstrip.isHidden = off
-        filmstripHeight.constant = off ? 0 : FilmstripView.stripHeight
+        applyFilmstripThickness(visible: !off)
         if !off { filmstrip.scrollTo(index: folder.index) }
+    }
+
+    private func applyFilmstripThickness(visible: Bool) {
+        let pos = FilmstripPosition.current
+        filmstripHeight.constant = visible ? FilmstripView.stripHeight : 0
+        filmstripWidth.constant = visible ? (pos == .right ? -FilmstripView.stripWidth : FilmstripView.stripWidth) : 0
+    }
+
+    func applyFilmstripPosition() {
+        let pos = FilmstripPosition.current
+        filmstrip.applyPosition(pos)
+        NSLayoutConstraint.deactivate(filmstripPosConstraints)
+        NSLayoutConstraint.deactivate(imagePosConstraints)
+        NSLayoutConstraint.deactivate(infoFloatingConstraints)
+        NSLayoutConstraint.deactivate(infoDockedConstraints)
+        NSLayoutConstraint.deactivate([imageAboveFilmstrip, imageToBottom, ratingBadgeBottom, imageTrailing])
+
+        let visible = !filmstrip.isHidden
+        applyFilmstripThickness(visible: visible)
+
+        switch pos {
+        case .bottom:
+            filmstripPosConstraints = [
+                filmstrip.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                filmstrip.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                filmstrip.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+                filmstripHeight,
+            ]
+            imagePosConstraints = [
+                imageView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                toolbarView.bottomAnchor.constraint(equalTo: filmstrip.topAnchor, constant: -8),
+                video.bar.bottomAnchor.constraint(equalTo: filmstrip.topAnchor, constant: -8),
+            ]
+            imageTrailing = imageView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: infoDocked ? -InfoPanelView.width : 0)
+            infoFloatingConstraints = [
+                exifPanel.topAnchor.constraint(equalTo: view.topAnchor, constant: 46),
+                exifPanel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12),
+                exifPanel.bottomAnchor.constraint(lessThanOrEqualTo: filmstrip.topAnchor, constant: -12),
+            ]
+            infoDockedConstraints = [
+                exifPanel.topAnchor.constraint(equalTo: view.topAnchor),
+                exifPanel.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                exifPanel.bottomAnchor.constraint(equalTo: filmstrip.topAnchor),
+            ]
+            ratingBadgeBottom = ratingBadge.bottomAnchor.constraint(equalTo: filmstrip.topAnchor, constant: ratingBadgeOffset(controls: bottomShown))
+            imageAboveFilmstrip = imageView.bottomAnchor.constraint(equalTo: filmstrip.topAnchor)
+            if filmstripFloating {
+                imageToBottom.isActive = true
+            } else {
+                imageAboveFilmstrip.isActive = true
+            }
+        case .left:
+            filmstripWidth = filmstrip.trailingAnchor.constraint(equalTo: view.leadingAnchor, constant: visible ? FilmstripView.stripWidth : 0)
+            filmstripPosConstraints = [
+                filmstrip.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                filmstrip.topAnchor.constraint(equalTo: view.topAnchor, constant: 40),
+                filmstrip.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+                filmstripWidth,
+            ]
+            imagePosConstraints = [
+                imageView.leadingAnchor.constraint(equalTo: filmstrip.trailingAnchor),
+                toolbarView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -10),
+                video.bar.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -10),
+            ]
+            imageTrailing = imageView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: infoDocked ? -InfoPanelView.width : 0)
+            infoFloatingConstraints = [
+                exifPanel.topAnchor.constraint(equalTo: view.topAnchor, constant: 46),
+                exifPanel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12),
+                exifPanel.bottomAnchor.constraint(lessThanOrEqualTo: view.bottomAnchor, constant: -12),
+            ]
+            infoDockedConstraints = [
+                exifPanel.topAnchor.constraint(equalTo: view.topAnchor),
+                exifPanel.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                exifPanel.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            ]
+            ratingBadgeBottom = ratingBadge.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -14)
+            imageToBottom.isActive = true
+        case .right:
+            filmstripWidth = filmstrip.leadingAnchor.constraint(equalTo: view.trailingAnchor, constant: visible ? -FilmstripView.stripWidth : 0)
+            filmstripPosConstraints = [
+                filmstrip.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                filmstrip.topAnchor.constraint(equalTo: view.topAnchor, constant: 40),
+                filmstrip.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+                filmstripWidth,
+            ]
+            imagePosConstraints = [
+                imageView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                toolbarView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -10),
+                video.bar.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -10),
+            ]
+            imageTrailing = imageView.trailingAnchor.constraint(equalTo: filmstrip.leadingAnchor, constant: infoDocked ? -InfoPanelView.width : 0)
+            infoFloatingConstraints = [
+                exifPanel.topAnchor.constraint(equalTo: view.topAnchor, constant: 46),
+                exifPanel.trailingAnchor.constraint(equalTo: filmstrip.leadingAnchor, constant: -12),
+                exifPanel.bottomAnchor.constraint(lessThanOrEqualTo: view.bottomAnchor, constant: -12),
+            ]
+            infoDockedConstraints = [
+                exifPanel.topAnchor.constraint(equalTo: view.topAnchor),
+                exifPanel.trailingAnchor.constraint(equalTo: filmstrip.leadingAnchor),
+                exifPanel.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            ]
+            ratingBadgeBottom = ratingBadge.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -14)
+            imageToBottom.isActive = true
+        }
+        imageTrailing.isActive = true
+        ratingBadgeBottom.isActive = true
+        NSLayoutConstraint.activate(filmstripPosConstraints + imagePosConstraints + (infoDocked ? infoDockedConstraints : infoFloatingConstraints))
+        view.layoutSubtreeIfNeeded()
     }
 
     @objc func toggleFilmstrip(_ sender: Any?) {
@@ -3255,7 +3366,7 @@ final class ViewerViewController: NSViewController {
         filmstripHiddenForVideo = false
         let show = filmstrip.isHidden
         filmstrip.isHidden = !show
-        filmstripHeight.constant = show ? FilmstripView.stripHeight : 0
+        applyFilmstripThickness(visible: show)
     }
 
     @objc func toggleToolbar(_ sender: Any?) {
@@ -3375,11 +3486,12 @@ final class ViewerViewController: NSViewController {
             let cur = folder.current?.url
             open(url: cur.map { Video.isVideo($0) && !Video.enabled ? dir : $0 } ?? dir)
         case "thumbs":
-            // 缩略图大小变了：格子、栏高一起改，按新尺寸重新取缩略图
+            // 缩略图大小或位置变了：格子、栏高/宽、停靠位置一起改，按新尺寸重新取缩略图
             applyFilmstripOffSetting()
             filmstrip.applyThumbSize()
-            if filmstripHeight.constant > 0 { filmstripHeight.constant = FilmstripView.stripHeight }
-            ratingBadgeBottom.constant = ratingBadgeOffset(controls: bottomShown)
+            applyFilmstripPosition()
+            if !filmstrip.isHidden { applyFilmstripThickness(visible: true) }
+            ratingBadgeBottom.constant = FilmstripPosition.current == .bottom ? ratingBadgeOffset(controls: bottomShown) : -14
             filmstrip.collectionView.reloadData()
             syncFilmstripSelection()
             if imageView.isFit { imageView.fit() }
@@ -6368,11 +6480,12 @@ final class ViewerViewController: NSViewController {
 
     private func aboutContent() -> NSAttributedString {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-        var body = L10n.t("about.body", "")
+        let trashKeys = Shortcuts.display(for: .trash) ?? "—"
+        var body = L10n.t("about.body", "").replacingOccurrences(of: "⌘⌫", with: trashKeys)
         // 中文界面在说明后面写上微信号
         body += "\n\n" + L10n.f("about.email", "邮件：%@", FeedbackWindowController.supportEmail)
         if let wechat = L10n.optional("about.wechat") { body += "\n" + wechat }
-        let shortcuts = L10n.t("sc.body", "")
+        let shortcuts = L10n.t("sc.body", "").replacingOccurrences(of: "⌘⌫", with: trashKeys)
         let full = body + "\n\n■ " + L10n.t("about.shortcutsTitle", "快捷键") + "\n" + shortcuts
 
         let para = NSMutableParagraphStyle()
@@ -9535,6 +9648,9 @@ extension ViewerViewController: NSMenuItemValidation {
         if menuItem.action == #selector(toggleCleanup(_:)) {
             menuItem.state = .off
             return folder.count > 0
+        }
+        if menuItem.action == #selector(trashCurrent(_:)) {
+            return folder.current != nil && !trashing && !isProcessing && !(view.window?.firstResponder is NSText)
         }
         if menuItem.action == #selector(restoreLastTrash(_:)) {
             return Self.canRestoreTrash && !isProcessing
